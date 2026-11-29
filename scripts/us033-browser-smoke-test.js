@@ -139,6 +139,35 @@ async function runDesktopCheck (browser) {
     throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
   }
 
+  const secondCard = page.locator(
+    '.page[data-page="7"] .sea-region-grid .card'
+  ).nth(1)
+  await secondCard.hover()
+  await page.mouse.wheel(0, -500)
+  await page.waitForTimeout(50)
+  const secondResult = await getCardZoom(page, secondCard)
+  if (!secondResult.zoomed || !secondResult.transform.includes('scale(1.18)')) {
+    throw new Error(`Second card wheel zoom failed: ${JSON.stringify(secondResult)}`)
+  }
+
+  await page.keyboard.press('+')
+  await page.waitForTimeout(50)
+  const firstResultAfterSecondZoom = await getCardZoom(page, card)
+  const secondResultAfterPlus = await getCardZoom(page, secondCard)
+  if (firstResultAfterSecondZoom.zoomed) {
+    throw new Error('Plus key changed the first card instead of the hovered card')
+  }
+  if (!secondResultAfterPlus.transform.includes('scale(1.36)')) {
+    throw new Error(`Plus key did not change second card: ${JSON.stringify(secondResultAfterPlus)}`)
+  }
+
+  await page.keyboard.press('-')
+  await page.waitForTimeout(50)
+  const secondResultAfterMinus = await getCardZoom(page, secondCard)
+  if (!secondResultAfterMinus.transform.includes('scale(1.18)')) {
+    throw new Error(`Minus key did not change second card: ${JSON.stringify(secondResultAfterMinus)}`)
+  }
+
   await card.focus()
   await page.keyboard.press('Escape')
   await card.click({ position: { x: 80, y: 80 } })

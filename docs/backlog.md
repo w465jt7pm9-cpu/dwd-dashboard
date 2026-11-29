@@ -2625,6 +2625,10 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   die Tastatur Plus/Minus zum Zoomen,
   Pfeiltasten zum Verschieben des Ausschnitts im vergrößerten Zustand und
   Escape zum Zurücksetzen.
+- [ ] Plus/Minus und Escape beziehen sich ausschließlich auf die Karte, deren
+  Mausrad-, Maus- oder Tastaturfokus zuletzt aktiv war. Mausrad-Zoom über
+  einer anderen Karte verschiebt den Tastaturfokus auf genau diese Karte;
+  die verbleibenden Karten behalten ihren eigenen Zustand.
 - [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
   unverändert.
 - [ ] Zoom, Zurücksetzen, Verschieben, Scrollen und Navigation werden auf

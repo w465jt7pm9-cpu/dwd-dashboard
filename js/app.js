@@ -3758,6 +3758,7 @@ document.addEventListener('DOMContentLoaded', () => {
       event => {
         event.preventDefault()
         event.stopPropagation()
+        cardElement.focus({ preventScroll: true })
         const zoomDelta =
           event.deltaY < 0
             ? REGIONAL_INLINE_ZOOM_WHEEL_STEP
@@ -3874,7 +3875,11 @@ document.addEventListener('DOMContentLoaded', () => {
     )
 
     cardElement.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'touch' || state.scale <= 1) {
+      if (event.pointerType === 'touch') {
+        return
+      }
+      cardElement.focus({ preventScroll: true })
+      if (state.scale <= 1) {
         return
       }
       state.pointers.set(event.pointerId, {
