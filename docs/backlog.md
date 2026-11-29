@@ -2604,7 +2604,7 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   Doppelklick auf Desktop und `Escape` beenden den Zoom.
 - [x] Bei fokussierter Karte verschieben Pfeiltasten den Ausschnitt im
   vergrößerten Zustand; `+`/`-` zoomen die fokussierte Karte.
-- [ ] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,
+- [x] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,
   damit sie keine Kartendetails verdecken, und bei Rückkehr auf 1× wieder
   eingeblendet.
 - [ ] Ein-Finger-Scrollen und Carousel-Navigation im Normalzustand sowie

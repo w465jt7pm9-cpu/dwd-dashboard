@@ -96,6 +96,10 @@ async function runDesktopCheck (browser) {
   if (controlCount !== 0) {
     throw new Error(`Desktop card unexpectedly has ${controlCount} controls`)
   }
+  const horizon = card.locator('.sea-region-card__label')
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error('Desktop card horizon should be visible at normal scale')
+  }
 
   await card.hover()
   await page.mouse.wheel(0, -500)
@@ -103,6 +107,9 @@ async function runDesktopCheck (browser) {
   let result = await getCardZoom(page, card)
   if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
     throw new Error(`Desktop wheel zoom failed: ${JSON.stringify(result)}`)
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
+    throw new Error('Desktop card horizon should be hidden while zoomed')
   }
 
   for (let index = 0; index < 15; index += 1) {
@@ -137,6 +144,9 @@ async function runDesktopCheck (browser) {
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
     throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error('Desktop card horizon should return after zoom reset')
   }
 
   const secondCard = page.locator(

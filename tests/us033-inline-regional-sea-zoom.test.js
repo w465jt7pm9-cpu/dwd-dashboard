@@ -41,6 +41,10 @@ assert.match(
   css,
   /overflow:\s*visible/
 )
+assert.match(
+  css,
+  /\.sea-region-grid \.card\.is-inline-zoomed \.sea-region-card__label\s*\{[^}]*visibility:\s*hidden/s
+)
 assert.doesNotMatch(app, /sea-region-inline-controls/)
 assert.match(app, /isDoubleTap/)
 assert.match(app, /addEventListener\('dblclick'/)
