@@ -70,6 +70,10 @@ const northSeaFixture = fs.readFileSync(
   path.join(__dirname, 'fixtures/dwd/regional-nordsee-forecast.html'),
   'utf8'
 )
+const balticSeaFixture = fs.readFileSync(
+  path.join(__dirname, 'fixtures/dwd/regional-ostsee-forecast.html'),
+  'utf8'
+)
 const mediterraneanFixture = fs.readFileSync(
   path.join(__dirname, 'fixtures/dwd/regional-mediterranean-forecast.html'),
   'utf8'
@@ -80,25 +84,84 @@ const regionalConfigs = [
     key: 'nordsee',
     label: 'Nordsee',
     reportTitle: 'Seewettervorhersagen Nordsee',
-    source: northSeaFixture
+    source: northSeaFixture,
+    expectedIssuedAt: '27.11.2026, 11.00 UTC',
+    expectedForecastPeriod: 'Fr, 27.11.2026 00',
+    expectedForecastStartAt: Date.UTC(2026, 10, 27, 0),
+    expectedFirstRow: {
+      slotKey: 'Fr00',
+      day: 'Fr',
+      hour: '00',
+      windDirection: 'E-SE',
+      windBft: '4-5',
+      gustBft: '6',
+      waveM: '1',
+      weather: 'RAIN'
+    }
   },
   {
     key: 'ostsee',
     label: 'Ostsee',
     reportTitle: 'Seewettervorhersagen Ostsee',
-    source: northSeaFixture
+    source: balticSeaFixture,
+    expectedIssuedAt: '29.11.2026, 11.00 UTC',
+    expectedForecastPeriod: 'So, 29.11.2026 00',
+    expectedForecastStartAt: Date.UTC(2026, 10, 29, 0),
+    expectedWeatherSituation:
+      'Ein Hoch über der Ukraine wandert unter Abschwächung nach Ungarn.',
+    expectedArea: {
+      areaName: 'Skagerrak',
+      position: '58.30N 9.80E',
+      waterTemp: '9 C'
+    },
+    expectedFirstRow: {
+      slotKey: 'So06',
+      day: 'So',
+      hour: '06',
+      windDirection: 'S',
+      windBft: '5-6',
+      gustBft: '7',
+      waveM: '2.5',
+      weather: ''
+    }
   },
   {
     key: 'mittelmeer-west',
     label: 'Westliches Mittelmeer',
     reportTitle: 'Seewettervorhersagen Mittelmeer Westteil',
-    source: mediterraneanFixture
+    source: mediterraneanFixture,
+    expectedIssuedAt: '27.11.2026, 09.00 UTC',
+    expectedForecastPeriod: 'Fr, 27.11.2026 00',
+    expectedForecastStartAt: Date.UTC(2026, 10, 27, 0),
+    expectedFirstRow: {
+      slotKey: 'Fr00',
+      day: 'Fr',
+      hour: '00',
+      windDirection: 'NW',
+      windBft: '3',
+      gustBft: '5',
+      waveM: '1',
+      weather: 'SH'
+    }
   },
   {
     key: 'mittelmeer-ost',
     label: 'Östliches Mittelmeer',
     reportTitle: 'Seewettervorhersagen Mittelmeer Ostteil',
-    source: mediterraneanFixture
+    source: mediterraneanFixture,
+    expectedIssuedAt: '27.11.2026, 09.00 UTC',
+    expectedForecastPeriod: 'Fr, 27.11.2026 00',
+    expectedForecastStartAt: Date.UTC(2026, 10, 27, 0),
+    expectedFirstRow: {
+      slotKey: 'Fr00',
+      day: 'Fr',
+      hour: '00',
+      windDirection: 'NW',
+      windBft: '3',
+      gustBft: '5',
+      waveM: '1',
+      weather: 'SH'
+    }
   }
 ]
 
@@ -108,39 +171,33 @@ for (const config of regionalConfigs) {
     config
   )
   assert.strictEqual(report.reportTitle, config.reportTitle)
+  assert.strictEqual(report.issuedAt, config.expectedIssuedAt)
+  assert.strictEqual(report.forecastPeriod, config.expectedForecastPeriod)
   assert.strictEqual(
-    report.issuedAt,
-    config.key.startsWith('mittelmeer')
-      ? '27.11.2026, 09.00 UTC'
-      : '27.11.2026, 11.00 UTC'
+    report.forecastStartAt,
+    config.expectedForecastStartAt
   )
-  assert.strictEqual(report.forecastPeriod, 'Fr, 27.11.2026 00')
-  assert.strictEqual(report.forecastStartAt, Date.UTC(2026, 10, 27, 0))
   assert.ok(report.weatherSituation.length > 0)
+  if (config.expectedWeatherSituation) {
+    assert.strictEqual(
+      report.weatherSituation,
+      config.expectedWeatherSituation
+    )
+  }
   assert.strictEqual(report.areas.length, 1)
+  if (config.expectedArea) {
+    assert.deepStrictEqual(
+      JSON.parse(JSON.stringify({
+        areaName: report.areas[0].areaName,
+        position: report.areas[0].position,
+        waterTemp: report.areas[0].waterTemp
+      })),
+      config.expectedArea
+    )
+  }
   assert.deepStrictEqual(
     JSON.parse(JSON.stringify(report.areas[0].rows[0])),
-    config.key.startsWith('mittelmeer')
-      ? {
-          slotKey: 'Fr00',
-          day: 'Fr',
-          hour: '00',
-          windDirection: 'NW',
-          windBft: '3',
-          gustBft: '5',
-          waveM: '1',
-          weather: 'SH'
-        }
-      : {
-          slotKey: 'Fr00',
-          day: 'Fr',
-          hour: '00',
-          windDirection: 'E-SE',
-          windBft: '4-5',
-          gustBft: '6',
-          waveM: '1',
-          weather: 'RAIN'
-        }
+    config.expectedFirstRow
   )
 }
 

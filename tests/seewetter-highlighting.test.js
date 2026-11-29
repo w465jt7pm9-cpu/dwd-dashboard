@@ -3,8 +3,8 @@ const fs = require('fs')
 const path = require('path')
 const vm = require('vm')
 
-// Covers US-018/US-034 Seewetter-Overlay highlighting and ensures Beaufort
-// highlighting only applies to wind lines, never to wave heights in meters.
+// Covers US-018/US-034 weatherlage highlighting and ensures Beaufort
+// highlighting never applies to wave heights in meters.
 function loadSeewetterHighlightingHelpers () {
   const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
 
@@ -20,8 +20,17 @@ function loadSeewetterHighlightingHelpers () {
   const normalizeMatch = source.match(
     /function normalizeWetterlageText \(text\) \{[\s\S]*?\n {2}\}/
   )
+  const regionalReportMatch = source.match(
+    /function renderRegionalSeaReport \(config, payload, status\) \{[\s\S]*?\n {2}\}/
+  )
 
-  if (!escapeMatch || !highlightMatch || !overlayMatch || !normalizeMatch) {
+  if (
+    !escapeMatch ||
+    !highlightMatch ||
+    !overlayMatch ||
+    !normalizeMatch ||
+    !regionalReportMatch
+  ) {
     throw new Error('Could not extract Seewetter highlighting helpers from app.js')
   }
 
@@ -30,18 +39,23 @@ function loadSeewetterHighlightingHelpers () {
   vm.runInContext(highlightMatch[0], context)
   vm.runInContext(normalizeMatch[0], context)
   vm.runInContext(overlayMatch[0], context)
+  vm.runInContext(regionalReportMatch[0], context)
 
   return {
     highlightSeewetterKeywords: context.highlightSeewetterKeywords,
     highlightBeaufortInWindLine: context.highlightBeaufortInWindLine,
-    buildWetterlageOverlayMarkup: context.buildWetterlageOverlayMarkup
+    buildWetterlageOverlayMarkup: context.buildWetterlageOverlayMarkup,
+    renderRegionalSeaReport: context.renderRegionalSeaReport,
+    context
   }
 }
 
 const {
   highlightSeewetterKeywords,
   highlightBeaufortInWindLine,
-  buildWetterlageOverlayMarkup
+  buildWetterlageOverlayMarkup,
+  renderRegionalSeaReport,
+  context: regionalReportContext
 } = loadSeewetterHighlightingHelpers()
 
 // Weekdays and sea areas get highlighted anywhere in the text (US-018 AK "Struktur").
@@ -55,6 +69,60 @@ assert.strictEqual(
     'Starkwindfeld, stürmische Böen und orkanartiger Sturm; Sturmflutwarnung'
   ),
   '<span class="weatherlage-wind-severity weatherlage-wind-severity--strong">Starkwindfeld</span>, <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">stürmische</span> Böen und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">orkanartiger</span> <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span>; Sturmflutwarnung'
+)
+
+const regionalWeatherSituation =
+  'Gültig bis Montag: Am Samstag und Sonntag muss mit stürmischen Winden oder Sturm gerechnet werden. Mittelwinde von 9 Bft und Orkanböen sind wahrscheinlich. Wellenhöhen von 4 m und bis zu 7 m werden erwartet.'
+const highlightedRegionalWeatherSituation = highlightSeewetterKeywords(
+  regionalWeatherSituation
+)
+assert.strictEqual(
+  highlightedRegionalWeatherSituation,
+  'Gültig bis <span class="weatherlage-weekday">Montag</span>: Am <span class="weatherlage-weekday">Samstag</span> und <span class="weatherlage-weekday">Sonntag</span> muss mit <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">stürmischen</span> Winden oder <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span> gerechnet werden. Mittelwinde von <span class="weatherlage-bft weatherlage-bft--storm">9</span> Bft und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Orkanböen</span> sind wahrscheinlich. Wellenhöhen von 4 m und bis zu 7 m werden erwartet.'
+)
+assert.strictEqual(
+  highlightSeewetterKeywords('6-7 Bft und 8-9 Beaufort'),
+  '<span class="weatherlage-bft weatherlage-bft--strong">6</span>-<span class="weatherlage-bft weatherlage-bft--strong">7</span> Bft und <span class="weatherlage-bft weatherlage-bft--storm">8</span>-<span class="weatherlage-bft weatherlage-bft--storm">9</span> Beaufort'
+)
+
+const regionalReportElement = {
+  innerHTML: '',
+  querySelector: () => null
+}
+regionalReportContext.document = {
+  getElementById: id =>
+    id === 'regionalSeaReport-mittelmeer-ost'
+      ? regionalReportElement
+      : null
+}
+regionalReportContext.window = {
+  matchMedia: () => ({ matches: false })
+}
+regionalReportContext.regionalSeaReportPayloads = new Map()
+regionalReportContext.formatTimestamp = () => '18:12:09'
+regionalReportContext.buildSeaTimeseriesOverlayMarkup = () => '<table></table>'
+regionalReportContext.getCurrentStreckenwetterSlotIndex = () => -1
+regionalReportContext.getSeaReportMapSlotMatches = () => []
+renderRegionalSeaReport(
+  {
+    key: 'mittelmeer-ost',
+    label: 'Östliches Mittelmeer',
+    mapForecastHours: [0, 24, 48, 72]
+  },
+  {
+    reportTitle: 'Seewettervorhersagen Mittelmeer Ostteil',
+    issuedAt: '29.11.2026, 09.00 UTC',
+    updatedAt: 0,
+    forecastPeriod: 'So, 29.11.2026 00',
+    weatherSituation: regionalWeatherSituation
+  },
+  'cached'
+)
+assert.ok(
+  regionalReportElement.innerHTML.includes(
+    `<p>${highlightedRegionalWeatherSituation}</p>`
+  ),
+  'The regional report renderer must use the weatherlage highlighting'
 )
 
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).
@@ -71,8 +139,8 @@ assert.strictEqual(
   'Wind: N <span class="weatherlage-bft weatherlage-bft--storm">8</span>, <span class="weatherlage-bft weatherlage-bft--storm">11</span>, <span class="weatherlage-bft weatherlage-bft--storm">12</span>'
 )
 
-// End-to-end: Beaufort-highlighting must NOT trigger on wave-height lines in meters,
-// only on lines starting with "Wind:" (US-018 AK: "Hervorhebung greift nur bei Windangaben").
+// End-to-end: Beaufort highlighting applies to wind lines and explicit Bft
+// mentions in prose, never to wave heights in meters.
 const sampleReport = [
   'Aktuelle Wetterlage',
   'Ein Starkwindfeld bestimmt das Wetter am Montag ueber der Deutsche Bucht.',

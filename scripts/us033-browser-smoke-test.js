@@ -43,22 +43,72 @@ function createServer () {
   })
 }
 
-async function navigateToNordsee (page) {
+async function navigateToRegionalPage (page, pageIndex) {
   await page.goto(`http://127.0.0.1:${port}/index.html`, {
     waitUntil: 'domcontentloaded'
   })
   await page.waitForTimeout(750)
-  for (let index = 0; index < 7; index += 1) {
+  for (let index = 0; index < pageIndex; index += 1) {
     await page.keyboard.press('ArrowRight')
     await page.waitForTimeout(80)
   }
   await page.waitForTimeout(250)
 }
 
+async function navigateToNordsee (page) {
+  await navigateToRegionalPage(page, 7)
+}
+
 function nordseeCard (page) {
   return page.locator(
     '.page[data-page="7"] .sea-region-grid .card'
   ).first()
+}
+
+async function runRegionalPageDesktopCheck (browser, pageIndex) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 }
+  })
+  await navigateToRegionalPage(page, pageIndex)
+
+  const card = page.locator(
+    `.page[data-page="${pageIndex}"] .sea-region-grid .card`
+  ).first()
+  if (!(await card.isVisible())) {
+    throw new Error(`Regional sea page ${pageIndex} card is not visible`)
+  }
+
+  const horizon = card.locator('.sea-region-card__label')
+  await card.hover()
+  await page.mouse.wheel(0, -500)
+  await page.waitForTimeout(50)
+
+  let result = await getCardZoom(page, card)
+  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
+    throw new Error(
+      `Regional sea page ${pageIndex} wheel zoom failed: ${JSON.stringify(result)}`
+    )
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
+    throw new Error(`Regional sea page ${pageIndex} horizon should hide while zoomed`)
+  }
+
+  await card.focus()
+  await page.keyboard.press('Escape')
+  result = await getCardZoom(page, card)
+  if (result.zoomed || !result.transform.includes('scale(1)')) {
+    throw new Error(
+      `Regional sea page ${pageIndex} Escape reset failed: ${JSON.stringify(result)}`
+    )
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error(`Regional sea page ${pageIndex} horizon should return after reset`)
+  }
+  if (result.lightboxOpen) {
+    throw new Error(`Regional sea page ${pageIndex} unexpectedly opened the Lightbox`)
+  }
+
+  await page.close()
 }
 
 async function getCardZoom (page, card) {
@@ -186,8 +236,12 @@ async function runDesktopCheck (browser) {
     throw new Error('Card tap/click opened the Lightbox')
   }
 
+  for (const pageIndex of [8, 9, 10]) {
+    await runRegionalPageDesktopCheck(browser, pageIndex)
+  }
+
   await page.close()
-  console.log('US-033 desktop Playwright smoke check passed')
+  console.log('US-033 desktop Playwright smoke checks passed across all regions')
 }
 
 async function runMobileCheck (browser) {

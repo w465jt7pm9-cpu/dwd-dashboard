@@ -2456,7 +2456,9 @@ document.addEventListener('DOMContentLoaded', () => {
       )}</p>`,
       `<details class="sea-region-report__situation" aria-label="Wetterlage"${isWeatherSituationOpen ? ' open' : ''}>`,
       '<summary>Wetterlage</summary>',
-      `<p>${escapeHtml(payload.weatherSituation)}</p>`,
+      `<p>${highlightSeewetterKeywords(
+        escapeHtml(payload.weatherSituation)
+      )}</p>`,
       '</details>',
       `<h3 class="sea-region-report__period">Vorhersagen von ${escapeHtml(
         payload.forecastPeriod
@@ -2698,6 +2700,8 @@ document.addEventListener('DOMContentLoaded', () => {
     /(^|[^\p{L}])(Starkwind[\p{L}-]*)/giu
   const WETTERLAGE_STORM_WIND_REGEX =
     /(^|[^\p{L}])((?:Sturm(?:s|e|en|wind|böe|böen|boe|boeen|stärke|warnung)?|stürm[\p{L}-]*|Orkan[\p{L}-]*))(?=$|[^\p{L}])/giu
+  const WETTERLAGE_BEAUFORT_MENTION_REGEX =
+    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)/gi
 
   function highlightWindSeverityTerms (escapedLine) {
     return escapedLine
@@ -2711,6 +2715,20 @@ document.addEventListener('DOMContentLoaded', () => {
       )
   }
 
+  function highlightBeaufortValue (value) {
+    const severity = value >= 8 ? 'storm' : value >= 6 ? 'strong' : null
+    return severity
+      ? `<span class="weatherlage-bft weatherlage-bft--${severity}">${value}</span>`
+      : String(value)
+  }
+
+  function highlightBeaufortMentions (escapedText) {
+    return escapedText.replace(
+      WETTERLAGE_BEAUFORT_MENTION_REGEX,
+      (match, value) => highlightBeaufortValue(Number(value))
+    )
+  }
+
   function highlightSeewetterKeywords (escapedLine) {
     const highlightedLine = escapedLine
       .replace(
@@ -2721,7 +2739,9 @@ document.addEventListener('DOMContentLoaded', () => {
         WETTERLAGE_SEA_AREA_REGEX,
         '<span class="weatherlage-sea-area">$&</span>'
       )
-    return highlightWindSeverityTerms(highlightedLine)
+    return highlightBeaufortMentions(
+      highlightWindSeverityTerms(highlightedLine)
+    )
   }
 
   function highlightBeaufortInWindLine (lineText) {
@@ -2733,16 +2753,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return escapeHtml(chunk)
         }
 
-        const beaufortValue = Number(chunk)
-        if (beaufortValue >= 8) {
-          return `<span class="weatherlage-bft weatherlage-bft--storm">${beaufortValue}</span>`
-        }
-
-        if (beaufortValue >= 6) {
-          return `<span class="weatherlage-bft weatherlage-bft--strong">${beaufortValue}</span>`
-        }
-
-        return escapeHtml(chunk)
+        return highlightBeaufortValue(Number(chunk))
       })
       .join('')
   }

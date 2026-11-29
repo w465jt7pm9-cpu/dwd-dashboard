@@ -2653,11 +2653,13 @@ Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
 - [x] Sturm-, stürmisch- und Orkanbegriffe im Fließtext werden einheitlich rot
   hervorgehoben; `Sturmflut` wird nicht als Windwarnung markiert.
 - [x] Beaufort 6–7 wird amber, Beaufort 8–12 einschließlich 11 einheitlich rot
-  hervorgehoben.
-- [x] Hervorhebungen betreffen nur die relevanten Windbegriffe bzw. Werte in
-  Windzeilen. Wellenhöhen und andere Zahlen bleiben unverändert.
-- [x] Wochentage bleiben hervorgehoben; der vollständige Wetterlagentext,
-  Offline-Verhalten und bestehende Overlay-Interaktionen bleiben unverändert.
+  hervorgehoben – in `Wind:`-Zeilen sowie bei expliziten Bft-/Beaufort-Angaben
+  im Wetterlage-Fließtext.
+- [x] Wochentage und Windgefahren werden sowohl im Wetterlage-Overlay als auch
+  in den regionalen Seewetterberichten hervorgehoben. Wellenhöhen und andere
+  Zahlen bleiben unverändert.
+- [x] Der vollständige Wetterlagentext, Offline-Verhalten und bestehende
+  Overlay-Interaktionen bleiben unverändert.
 - [x] Parser-/Markup-Regressionstests sichern Klassen, Schweregrad-Zuordnung
   und den Ausschluss von `Sturmflut` sowie Wellenhöhen ab.
 
