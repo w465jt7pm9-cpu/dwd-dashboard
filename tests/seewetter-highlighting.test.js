@@ -3,8 +3,8 @@ const fs = require('fs')
 const path = require('path')
 const vm = require('vm')
 
-// Covers US-018 (Seewetter-Overlay: Struktur-Hervorhebung) and its key rule that
-// Beaufort-highlighting must only apply to wind lines, never to wave heights in meters.
+// Covers US-018/US-034 Seewetter-Overlay highlighting and ensures Beaufort
+// highlighting only applies to wind lines, never to wave heights in meters.
 function loadSeewetterHighlightingHelpers () {
   const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
 
@@ -50,6 +50,13 @@ assert.strictEqual(
   'Am <span class="weatherlage-weekday">Montag</span> Wind aus <span class="weatherlage-sea-area">Deutsche Bucht</span>'
 )
 
+assert.strictEqual(
+  highlightSeewetterKeywords(
+    'Starkwindfeld, stürmische Böen und orkanartiger Sturm; Sturmflutwarnung'
+  ),
+  '<span class="weatherlage-wind-severity weatherlage-wind-severity--strong">Starkwindfeld</span>, <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">stürmische</span> Böen und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">orkanartiger</span> <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span>; Sturmflutwarnung'
+)
+
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).
 assert.strictEqual(
   highlightBeaufortInWindLine('Wind: SW 6-7, spaeter 8'),
@@ -59,12 +66,17 @@ assert.strictEqual(
   highlightBeaufortInWindLine('Wind: W 4'),
   'Wind: W 4'
 )
+assert.strictEqual(
+  highlightBeaufortInWindLine('Wind: N 8, 11, 12'),
+  'Wind: N <span class="weatherlage-bft weatherlage-bft--storm">8</span>, <span class="weatherlage-bft weatherlage-bft--storm">11</span>, <span class="weatherlage-bft weatherlage-bft--storm">12</span>'
+)
 
 // End-to-end: Beaufort-highlighting must NOT trigger on wave-height lines in meters,
 // only on lines starting with "Wind:" (US-018 AK: "Hervorhebung greift nur bei Windangaben").
 const sampleReport = [
   'Aktuelle Wetterlage',
-  'Ein Tief bestimmt das Wetter am Montag ueber der Deutsche Bucht.',
+  'Ein Starkwindfeld bestimmt das Wetter am Montag ueber der Deutsche Bucht.',
+  'Stürmische Böen und Orkanstärke sind möglich.',
   '',
   'Vorhersage',
   'Wind: SW 6-7, spaeter 8',
@@ -99,6 +111,18 @@ assert.ok(
 assert.ok(
   overlayMarkup.includes('<span class="weatherlage-section-title">Vorhersage</span>'),
   'Expected the "Vorhersage" heading to be highlighted as a section title'
+)
+assert.ok(
+  overlayMarkup.includes(
+    '<span class="weatherlage-wind-severity weatherlage-wind-severity--strong">Starkwindfeld</span>'
+  ),
+  'Expected narrative Starkwind terms to receive the amber severity highlight'
+)
+assert.ok(
+  overlayMarkup.includes(
+    '<span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Orkanstärke</span>'
+  ),
+  'Expected storm and hurricane-force words to share the red severity highlight'
 )
 
 console.log('Seewetter highlighting regression checks passed')

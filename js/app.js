@@ -2694,9 +2694,25 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('|'),
     'gi'
   )
+  const WETTERLAGE_STRONG_WIND_REGEX =
+    /(^|[^\p{L}])(Starkwind[\p{L}-]*)/giu
+  const WETTERLAGE_STORM_WIND_REGEX =
+    /(^|[^\p{L}])((?:Sturm(?:s|e|en|wind|böe|böen|boe|boeen|stärke|warnung)?|stürm[\p{L}-]*|Orkan[\p{L}-]*))(?=$|[^\p{L}])/giu
+
+  function highlightWindSeverityTerms (escapedLine) {
+    return escapedLine
+      .replace(
+        WETTERLAGE_STRONG_WIND_REGEX,
+        '$1<span class="weatherlage-wind-severity weatherlage-wind-severity--strong">$2</span>'
+      )
+      .replace(
+        WETTERLAGE_STORM_WIND_REGEX,
+        '$1<span class="weatherlage-wind-severity weatherlage-wind-severity--storm">$2</span>'
+      )
+  }
 
   function highlightSeewetterKeywords (escapedLine) {
-    return escapedLine
+    const highlightedLine = escapedLine
       .replace(
         WETTERLAGE_WEEKDAY_REGEX,
         '<span class="weatherlage-weekday">$1</span>'
@@ -2705,6 +2721,7 @@ document.addEventListener('DOMContentLoaded', () => {
         WETTERLAGE_SEA_AREA_REGEX,
         '<span class="weatherlage-sea-area">$&</span>'
       )
+    return highlightWindSeverityTerms(highlightedLine)
   }
 
   function highlightBeaufortInWindLine (lineText) {
