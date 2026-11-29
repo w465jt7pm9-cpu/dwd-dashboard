@@ -3865,7 +3865,6 @@ document.addEventListener('DOMContentLoaded', () => {
           state.panStartY = event.touches[0].clientY
           state.panOriginOffsetX = state.offsetX
           state.panOriginOffsetY = state.offsetY
-          state.didGesture = true
           event.preventDefault()
         }
       },
