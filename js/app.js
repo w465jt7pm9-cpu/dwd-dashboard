@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const REGIONAL_INLINE_ZOOM_WHEEL_STEP = 0.18
   const REGIONAL_INLINE_ZOOM_TAP_SCALE = 1.5
   const REGIONAL_INLINE_PAN_STEP_PX = 16
+  const REGIONAL_INLINE_TAP_MOVEMENT_THRESHOLD_PX = 6
 
   const PAGE_SWIPE_MIN_DISTANCE_PX = 50
   const PAGE_SWIPE_MAX_DURATION_MS = 800
@@ -3854,6 +3855,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (event.touches.length === 2) {
+          state.lastTouchTapAt = 0
           state.pinchStartDistance = getTouchDistance(event.touches)
           state.pinchStartScale = state.scale
           state.didGesture = true
@@ -3874,7 +3876,20 @@ document.addEventListener('DOMContentLoaded', () => {
     cardElement.addEventListener(
       'touchmove',
       event => {
+        if (event.touches.length === 1 && state.lastTouchTapAt > 0) {
+          const touch = event.touches[0]
+          if (
+            Math.abs(touch.clientX - state.lastTouchTapX) >
+              REGIONAL_INLINE_TAP_MOVEMENT_THRESHOLD_PX ||
+            Math.abs(touch.clientY - state.lastTouchTapY) >
+              REGIONAL_INLINE_TAP_MOVEMENT_THRESHOLD_PX
+          ) {
+            state.lastTouchTapAt = 0
+          }
+        }
+
         if (event.touches.length === 2) {
+          state.lastTouchTapAt = 0
           const distance = getTouchDistance(event.touches)
           if (state.pinchStartDistance > 0) {
             setRegionalSeaInlineZoom(

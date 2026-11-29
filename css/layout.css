@@ -227,9 +227,13 @@
   box-shadow: none;
 }
 
-.nordatlantik-grid .card img,
-.sea-region-grid .card img {
+.nordatlantik-grid .card img {
   object-fit: cover;
+}
+
+.sea-region-grid .card img {
+  object-fit: contain;
+  object-position: center center;
 }
 
 .sea-region-grid .card {

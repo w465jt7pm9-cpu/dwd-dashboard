@@ -59,6 +59,32 @@ async function navigateToNordsee (page) {
   await navigateToRegionalPage(page, 7)
 }
 
+async function assertRegionalMapsAreUncropped (page, pageIndex) {
+  const imageStyles = await page
+    .locator(`.page[data-page="${pageIndex}"] .sea-region-grid .card img`)
+    .evaluateAll(images =>
+      images.map(image => {
+        const style = getComputedStyle(image)
+        return {
+          objectFit: style.objectFit,
+          objectPosition: style.objectPosition
+        }
+      })
+    )
+  if (
+    imageStyles.length !== 4 ||
+    imageStyles.some(
+      style =>
+        style.objectFit !== 'contain' ||
+        style.objectPosition !== '50% 50%'
+    )
+  ) {
+    throw new Error(
+      `Regional sea page ${pageIndex} map images are cropped: ${JSON.stringify(imageStyles)}`
+    )
+  }
+}
+
 function nordseeCard (page) {
   return page.locator(
     '.page[data-page="7"] .sea-region-grid .card'
@@ -70,6 +96,8 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
     viewport: { width: 1280, height: 800 }
   })
   await navigateToRegionalPage(page, pageIndex)
+
+  await assertRegionalMapsAreUncropped(page, pageIndex)
 
   const card = page.locator(
     `.page[data-page="${pageIndex}"] .sea-region-grid .card`
@@ -140,6 +168,8 @@ async function runDesktopCheck (browser) {
     viewport: { width: 1280, height: 800 }
   })
   await navigateToNordsee(page)
+
+  await assertRegionalMapsAreUncropped(page, 7)
 
   const card = nordseeCard(page)
   const controlCount = await card.locator('button').count()
@@ -281,6 +311,7 @@ async function runMobileCheck (browser) {
   })
   const page = await context.newPage()
   await navigateToNordsee(page)
+  await assertRegionalMapsAreUncropped(page, 7)
 
   const card = nordseeCard(page)
   const cardRect = await card.boundingBox()
@@ -352,6 +383,7 @@ async function runMobileCheck (browser) {
   if (result.lightboxOpen) {
     throw new Error('Mobile pan opened the Lightbox')
   }
+  const zoomTransformAfterPan = result.transform
 
   await page.waitForTimeout(100)
   const tapPoint = {
@@ -359,6 +391,15 @@ async function runMobileCheck (browser) {
     x: cardRect.x + cardRect.width * 0.25,
     y: cardRect.y + cardRect.height * 0.5
   }
+  await dispatchSingleTap(session, tapPoint)
+  result = await getCardZoom(page, card)
+  if (!result.zoomed || result.transform !== zoomTransformAfterPan) {
+    throw new Error(
+      `Mobile single tap after pan changed the zoom: ${JSON.stringify(result)}`
+    )
+  }
+  await page.waitForTimeout(350)
+
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
@@ -407,6 +448,12 @@ async function dispatchDoubleTap (session, point) {
   await dispatchTouch(session, 'touchStart', [point])
   await dispatchTouch(session, 'touchEnd', [])
   await new Promise(resolve => setTimeout(resolve, 60))
+  await dispatchTouch(session, 'touchStart', [point])
+  await dispatchTouch(session, 'touchEnd', [])
+  await new Promise(resolve => setTimeout(resolve, 100))
+}
+
+async function dispatchSingleTap (session, point) {
   await dispatchTouch(session, 'touchStart', [point])
   await dispatchTouch(session, 'touchEnd', [])
   await new Promise(resolve => setTimeout(resolve, 100))

@@ -2601,6 +2601,8 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   keine Lightbox und löst keinen Ansichtswechsel aus.
 - [x] Pan, Pinch und Zoom erhalten das Bildseitenverhältnis und lösen im
   vergrößerten Zustand keinen unbeabsichtigten Seitenwechsel aus.
+- [x] Bei 1× ist die gesamte regionale Karte sichtbar; abweichende
+  Seitenverhältnisse erzeugen freie Ränder statt abgeschnittener Kartenränder.
 - [x] Doppeltipp bzw. Doppelklick zoomt eine Karte bei 1× auf 1,5× zum
   getroffenen Bildpunkt; dieselbe Geste setzt eine vergrößerte Karte auf 1×
   zurück. `Escape` beendet den Zoom ebenfalls.

@@ -37,6 +37,10 @@ assert.match(app, /function zoomRegionalSeaInlineAtPoint/)
 
 assert.match(
   css,
+  /\.sea-region-grid \.card img\s*\{[^}]*object-fit:\s*contain;[^}]*object-position:\s*center center;/s
+)
+assert.match(
+  css,
   /\.sea-region-grid \.card\.is-inline-zoomed/
 )
 assert.match(
