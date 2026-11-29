@@ -199,6 +199,35 @@ async function runDesktopCheck (browser) {
     throw new Error('Desktop card horizon should return after zoom reset')
   }
 
+  await card.dblclick({ position: { x: 80, y: 80 } })
+  result = await getCardZoom(page, card)
+  if (!result.zoomed || !result.transform.includes('scale(1.5)')) {
+    throw new Error(`Desktop double-click zoom failed: ${JSON.stringify(result)}`)
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
+    throw new Error('Desktop card horizon should hide after double-click zoom')
+  }
+  if (result.lightboxOpen) {
+    throw new Error('Desktop double-click zoom opened the Lightbox')
+  }
+  const desktopDoubleClickTranslation = result.transform.match(
+    /translate\(([-\d.]+)px,\s*[-\d.]+px\)/
+  )
+  if (
+    !desktopDoubleClickTranslation ||
+    Number(desktopDoubleClickTranslation[1]) <= 0
+  ) {
+    throw new Error(
+      `Desktop double-click should zoom toward its point: ${JSON.stringify(result)}`
+    )
+  }
+
+  await card.dblclick({ position: { x: 80, y: 80 } })
+  result = await getCardZoom(page, card)
+  if (result.zoomed || !result.transform.includes('scale(1)')) {
+    throw new Error(`Desktop double-click reset failed: ${JSON.stringify(result)}`)
+  }
+
   const secondCard = page.locator(
     '.page[data-page="7"] .sea-region-grid .card'
   ).nth(1)
@@ -327,18 +356,39 @@ async function runMobileCheck (browser) {
   await page.waitForTimeout(100)
   const tapPoint = {
     id: 4,
-    x: cardRect.x + cardRect.width * 0.5,
+    x: cardRect.x + cardRect.width * 0.25,
     y: cardRect.y + cardRect.height * 0.5
   }
-  await dispatchTouch(session, 'touchStart', [tapPoint])
-  await dispatchTouch(session, 'touchEnd', [])
-  await page.waitForTimeout(60)
-  await dispatchTouch(session, 'touchStart', [tapPoint])
-  await dispatchTouch(session, 'touchEnd', [])
-  await page.waitForTimeout(100)
+  await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
-    throw new Error(`Mobile reset failed: ${JSON.stringify(result)}`)
+    throw new Error(`Mobile double-tap reset failed: ${JSON.stringify(result)}`)
+  }
+
+  await dispatchDoubleTap(session, tapPoint)
+  result = await getCardZoom(page, card)
+  if (!result.zoomed || !result.transform.includes('scale(1.5)')) {
+    throw new Error(`Mobile double-tap zoom failed: ${JSON.stringify(result)}`)
+  }
+  if (result.lightboxOpen) {
+    throw new Error('Mobile double-tap zoom opened the Lightbox')
+  }
+  const mobileDoubleTapTranslation = result.transform.match(
+    /translate\(([-\d.]+)px,\s*[-\d.]+px\)/
+  )
+  if (
+    !mobileDoubleTapTranslation ||
+    Number(mobileDoubleTapTranslation[1]) <= 0
+  ) {
+    throw new Error(
+      `Mobile double-tap should zoom toward its point: ${JSON.stringify(result)}`
+    )
+  }
+
+  await dispatchDoubleTap(session, tapPoint)
+  result = await getCardZoom(page, card)
+  if (result.zoomed || !result.transform.includes('scale(1)')) {
+    throw new Error(`Mobile double-tap reset failed: ${JSON.stringify(result)}`)
   }
 
   const layout = await page.evaluate(() => ({
@@ -351,6 +401,15 @@ async function runMobileCheck (browser) {
 
   await context.close()
   console.log('US-033 mobile Playwright smoke check passed')
+}
+
+async function dispatchDoubleTap (session, point) {
+  await dispatchTouch(session, 'touchStart', [point])
+  await dispatchTouch(session, 'touchEnd', [])
+  await new Promise(resolve => setTimeout(resolve, 60))
+  await dispatchTouch(session, 'touchStart', [point])
+  await dispatchTouch(session, 'touchEnd', [])
+  await new Promise(resolve => setTimeout(resolve, 100))
 }
 
 ;(async () => {

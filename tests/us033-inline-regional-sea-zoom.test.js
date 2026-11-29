@@ -29,9 +29,11 @@ for (const pageIndex of [7, 8, 9, 10]) {
 
 assert.match(app, /REGIONAL_INLINE_ZOOM_MAX_SCALE\s*=\s*3/)
 assert.match(app, /REGIONAL_INLINE_ZOOM_WHEEL_STEP\s*=\s*0\.18/)
+assert.match(app, /REGIONAL_INLINE_ZOOM_TAP_SCALE\s*=\s*1\.5/)
 assert.match(app, /isRegionalSeaReportPageIndex/)
 assert.match(app, /resetRegionalSeaInlineZooms/)
 assert.match(app, /ensureRegionalSeaInlineZoomCard/)
+assert.match(app, /function zoomRegionalSeaInlineAtPoint/)
 
 assert.match(
   css,

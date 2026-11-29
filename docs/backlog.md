@@ -2601,8 +2601,9 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   keine Lightbox und löst keinen Ansichtswechsel aus.
 - [x] Pan, Pinch und Zoom erhalten das Bildseitenverhältnis und lösen im
   vergrößerten Zustand keinen unbeabsichtigten Seitenwechsel aus.
-- [x] Herauszoomen auf 1× setzt den Ausschnitt zurück. Doppeltipp auf Touch,
-  Doppelklick auf Desktop und `Escape` beenden den Zoom.
+- [x] Doppeltipp bzw. Doppelklick zoomt eine Karte bei 1× auf 1,5× zum
+  getroffenen Bildpunkt; dieselbe Geste setzt eine vergrößerte Karte auf 1×
+  zurück. `Escape` beendet den Zoom ebenfalls.
 - [x] Bei fokussierter Karte verschieben Pfeiltasten den Ausschnitt im
   vergrößerten Zustand; `+`/`-` zoomen die fokussierte Karte.
 - [x] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,

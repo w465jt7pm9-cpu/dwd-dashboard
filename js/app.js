@@ -51,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const REGIONAL_INLINE_ZOOM_MIN_SCALE = 1
   const REGIONAL_INLINE_ZOOM_MAX_SCALE = 3
   const REGIONAL_INLINE_ZOOM_WHEEL_STEP = 0.18
+  const REGIONAL_INLINE_ZOOM_TAP_SCALE = 1.5
   const REGIONAL_INLINE_PAN_STEP_PX = 16
 
   const PAGE_SWIPE_MIN_DISTANCE_PX = 50
@@ -3745,6 +3746,22 @@ document.addEventListener('DOMContentLoaded', () => {
     applyRegionalSeaInlineZoom(cardElement)
   }
 
+  function zoomRegionalSeaInlineAtPoint (cardElement, clientX, clientY) {
+    const state = getRegionalSeaInlineZoomState(cardElement)
+    const rect = cardElement.getBoundingClientRect()
+    const targetScale = clampRegionalSeaInlineScale(
+      REGIONAL_INLINE_ZOOM_TAP_SCALE
+    )
+    state.offsetX +=
+      (state.scale - targetScale) *
+      (clientX - rect.left - rect.width / 2)
+    state.offsetY +=
+      (state.scale - targetScale) *
+      (clientY - rect.top - rect.height / 2)
+    state.scale = targetScale
+    applyRegionalSeaInlineZoom(cardElement)
+  }
+
   function resetRegionalSeaInlineZoom (cardElement) {
     setRegionalSeaInlineZoom(
       cardElement,
@@ -3809,11 +3826,18 @@ document.addEventListener('DOMContentLoaded', () => {
             now - state.lastTouchTapAt <= LIGHTBOX_DOUBLE_TAP_DELAY_MS &&
             Math.abs(distanceX) <= 32 &&
             Math.abs(distanceY) <= 32 &&
-            state.scale > 1 &&
             !state.didGesture
 
           if (isDoubleTap) {
-            resetRegionalSeaInlineZoom(cardElement)
+            if (state.scale > REGIONAL_INLINE_ZOOM_MIN_SCALE) {
+              resetRegionalSeaInlineZoom(cardElement)
+            } else {
+              zoomRegionalSeaInlineAtPoint(
+                cardElement,
+                touch.clientX,
+                touch.clientY
+              )
+            }
             state.lastTouchTapAt = 0
             state.lastTouchTapX = 0
             state.lastTouchTapY = 0
@@ -3958,7 +3982,16 @@ document.addEventListener('DOMContentLoaded', () => {
     cardElement.addEventListener('dblclick', event => {
       event.preventDefault()
       event.stopPropagation()
-      resetRegionalSeaInlineZoom(cardElement)
+      cardElement.focus({ preventScroll: true })
+      if (state.scale > REGIONAL_INLINE_ZOOM_MIN_SCALE) {
+        resetRegionalSeaInlineZoom(cardElement)
+      } else {
+        zoomRegionalSeaInlineAtPoint(
+          cardElement,
+          event.clientX,
+          event.clientY
+        )
+      }
     })
 
     cardElement.addEventListener('keydown', event => {
