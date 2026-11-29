@@ -8,27 +8,19 @@ bei eingeschränkter Verbindung zur Verfügung.
 
 ## Aktueller Release
 
-`Release-1.10` ergänzt vier regionale Seiten für Nordsee, Ostsee sowie das
-westliche und östliche Mittelmeer. Jede Seite zeigt die DWD-Seegangskarten
-+00h, +24h, +48h und +72h zusammen mit der regionalen Zeitreihenvorhersage;
-Kartenhorizonte und der aktuelle Zeitpunkt sind in der Zeitreihe
-hervorgehoben. Berichte aller vier Regionen werden beim App-Start, bei
-Rückkehr ins Netz und per Pull-to-Refresh im Hintergrund aktualisiert, die
-Karten zusätzlich nur im Seegang-Zeitfenster. Nach einer erfolgreichen
+`Release-1.11` ergänzt Inline-Zoom für die regionalen Seegangskarten. Pinch,
+Mausrad und Tastatur zoomen direkt im Kartenfeld; Doppeltipp und Doppelklick
+schalten zwischen 1× und einem punktbezogenen Zoom auf 1,5× um. Das Maximum
+liegt bei 3×. In der Wetterlage werden Wochentage hervorgehoben, Starkwind
+amber sowie Sturm-/Orkanbegriffe und Beaufort ab 8 einheitlich rot markiert.
+
+Die vier regionalen Seiten für Nordsee, Ostsee sowie das westliche und östliche
+Mittelmeer zeigen jeweils die DWD-Seegangskarten +00h, +24h, +48h und +72h
+zusammen mit der regionalen Zeitreihenvorhersage. Kartenhorizonte und aktueller
+Zeitpunkt sind in der Zeitreihe hervorgehoben. Berichte aller Regionen werden
+beim App-Start, bei Rückkehr ins Netz und per Pull-to-Refresh im Hintergrund
+aktualisiert; Karten zusätzlich nur im Seegang-Zeitfenster. Nach erfolgreicher
 Aktualisierung stehen beide auch offline zur Verfügung.
-
-`Release-1.9.1` repariert die Offline-Funktion: Das Dashboard startet nach
-einem Online-Besuch auch ohne Netzwerkverbindung, und die zuletzt geladenen
-Wetterkarten bleiben sichtbar und sind als letzter Stand gekennzeichnet. Die
-gespeicherten Karten bleiben auch über künftige Releases erhalten.
-
-`Release-1.9` ergänzt eine eigene Nordatlantik-Seite mit vier Seegangskarten
-(+00h, +36h, +60h, +84h) und dem DWD-Streckenwetterbericht für die Strecke
-Englischer Kanal bis Kanarische Inseln. Eine kompakte Zeitreihe ordnet die
-Berichtswerte den Vorhersagezeitpunkten zu, hebt Kartenhorizonte und den
-aktuellen Zeitpunkt hervor und bleibt offline mit dem zuletzt geladenen
-Bericht verfügbar. Die Wetterlage lässt sich auf kleinen Displays einklappen;
-Safe-Area-Abstände und Carousel-Bedienung sind für Mobilgeräte berücksichtigt.
 
 ## Live-Version
 
