@@ -92,38 +92,33 @@ async function runDesktopCheck (browser) {
   await navigateToNordsee(page)
 
   const card = nordseeCard(page)
-  await card
-    .locator('button[aria-label="Kartenausschnitt vergrößern"]')
-    .click()
-  await page.waitForTimeout(50)
-
-  let result = await getCardZoom(page, card)
-  if (!result.zoomed || result.transform.includes('scale(1.18)') === false) {
-    throw new Error(`Desktop plus control failed: ${JSON.stringify(result)}`)
-  }
-  if (result.lightboxOpen) {
-    throw new Error('Desktop card click opened the Lightbox')
+  const controlCount = await card.locator('button').count()
+  if (controlCount !== 0) {
+    throw new Error(`Desktop card unexpectedly has ${controlCount} controls`)
   }
 
   await card.hover()
   await page.mouse.wheel(0, -500)
   await page.waitForTimeout(50)
-  result = await getCardZoom(page, card)
-  if (!result.transform.includes('scale(1.36)')) {
+  let result = await getCardZoom(page, card)
+  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
     throw new Error(`Desktop wheel zoom failed: ${JSON.stringify(result)}`)
   }
 
-  await card.evaluate(element => {
-    const button = element.querySelector(
-      'button[aria-label="Kartenausschnitt vergrößern"]'
-    )
-    for (let index = 0; index < 20; index += 1) {
-      button?.click()
-    }
-  })
+  for (let index = 0; index < 15; index += 1) {
+    await page.mouse.wheel(0, -500)
+  }
   result = await getCardZoom(page, card)
   if (!result.transform.includes('scale(3)')) {
     throw new Error(`Desktop 3x limit failed: ${JSON.stringify(result)}`)
+  }
+
+  const overlayStyles = await card.evaluate(element => ({
+    overflow: getComputedStyle(element).overflow,
+    zIndex: getComputedStyle(element).zIndex
+  }))
+  if (overlayStyles.overflow !== 'visible' || Number(overlayStyles.zIndex) < 10) {
+    throw new Error(`Desktop zoom does not extend over card: ${JSON.stringify(overlayStyles)}`)
   }
 
   const pageTransformBeforeArrow = await page.evaluate(() =>
@@ -138,11 +133,8 @@ async function runDesktopCheck (browser) {
     throw new Error('Arrow key on zoomed card changed the carousel page')
   }
 
-  await card.evaluate(element => {
-    element
-      .querySelector('button[aria-label="Kartenausschnitt zurücksetzen"]')
-      ?.click()
-  })
+  await card.focus()
+  await page.keyboard.press('Escape')
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
     throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
@@ -173,6 +165,10 @@ async function runMobileCheck (browser) {
   const cardRect = await card.boundingBox()
   if (!cardRect) {
     throw new Error('Mobile Nordsee card is not visible')
+  }
+  const controlCount = await card.locator('button').count()
+  if (controlCount !== 0) {
+    throw new Error(`Mobile card unexpectedly has ${controlCount} controls`)
   }
 
   const session = await context.newCDPSession(page)
@@ -236,11 +232,8 @@ async function runMobileCheck (browser) {
     throw new Error('Mobile pan opened the Lightbox')
   }
 
-  await card.evaluate(element => {
-    element
-      .querySelector('button[aria-label="Kartenausschnitt zurücksetzen"]')
-      ?.click()
-  })
+  await card.focus()
+  await page.keyboard.press('Escape')
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
     throw new Error(`Mobile reset failed: ${JSON.stringify(result)}`)

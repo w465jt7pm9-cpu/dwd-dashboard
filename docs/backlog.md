@@ -2586,11 +2586,14 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 
 - [ ] Pinch-Zoom funktioniert auf allen Karten der vier regionalen Seiten
   direkt in der bestehenden Ansicht.
-- [ ] Am Desktop zoomt das Mausrad über der Karte inline; zugängliche Plus-,
-  Minus- und Zurücksetzen-Steuerungen sind vorhanden.
+- [ ] Am Desktop zoomt das Mausrad über der Karte inline; sichtbare Plus-,
+  Minus- und Zurücksetzen-Steuerungen werden nicht eingeblendet.
 - [ ] Eine Zoom-Obergrenze von 3× verhindert eine Vergrößerung über die
-  verfügbare Bildauflösung hinaus. Plus-Steuerung und Mausrad stoppen an dieser
+  verfügbare Bildauflösung hinaus. Mausrad und Tastatur stoppen an dieser
   Grenze; Unterschreiten von 1× ist nicht möglich.
+- [ ] Das gezoomte Bild darf optisch über das Kartenfeld hinausragen und die
+  Nachbarkarten überdecken. Das Kartenfeld behält dabei seine Größe und das
+  Bild bleibt verschiebbar.
 - [ ] Jede Karte behält ihren eigenen Zoom- und Pan-Zustand, solange die
   regionale Seite aktiv bleibt. Beim Wechsel zu einer anderen Karte auf derselben
   Seite wird deren eigener Zustand verwendet. Beim Verlassen und erneuten Öffnen
@@ -2613,9 +2616,8 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   eines Fingers stabil fortgesetzt. Das Bild darf während der Geste nicht
   springen oder zwischen den Karten wechseln.
 - [ ] Browserseitige Seitenvergrößerung außerhalb der Karten bleibt verfügbar.
-- [ ] Der Zoom-Zustand ist zugänglich bedienbar: Plus, Minus und Zurücksetzen
-  sind per Tastatur erreichbar und besitzen aussagekräftige aria-label-Texte.
-  Die Tastatur unterstützt bei fokussierter Karte Plus/Minus zum Zoomen,
+- [ ] Der Zoom-Zustand ist zugänglich bedienbar: bei fokussierter Karte unterstützt
+  die Tastatur Plus/Minus zum Zoomen,
   Pfeiltasten zum Verschieben des Ausschnitts im vergrößerten Zustand und
   Escape zum Zurücksetzen.
 - [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten

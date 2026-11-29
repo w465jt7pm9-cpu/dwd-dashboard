@@ -3730,8 +3730,8 @@ document.addEventListener('DOMContentLoaded', () => {
       .forEach(resetRegionalSeaInlineZoom)
   }
 
-  function ensureRegionalSeaInlineZoomControls (cardElement) {
-    if (!cardElement || cardElement.querySelector('.sea-region-inline-controls')) {
+  function ensureRegionalSeaInlineZoomCard (cardElement) {
+    if (!cardElement) {
       return
     }
 
@@ -3740,55 +3740,6 @@ document.addEventListener('DOMContentLoaded', () => {
       'aria-label',
       `${cardElement.querySelector('img')?.alt || 'Seegangskarte'}; Inline-Zoom`
     )
-
-    const controlsElement = document.createElement('div')
-    controlsElement.className = 'sea-region-inline-controls'
-    controlsElement.setAttribute('role', 'group')
-    controlsElement.setAttribute('aria-label', 'Karten-Zoom')
-
-    const zoomOutButton = document.createElement('button')
-    zoomOutButton.type = 'button'
-    zoomOutButton.className = 'sea-region-inline-control'
-    zoomOutButton.textContent = '-'
-    zoomOutButton.setAttribute('aria-label', 'Kartenausschnitt verkleinern')
-    zoomOutButton.addEventListener('click', event => {
-      event.preventDefault()
-      event.stopPropagation()
-      const state = getRegionalSeaInlineZoomState(cardElement)
-      setRegionalSeaInlineZoom(
-        cardElement,
-        state.scale - REGIONAL_INLINE_ZOOM_WHEEL_STEP
-      )
-    })
-
-    const zoomInButton = document.createElement('button')
-    zoomInButton.type = 'button'
-    zoomInButton.className = 'sea-region-inline-control'
-    zoomInButton.textContent = '+'
-    zoomInButton.setAttribute('aria-label', 'Kartenausschnitt vergrößern')
-    zoomInButton.addEventListener('click', event => {
-      event.preventDefault()
-      event.stopPropagation()
-      const state = getRegionalSeaInlineZoomState(cardElement)
-      setRegionalSeaInlineZoom(
-        cardElement,
-        state.scale + REGIONAL_INLINE_ZOOM_WHEEL_STEP
-      )
-    })
-
-    const resetButton = document.createElement('button')
-    resetButton.type = 'button'
-    resetButton.className = 'sea-region-inline-control sea-region-inline-control--reset'
-    resetButton.textContent = '1:1'
-    resetButton.setAttribute('aria-label', 'Kartenausschnitt zurücksetzen')
-    resetButton.addEventListener('click', event => {
-      event.preventDefault()
-      event.stopPropagation()
-      resetRegionalSeaInlineZoom(cardElement)
-    })
-
-    controlsElement.append(zoomOutButton, zoomInButton, resetButton)
-    cardElement.appendChild(controlsElement)
   }
 
   function initRegionalSeaInlineZoomCard (cardElement) {
@@ -3796,7 +3747,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
     cardElement.dataset.inlineZoomInitialized = 'true'
-    ensureRegionalSeaInlineZoomControls(cardElement)
+    ensureRegionalSeaInlineZoomCard(cardElement)
     const state = getRegionalSeaInlineZoomState(cardElement)
 
     cardElement.addEventListener(
@@ -3891,9 +3842,6 @@ document.addEventListener('DOMContentLoaded', () => {
     )
 
     cardElement.addEventListener('pointerdown', event => {
-      if (event.target.closest?.('.sea-region-inline-controls')) {
-        return
-      }
       if (event.pointerType === 'touch' || state.scale <= 1) {
         return
       }

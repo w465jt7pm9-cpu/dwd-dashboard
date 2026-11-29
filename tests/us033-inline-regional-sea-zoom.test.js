@@ -31,7 +31,7 @@ assert.match(app, /REGIONAL_INLINE_ZOOM_MAX_SCALE\s*=\s*3/)
 assert.match(app, /REGIONAL_INLINE_ZOOM_WHEEL_STEP\s*=\s*0\.18/)
 assert.match(app, /isRegionalSeaReportPageIndex/)
 assert.match(app, /resetRegionalSeaInlineZooms/)
-assert.match(app, /ensureRegionalSeaInlineZoomControls/)
+assert.match(app, /ensureRegionalSeaInlineZoomCard/)
 
 assert.match(
   css,
@@ -39,8 +39,9 @@ assert.match(
 )
 assert.match(
   css,
-  /\.sea-region-inline-controls/
+  /overflow:\s*visible/
 )
+assert.doesNotMatch(app, /sea-region-inline-controls/)
 
 const helperMatch = app.match(
   /function clampRegionalSeaInlineScale \([\s\S]*?\n  \}/
