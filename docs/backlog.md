@@ -2607,13 +2607,13 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 - [x] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,
   damit sie keine Kartendetails verdecken, und bei Rückkehr auf 1× wieder
   eingeblendet.
-- [ ] Ein-Finger-Scrollen und Carousel-Navigation im Normalzustand sowie
+- [x] Ein-Finger-Scrollen und Carousel-Navigation im Normalzustand sowie
   Pinch, Pan und Fortsetzung nach erneutem Setzen oder Entfernen eines Fingers
   sind auf iPhone und iPad manuell zu prüfen.
-- [ ] Browserseitige Seitenvergrößerung außerhalb der Karten bleibt verfügbar.
-- [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
+- [x] Browserseitige Seitenvergrößerung außerhalb der Karten bleibt verfügbar.
+- [x] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
   unverändert.
-- [ ] Zoom, Zurücksetzen, Verschieben, Scrollen und Navigation werden auf
+- [x] Zoom, Zurücksetzen, Verschieben, Scrollen und Navigation werden auf
   iPhone, iPad und Desktop manuell geprüft.
 
 ### Abhängigkeit
