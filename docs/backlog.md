@@ -2584,51 +2584,33 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 
 ### Akzeptanzkriterien
 
-- [ ] Pinch-Zoom funktioniert auf allen Karten der vier regionalen Seiten
-  direkt in der bestehenden Ansicht.
-- [ ] Am Desktop zoomt das Mausrad über der Karte inline; sichtbare Plus-,
-  Minus- und Zurücksetzen-Steuerungen werden nicht eingeblendet.
-- [ ] Eine Zoom-Obergrenze von 3× verhindert eine Vergrößerung über die
-  verfügbare Bildauflösung hinaus. Mausrad und Tastatur stoppen an dieser
-  Grenze; Unterschreiten von 1× ist nicht möglich.
-- [ ] Das gezoomte Bild darf optisch über das Kartenfeld hinausragen und die
-  Nachbarkarten überdecken. Das Kartenfeld behält dabei seine Größe und das
-  Bild bleibt verschiebbar.
-- [ ] Jede Karte behält ihren eigenen Zoom- und Pan-Zustand, solange die
-  regionale Seite aktiv bleibt. Beim Wechsel zu einer anderen Karte auf derselben
-  Seite wird deren eigener Zustand verwendet. Beim Verlassen und erneuten Öffnen
-  der regionalen Seite werden alle Karten der Seite zurückgesetzt.
-- [ ] Ein einfacher Tap oder Klick auf eine Karte öffnet keine Lightbox und
-  löst keinen Ansichtswechsel aus.
-- [ ] Das Kartenfeld behält beim Zoomen seine Größe; das Bild wird nicht
-  verzerrt und bleibt innerhalb des Felds verschiebbar.
-- [ ] Herauszoomen oder Zurücksetzen stellt die normale Kartengröße wieder
-  her.
-- [ ] Auf Touchgeräten beendet ein Doppeltipp auf eine gezoomte Karte den
-  Inline-Zoom und setzt die Karte auf 1× zurück. Auf Desktop beendet ein
-  Doppelklick dasselbe Verhalten.
-- [ ] Herauszoomen per Pinch oder Mausrad auf 1× stellt die normale Größe
-  automatisch und ohne sichtbare Bedienelemente wieder her.
-- [ ] Im Normalzustand bleiben Ein-Finger-Scrollen und Carousel-Navigation
-  unverändert. Pinch und Verschieben einer vergrößerten Karte lösen keinen
-  unbeabsichtigten Karten- oder Seitenwechsel aus; Carousel-Navigation bleibt
-  außerhalb des Kartenfelds möglich.
-- [ ] Im vergrößerten Zustand verschiebt Ein-Finger-Ziehen den Kartenausschnitt
-  innerhalb des Kartenfelds. Ein-Finger-Ziehen auf der Karte gilt erst ab einer
-  Zoomstufe größer als 1× als Pan; bleibt die Karte in der normalen Darstellung,
-  wirkt die Geste weiterhin als Seiten-Swipe oder vertikales Scrollen.
-- [ ] Ein vorhandener Pinch-Zoom wird auch bei erneutem Setzen und Entfernen
-  eines Fingers stabil fortgesetzt. Das Bild darf während der Geste nicht
-  springen oder zwischen den Karten wechseln.
+- [x] Pinch-Zoom funktioniert in der bestehenden Ansicht für die Karten der
+  vier regionalen Seiten.
+- [x] Am Desktop zoomt das Mausrad die Karte unter dem Mauszeiger inline.
+  Sichtbare Plus-, Minus- und Zurücksetzen-Steuerungen werden nicht eingeblendet.
+- [x] Die Zoom-Obergrenze liegt bei 3×; Mausrad und Tastatur zoomen nicht über
+  diese Grenze oder unter die normale Größe von 1× hinaus.
+- [x] Das gezoomte Bild kann optisch über sein Kartenfeld hinausragen und
+  Nachbarkarten überdecken; das Kartenfeld selbst behält seine Größe.
+- [x] Jede Karte besitzt einen unabhängigen Zoom-/Pan-Zustand. Mausrad-Zoom
+  fokussiert die betroffene Karte; `+`/`-` wirken auf genau diese Karte und
+  verändern keine andere Karte. Beim Verlassen der regionalen Seite werden
+  ihre Zoomzustände zurückgesetzt.
+- [x] Ein einfacher Tap oder Klick auf eine regionale Seegangskarte öffnet
+  keine Lightbox und löst keinen Ansichtswechsel aus.
+- [x] Pan, Pinch und Zoom erhalten das Bildseitenverhältnis und lösen im
+  vergrößerten Zustand keinen unbeabsichtigten Seitenwechsel aus.
+- [x] Herauszoomen auf 1× setzt den Ausschnitt zurück. Doppeltipp auf Touch,
+  Doppelklick auf Desktop und `Escape` beenden den Zoom.
+- [x] Bei fokussierter Karte verschieben Pfeiltasten den Ausschnitt im
+  vergrößerten Zustand; `+`/`-` zoomen die fokussierte Karte.
+- [ ] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,
+  damit sie keine Kartendetails verdecken, und bei Rückkehr auf 1× wieder
+  eingeblendet.
+- [ ] Ein-Finger-Scrollen und Carousel-Navigation im Normalzustand sowie
+  Pinch, Pan und Fortsetzung nach erneutem Setzen oder Entfernen eines Fingers
+  sind auf iPhone und iPad manuell zu prüfen.
 - [ ] Browserseitige Seitenvergrößerung außerhalb der Karten bleibt verfügbar.
-- [ ] Der Zoom-Zustand ist zugänglich bedienbar: bei fokussierter Karte unterstützt
-  die Tastatur Plus/Minus zum Zoomen,
-  Pfeiltasten zum Verschieben des Ausschnitts im vergrößerten Zustand und
-  Escape zum Zurücksetzen.
-- [ ] Plus/Minus und Escape beziehen sich ausschließlich auf die Karte, deren
-  Mausrad-, Maus- oder Tastaturfokus zuletzt aktiv war. Mausrad-Zoom über
-  einer anderen Karte verschiebt den Tastaturfokus auf genau diese Karte;
-  die verbleibenden Karten behalten ihren eigenen Zustand.
 - [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
   unverändert.
 - [ ] Zoom, Zurücksetzen, Verschieben, Scrollen und Navigation werden auf
