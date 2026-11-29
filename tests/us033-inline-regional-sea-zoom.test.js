@@ -42,6 +42,8 @@ assert.match(
   /overflow:\s*visible/
 )
 assert.doesNotMatch(app, /sea-region-inline-controls/)
+assert.match(app, /isDoubleTap/)
+assert.match(app, /addEventListener\('dblclick'/)
 
 const helperMatch = app.match(
   /function clampRegionalSeaInlineScale \([\s\S]*?\n  \}/

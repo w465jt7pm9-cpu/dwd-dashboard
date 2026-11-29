@@ -3659,7 +3659,10 @@ document.addEventListener('DOMContentLoaded', () => {
         panStartY: 0,
         panOriginOffsetX: 0,
         panOriginOffsetY: 0,
-        didGesture: false
+        didGesture: false,
+        lastTouchTapAt: 0,
+        lastTouchTapX: 0,
+        lastTouchTapY: 0
       }
       regionalSeaInlineZoomStates.set(cardElement, state)
     }
@@ -3768,6 +3771,35 @@ document.addEventListener('DOMContentLoaded', () => {
     cardElement.addEventListener(
       'touchstart',
       event => {
+        if (event.touches.length === 1) {
+          const touch = event.touches[0]
+          const now = Date.now()
+          const distanceX = touch.clientX - state.lastTouchTapX
+          const distanceY = touch.clientY - state.lastTouchTapY
+          const isDoubleTap =
+            now - state.lastTouchTapAt <= LIGHTBOX_DOUBLE_TAP_DELAY_MS &&
+            Math.abs(distanceX) <= 32 &&
+            Math.abs(distanceY) <= 32 &&
+            state.scale > 1 &&
+            !state.didGesture
+
+          if (isDoubleTap) {
+            resetRegionalSeaInlineZoom(cardElement)
+            state.lastTouchTapAt = 0
+            state.lastTouchTapX = 0
+            state.lastTouchTapY = 0
+            state.didGesture = true
+            event.preventDefault()
+            return
+          }
+
+          if (!state.didGesture) {
+            state.lastTouchTapAt = now
+            state.lastTouchTapX = touch.clientX
+            state.lastTouchTapY = touch.clientY
+          }
+        }
+
         if (event.touches.length === 2) {
           state.pinchStartDistance = getTouchDistance(event.touches)
           state.pinchStartScale = state.scale
@@ -3888,6 +3920,12 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     cardElement.addEventListener('pointercancel', event => {
       state.pointers.delete(event.pointerId)
+    })
+
+    cardElement.addEventListener('dblclick', event => {
+      event.preventDefault()
+      event.stopPropagation()
+      resetRegionalSeaInlineZoom(cardElement)
     })
 
     cardElement.addEventListener('keydown', event => {

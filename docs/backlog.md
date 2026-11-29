@@ -2604,6 +2604,11 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   verzerrt und bleibt innerhalb des Felds verschiebbar.
 - [ ] Herauszoomen oder Zurücksetzen stellt die normale Kartengröße wieder
   her.
+- [ ] Auf Touchgeräten beendet ein Doppeltipp auf eine gezoomte Karte den
+  Inline-Zoom und setzt die Karte auf 1× zurück. Auf Desktop beendet ein
+  Doppelklick dasselbe Verhalten.
+- [ ] Herauszoomen per Pinch oder Mausrad auf 1× stellt die normale Größe
+  automatisch und ohne sichtbare Bedienelemente wieder her.
 - [ ] Im Normalzustand bleiben Ein-Finger-Scrollen und Carousel-Navigation
   unverändert. Pinch und Verschieben einer vergrößerten Karte lösen keinen
   unbeabsichtigten Karten- oder Seitenwechsel aus; Carousel-Navigation bleibt

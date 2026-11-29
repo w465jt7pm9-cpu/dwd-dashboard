@@ -133,8 +133,7 @@ async function runDesktopCheck (browser) {
     throw new Error('Arrow key on zoomed card changed the carousel page')
   }
 
-  await card.focus()
-  await page.keyboard.press('Escape')
+  await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
     throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
@@ -232,8 +231,18 @@ async function runMobileCheck (browser) {
     throw new Error('Mobile pan opened the Lightbox')
   }
 
-  await card.focus()
-  await page.keyboard.press('Escape')
+  await page.waitForTimeout(100)
+  const tapPoint = {
+    id: 4,
+    x: cardRect.x + cardRect.width * 0.5,
+    y: cardRect.y + cardRect.height * 0.5
+  }
+  await dispatchTouch(session, 'touchStart', [tapPoint])
+  await dispatchTouch(session, 'touchEnd', [])
+  await page.waitForTimeout(60)
+  await dispatchTouch(session, 'touchStart', [tapPoint])
+  await dispatchTouch(session, 'touchEnd', [])
+  await page.waitForTimeout(100)
   result = await getCardZoom(page, card)
   if (result.zoomed || !result.transform.includes('scale(1)')) {
     throw new Error(`Mobile reset failed: ${JSON.stringify(result)}`)
