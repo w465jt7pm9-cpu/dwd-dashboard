@@ -11,6 +11,7 @@ on:
       - feature/us-030-nordatlantik-streckenwetter
       - feature/us-032-service-worker-offline
       - us-031-regionale-seegangberichte
+      - us-033-inline-zoom-regionale-seegangkarten
   pull_request:
     branches: [main]
 
@@ -22,5 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Run test suite
         run: bash scripts/run-tests.sh
+      - name: Run US-033 browser smoke test
+        run: npm run test:us033

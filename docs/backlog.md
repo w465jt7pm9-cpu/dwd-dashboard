@@ -17,6 +17,7 @@
 
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
+- US-033 – Inline-Zoom für regionale Seegangskarten
 
 ## 🟨 DOING
 
@@ -2550,6 +2551,80 @@ ist.
   Seitengestaltung.
 - Keine Hintergrundaktualisierung nicht sichtbarer Seiten; diese ist Teil von
   US-031.
+
+---
+
+## 🌊 US-033 – Inline-Zoom für regionale Seegangskarten
+
+**Status:** TODO
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich die regionalen Seegangskarten direkt in ihrer bestehenden
+Ansicht vergrößern, verkleinern und verschieben können, damit ich Kartendetails
+untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
+
+### Zielbild
+
+- Die Interaktion gilt für alle Karten der vier US-031-Regionen: Nordsee,
+  Ostsee, westliches und östliches Mittelmeer.
+- Auf Touchgeräten verändert Pinch-Zoom den Maßstab der Karte direkt im
+  bestehenden Kartenfeld. Am Desktop erfolgt der Inline-Zoom per Mausrad oder
+  über Zoom-Steuerungen.
+- Das Kartenfeld behält seine Größe; Seitenlayout und Viewport werden nicht
+  durch die Karten-Zoomgeste verändert.
+- Bei Vergrößerung lässt sich der Kartenausschnitt innerhalb des Kartenfelds
+  verschieben.
+- Die Darstellung bleibt proportional. Die maximale Vergrößerung ist an der
+  verfügbaren Bildauflösung orientiert, damit unbegrenztes und unnötig
+  unscharfes Zoomen vermieden wird.
+- Die Lightbox wird für diese Karten auf allen Geräten nicht geöffnet; sie
+  bleibt für Karten anderer Dashboard-Seiten erhalten.
+
+### Akzeptanzkriterien
+
+- [x] Pinch-Zoom funktioniert in der bestehenden Ansicht für die Karten der
+  vier regionalen Seiten.
+- [x] Am Desktop zoomt das Mausrad die Karte unter dem Mauszeiger inline.
+  Sichtbare Plus-, Minus- und Zurücksetzen-Steuerungen werden nicht eingeblendet.
+- [x] Die Zoom-Obergrenze liegt bei 3×; Mausrad und Tastatur zoomen nicht über
+  diese Grenze oder unter die normale Größe von 1× hinaus.
+- [x] Das gezoomte Bild kann optisch über sein Kartenfeld hinausragen und
+  Nachbarkarten überdecken; das Kartenfeld selbst behält seine Größe.
+- [x] Jede Karte besitzt einen unabhängigen Zoom-/Pan-Zustand. Mausrad-Zoom
+  fokussiert die betroffene Karte; `+`/`-` wirken auf genau diese Karte und
+  verändern keine andere Karte. Beim Verlassen der regionalen Seite werden
+  ihre Zoomzustände zurückgesetzt.
+- [x] Ein einfacher Tap oder Klick auf eine regionale Seegangskarte öffnet
+  keine Lightbox und löst keinen Ansichtswechsel aus.
+- [x] Pan, Pinch und Zoom erhalten das Bildseitenverhältnis und lösen im
+  vergrößerten Zustand keinen unbeabsichtigten Seitenwechsel aus.
+- [x] Herauszoomen auf 1× setzt den Ausschnitt zurück. Doppeltipp auf Touch,
+  Doppelklick auf Desktop und `Escape` beenden den Zoom.
+- [x] Bei fokussierter Karte verschieben Pfeiltasten den Ausschnitt im
+  vergrößerten Zustand; `+`/`-` zoomen die fokussierte Karte.
+- [x] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,
+  damit sie keine Kartendetails verdecken, und bei Rückkehr auf 1× wieder
+  eingeblendet.
+- [x] Ein-Finger-Scrollen und Carousel-Navigation im Normalzustand sowie
+  Pinch, Pan und Fortsetzung nach erneutem Setzen oder Entfernen eines Fingers
+  sind auf iPhone und iPad manuell zu prüfen.
+- [x] Browserseitige Seitenvergrößerung außerhalb der Karten bleibt verfügbar.
+- [x] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
+  unverändert.
+- [x] Zoom, Zurücksetzen, Verschieben, Scrollen und Navigation werden auf
+  iPhone, iPad und Desktop manuell geprüft.
+
+### Abhängigkeit
+
+- Baut auf den vier regionalen Seiten aus US-031 auf.
+
+### Abgrenzung
+
+- Keine Änderung an der globalen Lightbox- oder Zoom-Logik anderer Seiten.
+- Keine Änderung an Kartenquellen, Kartenreihenfolge, Zeitreihen oder
+  Aktualisierungs- und Cacheverhalten aus US-031.
 
 ---
 

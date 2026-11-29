@@ -1,0 +1,317 @@
+const http = require('http')
+const fs = require('fs')
+const path = require('path')
+const { chromium } = require('playwright')
+
+const root = path.resolve(__dirname, '..')
+const port = Number(process.env.US033_TEST_PORT || 4173)
+
+const mimeTypes = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml'
+}
+
+function createServer () {
+  return http.createServer((request, response) => {
+    const pathname = decodeURIComponent(
+      new URL(request.url, `http://${request.headers.host}`).pathname
+    )
+    const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1)
+    const filePath = path.resolve(root, relativePath)
+
+    if (!filePath.startsWith(root + path.sep)) {
+      response.writeHead(403).end()
+      return
+    }
+
+    fs.readFile(filePath, (error, content) => {
+      if (error) {
+        response.writeHead(404).end()
+        return
+      }
+      response.writeHead(200, {
+        'Content-Type':
+          mimeTypes[path.extname(filePath)] || 'application/octet-stream'
+      })
+      response.end(content)
+    })
+  })
+}
+
+async function navigateToNordsee (page) {
+  await page.goto(`http://127.0.0.1:${port}/index.html`, {
+    waitUntil: 'domcontentloaded'
+  })
+  await page.waitForTimeout(750)
+  for (let index = 0; index < 7; index += 1) {
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(80)
+  }
+  await page.waitForTimeout(250)
+}
+
+function nordseeCard (page) {
+  return page.locator(
+    '.page[data-page="7"] .sea-region-grid .card'
+  ).first()
+}
+
+async function getCardZoom (page, card) {
+  return card.evaluate(element => ({
+    transform: element.querySelector('img')?.style.transform || '',
+    zoomed: element.classList.contains('is-inline-zoomed'),
+    lightboxOpen: Boolean(
+      document.querySelector('#lightbox')?.classList.contains('open')
+    )
+  }))
+}
+
+async function dispatchTouch (session, type, points) {
+  await session.send('Input.dispatchTouchEvent', {
+    type,
+    touchPoints: points.map(point => ({
+      x: point.x,
+      y: point.y,
+      radiusX: 2,
+      radiusY: 2,
+      force: 1,
+      id: point.id
+    }))
+  })
+}
+
+async function runDesktopCheck (browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 }
+  })
+  await navigateToNordsee(page)
+
+  const card = nordseeCard(page)
+  const controlCount = await card.locator('button').count()
+  if (controlCount !== 0) {
+    throw new Error(`Desktop card unexpectedly has ${controlCount} controls`)
+  }
+  const horizon = card.locator('.sea-region-card__label')
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error('Desktop card horizon should be visible at normal scale')
+  }
+
+  await card.hover()
+  await page.mouse.wheel(0, -500)
+  await page.waitForTimeout(50)
+  let result = await getCardZoom(page, card)
+  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
+    throw new Error(`Desktop wheel zoom failed: ${JSON.stringify(result)}`)
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
+    throw new Error('Desktop card horizon should be hidden while zoomed')
+  }
+
+  for (let index = 0; index < 15; index += 1) {
+    await page.mouse.wheel(0, -500)
+  }
+  result = await getCardZoom(page, card)
+  if (!result.transform.includes('scale(3)')) {
+    throw new Error(`Desktop 3x limit failed: ${JSON.stringify(result)}`)
+  }
+
+  const overlayStyles = await card.evaluate(element => ({
+    overflow: getComputedStyle(element).overflow,
+    zIndex: getComputedStyle(element).zIndex
+  }))
+  if (overlayStyles.overflow !== 'visible' || Number(overlayStyles.zIndex) < 10) {
+    throw new Error(`Desktop zoom does not extend over card: ${JSON.stringify(overlayStyles)}`)
+  }
+
+  const pageTransformBeforeArrow = await page.evaluate(() =>
+    document.querySelector('#carousel')?.style.transform
+  )
+  await card.focus()
+  await page.keyboard.press('ArrowLeft')
+  const pageTransformAfterArrow = await page.evaluate(() =>
+    document.querySelector('#carousel')?.style.transform
+  )
+  if (pageTransformBeforeArrow !== pageTransformAfterArrow) {
+    throw new Error('Arrow key on zoomed card changed the carousel page')
+  }
+
+  await card.dblclick({ position: { x: 80, y: 80 } })
+  result = await getCardZoom(page, card)
+  if (result.zoomed || !result.transform.includes('scale(1)')) {
+    throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error('Desktop card horizon should return after zoom reset')
+  }
+
+  const secondCard = page.locator(
+    '.page[data-page="7"] .sea-region-grid .card'
+  ).nth(1)
+  await secondCard.hover()
+  await page.mouse.wheel(0, -500)
+  await page.waitForTimeout(50)
+  const secondResult = await getCardZoom(page, secondCard)
+  if (!secondResult.zoomed || !secondResult.transform.includes('scale(1.18)')) {
+    throw new Error(`Second card wheel zoom failed: ${JSON.stringify(secondResult)}`)
+  }
+
+  await page.keyboard.press('+')
+  await page.waitForTimeout(50)
+  const firstResultAfterSecondZoom = await getCardZoom(page, card)
+  const secondResultAfterPlus = await getCardZoom(page, secondCard)
+  if (firstResultAfterSecondZoom.zoomed) {
+    throw new Error('Plus key changed the first card instead of the hovered card')
+  }
+  if (!secondResultAfterPlus.transform.includes('scale(1.36)')) {
+    throw new Error(`Plus key did not change second card: ${JSON.stringify(secondResultAfterPlus)}`)
+  }
+
+  await page.keyboard.press('-')
+  await page.waitForTimeout(50)
+  const secondResultAfterMinus = await getCardZoom(page, secondCard)
+  if (!secondResultAfterMinus.transform.includes('scale(1.18)')) {
+    throw new Error(`Minus key did not change second card: ${JSON.stringify(secondResultAfterMinus)}`)
+  }
+
+  await card.focus()
+  await page.keyboard.press('Escape')
+  await card.click({ position: { x: 80, y: 80 } })
+  result = await getCardZoom(page, card)
+  if (result.lightboxOpen) {
+    throw new Error('Card tap/click opened the Lightbox')
+  }
+
+  await page.close()
+  console.log('US-033 desktop Playwright smoke check passed')
+}
+
+async function runMobileCheck (browser) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true
+  })
+  const page = await context.newPage()
+  await navigateToNordsee(page)
+
+  const card = nordseeCard(page)
+  const cardRect = await card.boundingBox()
+  if (!cardRect) {
+    throw new Error('Mobile Nordsee card is not visible')
+  }
+  const controlCount = await card.locator('button').count()
+  if (controlCount !== 0) {
+    throw new Error(`Mobile card unexpectedly has ${controlCount} controls`)
+  }
+
+  const session = await context.newCDPSession(page)
+  await dispatchTouch(session, 'touchStart', [
+    {
+      id: 1,
+      x: cardRect.x + cardRect.width * 0.35,
+      y: cardRect.y + cardRect.height * 0.5
+    },
+    {
+      id: 2,
+      x: cardRect.x + cardRect.width * 0.65,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await dispatchTouch(session, 'touchMove', [
+    {
+      id: 1,
+      x: cardRect.x + cardRect.width * 0.25,
+      y: cardRect.y + cardRect.height * 0.5
+    },
+    {
+      id: 2,
+      x: cardRect.x + cardRect.width * 0.75,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await page.waitForTimeout(80)
+  await dispatchTouch(session, 'touchEnd', [])
+
+  let result = await getCardZoom(page, card)
+  if (!result.zoomed) {
+    throw new Error(`Mobile pinch failed: ${JSON.stringify(result)}`)
+  }
+  if (result.lightboxOpen) {
+    throw new Error('Mobile pinch opened the Lightbox')
+  }
+
+  await dispatchTouch(session, 'touchStart', [
+    {
+      id: 3,
+      x: cardRect.x + cardRect.width * 0.5,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await dispatchTouch(session, 'touchMove', [
+    {
+      id: 3,
+      x: cardRect.x + cardRect.width * 0.65,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await page.waitForTimeout(80)
+  await dispatchTouch(session, 'touchEnd', [])
+
+  result = await getCardZoom(page, card)
+  if (!result.transform.includes('translate')) {
+    throw new Error(`Mobile pan failed: ${JSON.stringify(result)}`)
+  }
+  if (result.lightboxOpen) {
+    throw new Error('Mobile pan opened the Lightbox')
+  }
+
+  await page.waitForTimeout(100)
+  const tapPoint = {
+    id: 4,
+    x: cardRect.x + cardRect.width * 0.5,
+    y: cardRect.y + cardRect.height * 0.5
+  }
+  await dispatchTouch(session, 'touchStart', [tapPoint])
+  await dispatchTouch(session, 'touchEnd', [])
+  await page.waitForTimeout(60)
+  await dispatchTouch(session, 'touchStart', [tapPoint])
+  await dispatchTouch(session, 'touchEnd', [])
+  await page.waitForTimeout(100)
+  result = await getCardZoom(page, card)
+  if (result.zoomed || !result.transform.includes('scale(1)')) {
+    throw new Error(`Mobile reset failed: ${JSON.stringify(result)}`)
+  }
+
+  const layout = await page.evaluate(() => ({
+    bodyWidth: document.body.scrollWidth,
+    viewportWidth: window.innerWidth
+  }))
+  if (layout.bodyWidth > layout.viewportWidth) {
+    throw new Error(`Mobile page overflows: ${JSON.stringify(layout)}`)
+  }
+
+  await context.close()
+  console.log('US-033 mobile Playwright smoke check passed')
+}
+
+;(async () => {
+  const server = createServer()
+  await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
+
+  const browser = await chromium.launch({ headless: true })
+  try {
+    await runDesktopCheck(browser)
+    await runMobileCheck(browser)
+  } finally {
+    await browser.close()
+    await new Promise(resolve => server.close(resolve))
+  }
+})().catch(error => {
+  console.error(error)
+  process.exit(1)
+})
