@@ -17,7 +17,6 @@
 
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
-- US-033 – Inline-Zoom für regionale Seegangskarten
 
 ## 🟨 DOING
 
@@ -54,6 +53,8 @@
 - US-030 – Seegangskarten und Streckenwetterbericht Nordatlantik integrieren
 - US-031 – Regionale Seegangskarten und Zeitreihen integrieren
 - US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
+- US-033 – Inline-Zoom für regionale Seegangskarten
+- US-034 – Windstärke in der Wetterlage schneller erfassbar machen
 
 ---
 
@@ -2556,7 +2557,7 @@ ist.
 
 ## 🌊 US-033 – Inline-Zoom für regionale Seegangskarten
 
-**Status:** TODO
+**Status:** DONE
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -2625,6 +2626,50 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 - Keine Änderung an der globalen Lightbox- oder Zoom-Logik anderer Seiten.
 - Keine Änderung an Kartenquellen, Kartenreihenfolge, Zeitreihen oder
   Aktualisierungs- und Cacheverhalten aus US-031.
+
+---
+
+## 🌦️ US-034 – Windstärke in der Wetterlage schneller erfassbar machen
+
+**Status:** DONE
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich Starkwind- und Sturmhinweise im Wetterlage-Text auf einen
+Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
+
+### Zielbild
+
+- Die bestehende Hervorhebung von Wochentagen und Beaufort-Werten bleibt erhalten.
+- Begriffe für Starkwind werden dezent amber markiert.
+- Sturm- und Orkanbegriffe sowie Beaufort-Werte ab 8 werden einheitlich rot
+  markiert; es gibt keine zusätzliche Orkan-Farbstufe.
+- Der vollständige Wetterlagentext bleibt lesbar und unverändert verfügbar.
+
+### Akzeptanzkriterien
+
+- [x] Starkwind-Begriffe im Fließtext werden amber hervorgehoben.
+- [x] Sturm-, stürmisch- und Orkanbegriffe im Fließtext werden einheitlich rot
+  hervorgehoben; `Sturmflut` wird nicht als Windwarnung markiert.
+- [x] Beaufort 6–7 wird amber, Beaufort 8–12 einschließlich 11 einheitlich rot
+  hervorgehoben.
+- [x] Hervorhebungen betreffen nur die relevanten Windbegriffe bzw. Werte in
+  Windzeilen. Wellenhöhen und andere Zahlen bleiben unverändert.
+- [x] Wochentage bleiben hervorgehoben; der vollständige Wetterlagentext,
+  Offline-Verhalten und bestehende Overlay-Interaktionen bleiben unverändert.
+- [x] Parser-/Markup-Regressionstests sichern Klassen, Schweregrad-Zuordnung
+  und den Ausschluss von `Sturmflut` sowie Wellenhöhen ab.
+
+### Abhängigkeit
+
+- Erweitert die abgeschlossene Struktur-Hervorhebung aus US-018.
+
+### Abgrenzung
+
+- Keine Änderung an DWD-Datenquellen, Parser-Verträgen, Cache- oder
+  Aktualisierungsverhalten.
+- Keine weitere Abstufung roter Sturmbegriffe oder Beaufort-Werte ab 8.
 
 ---
 

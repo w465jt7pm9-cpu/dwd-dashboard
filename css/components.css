@@ -376,6 +376,21 @@
   background: rgba(255, 111, 111, 0.96);
 }
 
+.weatherlage-wind-severity {
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 700;
+  color: #00121d;
+}
+
+.weatherlage-wind-severity--strong {
+  background: rgba(255, 212, 112, 0.96);
+}
+
+.weatherlage-wind-severity--storm {
+  background: rgba(255, 111, 111, 0.96);
+}
+
 .weatherlage-sea-area {
   font-weight: 700;
   color: rgba(178, 221, 255, 0.98);

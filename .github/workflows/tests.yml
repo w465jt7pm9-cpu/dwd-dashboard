@@ -11,6 +11,7 @@ on:
       - feature/us-030-nordatlantik-streckenwetter
       - feature/us-032-service-worker-offline
       - us-031-regionale-seegangberichte
+      - us-034-weatherlage-windstaerken
       - us-033-inline-zoom-regionale-seegangkarten
   pull_request:
     branches: [main]
