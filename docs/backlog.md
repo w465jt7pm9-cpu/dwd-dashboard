@@ -17,6 +17,7 @@
 
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
+- US-033 – Inline-Zoom für regionale Seegangskarten
 
 ## 🟨 DOING
 
@@ -2550,6 +2551,87 @@ ist.
   Seitengestaltung.
 - Keine Hintergrundaktualisierung nicht sichtbarer Seiten; diese ist Teil von
   US-031.
+
+---
+
+## 🌊 US-033 – Inline-Zoom für regionale Seegangskarten
+
+**Status:** TODO
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich die regionalen Seegangskarten direkt in ihrer bestehenden
+Ansicht vergrößern, verkleinern und verschieben können, damit ich Kartendetails
+untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
+
+### Zielbild
+
+- Die Interaktion gilt für alle Karten der vier US-031-Regionen: Nordsee,
+  Ostsee, westliches und östliches Mittelmeer.
+- Auf Touchgeräten verändert Pinch-Zoom den Maßstab der Karte direkt im
+  bestehenden Kartenfeld. Am Desktop erfolgt der Inline-Zoom per Mausrad oder
+  über Zoom-Steuerungen.
+- Das Kartenfeld behält seine Größe; Seitenlayout und Viewport werden nicht
+  durch die Karten-Zoomgeste verändert.
+- Bei Vergrößerung lässt sich der Kartenausschnitt innerhalb des Kartenfelds
+  verschieben.
+- Die Darstellung bleibt proportional. Die maximale Vergrößerung ist an der
+  verfügbaren Bildauflösung orientiert, damit unbegrenztes und unnötig
+  unscharfes Zoomen vermieden wird.
+- Die Lightbox wird für diese Karten auf allen Geräten nicht geöffnet; sie
+  bleibt für Karten anderer Dashboard-Seiten erhalten.
+
+### Akzeptanzkriterien
+
+- [ ] Pinch-Zoom funktioniert auf allen Karten der vier regionalen Seiten
+  direkt in der bestehenden Ansicht.
+- [ ] Am Desktop zoomt das Mausrad über der Karte inline; zugängliche Plus-,
+  Minus- und Zurücksetzen-Steuerungen sind vorhanden.
+- [ ] Eine Zoom-Obergrenze von 3× verhindert eine Vergrößerung über die
+  verfügbare Bildauflösung hinaus. Plus-Steuerung und Mausrad stoppen an dieser
+  Grenze; Unterschreiten von 1× ist nicht möglich.
+- [ ] Jede Karte behält ihren eigenen Zoom- und Pan-Zustand, solange die
+  regionale Seite aktiv bleibt. Beim Wechsel zu einer anderen Karte auf derselben
+  Seite wird deren eigener Zustand verwendet. Beim Verlassen und erneuten Öffnen
+  der regionalen Seite werden alle Karten der Seite zurückgesetzt.
+- [ ] Ein einfacher Tap oder Klick auf eine Karte öffnet keine Lightbox und
+  löst keinen Ansichtswechsel aus.
+- [ ] Das Kartenfeld behält beim Zoomen seine Größe; das Bild wird nicht
+  verzerrt und bleibt innerhalb des Felds verschiebbar.
+- [ ] Herauszoomen oder Zurücksetzen stellt die normale Kartengröße wieder
+  her.
+- [ ] Im Normalzustand bleiben Ein-Finger-Scrollen und Carousel-Navigation
+  unverändert. Pinch und Verschieben einer vergrößerten Karte lösen keinen
+  unbeabsichtigten Karten- oder Seitenwechsel aus; Carousel-Navigation bleibt
+  außerhalb des Kartenfelds möglich.
+- [ ] Im vergrößerten Zustand verschiebt Ein-Finger-Ziehen den Kartenausschnitt
+  innerhalb des Kartenfelds. Ein-Finger-Ziehen auf der Karte gilt erst ab einer
+  Zoomstufe größer als 1× als Pan; bleibt die Karte in der normalen Darstellung,
+  wirkt die Geste weiterhin als Seiten-Swipe oder vertikales Scrollen.
+- [ ] Ein vorhandener Pinch-Zoom wird auch bei erneutem Setzen und Entfernen
+  eines Fingers stabil fortgesetzt. Das Bild darf während der Geste nicht
+  springen oder zwischen den Karten wechseln.
+- [ ] Browserseitige Seitenvergrößerung außerhalb der Karten bleibt verfügbar.
+- [ ] Der Zoom-Zustand ist zugänglich bedienbar: Plus, Minus und Zurücksetzen
+  sind per Tastatur erreichbar und besitzen aussagekräftige aria-label-Texte.
+  Die Tastatur unterstützt bei fokussierter Karte Plus/Minus zum Zoomen,
+  Pfeiltasten zum Verschieben des Ausschnitts im vergrößerten Zustand und
+  Escape zum Zurücksetzen.
+- [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
+  unverändert.
+- [ ] Zoom, Zurücksetzen, Verschieben, Scrollen und Navigation werden auf
+  iPhone, iPad und Desktop manuell geprüft.
+
+### Abhängigkeit
+
+- Baut auf den vier regionalen Seiten aus US-031 auf.
+
+### Abgrenzung
+
+- Keine Änderung an der globalen Lightbox- oder Zoom-Logik anderer Seiten.
+- Keine Änderung an Kartenquellen, Kartenreihenfolge, Zeitreihen oder
+  Aktualisierungs- und Cacheverhalten aus US-031.
 
 ---
 

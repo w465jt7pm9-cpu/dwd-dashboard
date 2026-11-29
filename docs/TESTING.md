@@ -43,6 +43,7 @@ ohne `python3`-Alias läuft.
 | `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
+| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Inline-Zoom, Reset, Pinch, Pan und Lightbox-Ausschluss |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 
@@ -200,6 +201,7 @@ Beispiele für fokussierte Tests:
 node tests/tide-phase.test.js
 node tests/sea-timeseries-parsing.test.js
 node tests/wetterlage-text-extraction.test.js
+npm run test:us033
 python3 tests/smoke_nordsee_tide_test.py
 ```
 

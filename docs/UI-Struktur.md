@@ -33,6 +33,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn. Die bisherigen Kartenbereiche
   und ihre Lightbox-Zeitreihen bleiben unverändert.
+- Die vier regionalen Seegangskarten unterstützen einen eigenen Inline-Zoom
+  bis 3× mit Verschieben, Plus-/Minus-/Zurücksetzen-Steuerung und
+  Tastaturbedienung. Ein Tap oder Klick öffnet dort keine Lightbox; beim
+  Seitenwechsel werden die Zoom-Zustände zurückgesetzt.
 - Regionale Berichte werden beim App-Start, bei Netzrückkehr und Pull-to-Refresh
   vorab geladen. Die 16 zugehörigen Karten werden nur im Seegang-Zeitfenster
   (07/19 UTC ± 90 Minuten) mit stabilen URLs und `cache: no-cache` zur

@@ -48,6 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const LIGHTBOX_SNAPBACK_DURATION_MS = 180
   const LIGHTBOX_PAN_MIN_SCALE = 1.01
   const LIGHTBOX_PAN_GESTURE_THRESHOLD_PX = 6
+  const REGIONAL_INLINE_ZOOM_MIN_SCALE = 1
+  const REGIONAL_INLINE_ZOOM_MAX_SCALE = 3
+  const REGIONAL_INLINE_ZOOM_WHEEL_STEP = 0.18
+  const REGIONAL_INLINE_PAN_STEP_PX = 16
 
   const PAGE_SWIPE_MIN_DISTANCE_PX = 50
   const PAGE_SWIPE_MAX_DURATION_MS = 800
@@ -228,6 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let didLightboxPanInGesture = false
   let lightboxPanStartX = 0
   let lightboxPanStartY = 0
+  const regionalSeaInlineZoomStates = new WeakMap()
 
   let pageSwipeStartX = null
   let pageSwipeStartY = null
@@ -3624,10 +3629,377 @@ document.addEventListener('DOMContentLoaded', () => {
     updateOfflineUi()
   }
 
+  function isRegionalSeaReportPageIndex (pageIndex) {
+    return (
+      pageIndex === NORDSEE_REPORT_PAGE_INDEX ||
+      pageIndex === OSTSEE_REPORT_PAGE_INDEX ||
+      pageIndex === WESTMED_REPORT_PAGE_INDEX ||
+      pageIndex === EASTMED_REPORT_PAGE_INDEX
+    )
+  }
+
+  function clampRegionalSeaInlineScale (scale) {
+    return Math.min(
+      REGIONAL_INLINE_ZOOM_MAX_SCALE,
+      Math.max(REGIONAL_INLINE_ZOOM_MIN_SCALE, scale)
+    )
+  }
+
+  function getRegionalSeaInlineZoomState (cardElement) {
+    let state = regionalSeaInlineZoomStates.get(cardElement)
+    if (!state) {
+      state = {
+        scale: REGIONAL_INLINE_ZOOM_MIN_SCALE,
+        offsetX: 0,
+        offsetY: 0,
+        pointers: new Map(),
+        pinchStartDistance: 0,
+        pinchStartScale: 1,
+        panStartX: 0,
+        panStartY: 0,
+        panOriginOffsetX: 0,
+        panOriginOffsetY: 0,
+        didGesture: false
+      }
+      regionalSeaInlineZoomStates.set(cardElement, state)
+    }
+    return state
+  }
+
+  function clampRegionalSeaInlinePan (cardElement, state) {
+    if (state.scale <= REGIONAL_INLINE_ZOOM_MIN_SCALE) {
+      state.offsetX = 0
+      state.offsetY = 0
+      return
+    }
+
+    const rect = cardElement.getBoundingClientRect()
+    const overflowX = Math.max(0, rect.width * (state.scale - 1))
+    const overflowY = Math.max(0, rect.height * (state.scale - 1))
+    state.offsetX = clampValue(
+      state.offsetX,
+      -overflowX / 2,
+      overflowX / 2
+    )
+    state.offsetY = clampValue(
+      state.offsetY,
+      -overflowY / 2,
+      overflowY / 2
+    )
+  }
+
+  function applyRegionalSeaInlineZoom (cardElement) {
+    const imageElement = cardElement.querySelector('img')
+    const state = getRegionalSeaInlineZoomState(cardElement)
+    clampRegionalSeaInlinePan(cardElement, state)
+    if (imageElement) {
+      imageElement.style.transform =
+        `translate(${state.offsetX}px, ${state.offsetY}px) ` +
+        `scale(${state.scale})`
+      imageElement.style.transformOrigin = 'center center'
+    }
+    cardElement.classList.toggle(
+      'is-inline-zoomed',
+      state.scale > REGIONAL_INLINE_ZOOM_MIN_SCALE
+    )
+  }
+
+  function setRegionalSeaInlineZoom (cardElement, scale) {
+    const state = getRegionalSeaInlineZoomState(cardElement)
+    state.scale = clampRegionalSeaInlineScale(scale)
+    if (state.scale === REGIONAL_INLINE_ZOOM_MIN_SCALE) {
+      state.offsetX = 0
+      state.offsetY = 0
+    }
+    applyRegionalSeaInlineZoom(cardElement)
+  }
+
+  function resetRegionalSeaInlineZoom (cardElement) {
+    setRegionalSeaInlineZoom(
+      cardElement,
+      REGIONAL_INLINE_ZOOM_MIN_SCALE
+    )
+  }
+
+  function resetRegionalSeaInlineZooms (pageElement) {
+    if (!pageElement) {
+      return
+    }
+    pageElement
+      .querySelectorAll('.sea-region-grid .card')
+      .forEach(resetRegionalSeaInlineZoom)
+  }
+
+  function ensureRegionalSeaInlineZoomControls (cardElement) {
+    if (!cardElement || cardElement.querySelector('.sea-region-inline-controls')) {
+      return
+    }
+
+    cardElement.tabIndex = 0
+    cardElement.setAttribute(
+      'aria-label',
+      `${cardElement.querySelector('img')?.alt || 'Seegangskarte'}; Inline-Zoom`
+    )
+
+    const controlsElement = document.createElement('div')
+    controlsElement.className = 'sea-region-inline-controls'
+    controlsElement.setAttribute('role', 'group')
+    controlsElement.setAttribute('aria-label', 'Karten-Zoom')
+
+    const zoomOutButton = document.createElement('button')
+    zoomOutButton.type = 'button'
+    zoomOutButton.className = 'sea-region-inline-control'
+    zoomOutButton.textContent = '-'
+    zoomOutButton.setAttribute('aria-label', 'Kartenausschnitt verkleinern')
+    zoomOutButton.addEventListener('click', event => {
+      event.preventDefault()
+      event.stopPropagation()
+      const state = getRegionalSeaInlineZoomState(cardElement)
+      setRegionalSeaInlineZoom(
+        cardElement,
+        state.scale - REGIONAL_INLINE_ZOOM_WHEEL_STEP
+      )
+    })
+
+    const zoomInButton = document.createElement('button')
+    zoomInButton.type = 'button'
+    zoomInButton.className = 'sea-region-inline-control'
+    zoomInButton.textContent = '+'
+    zoomInButton.setAttribute('aria-label', 'Kartenausschnitt vergrößern')
+    zoomInButton.addEventListener('click', event => {
+      event.preventDefault()
+      event.stopPropagation()
+      const state = getRegionalSeaInlineZoomState(cardElement)
+      setRegionalSeaInlineZoom(
+        cardElement,
+        state.scale + REGIONAL_INLINE_ZOOM_WHEEL_STEP
+      )
+    })
+
+    const resetButton = document.createElement('button')
+    resetButton.type = 'button'
+    resetButton.className = 'sea-region-inline-control sea-region-inline-control--reset'
+    resetButton.textContent = '1:1'
+    resetButton.setAttribute('aria-label', 'Kartenausschnitt zurücksetzen')
+    resetButton.addEventListener('click', event => {
+      event.preventDefault()
+      event.stopPropagation()
+      resetRegionalSeaInlineZoom(cardElement)
+    })
+
+    controlsElement.append(zoomOutButton, zoomInButton, resetButton)
+    cardElement.appendChild(controlsElement)
+  }
+
+  function initRegionalSeaInlineZoomCard (cardElement) {
+    if (!cardElement || cardElement.dataset.inlineZoomInitialized === 'true') {
+      return
+    }
+    cardElement.dataset.inlineZoomInitialized = 'true'
+    ensureRegionalSeaInlineZoomControls(cardElement)
+    const state = getRegionalSeaInlineZoomState(cardElement)
+
+    cardElement.addEventListener(
+      'wheel',
+      event => {
+        event.preventDefault()
+        event.stopPropagation()
+        const zoomDelta =
+          event.deltaY < 0
+            ? REGIONAL_INLINE_ZOOM_WHEEL_STEP
+            : -REGIONAL_INLINE_ZOOM_WHEEL_STEP
+        setRegionalSeaInlineZoom(cardElement, state.scale + zoomDelta)
+        state.didGesture = true
+      },
+      { passive: false }
+    )
+
+    cardElement.addEventListener(
+      'touchstart',
+      event => {
+        if (event.touches.length === 2) {
+          state.pinchStartDistance = getTouchDistance(event.touches)
+          state.pinchStartScale = state.scale
+          state.didGesture = true
+          event.preventDefault()
+          return
+        }
+        if (event.touches.length === 1 && state.scale > 1) {
+          state.panStartX = event.touches[0].clientX
+          state.panStartY = event.touches[0].clientY
+          state.panOriginOffsetX = state.offsetX
+          state.panOriginOffsetY = state.offsetY
+          state.didGesture = true
+          event.preventDefault()
+        }
+      },
+      { passive: false }
+    )
+
+    cardElement.addEventListener(
+      'touchmove',
+      event => {
+        if (event.touches.length === 2) {
+          const distance = getTouchDistance(event.touches)
+          if (state.pinchStartDistance > 0) {
+            setRegionalSeaInlineZoom(
+              cardElement,
+              state.pinchStartScale *
+                (distance / state.pinchStartDistance)
+            )
+          }
+          state.didGesture = true
+          event.preventDefault()
+          return
+        }
+        if (event.touches.length === 1 && state.scale > 1) {
+          state.offsetX =
+            state.panOriginOffsetX +
+            event.touches[0].clientX -
+            state.panStartX
+          state.offsetY =
+            state.panOriginOffsetY +
+            event.touches[0].clientY -
+            state.panStartY
+          applyRegionalSeaInlineZoom(cardElement)
+          state.didGesture = true
+          event.preventDefault()
+        }
+      },
+      { passive: false }
+    )
+
+    cardElement.addEventListener(
+      'touchend',
+      event => {
+        if (event.touches.length === 1 && state.scale > 1) {
+          state.panStartX = event.touches[0].clientX
+          state.panStartY = event.touches[0].clientY
+          state.panOriginOffsetX = state.offsetX
+          state.panOriginOffsetY = state.offsetY
+          state.pinchStartDistance = 0
+        } else if (event.touches.length === 0) {
+          state.pinchStartDistance = 0
+          if (state.didGesture) {
+            window.setTimeout(() => {
+              state.didGesture = false
+            }, 0)
+          }
+        }
+      },
+      { passive: true }
+    )
+
+    cardElement.addEventListener('pointerdown', event => {
+      if (event.target.closest?.('.sea-region-inline-controls')) {
+        return
+      }
+      if (event.pointerType === 'touch' || state.scale <= 1) {
+        return
+      }
+      state.pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      })
+      state.panStartX = event.clientX
+      state.panStartY = event.clientY
+      state.panOriginOffsetX = state.offsetX
+      state.panOriginOffsetY = state.offsetY
+      state.didGesture = true
+      cardElement.setPointerCapture?.(event.pointerId)
+      event.preventDefault()
+    })
+
+    cardElement.addEventListener('pointermove', event => {
+      if (
+        event.pointerType === 'touch' ||
+        state.scale <= 1 ||
+        !state.pointers.has(event.pointerId)
+      ) {
+        return
+      }
+      state.offsetX =
+        state.panOriginOffsetX +
+        event.clientX -
+        state.panStartX
+      state.offsetY =
+        state.panOriginOffsetY +
+        event.clientY -
+        state.panStartY
+      applyRegionalSeaInlineZoom(cardElement)
+      event.preventDefault()
+    })
+
+    cardElement.addEventListener('pointerup', event => {
+      state.pointers.delete(event.pointerId)
+      if (state.pointers.size === 0) {
+        window.setTimeout(() => {
+          state.didGesture = false
+        }, 0)
+      }
+    })
+    cardElement.addEventListener('pointercancel', event => {
+      state.pointers.delete(event.pointerId)
+    })
+
+    cardElement.addEventListener('keydown', event => {
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault()
+        event.stopPropagation()
+        setRegionalSeaInlineZoom(
+          cardElement,
+          state.scale + REGIONAL_INLINE_ZOOM_WHEEL_STEP
+        )
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault()
+        event.stopPropagation()
+        setRegionalSeaInlineZoom(
+          cardElement,
+          state.scale - REGIONAL_INLINE_ZOOM_WHEEL_STEP
+        )
+      } else if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        resetRegionalSeaInlineZoom(cardElement)
+      } else if (state.scale > 1 && isArrowLeft(event)) {
+        event.preventDefault()
+        event.stopPropagation()
+        state.offsetX += REGIONAL_INLINE_PAN_STEP_PX
+        applyRegionalSeaInlineZoom(cardElement)
+      } else if (state.scale > 1 && isArrowRight(event)) {
+        event.preventDefault()
+        event.stopPropagation()
+        state.offsetX -= REGIONAL_INLINE_PAN_STEP_PX
+        applyRegionalSeaInlineZoom(cardElement)
+      } else if (state.scale > 1 && event.key === 'ArrowUp') {
+        event.preventDefault()
+        event.stopPropagation()
+        state.offsetY += REGIONAL_INLINE_PAN_STEP_PX
+        applyRegionalSeaInlineZoom(cardElement)
+      } else if (state.scale > 1 && event.key === 'ArrowDown') {
+        event.preventDefault()
+        event.stopPropagation()
+        state.offsetY -= REGIONAL_INLINE_PAN_STEP_PX
+        applyRegionalSeaInlineZoom(cardElement)
+      }
+    })
+  }
+
   function goToPage (pageIndex) {
     // Cyclic navigation: wrap around at boundaries
+    const previousPageIndex = currentPageIndex
     currentPageIndex =
       ((pageIndex % PAGE_NAMES.length) + PAGE_NAMES.length) % PAGE_NAMES.length
+
+    if (
+      isRegionalSeaReportPageIndex(previousPageIndex) &&
+      previousPageIndex !== currentPageIndex
+    ) {
+      const previousPageElement = document.querySelector(
+        `.page[data-page="${previousPageIndex}"]`
+      )
+      resetRegionalSeaInlineZooms(previousPageElement)
+    }
 
     if (carouselElement) {
       carouselElement.style.transform = `translateX(${
@@ -4235,6 +4607,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   IMAGE_ELEMENTS.forEach(imageElement => {
     setCardState(imageElement, 'loading')
+    const cardElement = imageElement.closest('.card')
+    if (
+      cardElement &&
+      isRegionalSeaReportPageIndex(getImagePageIndex(imageElement))
+    ) {
+      initRegionalSeaInlineZoomCard(cardElement)
+    }
 
     imageElement.addEventListener('load', () => handleImageLoaded(imageElement))
 
@@ -4250,6 +4629,12 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     imageElement.addEventListener('click', event => {
+      if (isRegionalSeaReportPageIndex(getImagePageIndex(imageElement))) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
+
       // Preserve edge navigation on desktop even when an image covers the edge.
       if (!isLightboxOpen && handleEdgeTap(event.clientX)) {
         event.preventDefault()
@@ -4636,6 +5021,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
+      const regionalCard = event.target.closest?.('.sea-region-grid .card')
+      if (regionalCard) {
+        const regionalState =
+          regionalSeaInlineZoomStates.get(regionalCard)
+        if (regionalState?.scale > 1 || regionalState?.didGesture) {
+          pageSwipeStartX = null
+          pageSwipeStartY = null
+          pullRefreshStartY = null
+          return
+        }
+      }
+
       if (isSeaReportInteraction(event.target)) {
         pageSwipeStartX = null
         pageSwipeStartY = null
@@ -4657,6 +5054,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
+      const regionalCard = event.target.closest?.('.sea-region-grid .card')
+      if (regionalCard) {
+        const regionalState =
+          regionalSeaInlineZoomStates.get(regionalCard)
+        if (regionalState?.scale > 1 || regionalState?.didGesture) {
+          pageSwipeStartX = null
+          pageSwipeStartY = null
+          pullRefreshStartY = null
+          return
+        }
+      }
+
       if (isSeaReportInteraction(event.target)) {
         pageSwipeStartX = null
         pageSwipeStartY = null
@@ -4675,6 +5084,10 @@ document.addEventListener('DOMContentLoaded', () => {
     'pointerup',
     event => {
       if (isLightboxOpen) {
+        return
+      }
+
+      if (event.target.closest?.('.sea-region-grid .card')) {
         return
       }
 
