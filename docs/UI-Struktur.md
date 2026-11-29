@@ -1,8 +1,7 @@
 ## UI-Struktur
 
-> US-030 (Nordatlantik) ist abgeschlossen. US-031 (regionale
-> Seegangsvorhersagen) wird umgesetzt; die Offline-Abnahme ist noch offen.
-> Die Story-Historie steht im [Backlog](backlog.md).
+> US-030 bis US-034 sind abgeschlossen. Die Story-Historie steht im
+> [Backlog](backlog.md).
 
 Die Oberfläche zeigt ruhige, bildschirmfüllende Wetterkarten ohne sichtbares
 Menü mit natürlicher Navigation und automatischem Dark Mode.
@@ -13,10 +12,11 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 - Navigation per Swipe, Pfeiltasten und Edge-Tap; Aktualisierung über den
   automatischen Datenzyklus (Seegangskarten gemeinsam ~07/~19 UTC) und
   Pull-to-Refresh.
-- Lightbox: Karten werden anhand ihrer intrinsischen Abmessungen in den
-  Viewport eingepasst und behalten ihr Seitenverhältnis auch beim Zoomen;
-  elastisches Pan- und Zoom-Verhalten mit Snap-Back, subtile Peek-Nachbarn und
-  zyklische Bildnavigation.
+- Lightbox für Karten außerhalb der vier regionalen Inline-Zoom-Seiten: Karten
+  werden anhand ihrer intrinsischen Abmessungen in den Viewport eingepasst und
+  behalten ihr Seitenverhältnis auch beim Zoomen; elastisches Pan- und
+  Zoom-Verhalten mit Snap-Back, subtile Peek-Nachbarn und zyklische
+  Bildnavigation.
 - Gezoomte Bodenanalyse: Wetterlage-Overlay mit scrollbarem DWD-Text und
   Stand-Hinweis.
 - Seegang-Lightboxen Nordsee und Ostsee: gemeinsames Inhaltsfenster mit
@@ -35,9 +35,11 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   und ihre Lightbox-Zeitreihen bleiben unverändert.
 - Die vier regionalen Seegangskarten unterstützen einen eigenen Inline-Zoom
   bis 3× mit Verschieben und Tastaturbedienung; sichtbare Zoom-Steuerelemente
-  werden nicht eingeblendet. Das Bild darf beim Zoom über sein Kartenfeld
-  hinausragen; Kartenhorizont-Indikatoren werden während des Zooms ausgeblendet.
-  Ein Tap oder Klick öffnet dort keine Lightbox; beim Seitenwechsel werden die
+  werden nicht eingeblendet. Bei 1× wird die Karte vollständig und zentriert
+  ohne Beschnitt dargestellt. Doppeltipp oder Doppelklick vergrößern sie auf
+  1,5×; das Bild darf beim Zoom über sein Kartenfeld hinausragen.
+  Kartenhorizont-Indikatoren werden während des Zooms ausgeblendet. Ein Tap
+  oder Klick öffnet dort keine Lightbox; beim Seitenwechsel werden die
   Zoom-Zustände zurückgesetzt.
 - Regionale Berichte werden beim App-Start, bei Netzrückkehr und Pull-to-Refresh
   vorab geladen. Die 16 zugehörigen Karten werden nur im Seegang-Zeitfenster

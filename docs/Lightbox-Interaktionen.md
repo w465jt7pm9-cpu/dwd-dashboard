@@ -1,15 +1,17 @@
 # Lightbox-Interaktionen
 
-> Release-1.6 (2026-08-20): Die Dokumentation beschreibt die aktuelle Bild-,
-> Overlay- und Zeitreihen-Interaktion. Die Wind-gegen-Strom-Erkennung (US-006)
-> ist nicht Bestandteil der Lightbox und bleibt eine geplante Idee.
+> Geltungsbereich: Diese Datei beschreibt die Lightbox für Karten außerhalb
+> der vier regionalen Seegangskarten mit Inline-Zoom. Deren Interaktion ist in
+> [UI-Struktur](UI-Struktur.md) und US-033 im [Backlog](backlog.md) beschrieben.
 
 ## Grundverhalten
 
-Die Lightbox öffnet ein ausgewähltes Kartenbild über dem Dashboard. Die normale
-Seitennavigation und die Lightbox-Navigation bleiben getrennte Interaktionen.
+Die Lightbox öffnet ein ausgewähltes, lightboxfähiges Kartenbild über dem
+Dashboard. Die vier regionalen Seegangskarten öffnen keine Lightbox; sie werden
+direkt im Kartenfeld per Inline-Zoom bedient. Normale Seitennavigation,
+Inline-Zoom und Lightbox-Navigation bleiben getrennte Interaktionen.
 
-- Öffnen per Klick oder Tap auf eine Karte
+- Öffnen per Klick oder Tap auf eine lightboxfähige Karte
 - Schließen per Hintergrund-Tap, Swipe nach unten oder `ESC` auf Desktop
 - zyklischer Wechsel zwischen benachbarten Bildern
 - Navigation per Pfeilen, horizontalem Swipe und Tastatur

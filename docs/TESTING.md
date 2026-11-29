@@ -4,6 +4,10 @@
 > der Offline-Kaltstart der vier regionalen Seiten aus US-031 wurde auf
 > Desktop und einem physischen iOS-Gerät geprüft. Der Offline-Kaltstart aus
 > US-032 (Release-1.9.1) wurde auf Desktop sowie iOS und Android geprüft.
+>
+> Nach Release-1.11 auf `main` (2026-11-29, Commit `75f1f92`): US-033 prüft
+> zusätzlich die unbeschnittene, zentrierte Darstellung der regionalen Karten
+> sowie den Einzeltipp nach einer Pan-Geste, der keinen Doppeltipp auslösen darf.
 
 ## Zweck
 
@@ -43,7 +47,7 @@ ohne `python3`-Alias läuft.
 | `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Inline-Zoom, Reset, Pinch, Pan und Lightbox-Ausschluss |
+| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für unbeschnittene Karten, Inline-Zoom, Pinch/Pan, Tap nach Pan, Reset und Lightbox-Ausschluss |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 

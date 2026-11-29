@@ -4,7 +4,7 @@ Das DWD Dashboard ist eine leichte, browserbasierte Web-App für Desktop- und To
 
 ### Ziel und Grundprinzipien
 
-- Single-page Aufbau mit einer Carousel- und Lightbox-Interaktion
+- Single-page Aufbau mit Carousel, Lightbox und regionalem Inline-Zoom
 - Vanilla JavaScript statt Frameworks
 - Touch-first Bedienung mit Keyboard-, Swipe- und Edge-Tap-Unterstützung
 - Robuste Offline-Funktionalität über Service Worker und lokale Persistenz
@@ -24,6 +24,7 @@ flowchart LR
     App[App Controller<br/>app.js]
     Nav[Navigation & Gesten<br/>Swipe / Keyboard / Edge-Tap]
     Lightbox[Lightbox<br/>Zoom / Pan / Peek / Zyklische Navigation]
+    InlineZoom[Regionaler Inline-Zoom<br/>Pinch / Mausrad / Doppeltipp / Pan / Tastatur]
     Refresh[Refresh & Zykluslogik<br/>Auto-Refresh / Pull-to-Refresh]
     Theme[Theme-Manager<br/>System Dark Mode]
     Offline[Offline & Cache-Handling<br/>Banner / letzter Stand / Cache-Fallback]
@@ -38,6 +39,7 @@ flowchart LR
   UI --> App
   App --> Nav
   App --> Lightbox
+  App --> InlineZoom
   App --> Refresh
   App --> Theme
   App --> Offline
@@ -62,7 +64,12 @@ Wichtige Rollen:
 Die eigentliche Anwendungslogik liegt in [js/app.js](../js/app.js). Sie steuert:
 
 - Seitennavigation und Gestensteuerung
-- Lightbox-Interaktionen wie Zoom, Pan, Peek und Bildwechsel
+- Lightbox-Interaktionen wie Zoom, Pan, Peek und Bildwechsel für Karten
+  außerhalb der vier regionalen Inline-Zoom-Karten
+- eigenständiger Inline-Zoom der vier regionalen Seegangskarten: Pinch,
+  Mausrad, Doppeltipp bzw. Doppelklick, Pan und Tastatur; jede Karte hat einen
+  unabhängigen Zustand, und beim Seitenwechsel werden die Zoomzustände
+  zurückgesetzt
 - Refresh- und Zykluslogik für Karteninhalte
 - Theme-Logik basierend auf dem System-Theme
 - Offline- und Statuszustände pro Karte
@@ -155,16 +162,23 @@ Die fachliche Darstellung bleibt dabei bewusst an die verfügbaren DWD-Produkte 
 
 #### Lightbox-Interaktion
 
-1. Eine Karte kann vergrößert werden.
-2. Zoom-, Pan- und Swipe-Gesten bleiben im Fokus der Lightbox-Interaktion.
-3. Die Lightbox nutzt eigene Navigationslogik, die von der normalen Seitennavigation getrennt ist.
+Die Lightbox übernimmt Zoom, Pan, Peek und zyklischen Bildwechsel für die
+Karten, die nicht zum regionalen Inline-Zoom gehören. Ihre Gesten- und
+Navigationslogik bleibt von der normalen Seitennavigation getrennt.
+
+#### Regionaler Inline-Zoom
+
+Die Karten der vier regionalen Seegangseiten werden direkt im bestehenden
+Kartenfeld vergrößert und verschoben. Dieser Pfad ist von der Lightbox getrennt:
+Die Karte öffnet keine Lightbox, behält ihren eigenen Zoom-/Pan-Zustand und
+wird beim Seitenwechsel zurückgesetzt.
 
 ### Qualitätsprinzipien
 
 - Minimal-invasive Erweiterbarkeit statt großer Refaktories
 - Hohe Robustheit bei Touch- und Mobilnutzung
 - Keine neue Framework-Abhängigkeit
-- Schutz der bestehenden Lightbox- und Badge-Logik
+- Schutz der getrennten Lightbox- und Inline-Zoom-Logik sowie der Badge-Logik
 - Konservative, nachvollziehbare Daten- und Cache-Strategie
 
 ### Erweiterbarkeit
