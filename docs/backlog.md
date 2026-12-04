@@ -2603,7 +2603,7 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   vergrößerten Zustand keinen unbeabsichtigten Seitenwechsel aus.
 - [x] Bei 1× ist die gesamte regionale Karte sichtbar; abweichende
   Seitenverhältnisse erzeugen freie Ränder statt abgeschnittener Kartenränder.
-- [x] Doppeltipp bzw. Doppelklick zoomt eine Karte bei 1× auf 1,5× zum
+- [x] Doppeltipp bzw. Doppelklick zoomt eine Karte bei 1× auf 2× zum
   getroffenen Bildpunkt; dieselbe Geste setzt eine vergrößerte Karte auf 1×
   zurück. `Escape` beendet den Zoom ebenfalls.
 - [x] Bei fokussierter Karte verschieben Pfeiltasten den Ausschnitt im
@@ -2675,6 +2675,81 @@ Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
 - Keine Änderung an DWD-Datenquellen, Parser-Verträgen, Cache- oder
   Aktualisierungsverhalten.
 - Keine weitere Abstufung roter Sturmbegriffe oder Beaufort-Werte ab 8.
+
+---
+
+## 🌊 US-035 – Nordatlantik-Kartenansicht an regionale Seegangskarten angleichen
+
+**Status:** DOING
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich die Nordatlantik-Seegangskarten wie die regionalen
+Seegangskarten direkt auf der Seite betrachten und vergrößern können, damit ich
+Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
+
+### Zielbild
+
+- Die Kartenansicht der US-030-Seite entspricht hinsichtlich Kartenfeldern,
+  Anordnung und responsiver Darstellung den integrierten regionalen
+  Seegangskarten aus US-031.
+- Die Kartenbilder werden vollständig, zentriert und unbeschnitten dargestellt;
+  abweichende Bildseitenverhältnisse erzeugen freie Ränder.
+- Die vier Nordatlantik-Karten behalten ihre bestehenden Horizonte und ihre
+  zeitliche Reihenfolge.
+- Zoom und Pan erfolgen inline im jeweiligen Kartenfeld nach dem in US-033
+  festgelegten Interaktionsmuster. Kartenfelder und Seitenlayout behalten dabei
+  ihre Größe.
+- Die Horizont-Indikatoren werden während des Inline-Zooms ausgeblendet und bei
+  Rückkehr auf 1× wieder eingeblendet.
+- Die Lightbox wird für die Nordatlantik-Karten nicht geöffnet. Die Lightbox
+  auf anderen Dashboard-Seiten bleibt unverändert.
+
+### Akzeptanzkriterien
+
+- [ ] Anordnung, Kartenfelder und responsive Darstellung der vier
+  Nordatlantik-Karten entsprechen denen der regionalen Seegangskarten; die
+  Horizonte und Reihenfolge aus US-030 bleiben erhalten.
+- [ ] Die Kartenbilder bleiben vollständig sichtbar, zentriert und
+  unbeschnitten; freie Ränder werden bei abweichenden Bildseitenverhältnissen
+  statt eines Beschnitts angezeigt.
+- [ ] Jede Nordatlantik-Karte kann unabhängig inline gezoomt und verschoben
+  werden; Gesten und Zoomgrenzen entsprechen US-033.
+- [ ] Die Bildschärfe beim Inline-Zoom wird auf dem iPhone SE 3 anhand
+  derselben Karte und eines vergleichbaren Ausschnitts mit der nativen
+  Bildvorschau verglichen.
+- [ ] Horizont-Indikatoren sind während des Inline-Zooms ausgeblendet und bei
+  Rückkehr auf 1× wieder sichtbar.
+- [ ] Ein einfacher Tap oder Klick öffnet keine Lightbox und löst keinen
+  Ansichtswechsel aus.
+- [ ] Zoom, Pinch und Pan lösen keine unbeabsichtigte Carousel-Navigation aus;
+  die normale Seitenbedienung bleibt im nicht gezoomten Zustand möglich.
+- [ ] Beim Verlassen der Nordatlantik-Seite werden die Zoomzustände
+  zurückgesetzt.
+- [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
+  unverändert.
+- [ ] Tests prüfen die Kartenansicht und Interaktionen ohne Live-DWD-Abhängigkeit;
+  Zoom, Pan, Scrollen und Navigation werden auf Touchgerät und Desktop geprüft.
+- [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
+  bis zur Prüfung und Freigabe unverändert.
+- [x] GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei
+  Pull Requests nach `main` aus.
+
+### Abhängigkeiten
+
+- Verwendet die Nordatlantik-Seite aus US-030 und das Inline-Zoom-Verhalten aus
+  US-033.
+
+### Abgrenzung
+
+- Diese Folge-US ersetzt für die Nordatlantik-Karten das US-030-Akzeptanzkriterium
+  zur Lightbox-Unterstützung.
+- Keine Änderung an DWD-Datenquellen, Kartenhorizonten, Berichtsdarstellung,
+  Zeitreihen, Aktualisierung oder Cache-Verhalten.
+- Das gemeinsame Inline-Zoom-Verhalten der regionalen Seiten wird für den
+  2×-Doppeltipp und die Bilddarstellung mit angepasst; die Lightbox und
+  Karteninteraktionen der übrigen Dashboard-Seiten bleiben unverändert.
 
 ---
 

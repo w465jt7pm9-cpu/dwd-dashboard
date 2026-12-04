@@ -61,7 +61,10 @@ async function navigateToNordsee (page) {
 
 async function assertRegionalMapsAreUncropped (page, pageIndex) {
   const imageStyles = await page
-    .locator(`.page[data-page="${pageIndex}"] .sea-region-grid .card img`)
+    .locator(
+      `.page[data-page="${pageIndex}"] .nordatlantik-grid .card img, ` +
+        `.page[data-page="${pageIndex}"] .sea-region-grid .card img`
+    )
     .evaluateAll(images =>
       images.map(image => {
         const style = getComputedStyle(image)
@@ -85,10 +88,21 @@ async function assertRegionalMapsAreUncropped (page, pageIndex) {
   }
 }
 
-function nordseeCard (page) {
+function seaCard (page, pageIndex) {
   return page.locator(
-    '.page[data-page="7"] .sea-region-grid .card'
+    `.page[data-page="${pageIndex}"] .nordatlantik-grid .card, ` +
+      `.page[data-page="${pageIndex}"] .sea-region-grid .card`
   ).first()
+}
+
+function seaCardHorizon (card) {
+  return card.locator(
+    '.nordatlantik-card__label, .sea-region-card__label'
+  )
+}
+
+function nordseeCard (page) {
+  return seaCard(page, 7)
 }
 
 async function runRegionalPageDesktopCheck (browser, pageIndex) {
@@ -99,20 +113,18 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
 
   await assertRegionalMapsAreUncropped(page, pageIndex)
 
-  const card = page.locator(
-    `.page[data-page="${pageIndex}"] .sea-region-grid .card`
-  ).first()
+  const card = seaCard(page, pageIndex)
   if (!(await card.isVisible())) {
-    throw new Error(`Regional sea page ${pageIndex} card is not visible`)
+    throw new Error(`Sea report page ${pageIndex} card is not visible`)
   }
 
-  const horizon = card.locator('.sea-region-card__label')
+  const horizon = seaCardHorizon(card)
   await card.hover()
   await page.mouse.wheel(0, -500)
   await page.waitForTimeout(50)
 
   let result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
+  if (!result.zoomed || Math.abs(result.scale - 1.18) > 0.001) {
     throw new Error(
       `Regional sea page ${pageIndex} wheel zoom failed: ${JSON.stringify(result)}`
     )
@@ -124,7 +136,7 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
   await card.focus()
   await page.keyboard.press('Escape')
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(
       `Regional sea page ${pageIndex} Escape reset failed: ${JSON.stringify(result)}`
     )
@@ -136,12 +148,36 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
     throw new Error(`Regional sea page ${pageIndex} unexpectedly opened the Lightbox`)
   }
 
+  await page.mouse.wheel(0, -500)
+  await page.waitForTimeout(50)
+  result = await getCardZoom(page, card)
+  if (!result.zoomed) {
+    throw new Error(
+      `Sea report page ${pageIndex} page-exit reset setup failed: ${JSON.stringify(result)}`
+    )
+  }
+  await page.evaluate(() => document.activeElement?.blur())
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(100)
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForTimeout(100)
+  result = await getCardZoom(page, seaCard(page, pageIndex))
+  if (result.zoomed || result.scale !== 1) {
+    throw new Error(
+      `Sea report page ${pageIndex} did not reset zoom on exit: ${JSON.stringify(result)}`
+    )
+  }
+
   await page.close()
+  if (pageIndex === 3) {
+    console.log('US-035 desktop Playwright smoke check passed')
+  }
 }
 
 async function getCardZoom (page, card) {
   return card.evaluate(element => ({
     transform: element.querySelector('img')?.style.transform || '',
+    scale: (parseFloat(element.querySelector('img')?.style.width) || 100) / 100,
     zoomed: element.classList.contains('is-inline-zoomed'),
     lightboxOpen: Boolean(
       document.querySelector('#lightbox')?.classList.contains('open')
@@ -185,7 +221,7 @@ async function runDesktopCheck (browser) {
   await page.mouse.wheel(0, -500)
   await page.waitForTimeout(50)
   let result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
+  if (!result.zoomed || Math.abs(result.scale - 1.18) > 0.001) {
     throw new Error(`Desktop wheel zoom failed: ${JSON.stringify(result)}`)
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
@@ -196,7 +232,7 @@ async function runDesktopCheck (browser) {
     await page.mouse.wheel(0, -500)
   }
   result = await getCardZoom(page, card)
-  if (!result.transform.includes('scale(3)')) {
+  if (result.scale !== 3) {
     throw new Error(`Desktop 3x limit failed: ${JSON.stringify(result)}`)
   }
 
@@ -222,7 +258,7 @@ async function runDesktopCheck (browser) {
 
   await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
@@ -231,7 +267,7 @@ async function runDesktopCheck (browser) {
 
   await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(1.5)')) {
+  if (!result.zoomed || result.scale !== 2) {
     throw new Error(`Desktop double-click zoom failed: ${JSON.stringify(result)}`)
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
@@ -254,7 +290,7 @@ async function runDesktopCheck (browser) {
 
   await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Desktop double-click reset failed: ${JSON.stringify(result)}`)
   }
 
@@ -265,7 +301,7 @@ async function runDesktopCheck (browser) {
   await page.mouse.wheel(0, -500)
   await page.waitForTimeout(50)
   const secondResult = await getCardZoom(page, secondCard)
-  if (!secondResult.zoomed || !secondResult.transform.includes('scale(1.18)')) {
+  if (!secondResult.zoomed || Math.abs(secondResult.scale - 1.18) > 0.001) {
     throw new Error(`Second card wheel zoom failed: ${JSON.stringify(secondResult)}`)
   }
 
@@ -276,14 +312,14 @@ async function runDesktopCheck (browser) {
   if (firstResultAfterSecondZoom.zoomed) {
     throw new Error('Plus key changed the first card instead of the hovered card')
   }
-  if (!secondResultAfterPlus.transform.includes('scale(1.36)')) {
+  if (Math.abs(secondResultAfterPlus.scale - 1.36) > 0.001) {
     throw new Error(`Plus key did not change second card: ${JSON.stringify(secondResultAfterPlus)}`)
   }
 
   await page.keyboard.press('-')
   await page.waitForTimeout(50)
   const secondResultAfterMinus = await getCardZoom(page, secondCard)
-  if (!secondResultAfterMinus.transform.includes('scale(1.18)')) {
+  if (Math.abs(secondResultAfterMinus.scale - 1.18) > 0.001) {
     throw new Error(`Minus key did not change second card: ${JSON.stringify(secondResultAfterMinus)}`)
   }
 
@@ -295,12 +331,12 @@ async function runDesktopCheck (browser) {
     throw new Error('Card tap/click opened the Lightbox')
   }
 
-  for (const pageIndex of [8, 9, 10]) {
+  for (const pageIndex of [3, 8, 9, 10]) {
     await runRegionalPageDesktopCheck(browser, pageIndex)
   }
 
   await page.close()
-  console.log('US-033 desktop Playwright smoke checks passed across all regions')
+  console.log('US-033 and US-035 desktop Playwright smoke checks passed')
 }
 
 async function runMobileCheck (browser) {
@@ -402,13 +438,13 @@ async function runMobileCheck (browser) {
 
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Mobile double-tap reset failed: ${JSON.stringify(result)}`)
   }
 
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(1.5)')) {
+  if (!result.zoomed || result.scale !== 2) {
     throw new Error(`Mobile double-tap zoom failed: ${JSON.stringify(result)}`)
   }
   if (result.lightboxOpen) {
@@ -428,7 +464,7 @@ async function runMobileCheck (browser) {
 
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Mobile double-tap reset failed: ${JSON.stringify(result)}`)
   }
 
@@ -442,6 +478,162 @@ async function runMobileCheck (browser) {
 
   await context.close()
   console.log('US-033 mobile Playwright smoke check passed')
+}
+
+async function runNorthAtlanticMobileCheck (browser) {
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 667 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2
+  })
+  const page = await context.newPage()
+  await navigateToRegionalPage(page, 3)
+  await assertRegionalMapsAreUncropped(page, 3)
+
+  const card = seaCard(page, 3)
+  const horizon = seaCardHorizon(card)
+  const cardRect = await card.boundingBox()
+  if (!cardRect) {
+    throw new Error('Mobile Nordatlantik card is not visible')
+  }
+  await card.click({ position: { x: 20, y: 20 } })
+  let result = await getCardZoom(page, card)
+  if (result.lightboxOpen) {
+    throw new Error('Nordatlantik card tap opened the Lightbox')
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error('Mobile Nordatlantik horizon should be visible at normal scale')
+  }
+
+  const session = await context.newCDPSession(page)
+  await dispatchTouch(session, 'touchStart', [
+    {
+      id: 1,
+      x: cardRect.x + cardRect.width * 0.35,
+      y: cardRect.y + cardRect.height * 0.5
+    },
+    {
+      id: 2,
+      x: cardRect.x + cardRect.width * 0.65,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await dispatchTouch(session, 'touchMove', [
+    {
+      id: 1,
+      x: cardRect.x + cardRect.width * 0.25,
+      y: cardRect.y + cardRect.height * 0.5
+    },
+    {
+      id: 2,
+      x: cardRect.x + cardRect.width * 0.75,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await page.waitForTimeout(80)
+  await dispatchTouch(session, 'touchEnd', [])
+
+  result = await getCardZoom(page, card)
+  if (
+    !result.zoomed ||
+    result.lightboxOpen
+  ) {
+    throw new Error(
+      `Mobile Nordatlantik pinch failed: ${JSON.stringify(result)}`
+    )
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
+    throw new Error('Mobile Nordatlantik horizon should hide while zoomed')
+  }
+
+  const carouselBeforePan = await page.evaluate(() =>
+    document.querySelector('#carousel')?.style.transform
+  )
+  await dispatchTouch(session, 'touchStart', [
+    {
+      id: 3,
+      x: cardRect.x + cardRect.width * 0.5,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await dispatchTouch(session, 'touchMove', [
+    {
+      id: 3,
+      x: cardRect.x + cardRect.width * 0.65,
+      y: cardRect.y + cardRect.height * 0.5
+    }
+  ])
+  await page.waitForTimeout(80)
+  await dispatchTouch(session, 'touchEnd', [])
+  result = await getCardZoom(page, card)
+  const carouselAfterPan = await page.evaluate(() =>
+    document.querySelector('#carousel')?.style.transform
+  )
+  if (!result.zoomed || result.lightboxOpen || carouselBeforePan !== carouselAfterPan) {
+    throw new Error(
+      `Mobile Nordatlantik pan changed the view: ${JSON.stringify(result)}`
+    )
+  }
+
+  await page.waitForTimeout(350)
+  await dispatchDoubleTap(session, {
+    id: 4,
+    x: cardRect.x + cardRect.width * 0.5,
+    y: cardRect.y + cardRect.height * 0.5
+  })
+  result = await getCardZoom(page, card)
+  if (result.zoomed || result.lightboxOpen) {
+    throw new Error(
+      `Mobile Nordatlantik zoom reset failed: ${JSON.stringify(result)}`
+    )
+  }
+  if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
+    throw new Error('Mobile Nordatlantik horizon should return after reset')
+  }
+
+  await page.waitForTimeout(350)
+  await dispatchDoubleTap(session, {
+    id: 5,
+    x: cardRect.x + cardRect.width * 0.5,
+    y: cardRect.y + cardRect.height * 0.5
+  })
+  result = await getCardZoom(page, card)
+  if (
+    !result.zoomed ||
+    result.lightboxOpen ||
+    result.scale !== 2
+  ) {
+    throw new Error(
+      `Mobile Nordatlantik double-tap zoom failed: ${JSON.stringify(result)}`
+    )
+  }
+  const geometry = await card.evaluate(element => {
+    const image = element.querySelector('img')
+    const cardRect = element.getBoundingClientRect()
+    const imageRect = image.getBoundingClientRect()
+    return {
+      cardWidth: cardRect.width,
+      cardHeight: cardRect.height,
+      imageWidth: imageRect.width,
+      imageHeight: imageRect.height,
+      transform: image.style.transform
+    }
+  })
+  if (
+    Math.abs(geometry.cardWidth - cardRect.width) > 0.1 ||
+    Math.abs(geometry.cardHeight - cardRect.height) > 0.1 ||
+    Math.abs(geometry.imageWidth - 2 * cardRect.width) > 1 ||
+    Math.abs(geometry.imageHeight - 2 * cardRect.height) > 1 ||
+    geometry.transform.includes('scale(')
+  ) {
+    throw new Error(
+      `Mobile zoom should resize the image without resizing its card or scaling a transform: ${JSON.stringify(geometry)}`
+    )
+  }
+
+  await context.close()
+  console.log('US-035 mobile Playwright smoke check passed')
 }
 
 async function dispatchDoubleTap (session, point) {
@@ -467,6 +659,7 @@ async function dispatchSingleTap (session, point) {
   try {
     await runDesktopCheck(browser)
     await runMobileCheck(browser)
+    await runNorthAtlanticMobileCheck(browser)
   } finally {
     await browser.close()
     await new Promise(resolve => server.close(resolve))
