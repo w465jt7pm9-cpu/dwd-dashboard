@@ -5426,6 +5426,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    if (event.key === 'Escape') {
+      const filter = document.querySelector(
+        `.page[data-page="${currentPageIndex}"] .sea-area-filter[open]`
+      )
+      if (filter) {
+        event.preventDefault()
+        filter.open = false
+        filter.querySelector('summary').focus({ preventScroll: true })
+        return
+      }
+    }
+
     if (event.target.closest('summary, details')) {
       return
     }

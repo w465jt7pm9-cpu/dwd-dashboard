@@ -810,6 +810,13 @@ async function runSeaAreaFilterCheck (browser) {
   if (!(await atlantic.locator('.sea-area-filter__storage-warning').isVisible())) {
     throw new Error('Storage failure should leave a visible warning')
   }
+  await page.keyboard.press('Escape')
+  if ((await atlanticFilter.evaluate(element => element.open)) ||
+      !(await atlanticFilter.locator('summary').evaluate(element => element === document.activeElement)) ||
+      (await atlantic.locator('tr.ostsee-ts-area:visible').count()) !== 1) {
+    throw new Error('Escape must close the Atlantic filter, restore focus and preserve the selection')
+  }
+  await atlanticFilter.locator('summary').click()
   await page.setViewportSize({ width: 667, height: 375 })
   await page.waitForTimeout(100)
   const landscapePanel = await atlanticFilter.locator('.sea-area-filter__panel').boundingBox()
@@ -922,6 +929,13 @@ async function runLargeSeaAreaFilterCheck (browser) {
     if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
       throw new Error('Additional areas must be selectable after only-this')
     }
+    await page.keyboard.press('Escape')
+    if ((await filter.evaluate(element => element.open)) ||
+        !(await filter.locator('summary').evaluate(element => element === document.activeElement)) ||
+        (await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
+      throw new Error('Escape must close the regional filter, restore focus and preserve the selection')
+    }
+    await filter.locator('summary').click()
     await filter.getByRole('button', { name: 'Alle anzeigen' }).click()
     if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 23) {
       throw new Error('Show all must restore all 23 areas')
