@@ -1,78 +1,49 @@
-# Copilot Checklist – Kurzprompts für das DWD Dashboard
+# Copilot-Checkliste für das DWD Dashboard
 
-> Release-1.6 (2026-08-20): Testsuite erfolgreich abgeschlossen; US-015, US-016, US-020, US-022 und US-023 sind umgesetzt. US-006 bleibt eine geplante Idee.
+Diese Checkliste enthält Abnahmekriterien. Den Ablauf beschreibt der
+[Sessionplan](copilot-session-plan.md); konkrete Arbeitsaufträge stehen in der
+[Prompt-Sammlung](copilot-prompts.md). Nur die Kriterien anwenden, die vom
+Auftrag betroffen sind.
 
-## 1) Vor jeder Änderung
+## Einstieg nach Auftragsart
 
-```text
-Analysiere zuerst die betroffenen Dateien, Symbole und vorhandenen Tests.
-Schreibe noch keinen Code, bis du:
-- den direkt steuernden Codepfad identifiziert hast,
-- eine konkrete lokale Ursache oder Verhaltensannahme benennen kannst,
-- einen möglichst kleinen diskriminierenden Test festgelegt hast.
+- **Frage oder Beratung:** Antwort anhand der Quellen belegen; bei
+  Laufzeitverhalten Beobachtung und Erklärung trennen. Keine Dateien ändern.
+- **Nur Dokumentation:** Aussagen mit der maßgeblichen Quelle abgleichen,
+  relative Links und ggf. Abschnittsanker prüfen. Keine App-Tests für reine
+  Textänderungen.
+- **Verhaltensänderung:** Soll-Verhalten und zuständigen Codepfad benennen.
+  Den kleinsten diskriminierenden Test wählen; bei einem Fehler möglichst
+  zuerst den Fehlschlag beobachten.
 
-Behalte bestehende Karten-, Lightbox-, Navigations-, Cache- und Offline-Logik
-unverändert, sofern die Aufgabe sie nicht ausdrücklich betrifft.
-Nutze vorhandene Vanilla-JavaScript- und CSS-Muster.
-```
+## Fachliche Prüfpunkte nach Auswirkung
 
-## 2) Release-1.6 – Zeitreihen und Gezeitenphase
+### DWD-Daten und Zeitreihen
 
-```text
-Prüfe die aktuellen Seewetter-Zeitreihen und ihre Lightbox-Integration:
-- Nordsee- und Ostsee-Zeitreihen in den jeweiligen Seegang-Lightboxen prüfen
-- Zeitachse, Seegebiete, Wind, Böen, Wellenhöhe und Wetterereignisse prüfen
-- textuelle Wetterlage vor der Zeitreihe und gemeinsamen Datenstand prüfen
-- Zeitreihe initial eingeklappt und unabhängig scrollbar halten
-- Gezeitenphase nur in der Nordsee-Zeitreihe anzeigen
-- Spring-, Mitt- und Nipp-Phasen inklusive mobiler Kurzbezeichner Sp/Mt/Np prüfen
-- bestehende Zoom-, Pan-, Swipe- und Offline-Logik nicht beeinträchtigen
-- keine Wind-gegen-Strom-Bewertung ergänzen: US-006 ist noch nicht umgesetzt
-```
+- [ ] **Parser geändert:** Mit einer lokalen Fixture prüfen, dass der Parser die erwarteten Felder und den vollständigen relevanten Text liefert. Auch für einen fehlenden oder veränderten Marker das erwartete Ergebnis prüfen, ohne Live-Abruf.
+- [ ] **Zeitreihe geändert:** Nordsee und Ostsee zeigen jeweils ihre eigenen Gebiete. Wind, Böen, Wellenhöhe und Wetterereignisse stehen in der richtigen Zeitspalte; Wetterlage und Zeitreihe beziehen sich auf denselben Datenstand. Die Zeitreihe startet eingeklappt und bleibt nach dem Öffnen separat scrollbar.
+- [ ] **Gezeitenphase geändert:** Nur die Nordsee zeigt Spring-, Mitt- und Nipp-Phase, mobil als Sp/Mt/Np. Die Phasen passen zu den Zeitspalten und den BSH-Referenzdaten. Daraus keine Wind-gegen-Strom-Bewertung ableiten; für US-006 gilt der [Backlog](backlog.md).
 
-## 3) UI- und Interaktionsregeln
+### Oberfläche und Interaktion
 
-```text
-Bei Änderungen an der Oberfläche prüfen:
-- Navigation per Pfeiltasten, Swipe und Edge-Tap bleibt funktionsfähig
-- Lightbox-Navigation bleibt von der Seitennavigation getrennt
-- Pull-to-Refresh bleibt auf den vorgesehenen Seiten und Zuständen begrenzt
-- System-Dark-Mode reagiert weiterhin live
-- sichtbare Status- und Summary-Elemente werden nicht wieder eingeführt
-- aria-label- und alt-Texte bleiben erhalten
-- keine neue Bibliothek und keine unnötige UI-Komplexität einführen
-```
+- [ ] **Navigation oder Gesten geändert:** Pfeiltasten, Swipe und Edge-Tap bewegen nur die vorgesehene Seite oder Lightbox. Beim regionalen Inline-Zoom öffnet sich keine Lightbox; ein Einzeltipp nach dem Verschieben zählt nicht als Doppeltipp.
+- [ ] **Aktualisierungsgeste geändert:** Pull-to-Refresh löst nur auf den vorgesehenen Seiten und in den vorgesehenen Zuständen aus.
+- [ ] **Darstellung geändert:** Betroffene Ansicht auf Desktop und Touch prüfen. Beim Wechsel des System-Dark-Mode bleibt sie ohne Neuladen lesbar; Bedienelemente und Bilder behalten aussagekräftige `aria-label`- bzw. `alt`-Texte. Keine entfernten Status- oder Summary-Elemente unbeabsichtigt wieder einblenden.
 
-## 4) Daten, Cache und Offline
+### Aktualisierung, Cache und Offline-Betrieb
 
-```text
-Bei Änderungen an Daten oder Aktualisierung prüfen:
-- DWD-Veröffentlichungszyklen und vorhandene Refresh-Logik beibehalten
-- offline keine neuen Requests erzwingen
-- gecachte Karten und Seewettertexte weiterhin anzeigen
-- veraltete Cache-Inhalte sichtbar, aber verständlich kennzeichnen
-- Service Worker und App-Logik nicht doppelt für denselben Cache-Fall zuständig machen
-```
+- [ ] **Datenabruf geändert:** Automatische Aktualisierung folgt dem DWD-Veröffentlichungszyklus; ein noch aktueller Datenstand löst keinen unnötigen Abruf aus. Manueller Refresh bleibt möglich.
+- [ ] **Offline-Pfad geändert:** Online vorladen, dann offline erneut öffnen. Gecachte Karten und Seewettertexte bleiben ohne erzwungenen Netzabruf nutzbar; veraltete Inhalte sind gekennzeichnet. Ohne passenden Cache erscheint der vorgesehene Fallback.
+- [ ] **Cache-Zuständigkeit geändert:** App und Service Worker behandeln denselben Cache-Fall nicht doppelt. Nach Netzrückkehr können neue Daten wieder geladen werden.
 
-## 5) Abschluss-Review
+## Abschluss nach einer Änderung
 
-```text
-Prüfe nach der Änderung:
-1. Nur der angeforderte Codepfad wurde verändert.
-2. Bestehende Lightbox-, Navigations- und Offline-Funktionen sind unverändert nutzbar.
-3. README.md, docs/backlog.md, docs/UI-Struktur.md und docs/Gesamtarchitektur.md
-   verwenden konsistente Begriffe und Statusangaben.
-4. US-006 wird nicht als umgesetzt dargestellt.
-5. bash scripts/run-tests.sh läuft erfolgreich durch.
-6. git diff --check meldet keine Formatfehler.
-```
-
-## 6) Reihenfolge in VS Code
-
-```text
-1. Analyse und lokales Hypothesen-/Testpaar bilden
-2. Kleinste Änderung umsetzen
-3. Fokussierten Test ausführen
-4. Benachbarte Dokumentation und Statusangaben prüfen
-5. Gesamte Testsuite und git diff --check ausführen
-```
+- [ ] **Verhalten:** Fokussierten Test und anschließend
+  `bash scripts/run-tests.sh` ausführen. Für betroffene Gesten oder Layouts die
+  passenden Desktop- und Touch-Prüfungen im [Testleitfaden](TESTING.md) wählen.
+- [ ] **Diff:** Nur beauftragte Änderungen enthalten;
+  `git diff --check` meldet keine Formatfehler. Betroffene Dokumentation
+  verwendet dieselben Begriffe und Statusangaben wie die fachliche Quelle.
+- [ ] **Übergabe:** Ausgeführte Prüfungen und Ergebnis nennen. Ausstehende
+  Prüfungen (z. B. auf einem physischen Touchgerät) ausdrücklich als offen
+  kennzeichnen.

@@ -1,199 +1,202 @@
-# GitHub Copilot Pro – Prompts für das DWD Dashboard
+# Copilot-Prompts für das DWD Dashboard
 
-> Release-1.6 (2026-08-20): Die Prompts sind auf den aktuellen Implementierungsstand abgestimmt. US-006 (Wind-gegen-Strom-Erkennung) bleibt eine fachliche Idee und ist nicht implementiert.
-
-Diese Prompts ergänzen die aktuelle [Copilot-Checklist](copilot-checklist.md). Sie sind für das bestehende Vanilla-JavaScript-Projekt formuliert und sollen kleine, überprüfbare Änderungen unterstützen.
+Diese Vorlagen ergänzen den [Sessionplan](copilot-session-plan.md) und die
+[Copilot-Checklist](copilot-checklist.md). Sie sind Arbeitshilfen, keine
+Produktspezifikation: Vor jeder Verwendung den aktuellen Code, die Tests und
+die fachlich maßgebliche Dokumentation prüfen. Nur die für die Aufgabe
+relevanten Abschnitte verwenden.
 
 ## Projektkontext
 
 ```text
 Projektkontext:
-- Vanilla JavaScript ohne Framework
-- HTML und modularisiertes CSS
+- Vanilla JavaScript ohne Framework, HTML und modularisiertes CSS
 - Desktop- und Touch-Nutzung
-- Carousel mit Seiten- und Lightbox-Navigation
-- Lightbox mit Zoom, Pan, Peek und zyklischem Bildwechsel
-- Service Worker und Cache-First-/Offline-Verhalten vorhanden
-- DWD-Bilder, Seewettertexte und Seewetter-Zeitreihen als Datenquellen
-- bestehende Bildquellen und Badge-Logik nicht verändern
-- aria-label- und alt-Texte erhalten
-- keine neue Bibliothek und keine unnötigen Refactorings
+- Kartenansichten mit Seiten- und Lightbox-Navigation
+- Service Worker sowie Cache- und Offline-Verhalten
+- DWD-Bilder, Seewettertexte und Seewetter-Zeitreihen
+- vorhandene Muster, Datenquellen, Cache-Verantwortlichkeiten und
+  Accessibility-Texte erhalten, sofern die Anforderung sie nicht betrifft
+- keine neue Bibliothek und keine unbeauftragten Refactorings
 ```
 
-## 1) Analyse zuerst
+## 1) Frage oder Verhaltensanalyse
 
 ```text
-Analysiere vor einer Änderung die betroffenen Dateien, Symbole, Tests und
-benachbarten Aufrufer.
+Beantworte die Frage anhand des aktuellen Repository-Zustands. Ändere keine
+Dateien.
 
-Liefere zuerst nur:
+Beobachte zuerst das beschriebene Verhalten in der Standardkonfiguration und
+dem genannten Ausführungskontext. Verfolge es danach vom Einstiegspunkt durch
+Implementierung, Aufrufer, Konfiguration und relevante Fehlerpfade.
+
+Belege die Erklärung mit konkreten Dateien, Symbolen und Definitionen. Wenn
+das Verhalten von einer Laufzeitbeobachtung abhängt, nenne genau, was du
+ausgeführt hast und was dabei herauskam. Trenne Beobachtung und Code-Erklärung.
+```
+
+## 2) Analyse vor einer Änderung
+
+```text
+Analysiere die Anforderung, bevor du Dateien änderst.
+
+Finde die betroffenen Dateien, Symbole, Aufrufer und vorhandenen Tests. Liefere:
 - den direkt steuernden Codepfad,
-- eine falsifizierbare lokale Hypothese zur Ursache oder gewünschten Regel,
-- einen möglichst kleinen Test, der die Hypothese prüfen kann,
-- die kleinste sinnvolle Änderung,
-- relevante Risiken.
+- eine falsifizierbare lokale Hypothese oder klare Soll-Regel,
+- den kleinsten diskriminierenden Test,
+- die kleinste sinnvolle Änderung und relevante Risiken.
 
-Noch keinen Code schreiben. Bestehende Karten-, Lightbox-, Navigations-, Cache-
-und Offline-Logik bleibt unverändert, sofern sie nicht ausdrücklich betroffen ist.
+Berücksichtige bestehende Änderungen im Arbeitsbaum. Ändere noch keinen Code.
+Verwende nur die für diese Aufgabe relevanten fachlichen und UI-Leitplanken.
 ```
 
-## 2) Seewetter-Zeitreihen prüfen und erweitern
+## 3) Kleine Verhaltensänderung umsetzen
 
 ```text
-Prüfe die bestehende DWD-Seewetter-Zeitreihen-Integration minimal-invasiv.
+Setze ausschließlich die vereinbarte Verhaltensänderung um.
 
-Anforderungen:
-- Nordsee- und Ostsee-Zeitreihen in den jeweiligen Seegang-Lightboxen getrennt
-  behandeln
-- Vorhersagezeitpunkte horizontal anordnen
-- Seegebiete in eigenen Zeilen darstellen
-- Windrichtung, Beaufort-Wert, Böen, Wellenhöhe und Wetterereignisse kompakt
-  darstellen
-- textuelle Wetterlage unmittelbar vor der Zeitreihe anzeigen
-- Wetterlage und Zeitreihe auf denselben Datenstand beziehen
-- Zeitreihe initial eingeklappt und unabhängig scrollbar halten
-- vollständigen Text und Offline-Fallback erhalten
+- Vorhandene Muster, Hilfsfunktionen und Typen wiederverwenden.
+- Nur den direkt verantwortlichen Codepfad und notwendige Aufrufer ändern.
+- Einen fokussierten Test ergänzen oder anpassen, der das Soll-Verhalten und
+  einen relevanten Grenz- oder Negativfall prüft.
+- Keine unbeauftragten Refactorings, Abhängigkeiten oder Verhaltensänderungen
+  einführen.
 
-Keine Änderung an Bildquellen, Refresh-Zyklen, Service Worker, Navigation oder
-Lightbox-Gesten. Bestehende Parsing- und Rendering-Funktionen wiederverwenden.
-Prüfe danach die passenden Parsing- und Rendering-Tests.
+Führe den fokussierten Test aus. Wähle weitere Tests und manuelle Prüfungen
+gemäß dem Änderungsrisiko und docs/TESTING.md. Berichte, was tatsächlich
+ausgeführt wurde und was offenbleibt.
 ```
 
-## 3) Gezeitenphase in der Nordsee-Zeitreihe
+## 4) Seewetter-Zeitreihen
 
 ```text
-Prüfe oder erweitere den Gezeitenphasenindikator ausschließlich in der
-DWD-Nordsee-Zeitreihe.
+Verfolge für die angeforderte Änderung die Daten vom DWD-Quellformat über
+Parser und Rendering bis zur jeweiligen Lightbox. Vergleiche betroffene
+Nordsee- und Ostsee-Fixtures und wende die Kriterien unter "DWD-Daten und
+Zeitreihen" in der Checkliste an.
 
-Anforderungen:
-- verständliche UI-Bezeichnung "Gezeitenphase" verwenden
-- Spring-, Mitt- und Nipp-Phasen darstellen
-- farbige Segmente synchron zu den Zeitspalten halten
-- auf schmalen Displays Sp, Mt und Np verwenden
-- astronomische Mondphasen und vorhandene BSH-Referenzdaten als Grundlage
-  beibehalten
-- die Darstellung als Orientierungshilfe, nicht als amtliche Gezeitenvorhersage,
-  behandeln
-- keine Gezeitenphase in der Ostsee-Zeitreihe ergänzen, sofern nicht ausdrücklich
-  beauftragt
-
-Bestehende Generator-, Referenzdaten- und Testlogik nicht durch eine neue
-vereinfachte Berechnung ersetzen. Führe danach die Tide-Regressionstests aus.
+Ändere Bildquellen, Refresh, Service Worker oder Gesten nur, wenn der
+nachgewiesene Codepfad es erfordert. Führe die passenden Parser-,
+Rendering- und Quellformattests aus.
 ```
 
-## 4) Wetterlage-Overlay und Offline-Cache
+## 5) Gezeitenphase
 
 ```text
-Prüfe die Wetterlage-Integration im Zoom-Modus der relevanten Bodenwetterkarte.
+Untersuche bei einer Änderung der Gezeitenphase zuerst die vorhandene
+Berechnung, ihre astronomischen Grundlagen und BSH-Referenzdaten. Wende das
+Gezeitenphasen-Kriterium unter "DWD-Daten und Zeitreihen" in der Checkliste an.
 
-Anforderungen:
-- DWD-Seewetterbericht als Primärquelle und bestehende Fallback-Reihenfolge
-  beibehalten
-- Latin-1-Inhalt korrekt dekodieren
-- Abschnitt "Aktuelle Wetterlage" inklusive vollständigem Vorhersageblock
-  extrahieren
-- Overlay nur bei der relevanten Karte im Zoom-Modus anzeigen
-- Text scrollbar und mit Stand-/Veraltet-Hinweis lesbar darstellen
-- bereits vorgeladenen oder gecachten Inhalt offline verwenden
-- bei fehlendem Cache einen sinnvollen Fallback zeigen
-- keinen zusätzlichen Request auslösen, wenn der Datenstand bereits aktuell ist
-
-Keine Änderung an Zoom, Pan, Swipe, Schließen, Bild-Refresh oder Cache-Schlüsseln,
-sofern nicht technisch zwingend. Nutze bestehende Parser-, Fetch- und Render-Pfade.
+Keine vereinfachte Ersatzberechnung einführen. Referenzdaten nur mit einer
+begründeten fachlichen Änderung anpassen. Führe die passenden
+Gezeitenphasen- und Markup-Regressionstests aus.
 ```
 
-## 5) Seewettertext vorab laden
+## 6) Wetterlage-Overlay und Offline-Cache
 
 ```text
-Prüfe das stille Preload des Seewettertexts außerhalb der Lightbox.
+Ermittle zuerst den aktuellen Quell- und Fallback-Pfad für die Wetterlage.
 
-Anforderungen:
-- nur online vorladen
-- App-Start oder Land-Seite als vorhandenen Trigger verwenden
-- aktuellen Cache-Stand nicht unnötig erneut laden
-- neuen Bericht pro Datenstand in den bestehenden Cache schreiben
-- Lightbox weiterhin denselben Cache verwenden lassen
-- bei Netzrückkehr einen erneuten sinnvollen Versuch erlauben
+Prüfe für die konkrete Änderung:
+- Quelle und bestehende Fallback-Reihenfolge
+- Zeichensatz und vollständige Extraktion von Wetterlage und Vorhersageblock
+- Sichtbarkeit nur im fachlich vorgesehenen Karten-/Zoom-Kontext
+- Lesbarkeit, Scrollbarkeit sowie Stand- und Veraltet-Hinweis
+- Nutzung vorgeladener oder gecachter Inhalte offline
+- Verhalten bei fehlendem Cache und Vermeidung unnötiger Requests
 
-Keine neue UI, keinen zusätzlichen Button und keine Änderung an der
-Bild-Refresh-Logik einführen. Prüfe insbesondere, dass Offline-Nutzung ohne
-vorheriges Öffnen der Lightbox möglich bleibt.
+Ändere Gesten, Bild-Refresh oder Cache-Schlüssel nicht ohne nachgewiesene
+Notwendigkeit. Nutze Parser, Fetch- und Render-Pfade, die bereits zuständig
+sind, und führe die passenden Extraktions-, Quellformat- und Offline-Tests aus.
 ```
 
-## 6) Gemeinsames Seegang-Inhaltsfenster
+## 7) Seewettertext vorab laden
 
 ```text
-Prüfe die Lightbox-Integration der Seegang-Zeitreihen.
+Prüfe die derzeitigen Trigger und Cache-Verantwortlichkeiten für das Vorladen
+des Seewettertexts.
 
-Das gemeinsame Inhaltsfenster darf nicht nur "OstseeWindow" heißen, wenn es
-Nordsee- und Ostsee-Zeitreihen enthält. Verwende eine neutrale gemeinsame Ebene
-und ordne darunter getrennte Nordsee- und Ostsee-Ansichten an.
+Prüfe für die konkrete Änderung:
+- Vorladen nur online und an einem bestehenden geeigneten Trigger
+- Cache-Frische und Vermeidung unnötiger Abrufe
+- Aktualisierung pro neuem Datenstand
+- gemeinsame Cache-Nutzung durch Vorladen und Lightbox
+- erneuter Versuch nach Netzrückkehr
+- Offline-Nutzung ohne vorheriges Öffnen der Lightbox
 
-Anforderungen:
-- Nordsee- und Ostsee-Zeitreihe fachlich getrennt halten
-- Gezeitenphase nur der Nordsee zuordnen
-- Collapse-/Expand-Verhalten und Scrollbarkeit erhalten
-- Zoom-, Pan-, Swipe- und Schließen-Gesten nicht blockieren
-- keine parallele zweite Lightbox-Logik einführen
-
-Aktualisiere bei Bedarf docs/UI-Struktur.md und prüfe Diagrammbegriffe auf
-Konsistenz mit README.md und docs/Gesamtarchitektur.md.
+Führe die zuständigen Preload-, Parser- und Offline-Tests aus. Führe keine neue
+UI und keine Änderung an der Bild-Refresh-Logik ein, sofern sie nicht Teil der
+Anforderung ist.
 ```
 
-## 7) Datenzyklus, Cache und Offline-Verhalten
+## 8) Gemeinsames Seegang-Inhaltsfenster
 
 ```text
-Prüfe eine Änderung an Refresh- oder Cache-Logik gegen die bestehenden DWD-Zyklen.
+Prüfe bei einer Änderung am gemeinsamen Seegang-Inhaltsfenster zuerst DOM,
+Bezeichner und Nutzungsstellen; unterstelle nicht, dass historische Namen noch
+vorhanden sind.
 
-Anforderungen:
-- Seegangskarten gemeinsam nach den bekannten Veröffentlichungsfenstern
-  um etwa 07 und 19 UTC behandeln
-- Bodenwetter-Analyse und Prognose dem passenden Modelllauf zuordnen
-- automatische Refreshes zwischen verfügbaren neuen Daten vermeiden
-- manuellen Refresh nicht unbeabsichtigt entfernen
-- offline keine neuen Netzwerkabrufe erzwingen
-- gecachte Bilder und Seewettertexte sichtbar halten
-- Service Worker und app.js nicht redundant für denselben Cache-Fall ändern
+Verwende einen neutralen Namen für die gemeinsame Ebene, falls sie tatsächlich
+beide Regionen umfasst. Prüfe die betroffenen Kriterien unter "Oberfläche und
+Interaktion" in der Checkliste und verwende die bestehende Lightbox-Logik.
 
-Prüfe UTC-Zeit, Cache-Frische, Online-Rückkehr, Resize/Orientation-Change und
-Lightbox-Verhalten mit fokussierten Tests.
+Aktualisiere docs/UI-Struktur.md und weitere Architekturtexte nur, wenn ihre
+Aussagen durch die Änderung betroffen sind. Prüfe die betroffenen
+UI-/Lightbox-Tests und die Konsistenz der Diagrammbegriffe.
 ```
 
-## 8) US-006 – Wind gegen Strom (nur Konzept)
+## 9) Datenzyklus, Cache und Offline-Verhalten
 
 ```text
-US-006 ist derzeit nicht implementiert. Erstelle zunächst nur eine technische
-Analyse und keinen Produktionscode.
+Leite bei einer Änderung an Refresh, Datenabruf oder Cache das Soll-Verhalten
+aus Implementierung, Tests und fachlichen Anforderungen ab. Behandle bekannte
+Veröffentlichungsfenster nicht ungeprüft als universelle Konstanten.
 
-Untersuche, welche verlässlichen Datenquellen für Windrichtung, Windstärke,
-Strömungsrichtung und Strömungsgeschwindigkeit vorhanden sind. Bewerte:
-- Datenverfügbarkeit und räumliche Abdeckung der Nordsee
+Wende die betroffenen Kriterien unter "Aktualisierung, Cache und
+Offline-Betrieb" in der Checkliste an. Prüfe die Zuständigkeit von App und
+Service Worker und führe fokussierte Refresh-/Cache- sowie betroffene
+Offline-Tests aus. Lightbox-Verhalten nur prüfen, wenn der geänderte Pfad es
+berührt.
+```
+
+## 10) US-006 – Wind gegen Strom (Konzept, kein Produktionscode)
+
+```text
+US-006 ist laut aktuellem Projektstand eine fachliche Idee und nicht
+implementiert. Prüfe den Backlog, bevor du diesen Status in einer späteren
+Sitzung wiederholst. Erstelle zunächst nur eine technische Analyse; schreibe
+keinen Produktionscode und integriere keine Mock-Bewertung.
+
+Untersuche verlässliche Datenquellen für Wind und Strömung und bewerte:
+- Verfügbarkeit und räumliche Abdeckung der Nordsee
 - Einheiten und Richtungsdefinitionen
-- Winkelberechnung 0 bis 180 Grad
-- fachliche Schwellen für unkritisch, erhöht und kritisch
-- Darstellung als bestehendes Badge oder dezentes Overlay
-- Ausschluss von Lightbox und Seiten außerhalb des vorgesehenen Bereichs
-- Risiken durch Mock-Daten oder unvollständige reale Daten
+- mögliche Winkelberechnung und fachlich begründete Schwellen
+- Darstellung und vorgesehener Seiten-/Lightbox-Geltungsbereich
+- Risiken bei unvollständigen oder simulierten Daten
 
-Liefere Datenabhängigkeiten, offene Produktentscheidungen, Testfälle und eine
-minimal-invasive Umsetzungsskizze. Keine Mock-Bewertung in die laufende App
-integrieren.
+Trenne belegte Fakten von offenen Produktentscheidungen. Liefere
+Datenabhängigkeiten, offene Fragen, Testfälle und eine minimal-invasive
+Umsetzungsskizze. Produktionsarbeit erst nach geklärter Anforderung beginnen.
 ```
 
-## 9) Abschluss-Review
+## 11) Abschluss-Review
 
 ```text
-Prüfe die letzte Änderung auf:
-1. korrekten Codepfad und minimalen Änderungsumfang,
-2. Regressionen in Carousel, Edge-Tap, Tastatur, Swipe und Lightbox,
-3. erhaltene Zoom-, Pan-, Offline- und Cache-Funktionen,
-4. konsistente Begriffe für Gezeitenphase und Zeitreihen,
-5. korrekten Status von US-006 als nicht umgesetzt,
-6. konsistente Aussagen in README.md, docs/backlog.md,
-   docs/UI-Struktur.md und docs/Gesamtarchitektur.md,
-7. erfolgreiche Ausführung von `bash scripts/run-tests.sh`,
-8. erfolgreiches `git diff --check`.
+Wende die zur Änderung passenden Punkte aus der Copilot-Checkliste an und
+prüfe den Diff gegen den konkreten Auftrag. Führe keine sachfremden Tests aus.
 
-Liefere zuerst Befunde nach Schweregrad, danach offene Risiken und eine kurze
-Änderungszusammenfassung. Keine unbeauftragten Refactorings durchführen.
+Berichte Befunde nach Schweregrad, tatsächlich ausgeführte Prüfungen und offene
+Risiken. Behaupte keine Prüfung als erfolgreich, wenn sie nicht ausgeführt
+wurde.
 ```
+
+## Pflege dieser Sammlung
+
+- Vor einer inhaltlichen Aktualisierung Sessionplan, Checkliste, Backlog,
+  Testleitfaden und betroffene Implementierung abgleichen.
+- Geänderte Produktregeln, Codepfade oder Testbefehle in allen direkt
+  betroffenen Vorlagen konsistent nachführen.
+- Überholte Release-Stände, Termine oder bereits erledigte Umsetzungsschritte
+  entfernen, statt sie als dauerhafte Arbeitsanweisung stehen zu lassen.
+- Story- oder Release-Status nur nennen, wenn er in der maßgeblichen Quelle
+  bestätigt ist; der Backlog ist für Story-Status maßgeblich.

@@ -15,142 +15,31 @@ Die Dateien sind **kein Bestandteil der laufenden Anwendung**, sondern dienen au
 
 ## 📄 Enthaltene Dateien
 
-### 1. `copilot-prompts.md`
+Die Tabelle beschreibt die Zuständigkeit jeder zentralen Doku und wann sie
+geprüft bzw. aktualisiert werden soll. Bei Änderungen nur die Dokumente
+anpassen, deren Aussagen betroffen sind.
 
-Enthält aktuelle, strukturierte Prompts für GitHub Copilot.
-
-✅ Zweck:
-
-- Analyse vor Änderungen
-- Prüfungen für Zeitreihen, Wetterlage, Gezeitenphase und Offline-Verhalten
-- technische Leitplanken für die weiterhin geplante US-006
-
-👉 Nutzung:
-
-- wenn du einen fachlich abgegrenzten Änderungs- oder Prüf-Prompt brauchst
-
----
-
-### 2. `backlog.md`
-
-Zentrale Kanban-Übersicht mit User Stories, Status und Akzeptanzkriterien.
-
-✅ Zweck:
-
-- Überblick über TODO / DOING / DONE
-- verbindliche Definition der fachlichen Anforderungen
-- Nachverfolgung des Umsetzungsstands je Story
-
-👉 Nutzung:
-
-- als **erste Referenz** vor jeder neuen Änderung
-
----
-
-### 3. `Gesamtarchitektur.md`
-
-High-Level-Systemübersicht (Mermaid) für Komponenten und Datenfluss.
-
-✅ Zweck:
-
-- Architekturverständnis für UI, App-Controller, Refresh- und Offline-Logik
-- schnelle Orientierung bei technischen Entscheidungen
-
-👉 Nutzung:
-
-- wenn du Architekturpfade oder Verantwortlichkeiten prüfen willst
-
----
-
-### 4. `UI-Struktur.md`
-
-Übersicht der Seiten- und Interaktionsstruktur (Mermaid).
-
-✅ Zweck:
-
-- visuelle Struktur des Carousels und der Kern-Interaktionen
-- kompakte Ist-Zustandsbeschreibung der Oberfläche (Story-Historie steht im Backlog)
-
-👉 Nutzung:
-
-- wenn du UI-Änderungen oder Navigationsverhalten planst
-
----
-
-### 5. `Lightbox-Interaktionen.md`
-
-Spezifische Interaktionslogik der Lightbox (Zoom, Pan, Peek, Navigation).
-
-✅ Zweck:
-
-- Schutz kritischer UX-Funktionen
-- Referenz für regressionsfreie Anpassungen
-
-👉 Nutzung:
-
-- vor Änderungen an Bildinteraktion, Gesten oder Lightbox-Controls
-
----
-
-### 6. `copilot-checklist.md`
-
-Aktuelle Kurz-Checkliste für Analyse, Umsetzung und Review.
-
-✅ Zweck:
-
-- schneller Copy-&-Paste in Copilot Chat
-- Fokus auf kleine, überprüfbare Änderungen
-- allgemeine Arbeitsregeln und US-006-Abgrenzung
-
-👉 Nutzung:
-
-- für **schnelle Umsetzung** in VS Code
-
----
-
-### 7. `copilot-session-plan.md`
-
-Definiert den aktuellen **Ablauf und die Struktur** für die Arbeit mit Copilot.
-
-✅ Zweck:
-
-- klare Schrittfolge für Analyse, Änderung, Test und Dokumentationsabgleich
-- minimiert Fehler und unnötige Refactorings
-- verhindert, dass abgeschlossene Schritte erneut umgesetzt werden
-
-👉 Nutzung:
-
-- als **Leitfaden während der Entwicklungssession**
-
----
-
-### 8. `TESTING.md`
-
-Zentrale Dokumentation für automatisierte und manuelle Qualitätssicherung.
-
-✅ Zweck:
-
-- Testbereiche und fokussierte Testbefehle erklären
-- manuelle Prüfung von Navigation, Lightbox, Offline-Verhalten und Darstellung
-- CI- und Git-Hook-Ausführung dokumentieren
-- Grenzen der automatisierten Tests festhalten
-
-👉 Nutzung:
-
-- nach jeder Codeänderung und vor einem Release
+| Dokument | Zuständigkeit | Aktualisieren, wenn … |
+| --- | --- | --- |
+| [backlog.md](backlog.md) | User Stories, fachliche Anforderungen, Akzeptanzkriterien und Story-Status; maßgebliche Quelle für den Umsetzungsstatus | Anforderungen, Akzeptanzkriterien oder Story-Status sich ändern |
+| [Gesamtarchitektur.md](Gesamtarchitektur.md) | Komponenten, Verantwortlichkeiten und übergreifende Datenflüsse | Architektur, Zuständigkeiten oder systemweite Datenflüsse sich ändern |
+| [UI-Struktur.md](UI-Struktur.md) | Seiten, Ansichten und deren Navigations-/Strukturbeziehungen | Seiten, UI-Hierarchie oder Navigationsstruktur sich ändern |
+| [Lightbox-Interaktionen.md](Lightbox-Interaktionen.md) | Lightbox-Gesten, Zoom, Pan, Navigation und zugehörige Overlays | Lightbox-Interaktionen oder Overlay-Verhalten sich ändern |
+| [TESTING.md](TESTING.md) | Testbefehle, Testabdeckung, manuelle Prüfverfahren und bekannte Testgrenzen | Tests, Skripte, Voraussetzungen oder Prüfverfahren sich ändern |
+| [copilot-session-plan.md](copilot-session-plan.md) | Ablauf und Übergaben einer Copilot-Arbeitssitzung | Arbeitsablauf oder Zuständigkeiten zwischen den Prozessdokumenten sich ändern |
+| [copilot-checklist.md](copilot-checklist.md) | Abnahmekriterien für betroffene Verhaltensbereiche | Dauerhafte fachliche oder technische Prüfkriterien sich ändern |
+| [copilot-prompts.md](copilot-prompts.md) | Wiederverwendbare Aufträge für Analyse, Umsetzung und Review | Wiederkehrende Aufgaben, relevante Codepfade oder Arbeitsregeln sich ändern |
 
 ---
 
 ## 🧠 Empfohlener Workflow
 
-1. `backlog.md` öffnen und aktives Ziel (US) prüfen; US-006 ist derzeit nur eine Idee
-2. `Gesamtarchitektur.md` und `UI-Struktur.md` für den betroffenen Bereich querlesen
-3. bei Lightbox-/Gesten-Themen zusätzlich `Lightbox-Interaktionen.md` prüfen
-4. passenden Prompt aus `copilot-prompts.md` oder `copilot-checklist.md` wählen
-5. kleinste Änderung umsetzen lassen
-6. fokussierten Test ausführen und anschließend `bash scripts/run-tests.sh` starten
-7. direkt im Browser testen, wenn UI oder Interaktion betroffen ist
-8. Backlog-Status und Akzeptanzkriterien aktualisieren
+1. Auftrag einordnen und den aktuellen Story-Status im Backlog prüfen, falls relevant.
+2. In der Tabelle die für den betroffenen Codepfad zuständigen Dokumente auswählen.
+3. Passenden Prompt und die betroffenen Checklisten-Kriterien heranziehen.
+4. Kleinste notwendige Änderung umsetzen; nur fachlich betroffene Dokumente aktualisieren.
+5. Prüfungen risikobasiert nach Checkliste und [Testleitfaden](TESTING.md) auswählen.
+6. Tatsächlich ausgeführte Prüfungen und offene Punkte im Abschluss nennen.
 
 ---
 
