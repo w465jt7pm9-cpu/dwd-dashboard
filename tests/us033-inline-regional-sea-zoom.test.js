@@ -69,13 +69,33 @@ assert.ok(helperMatch, 'Regional inline zoom scale helper is missing')
 
 const context = vm.createContext({
   REGIONAL_INLINE_ZOOM_MIN_SCALE: 1,
-  REGIONAL_INLINE_ZOOM_MAX_SCALE: 3
+  REGIONAL_INLINE_ZOOM_MAX_SCALE: 3,
+  window: { devicePixelRatio: 3 }
 })
 vm.runInContext(helperMatch[0], context)
 
 assert.strictEqual(context.clampRegionalSeaInlineScale(0.5), 1)
 assert.strictEqual(context.clampRegionalSeaInlineScale(2), 2)
 assert.strictEqual(context.clampRegionalSeaInlineScale(4), 3)
+assert.strictEqual(context.clampRegionalSeaInlineScale(2, 1.25), 1.25)
+
+const resolutionLimitMatch = app.match(
+  /function getRegionalSeaInlineResolutionLimit \([\s\S]*?\n  \}/
+)
+assert.ok(resolutionLimitMatch, 'Inline zoom resolution limit helper is missing')
+vm.runInContext(resolutionLimitMatch[0], context)
+const iphoneResolutionLimit = context.getRegionalSeaInlineResolutionLimit({
+  querySelector: () => ({ naturalWidth: 640, naturalHeight: 468 }),
+  getBoundingClientRect: () => ({ width: 195, height: 122 })
+})
+assert.ok(iphoneResolutionLimit > 1 && iphoneResolutionLimit < 1.5)
+
+context.window.devicePixelRatio = 1
+const desktopResolutionLimit = context.getRegionalSeaInlineResolutionLimit({
+  querySelector: () => ({ naturalWidth: 640, naturalHeight: 468 }),
+  getBoundingClientRect: () => ({ width: 320, height: 200 })
+})
+assert.ok(desktopResolutionLimit >= 2 && desktopResolutionLimit <= 3)
 
 assert.match(
   app,

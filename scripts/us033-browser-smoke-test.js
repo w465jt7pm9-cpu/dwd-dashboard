@@ -177,11 +177,37 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
 async function getCardZoom (page, card) {
   return card.evaluate(element => ({
     transform: element.querySelector('img')?.style.transform || '',
+    scale: Number(
+      element.querySelector('img')?.style.transform.match(/scale\(([^)]+)\)/)?.[1] ||
+        1
+    ),
     zoomed: element.classList.contains('is-inline-zoomed'),
     lightboxOpen: Boolean(
       document.querySelector('#lightbox')?.classList.contains('open')
     )
   }))
+}
+
+async function getResolutionBoundScale (card) {
+  return card.evaluate(element => {
+    const image = element.querySelector('img')
+    if (!image?.naturalWidth || !image.naturalHeight) {
+      return 3
+    }
+
+    const rect = element.getBoundingClientRect()
+    const fitScale = Math.min(
+      rect.width / image.naturalWidth,
+      rect.height / image.naturalHeight
+    )
+    const displayedWidth = image.naturalWidth * fitScale
+    const displayedHeight = image.naturalHeight * fitScale
+    const nativeScale = Math.min(
+      image.naturalWidth / (displayedWidth * window.devicePixelRatio),
+      image.naturalHeight / (displayedHeight * window.devicePixelRatio)
+    )
+    return Math.max(1, Math.min(3, nativeScale))
+  })
 }
 
 async function dispatchTouch (session, type, points) {
@@ -231,8 +257,11 @@ async function runDesktopCheck (browser) {
     await page.mouse.wheel(0, -500)
   }
   result = await getCardZoom(page, card)
-  if (!result.transform.includes('scale(3)')) {
-    throw new Error(`Desktop 3x limit failed: ${JSON.stringify(result)}`)
+  const desktopResolutionLimit = await getResolutionBoundScale(card)
+  if (Math.abs(result.scale - desktopResolutionLimit) > 0.01) {
+    throw new Error(
+      `Desktop resolution limit failed: ${JSON.stringify({ result, desktopResolutionLimit })}`
+    )
   }
 
   const overlayStyles = await card.evaluate(element => ({
@@ -483,7 +512,8 @@ async function runNorthAtlanticMobileCheck (browser) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
-    hasTouch: true
+    hasTouch: true,
+    deviceScaleFactor: 3
   })
   const page = await context.newPage()
   await navigateToRegionalPage(page, 3)
@@ -494,6 +524,19 @@ async function runNorthAtlanticMobileCheck (browser) {
   const cardRect = await card.boundingBox()
   if (!cardRect) {
     throw new Error('Mobile Nordatlantik card is not visible')
+  }
+  await card.evaluate(element => {
+    const image = element.querySelector('img')
+    Object.defineProperties(image, {
+      naturalWidth: { configurable: true, value: 640 },
+      naturalHeight: { configurable: true, value: 468 }
+    })
+  })
+  const iphoneResolutionLimit = await getResolutionBoundScale(card)
+  if (iphoneResolutionLimit >= 1.5) {
+    throw new Error(
+      `Expected a lower iPhone zoom cap for the 640px map, got ${iphoneResolutionLimit}`
+    )
   }
   await card.click({ position: { x: 20, y: 20 } })
   let result = await getCardZoom(page, card)
@@ -533,7 +576,11 @@ async function runNorthAtlanticMobileCheck (browser) {
   await dispatchTouch(session, 'touchEnd', [])
 
   result = await getCardZoom(page, card)
-  if (!result.zoomed || result.lightboxOpen) {
+  if (
+    !result.zoomed ||
+    result.lightboxOpen ||
+    result.scale > iphoneResolutionLimit + 0.01
+  ) {
     throw new Error(
       `Mobile Nordatlantik pinch failed: ${JSON.stringify(result)}`
     )
@@ -585,6 +632,26 @@ async function runNorthAtlanticMobileCheck (browser) {
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
     throw new Error('Mobile Nordatlantik horizon should return after reset')
+  }
+
+  await page.waitForTimeout(350)
+  await dispatchDoubleTap(session, {
+    id: 5,
+    x: cardRect.x + cardRect.width * 0.5,
+    y: cardRect.y + cardRect.height * 0.5
+  })
+  result = await getCardZoom(page, card)
+  if (
+    !result.zoomed ||
+    result.lightboxOpen ||
+    Math.abs(result.scale - iphoneResolutionLimit) > 0.01
+  ) {
+    throw new Error(
+      `Double-tap exceeded the iPhone resolution limit: ${JSON.stringify({
+        result,
+        iphoneResolutionLimit
+      })}`
+    )
   }
 
   await context.close()

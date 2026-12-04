@@ -2589,8 +2589,9 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   vier regionalen Seiten.
 - [x] Am Desktop zoomt das Mausrad die Karte unter dem Mauszeiger inline.
   Sichtbare Plus-, Minus- und Zurücksetzen-Steuerungen werden nicht eingeblendet.
-- [x] Die Zoom-Obergrenze liegt bei 3×; Mausrad und Tastatur zoomen nicht über
-  diese Grenze oder unter die normale Größe von 1× hinaus.
+- [x] Der Zoom ist auf höchstens 3× begrenzt und überschreitet zusätzlich nicht
+  die native Bildauflösung im Verhältnis zur Gerätedichte. Das gilt für
+  Mausrad, Tastatur, Pinch und Doppeltipp; unter 1× wird nicht gezoomt.
 - [x] Das gezoomte Bild kann optisch über sein Kartenfeld hinausragen und
   Nachbarkarten überdecken; das Kartenfeld selbst behält seine Größe.
 - [x] Jede Karte besitzt einen unabhängigen Zoom-/Pan-Zustand. Mausrad-Zoom
@@ -2603,9 +2604,10 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
   vergrößerten Zustand keinen unbeabsichtigten Seitenwechsel aus.
 - [x] Bei 1× ist die gesamte regionale Karte sichtbar; abweichende
   Seitenverhältnisse erzeugen freie Ränder statt abgeschnittener Kartenränder.
-- [x] Doppeltipp bzw. Doppelklick zoomt eine Karte bei 1× auf 2× zum
-  getroffenen Bildpunkt; dieselbe Geste setzt eine vergrößerte Karte auf 1×
-  zurück. `Escape` beendet den Zoom ebenfalls.
+- [x] Doppeltipp bzw. Doppelklick zoomt eine Karte bei 1× bis zu 2× zum
+  getroffenen Bildpunkt, soweit Bildauflösung und Gerätedichte es erlauben;
+  dieselbe Geste setzt eine vergrößerte Karte auf 1× zurück. `Escape` beendet
+  den Zoom ebenfalls.
 - [x] Bei fokussierter Karte verschieben Pfeiltasten den Ausschnitt im
   vergrößerten Zustand; `+`/`-` zoomen die fokussierte Karte.
 - [x] Kartenhorizont-Indikatoren werden während des Inline-Zooms ausgeblendet,
