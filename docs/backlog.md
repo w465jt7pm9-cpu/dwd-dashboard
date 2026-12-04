@@ -2680,7 +2680,7 @@ Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
 
 ## 🌊 US-035 – Nordatlantik-Kartenansicht an regionale Seegangskarten angleichen
 
-**Status:** TODO
+**Status:** DOING
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -2731,9 +2731,9 @@ Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
   unverändert.
 - [ ] Tests prüfen die Kartenansicht und Interaktionen ohne Live-DWD-Abhängigkeit;
   Zoom, Pan, Scrollen und Navigation werden auf Touchgerät und Desktop geprüft.
-- [ ] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
+- [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert.
-- [ ] GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei
+- [x] GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei
   Pull Requests nach `main` aus.
 
 ### Abhängigkeiten
@@ -2747,7 +2747,9 @@ Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
   zur Lightbox-Unterstützung.
 - Keine Änderung an DWD-Datenquellen, Kartenhorizonten, Berichtsdarstellung,
   Zeitreihen, Aktualisierung oder Cache-Verhalten.
-- Keine Änderung an Karteninteraktionen anderer Dashboard-Seiten.
+- Das gemeinsame Inline-Zoom-Verhalten der regionalen Seiten wird für den
+  2×-Doppeltipp und die Bilddarstellung mit angepasst; die Lightbox und
+  Karteninteraktionen der übrigen Dashboard-Seiten bleiben unverändert.
 
 ---
 
