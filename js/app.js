@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const NORDSEE_TS_UPDATED_AT_CACHE_KEY = 'dwdNordseeTimeseriesUpdatedAt'
   const NORDATLANTIK_REPORT_CACHE_KEY = 'dwdNordatlantikStreckenwetterCache'
   const REGIONAL_SEA_REPORT_CACHE_KEY_PREFIX = 'dwdRegionalSeaReport:'
+  const SEA_AREA_FILTER_STORAGE_KEY_PREFIX = 'dwdSeaAreaFilter:'
   const REGIONAL_SEA_REPORT_REFRESH_TTL_MS = 5 * 60 * 1000
   const REGIONAL_SEA_MAP_PREFETCH_WINDOW_KEY =
     'dwdRegionalSeaMapPrefetchWindow'
@@ -207,6 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let nordatlantikReportPayload = null
   const regionalSeaReportRequests = new Map()
   const regionalSeaReportPayloads = new Map()
+  const seaAreaFilterStates = new Map()
   let lightboxImageList = []
   let currentLightboxImageIndex = -1
   let isLightboxOpen = false
@@ -2196,11 +2198,201 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function saveSeaAreaFilterState (key, state) {
+    try {
+      localStorage.setItem(
+        `${SEA_AREA_FILTER_STORAGE_KEY_PREFIX}${key}`,
+        JSON.stringify({ known: state.known, excluded: state.excluded })
+      )
+      state.storageWarning = false
+    } catch (error) {
+      state.storageWarning = true
+      console.warn('Seegebietsauswahl konnte nicht gespeichert werden.', error)
+    }
+  }
+
+  function getSeaAreaFilterState (key, areas) {
+    let state = seaAreaFilterStates.get(key)
+    if (!state) {
+      state = { known: [], excluded: [], storageWarning: false, resetNotice: false }
+      try {
+        const stored = localStorage.getItem(`${SEA_AREA_FILTER_STORAGE_KEY_PREFIX}${key}`)
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          if (!Array.isArray(parsed.known) || !Array.isArray(parsed.excluded) ||
+              !parsed.known.every(name => typeof name === 'string') ||
+              !parsed.excluded.every(name => typeof name === 'string')) {
+            throw new Error('Ungültige gespeicherte Seegebietsauswahl')
+          }
+          state.known = parsed.known
+          state.excluded = parsed.excluded
+        }
+      } catch (error) {
+        state.storageWarning = true
+        console.warn('Seegebietsauswahl konnte nicht geladen werden.', error)
+      }
+      seaAreaFilterStates.set(key, state)
+    }
+
+    const names = [...new Set(areas.map(area => area.areaName))]
+    if (state.known.length &&
+        !names.some(name => state.known.includes(name) && !state.excluded.includes(name))) {
+      state.excluded = []
+      state.resetNotice = true
+    }
+    state.excluded = state.excluded.filter(name => names.includes(name))
+    if (JSON.stringify(state.known) !== JSON.stringify(names)) {
+      state.known = names
+      saveSeaAreaFilterState(key, state)
+    }
+    return state
+  }
+
+  function captureSeaAreaView (reportElement) {
+    const filter = reportElement.querySelector('.sea-area-filter')
+    const wrap = reportElement.querySelector('.ostsee-ts-wrap')
+    const active = filter?.contains(document.activeElement)
+      ? document.activeElement
+      : null
+    return {
+      open: Boolean(filter?.open),
+      scrollTop: wrap?.scrollTop || 0,
+      scrollLeft: wrap?.scrollLeft || 0,
+      panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
+      focus: active?.matches('input') ? { type: 'input', value: active.value }
+        : active?.matches('summary') ? { type: 'summary' }
+          : active?.matches('.sea-area-filter__only') ? { type: 'only', value: active.dataset.area }
+            : active?.matches('.sea-area-filter__all') ? { type: 'all' } : null
+    }
+  }
+
+  function positionSeaAreaFilter (reportElement) {
+    const filter = reportElement.querySelector('.sea-area-filter')
+    if (!filter?.open) {
+      return
+    }
+    const summary = filter.querySelector('summary').getBoundingClientRect()
+    const page = reportElement.closest('.nordatlantik-page, .sea-region-page')
+    const bounds = (page || reportElement).getBoundingClientRect()
+    const panel = filter.querySelector('.sea-area-filter__panel')
+    const below = Math.max(0, bounds.bottom - summary.bottom)
+    const above = Math.max(0, summary.top - bounds.top)
+    const opensUp = above > below
+    panel.style.top = opensUp ? 'auto' : '100%'
+    panel.style.bottom = opensUp ? '100%' : 'auto'
+    panel.style.maxHeight = `${Math.max(0, (opensUp ? above : below) - 2)}px`
+    panel.style.left = `${Math.min(0, bounds.right - summary.left - panel.getBoundingClientRect().width)}px`
+  }
+
+  function updateSeaAreaFilterView (reportElement, state, areas) {
+    const selectedCount = state.known.length - state.excluded.length
+    const summary = reportElement.querySelector('.sea-area-filter__summary')
+    if (!summary) {
+      return
+    }
+    summary.textContent = `Seegebiete · ${selectedCount} von ${state.known.length}`
+    reportElement.querySelector('.sea-area-filter__help').textContent =
+      selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.' : ''
+    reportElement.querySelector('.sea-area-filter__reset-notice').hidden = !state.resetNotice
+    reportElement.querySelector('.sea-area-filter__storage-warning').hidden = !state.storageWarning
+    reportElement.querySelectorAll('.sea-area-filter input').forEach(input => {
+      input.checked = !state.excluded.includes(input.value)
+      input.disabled = input.checked && selectedCount === 1
+    })
+    let areaIndex = -1
+    reportElement.querySelectorAll('.ostsee-ts-table tbody tr').forEach(row => {
+      if (row.classList.contains('ostsee-ts-area')) {
+        areaIndex += 1
+      }
+      if (areaIndex >= 0 && areas[areaIndex]) {
+        row.hidden = state.excluded.includes(areas[areaIndex].areaName)
+      }
+    })
+    positionSeaAreaFilter(reportElement)
+  }
+
+  function setupSeaAreaFilter (reportElement, key, payload, previousView) {
+    const state = getSeaAreaFilterState(key, payload.areas)
+    const header = reportElement.querySelector(
+      '.nordatlantik-report__header, .sea-region-report__header'
+    )
+    const options = state.known.map(name =>
+      `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>`
+    ).join('')
+    header.insertAdjacentHTML('beforeend', [
+      `<details class="sea-area-filter"${previousView.open ? ' open' : ''}>`,
+      '<summary class="sea-area-filter__summary">Seegebiete</summary>',
+      '<div class="sea-area-filter__panel">',
+      '<button type="button" class="sea-area-filter__all">Alle anzeigen</button>',
+      `<fieldset><legend>Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
+      '</div></details>',
+      '<p class="sea-area-filter__reset-notice" role="status" hidden>Ausgewählte Gebiete nicht mehr verfügbar: Alle Gebiete werden angezeigt.</p>',
+      '<p class="sea-area-filter__storage-warning" role="status" hidden>Die Gebietsauswahl konnte nicht dauerhaft gespeichert werden.</p>'
+    ].join(''))
+
+    const filter = reportElement.querySelector('.sea-area-filter')
+    filter.addEventListener('toggle', () => positionSeaAreaFilter(reportElement))
+    reportElement.querySelector(
+      '.nordatlantik-report__situation, .sea-region-report__situation'
+    )?.addEventListener('toggle', () => positionSeaAreaFilter(reportElement))
+    filter.addEventListener('change', event => {
+      const input = event.target
+      if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') {
+        return
+      }
+      state.excluded = input.checked
+        ? state.excluded.filter(name => name !== input.value)
+        : [...state.excluded, input.value]
+      state.resetNotice = false
+      saveSeaAreaFilterState(key, state)
+      updateSeaAreaFilterView(reportElement, state, payload.areas)
+    })
+    filter.querySelector('.sea-area-filter__all').addEventListener('click', () => {
+      state.excluded = []
+      state.resetNotice = false
+      saveSeaAreaFilterState(key, state)
+      updateSeaAreaFilterView(reportElement, state, payload.areas)
+    })
+    filter.querySelectorAll('.sea-area-filter__only').forEach(button => {
+      button.addEventListener('click', () => {
+        state.excluded = state.known.filter(name => name !== button.dataset.area)
+        state.resetNotice = false
+        saveSeaAreaFilterState(key, state)
+        updateSeaAreaFilterView(reportElement, state, payload.areas)
+      })
+    })
+    updateSeaAreaFilterView(reportElement, state, payload.areas)
+    filter.querySelector('.sea-area-filter__panel').scrollTop = previousView.panelScrollTop
+    if (previousView.focus) {
+      const focusedElement = previousView.focus.type === 'summary'
+        ? filter.querySelector('summary')
+        : previousView.focus.type === 'all'
+          ? filter.querySelector('.sea-area-filter__all')
+          : previousView.focus.type === 'only'
+            ? Array.from(filter.querySelectorAll('.sea-area-filter__only'))
+                .find(button => button.dataset.area === previousView.focus.value)
+            : Array.from(filter.querySelectorAll('input'))
+                .find(input => input.value === previousView.focus.value && !input.disabled)
+      focusedElement?.focus({ preventScroll: true })
+    }
+    const wrap = reportElement.querySelector('.ostsee-ts-wrap')
+    if (wrap) {
+      wrap.scrollTop = previousView.scrollTop
+      wrap.scrollLeft = previousView.scrollLeft
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.nordatlantik-report, .sea-region-report')
+      .forEach(positionSeaAreaFilter)
+  })
+
   function renderNordatlantikReport (payload, status) {
     if (!nordatlantikReportElement) {
       return
     }
 
+    const previousView = captureSeaAreaView(nordatlantikReportElement)
     const existingSituation = nordatlantikReportElement.querySelector(
       '.nordatlantik-report__situation'
     )
@@ -2250,6 +2442,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '</header>',
       `<section class="nordatlantik-report__timeseries" aria-label="Streckenwetter-Zeitreihe">${tableMarkup}</section>`
     ].join('')
+    setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView)
   }
 
   function updateSeaReportCurrentTimeColumn (
@@ -2417,6 +2610,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    const previousView = captureSeaAreaView(reportElement)
     const existingSituation = reportElement.querySelector(
       '.sea-region-report__situation'
     )
@@ -2472,6 +2666,7 @@ document.addEventListener('DOMContentLoaded', () => {
         config.label
       )}-Zeitreihe">${tableMarkup}</section>`
     ].join('')
+    setupSeaAreaFilter(reportElement, config.key, payload, previousView)
   }
 
   function updateRegionalSeaReportCurrentTimeColumn (config) {
@@ -4062,6 +4257,10 @@ document.addEventListener('DOMContentLoaded', () => {
     currentPageIndex =
       ((pageIndex % PAGE_NAMES.length) + PAGE_NAMES.length) % PAGE_NAMES.length
 
+    document.querySelectorAll('.page').forEach(page => {
+      page.inert = Number(page.dataset.page) !== currentPageIndex
+    })
+
     if (
       isSeaReportPageWithInlineZoom(previousPageIndex) &&
       previousPageIndex !== currentPageIndex
@@ -4581,7 +4780,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return (
       currentPageIndex === NORDATLANTIK_PAGE_INDEX &&
       target?.closest?.(
-        '.nordatlantik-report__situation, .nordatlantik-report__timeseries .ostsee-ts-wrap'
+        '.nordatlantik-report__situation, .sea-area-filter, .nordatlantik-report__timeseries .ostsee-ts-wrap'
       ) != null
     )
   }
@@ -4591,7 +4790,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return Boolean(
       config &&
         target?.closest?.(
-          '.sea-region-report__situation, .sea-region-report__timeseries .ostsee-ts-wrap'
+          '.sea-region-report__situation, .sea-area-filter, .sea-region-report__timeseries .ostsee-ts-wrap'
         )
     )
   }
@@ -5225,6 +5424,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       return
+    }
+
+    if (event.key === 'Escape') {
+      const filter = document.querySelector(
+        `.page[data-page="${currentPageIndex}"] .sea-area-filter[open]`
+      )
+      if (filter) {
+        event.preventDefault()
+        filter.open = false
+        filter.querySelector('summary').focus({ preventScroll: true })
+        return
+      }
     }
 
     if (event.target.closest('summary, details')) {

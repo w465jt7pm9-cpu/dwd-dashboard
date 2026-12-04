@@ -100,6 +100,8 @@ regionalReportContext.window = {
 }
 regionalReportContext.regionalSeaReportPayloads = new Map()
 regionalReportContext.formatTimestamp = () => '18:12:09'
+regionalReportContext.captureSeaAreaView = () => ({ open: false, scrollTop: 0, scrollLeft: 0 })
+regionalReportContext.setupSeaAreaFilter = () => {}
 regionalReportContext.buildSeaTimeseriesOverlayMarkup = () => '<table></table>'
 regionalReportContext.getCurrentStreckenwetterSlotIndex = () => -1
 regionalReportContext.getSeaReportMapSlotMatches = () => []
