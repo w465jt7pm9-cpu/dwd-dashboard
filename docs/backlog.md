@@ -2680,7 +2680,7 @@ Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
 
 ## 🌊 US-035 – Nordatlantik-Kartenansicht an regionale Seegangskarten angleichen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -2708,33 +2708,40 @@ Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
 
 ### Akzeptanzkriterien
 
-- [ ] Anordnung, Kartenfelder und responsive Darstellung der vier
+- [x] Anordnung, Kartenfelder und responsive Darstellung der vier
   Nordatlantik-Karten entsprechen denen der regionalen Seegangskarten; die
   Horizonte und Reihenfolge aus US-030 bleiben erhalten.
-- [ ] Die Kartenbilder bleiben vollständig sichtbar, zentriert und
+- [x] Die Kartenbilder bleiben vollständig sichtbar, zentriert und
   unbeschnitten; freie Ränder werden bei abweichenden Bildseitenverhältnissen
   statt eines Beschnitts angezeigt.
-- [ ] Jede Nordatlantik-Karte kann unabhängig inline gezoomt und verschoben
+- [x] Jede Nordatlantik-Karte kann unabhängig inline gezoomt und verschoben
   werden; Gesten und Zoomgrenzen entsprechen US-033.
-- [ ] Die Bildschärfe beim Inline-Zoom wird auf dem iPhone SE 3 anhand
+- [x] Die Bildschärfe beim Inline-Zoom wird auf dem iPhone SE 3 anhand
   derselben Karte und eines vergleichbaren Ausschnitts mit der nativen
   Bildvorschau verglichen.
-- [ ] Horizont-Indikatoren sind während des Inline-Zooms ausgeblendet und bei
+- [x] Horizont-Indikatoren sind während des Inline-Zooms ausgeblendet und bei
   Rückkehr auf 1× wieder sichtbar.
-- [ ] Ein einfacher Tap oder Klick öffnet keine Lightbox und löst keinen
+- [x] Ein einfacher Tap oder Klick öffnet keine Lightbox und löst keinen
   Ansichtswechsel aus.
-- [ ] Zoom, Pinch und Pan lösen keine unbeabsichtigte Carousel-Navigation aus;
+- [x] Zoom, Pinch und Pan lösen keine unbeabsichtigte Carousel-Navigation aus;
   die normale Seitenbedienung bleibt im nicht gezoomten Zustand möglich.
-- [ ] Beim Verlassen der Nordatlantik-Seite werden die Zoomzustände
+- [x] Beim Verlassen der Nordatlantik-Seite werden die Zoomzustände
   zurückgesetzt.
-- [ ] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
+- [x] Die Lightbox und ihre Bedienung bleiben auf anderen Dashboard-Seiten
   unverändert.
-- [ ] Tests prüfen die Kartenansicht und Interaktionen ohne Live-DWD-Abhängigkeit;
+- [x] Tests prüfen die Kartenansicht und Interaktionen ohne Live-DWD-Abhängigkeit;
   Zoom, Pan, Scrollen und Navigation werden auf Touchgerät und Desktop geprüft.
 - [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert.
 - [x] GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei
   Pull Requests nach `main` aus.
+
+### Abnahme
+
+- Automatisierte Testsuite und Desktop-/Touch-Browser-Smoke-Tests waren
+  erfolgreich; die Tests auf `main` waren ebenfalls erfolgreich.
+- Die manuelle Prüfung auf Desktop und iPhone SE 3 einschließlich
+  Bildschärfevergleich wurde bestätigt.
 
 ### Abhängigkeiten
 
