@@ -389,7 +389,7 @@
 .sea-area-filter__options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  column-gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
 }
 
 .sea-area-filter__option {

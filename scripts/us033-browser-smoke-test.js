@@ -851,6 +851,25 @@ async function runLargeSeaAreaFilterCheck (browser) {
     if ((await filter.getByRole('checkbox').count()) !== 23) {
       throw new Error('Large filter fixture must contain 23 sea areas')
     }
+    const assertButtonSpacing = async () => {
+      const buttons = await filter.locator('.sea-area-filter__only').evaluateAll(elements =>
+        elements.map(element => {
+          const rect = element.getBoundingClientRect()
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+        })
+      )
+      for (let first = 0; first < buttons.length; first += 1) {
+        for (let second = first + 1; second < buttons.length; second += 1) {
+          const a = buttons[first]
+          const b = buttons[second]
+          if (a.left < b.right && b.left < a.right &&
+              Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom) < 3) {
+            throw new Error('Only-this buttons need visible vertical spacing')
+          }
+        }
+      }
+    }
+    await assertButtonSpacing()
     const labelLines = await filter.getByText('Mecklenburger Bucht', { exact: true }).evaluate(label => {
       const range = document.createRange()
       range.selectNodeContents(label.lastChild)
@@ -911,6 +930,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
       await page.waitForTimeout(300)
     }
     await assertPanelBounds()
+    await assertButtonSpacing()
     await context.close()
   }
   console.log('US-036 large sea-area filter smoke checks passed')
