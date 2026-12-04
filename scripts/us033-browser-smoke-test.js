@@ -124,7 +124,7 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
   await page.waitForTimeout(50)
 
   let result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
+  if (!result.zoomed || Math.abs(result.scale - 1.18) > 0.001) {
     throw new Error(
       `Regional sea page ${pageIndex} wheel zoom failed: ${JSON.stringify(result)}`
     )
@@ -136,7 +136,7 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
   await card.focus()
   await page.keyboard.press('Escape')
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(
       `Regional sea page ${pageIndex} Escape reset failed: ${JSON.stringify(result)}`
     )
@@ -162,7 +162,7 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
   await page.keyboard.press('ArrowLeft')
   await page.waitForTimeout(100)
   result = await getCardZoom(page, seaCard(page, pageIndex))
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(
       `Sea report page ${pageIndex} did not reset zoom on exit: ${JSON.stringify(result)}`
     )
@@ -177,37 +177,12 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
 async function getCardZoom (page, card) {
   return card.evaluate(element => ({
     transform: element.querySelector('img')?.style.transform || '',
-    scale: Number(
-      element.querySelector('img')?.style.transform.match(/scale\(([^)]+)\)/)?.[1] ||
-        1
-    ),
+    scale: (parseFloat(element.querySelector('img')?.style.width) || 100) / 100,
     zoomed: element.classList.contains('is-inline-zoomed'),
     lightboxOpen: Boolean(
       document.querySelector('#lightbox')?.classList.contains('open')
     )
   }))
-}
-
-async function getResolutionBoundScale (card) {
-  return card.evaluate(element => {
-    const image = element.querySelector('img')
-    if (!image?.naturalWidth || !image.naturalHeight) {
-      return 3
-    }
-
-    const rect = element.getBoundingClientRect()
-    const fitScale = Math.min(
-      rect.width / image.naturalWidth,
-      rect.height / image.naturalHeight
-    )
-    const displayedWidth = image.naturalWidth * fitScale
-    const displayedHeight = image.naturalHeight * fitScale
-    const nativeScale = Math.min(
-      image.naturalWidth / (displayedWidth * window.devicePixelRatio),
-      image.naturalHeight / (displayedHeight * window.devicePixelRatio)
-    )
-    return Math.max(1, Math.min(3, nativeScale))
-  })
 }
 
 async function dispatchTouch (session, type, points) {
@@ -246,7 +221,7 @@ async function runDesktopCheck (browser) {
   await page.mouse.wheel(0, -500)
   await page.waitForTimeout(50)
   let result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(1.18)')) {
+  if (!result.zoomed || Math.abs(result.scale - 1.18) > 0.001) {
     throw new Error(`Desktop wheel zoom failed: ${JSON.stringify(result)}`)
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
@@ -257,11 +232,8 @@ async function runDesktopCheck (browser) {
     await page.mouse.wheel(0, -500)
   }
   result = await getCardZoom(page, card)
-  const desktopResolutionLimit = await getResolutionBoundScale(card)
-  if (Math.abs(result.scale - desktopResolutionLimit) > 0.01) {
-    throw new Error(
-      `Desktop resolution limit failed: ${JSON.stringify({ result, desktopResolutionLimit })}`
-    )
+  if (result.scale !== 3) {
+    throw new Error(`Desktop 3x limit failed: ${JSON.stringify(result)}`)
   }
 
   const overlayStyles = await card.evaluate(element => ({
@@ -286,7 +258,7 @@ async function runDesktopCheck (browser) {
 
   await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Desktop reset failed: ${JSON.stringify(result)}`)
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'visible') {
@@ -295,7 +267,7 @@ async function runDesktopCheck (browser) {
 
   await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(2)')) {
+  if (!result.zoomed || result.scale !== 2) {
     throw new Error(`Desktop double-click zoom failed: ${JSON.stringify(result)}`)
   }
   if ((await horizon.evaluate(element => getComputedStyle(element).visibility)) !== 'hidden') {
@@ -318,7 +290,7 @@ async function runDesktopCheck (browser) {
 
   await card.dblclick({ position: { x: 80, y: 80 } })
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Desktop double-click reset failed: ${JSON.stringify(result)}`)
   }
 
@@ -329,7 +301,7 @@ async function runDesktopCheck (browser) {
   await page.mouse.wheel(0, -500)
   await page.waitForTimeout(50)
   const secondResult = await getCardZoom(page, secondCard)
-  if (!secondResult.zoomed || !secondResult.transform.includes('scale(1.18)')) {
+  if (!secondResult.zoomed || Math.abs(secondResult.scale - 1.18) > 0.001) {
     throw new Error(`Second card wheel zoom failed: ${JSON.stringify(secondResult)}`)
   }
 
@@ -340,14 +312,14 @@ async function runDesktopCheck (browser) {
   if (firstResultAfterSecondZoom.zoomed) {
     throw new Error('Plus key changed the first card instead of the hovered card')
   }
-  if (!secondResultAfterPlus.transform.includes('scale(1.36)')) {
+  if (Math.abs(secondResultAfterPlus.scale - 1.36) > 0.001) {
     throw new Error(`Plus key did not change second card: ${JSON.stringify(secondResultAfterPlus)}`)
   }
 
   await page.keyboard.press('-')
   await page.waitForTimeout(50)
   const secondResultAfterMinus = await getCardZoom(page, secondCard)
-  if (!secondResultAfterMinus.transform.includes('scale(1.18)')) {
+  if (Math.abs(secondResultAfterMinus.scale - 1.18) > 0.001) {
     throw new Error(`Minus key did not change second card: ${JSON.stringify(secondResultAfterMinus)}`)
   }
 
@@ -466,13 +438,13 @@ async function runMobileCheck (browser) {
 
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Mobile double-tap reset failed: ${JSON.stringify(result)}`)
   }
 
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
-  if (!result.zoomed || !result.transform.includes('scale(2)')) {
+  if (!result.zoomed || result.scale !== 2) {
     throw new Error(`Mobile double-tap zoom failed: ${JSON.stringify(result)}`)
   }
   if (result.lightboxOpen) {
@@ -492,7 +464,7 @@ async function runMobileCheck (browser) {
 
   await dispatchDoubleTap(session, tapPoint)
   result = await getCardZoom(page, card)
-  if (result.zoomed || !result.transform.includes('scale(1)')) {
+  if (result.zoomed || result.scale !== 1) {
     throw new Error(`Mobile double-tap reset failed: ${JSON.stringify(result)}`)
   }
 
@@ -510,10 +482,10 @@ async function runMobileCheck (browser) {
 
 async function runNorthAtlanticMobileCheck (browser) {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 375, height: 667 },
     isMobile: true,
     hasTouch: true,
-    deviceScaleFactor: 3
+    deviceScaleFactor: 2
   })
   const page = await context.newPage()
   await navigateToRegionalPage(page, 3)
@@ -524,19 +496,6 @@ async function runNorthAtlanticMobileCheck (browser) {
   const cardRect = await card.boundingBox()
   if (!cardRect) {
     throw new Error('Mobile Nordatlantik card is not visible')
-  }
-  await card.evaluate(element => {
-    const image = element.querySelector('img')
-    Object.defineProperties(image, {
-      naturalWidth: { configurable: true, value: 640 },
-      naturalHeight: { configurable: true, value: 468 }
-    })
-  })
-  const iphoneResolutionLimit = await getResolutionBoundScale(card)
-  if (iphoneResolutionLimit >= 1.5) {
-    throw new Error(
-      `Expected a lower iPhone zoom cap for the 640px map, got ${iphoneResolutionLimit}`
-    )
   }
   await card.click({ position: { x: 20, y: 20 } })
   let result = await getCardZoom(page, card)
@@ -578,8 +537,7 @@ async function runNorthAtlanticMobileCheck (browser) {
   result = await getCardZoom(page, card)
   if (
     !result.zoomed ||
-    result.lightboxOpen ||
-    result.scale > iphoneResolutionLimit + 0.01
+    result.lightboxOpen
   ) {
     throw new Error(
       `Mobile Nordatlantik pinch failed: ${JSON.stringify(result)}`
@@ -644,13 +602,33 @@ async function runNorthAtlanticMobileCheck (browser) {
   if (
     !result.zoomed ||
     result.lightboxOpen ||
-    Math.abs(result.scale - iphoneResolutionLimit) > 0.01
+    result.scale !== 2
   ) {
     throw new Error(
-      `Double-tap exceeded the iPhone resolution limit: ${JSON.stringify({
-        result,
-        iphoneResolutionLimit
-      })}`
+      `Mobile Nordatlantik double-tap zoom failed: ${JSON.stringify(result)}`
+    )
+  }
+  const geometry = await card.evaluate(element => {
+    const image = element.querySelector('img')
+    const cardRect = element.getBoundingClientRect()
+    const imageRect = image.getBoundingClientRect()
+    return {
+      cardWidth: cardRect.width,
+      cardHeight: cardRect.height,
+      imageWidth: imageRect.width,
+      imageHeight: imageRect.height,
+      transform: image.style.transform
+    }
+  })
+  if (
+    Math.abs(geometry.cardWidth - cardRect.width) > 0.1 ||
+    Math.abs(geometry.cardHeight - cardRect.height) > 0.1 ||
+    Math.abs(geometry.imageWidth - 2 * cardRect.width) > 1 ||
+    Math.abs(geometry.imageHeight - 2 * cardRect.height) > 1 ||
+    geometry.transform.includes('scale(')
+  ) {
+    throw new Error(
+      `Mobile zoom should resize the image without resizing its card or scaling a transform: ${JSON.stringify(geometry)}`
     )
   }
 

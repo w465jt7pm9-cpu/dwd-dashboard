@@ -3671,42 +3671,10 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
-  function clampRegionalSeaInlineScale (
-    scale,
-    maxScale = REGIONAL_INLINE_ZOOM_MAX_SCALE
-  ) {
+  function clampRegionalSeaInlineScale (scale) {
     return Math.min(
-      maxScale,
+      REGIONAL_INLINE_ZOOM_MAX_SCALE,
       Math.max(REGIONAL_INLINE_ZOOM_MIN_SCALE, scale)
-    )
-  }
-
-  function getRegionalSeaInlineResolutionLimit (cardElement) {
-    const imageElement = cardElement.querySelector('img')
-    if (!imageElement?.naturalWidth || !imageElement.naturalHeight) {
-      return REGIONAL_INLINE_ZOOM_MAX_SCALE
-    }
-
-    const cardRect = cardElement.getBoundingClientRect()
-    if (!cardRect.width || !cardRect.height) {
-      return REGIONAL_INLINE_ZOOM_MAX_SCALE
-    }
-
-    const imageFitScale = Math.min(
-      cardRect.width / imageElement.naturalWidth,
-      cardRect.height / imageElement.naturalHeight
-    )
-    const displayedWidth = imageElement.naturalWidth * imageFitScale
-    const displayedHeight = imageElement.naturalHeight * imageFitScale
-    const devicePixelRatio = window.devicePixelRatio || 1
-    const nativeResolutionScale = Math.min(
-      imageElement.naturalWidth / (displayedWidth * devicePixelRatio),
-      imageElement.naturalHeight / (displayedHeight * devicePixelRatio)
-    )
-
-    return Math.max(
-      REGIONAL_INLINE_ZOOM_MIN_SCALE,
-      Math.min(REGIONAL_INLINE_ZOOM_MAX_SCALE, nativeResolutionScale)
     )
   }
 
@@ -3759,16 +3727,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyRegionalSeaInlineZoom (cardElement) {
     const imageElement = cardElement.querySelector('img')
     const state = getRegionalSeaInlineZoomState(cardElement)
-    state.scale = clampRegionalSeaInlineScale(
-      state.scale,
-      getRegionalSeaInlineResolutionLimit(cardElement)
-    )
     clampRegionalSeaInlinePan(cardElement, state)
     if (imageElement) {
+      imageElement.style.width = `${state.scale * 100}%`
+      imageElement.style.height = `${state.scale * 100}%`
+      imageElement.style.left = `${(1 - state.scale) * 50}%`
+      imageElement.style.top = `${(1 - state.scale) * 50}%`
       imageElement.style.transform =
-        `translate(${state.offsetX}px, ${state.offsetY}px) ` +
-        `scale(${state.scale})`
-      imageElement.style.transformOrigin = 'center center'
+        `translate(${state.offsetX}px, ${state.offsetY}px)`
     }
     cardElement.classList.toggle(
       'is-inline-zoomed',
@@ -3778,10 +3744,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setRegionalSeaInlineZoom (cardElement, scale) {
     const state = getRegionalSeaInlineZoomState(cardElement)
-    state.scale = clampRegionalSeaInlineScale(
-      scale,
-      getRegionalSeaInlineResolutionLimit(cardElement)
-    )
+    state.scale = clampRegionalSeaInlineScale(scale)
     if (state.scale === REGIONAL_INLINE_ZOOM_MIN_SCALE) {
       state.offsetX = 0
       state.offsetY = 0
@@ -3793,8 +3756,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = getRegionalSeaInlineZoomState(cardElement)
     const rect = cardElement.getBoundingClientRect()
     const targetScale = clampRegionalSeaInlineScale(
-      REGIONAL_INLINE_ZOOM_TAP_SCALE,
-      getRegionalSeaInlineResolutionLimit(cardElement)
+      REGIONAL_INLINE_ZOOM_TAP_SCALE
     )
     state.offsetX +=
       (state.scale - targetScale) *
@@ -4724,16 +4686,7 @@ document.addEventListener('DOMContentLoaded', () => {
       initRegionalSeaInlineZoomCard(cardElement)
     }
 
-    imageElement.addEventListener('load', () => {
-      handleImageLoaded(imageElement)
-      const cardElement = imageElement.closest('.card')
-      if (
-        cardElement &&
-        isSeaReportPageWithInlineZoom(getImagePageIndex(imageElement))
-      ) {
-        applyRegionalSeaInlineZoom(cardElement)
-      }
-    })
+    imageElement.addEventListener('load', () => handleImageLoaded(imageElement))
 
     imageElement.addEventListener('error', () => {
       if (navigator.onLine) {
