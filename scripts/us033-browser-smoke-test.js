@@ -882,6 +882,16 @@ async function runLargeSeaAreaFilterCheck (browser) {
       if (columns < 2 || labelLines !== 1) {
         throw new Error(`Desktop filter should use multiple columns without wrapping long names: ${columns} columns, ${labelLines} lines`)
       }
+      await filter.locator('.sea-area-filter__only').last().focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Tab')
+      const tabState = await page.evaluate(() => ({
+        scrollLeft: document.querySelector('#viewport').scrollLeft,
+        focusedPage: document.activeElement.closest('.page')?.dataset.page
+      }))
+      if (tabState.scrollLeft !== 0 || (tabState.focusedPage && tabState.focusedPage !== '8')) {
+        throw new Error(`Tab must not focus or scroll to an inactive page: ${JSON.stringify(tabState)}`)
+      }
     }
     const checkbox = filter.getByRole('checkbox', { name: 'Seegebiet 16', exact: true })
     await checkbox.scrollIntoViewIfNeeded()
@@ -931,6 +941,29 @@ async function runLargeSeaAreaFilterCheck (browser) {
     }
     await assertPanelBounds()
     await assertButtonSpacing()
+    if (viewport.width === 1200) {
+      await page.evaluate(() => document.activeElement?.blur())
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(300)
+      const pageState = await page.evaluate(() => ({
+        previousInert: document.querySelector('.page[data-page="8"]').inert,
+        currentInert: document.querySelector('.page[data-page="9"]').inert
+      }))
+      if (!pageState.previousInert || pageState.currentInert) {
+        throw new Error(`Changing pages must enable the new page for keyboard focus: ${JSON.stringify(pageState)}`)
+      }
+      const newPageCard = page.locator('.page[data-page="9"] .card[tabindex]').first()
+      await newPageCard.focus()
+      if (!(await newPageCard.evaluate(element => element === document.activeElement))) {
+        throw new Error('Controls on the newly selected page must accept keyboard focus')
+      }
+      await page.keyboard.press('ArrowLeft')
+      await page.waitForTimeout(300)
+      const returnedPageInert = await page.locator('.page[data-page="8"]').evaluate(element => element.inert)
+      if (returnedPageInert) {
+        throw new Error('Returning to a page must restore keyboard access')
+      }
+    }
     await context.close()
   }
   console.log('US-036 large sea-area filter smoke checks passed')

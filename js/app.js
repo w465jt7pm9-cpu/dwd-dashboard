@@ -4256,6 +4256,10 @@ document.addEventListener('DOMContentLoaded', () => {
     currentPageIndex =
       ((pageIndex % PAGE_NAMES.length) + PAGE_NAMES.length) % PAGE_NAMES.length
 
+    document.querySelectorAll('.page').forEach(page => {
+      page.inert = Number(page.dataset.page) !== currentPageIndex
+    })
+
     if (
       isSeaReportPageWithInlineZoom(previousPageIndex) &&
       previousPageIndex !== currentPageIndex
