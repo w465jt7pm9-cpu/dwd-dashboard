@@ -444,6 +444,8 @@ function createReportRenderContext (isCompactViewport) {
     },
     escapeHtml: value => String(value),
     formatTimestamp: () => '07.11.2026 09:00',
+    captureSeaAreaView: () => ({ open: false, scrollTop: 0, scrollLeft: 0 }),
+    setupSeaAreaFilter: () => {},
     buildSeaTimeseriesOverlayMarkup: () => '<table></table>',
     getCurrentStreckenwetterSlotIndex: () => 0,
     getNordatlantikMapSlotMatches: () => []
@@ -575,7 +577,7 @@ assert.strictEqual(
   interactionContext.isNordatlantikReportInteraction({
     closest: selector =>
       selector ===
-        '.nordatlantik-report__situation, .nordatlantik-report__timeseries .ostsee-ts-wrap'
+        '.nordatlantik-report__situation, .sea-area-filter, .nordatlantik-report__timeseries .ostsee-ts-wrap'
         ? {}
         : null
   }),

@@ -349,6 +349,65 @@
   display: grid;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+  position: relative;
+  z-index: 3;
+}
+
+.sea-area-filter {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.sea-area-filter__summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.sea-area-filter__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  min-width: 220px;
+  max-width: min(90vw, 360px);
+  max-height: min(35vh, 240px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #101b29;
+  color: #fff;
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.sea-area-filter__panel fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.sea-area-filter__panel label {
+  display: block;
+  padding: var(--space-2) 0;
+}
+
+.sea-area-filter__panel button {
+  color: #fff;
+  background: #243d57;
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+}
+
+.sea-area-filter__help,
+.sea-area-filter__reset-notice,
+.sea-area-filter__storage-warning {
+  font-size: 0.8rem;
+}
+
+.ostsee-ts-table tr[hidden] {
+  display: none;
 }
 
 .nordatlantik-report__header h2,

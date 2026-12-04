@@ -2760,6 +2760,92 @@ Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
 
 ---
 
+## 🌊 US-036 – Seegebiete in Seewetter-Zeitreihen auswählen
+
+**Status:** DOING
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich in den Seewetter-Zeitreihen nur die für mich relevanten
+Seegebiete anzeigen können, damit ich mich auf die Wetterentwicklung für mein
+Segelgebiet konzentrieren kann.
+
+### Zielbild
+
+- Die Auswahl gilt für die integrierte Nordatlantik-Seite aus US-030 sowie
+  Nordsee, Ostsee und das westliche und östliche Mittelmeer aus US-031.
+- Ein kompaktes, aufklappbares Auswahlmenü bietet Mehrfachauswahl per
+  Checkboxen und eine Aktion „Alle anzeigen“.
+- Standardmäßig sind alle verfügbaren Gebiete sichtbar. Ein sichtbarer Hinweis
+  zeigt, wenn die Ansicht gefiltert ist, einschließlich der Anzahl sichtbarer
+  und insgesamt verfügbarer Gebiete.
+- Die Auswahl wird für jede Seite getrennt auf dem Gerät gespeichert und steht
+  auch offline zur Verfügung.
+- Mindestens ein verfügbares Gebiet muss ausgewählt bleiben. Neu in einem
+  DWD-Bericht auftauchende Gebiete werden automatisch angezeigt.
+- Die Auswahl verändert ausschließlich die Darstellung der Zeitreihe; Karten,
+  Wetterlage und die unveränderten DWD-Berichtsdaten bleiben erhalten.
+
+### Akzeptanzkriterien
+
+- [ ] Auf allen fünf integrierten Seiten zeigt das Auswahlmenü die aktuell
+  verfügbaren DWD-Gebiete der jeweiligen Seite; mehrere Gebiete können
+  ausgewählt werden.
+- [ ] Ohne vorherige Auswahl zeigt die Zeitreihe alle verfügbaren Gebiete in
+  ihrer ursprünglichen Reihenfolge.
+- [ ] Nur ausgewählte Gebiete erscheinen in der Tabelle. Bei aktivem Filter
+  sind die Anzahl sichtbarer und insgesamt verfügbarer Gebiete sowie eine
+  Aktion „Alle anzeigen“ sichtbar.
+- [ ] Das letzte ausgewählte verfügbare Gebiet kann nicht abgewählt werden;
+  die Bedienoberfläche macht diese Einschränkung verständlich.
+- [ ] „Alle anzeigen“ stellt sämtliche verfügbaren Gebiete wieder her.
+- [ ] Die Auswahl bleibt je Seite unabhängig nach Seitenwechsel,
+  Aktualisierung und Neustart erhalten und funktioniert mit dem gespeicherten
+  Bericht auch offline.
+- [ ] Neu in einem aktualisierten DWD-Bericht auftauchende Gebiete werden
+  automatisch ausgewählt und angezeigt.
+- [ ] Ist nach einer Berichtsaktualisierung keines der bisher ausgewählten
+  Gebiete mehr verfügbar, werden alle verfügbaren Gebiete angezeigt und der
+  Rückwechsel zur vollständigen Ansicht wird kenntlich gemacht.
+- [ ] Kann die Auswahl nicht dauerhaft gespeichert werden, bleibt sie für die
+  laufende Sitzung nutzbar; ein sichtbarer Hinweis erklärt, dass sie nicht
+  dauerhaft gespeichert werden konnte.
+- [ ] Die Darstellung der verbleibenden Gebiete, Zeitspalten, Kartenhorizont-
+  und Jetzt-Markierungen sowie der Nordsee-Gezeitenphase bleibt korrekt.
+- [ ] Wetterlage, Karten, DWD-Daten, Berichtscache und Aktualisierung bleiben
+  unverändert; die Auswahl leitet keine Route oder Gebietsempfehlung ab.
+- [ ] Das Auswahlmenü ist auf Desktop und Touchgeräten bedienbar und
+  tastaturzugänglich. Seine Bedienung löst keine Carousel-Navigation aus.
+- [ ] Beim Filtern bleiben die Tabellenposition und das geöffnete Auswahlmenü
+  möglichst erhalten. Das Menü ist auch auf dem iPhone vollständig bedienbar
+  und wird nicht durch den Tabellenbereich abgeschnitten.
+- [ ] Fixture-basierte Tests prüfen Auswahl, Rücksetzen, Unabhängigkeit der
+  Seiten, neue Gebiete und Offline-Nutzung ohne Live-DWD-Abhängigkeit.
+- [ ] Die Darstellung und Bedienung werden auf Desktop und einem physischen
+  Touchgerät manuell geprüft.
+- [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
+  bis zur Prüfung und Freigabe unverändert.
+- [ ] GitHub Actions führt für Pushes auf den Feature-Branch die Testsuite aus.
+- [ ] Pushes auf den Feature-Branch aktualisieren eine eigene Cloudflare-
+  Pages-Preview, getrennt von der Produktionsversion; die Preview wird vor
+  dem Merge geprüft.
+- [ ] Die Änderung gelangt erst nach erfolgreicher Prüfung und Freigabe über
+  einen Pull Request nach `main`.
+
+### Abhängigkeiten
+
+- Baut auf den integrierten Berichten aus US-030 und US-031 auf und verwendet
+  den gemeinsamen Zeitreihen-Renderer.
+
+### Abgrenzung
+
+- Keine automatische Routenermittlung oder Auswahl anhand des Standorts.
+- Keine Änderung an den Zeitreihen in den bestehenden Karten-Lightboxen.
+- Keine Änderung an DWD-Datenquellen, Karten, Berichtsabruf oder Cache-Strategie.
+
+---
+
 # 💡 IDEEN (UNSORTIERT)
 
 ## 🔄 Refresh-Zyklus optimieren

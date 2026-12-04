@@ -50,6 +50,43 @@ class FakeDOMParser {
 }
 
 const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
+const filterHelpers = source.match(
+  /function saveSeaAreaFilterState \([\s\S]*?(?=\n  function captureSeaAreaView)/
+)
+assert.ok(filterHelpers, 'Missing sea area filter state helpers')
+const storedFilters = new Map()
+const filterContext = vm.createContext({
+  SEA_AREA_FILTER_STORAGE_KEY_PREFIX: 'filter:',
+  seaAreaFilterStates: new Map(),
+  localStorage: {
+    getItem: key => storedFilters.get(key) || null,
+    setItem: (key, value) => storedFilters.set(key, value)
+  },
+  console: { warn: () => {} }
+})
+vm.runInContext(filterHelpers[0], filterContext)
+const areas = (...names) => names.map(areaName => ({ areaName }))
+let selection = filterContext.getSeaAreaFilterState('ostsee', areas('A', 'B'))
+assert.deepStrictEqual(Array.from(selection.excluded), [])
+selection.excluded = ['A']
+filterContext.saveSeaAreaFilterState('ostsee', selection)
+filterContext.seaAreaFilterStates.clear()
+selection = filterContext.getSeaAreaFilterState('ostsee', areas('A', 'B', 'C'))
+assert.deepStrictEqual(Array.from(selection.excluded), ['A'])
+assert.deepStrictEqual(Array.from(selection.known), ['A', 'B', 'C'])
+assert.deepStrictEqual(
+  Array.from(filterContext.getSeaAreaFilterState('nordatlantik', areas('A', 'B')).excluded),
+  []
+)
+selection = filterContext.getSeaAreaFilterState('ostsee', areas('A', 'D'))
+assert.deepStrictEqual(Array.from(selection.excluded), [])
+assert.strictEqual(selection.resetNotice, true)
+filterContext.localStorage.setItem = () => { throw new Error('Storage unavailable') }
+selection.excluded = ['A']
+filterContext.saveSeaAreaFilterState('ostsee', selection)
+assert.strictEqual(selection.storageWarning, true)
+assert.deepStrictEqual(Array.from(selection.excluded), ['A'])
+
 const helpersMatch = source.match(
   /function normalizeInlineText \([\s\S]*?function fetchSeaTimeseriesPayload \([\s\S]*?\n {2}\}/
 )
@@ -292,7 +329,7 @@ assert.strictEqual(
   interactionContext.isRegionalSeaReportInteraction({
     closest: selector =>
       selector ===
-        '.sea-region-report__situation, .sea-region-report__timeseries .ostsee-ts-wrap'
+        '.sea-region-report__situation, .sea-area-filter, .sea-region-report__timeseries .ostsee-ts-wrap'
         ? {}
         : null
   }),
