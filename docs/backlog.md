@@ -2762,8 +2762,11 @@ Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
 
 ## 🌊 US-036 – Seegebiete in Seewetter-Zeitreihen auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
+
+**Abnahme:** Preview auf Desktop und iPhone manuell geprüft und freigegeben;
+über #10 nach `main` gemergt.
 
 ### Beschreibung
 
@@ -2790,53 +2793,53 @@ Segelgebiet konzentrieren kann.
 
 ### Akzeptanzkriterien
 
-- [ ] Auf allen fünf integrierten Seiten zeigt das Auswahlmenü die aktuell
+- [x] Auf allen fünf integrierten Seiten zeigt das Auswahlmenü die aktuell
   verfügbaren DWD-Gebiete der jeweiligen Seite; mehrere Gebiete können
   ausgewählt werden.
-- [ ] Ohne vorherige Auswahl zeigt die Zeitreihe alle verfügbaren Gebiete in
+- [x] Ohne vorherige Auswahl zeigt die Zeitreihe alle verfügbaren Gebiete in
   ihrer ursprünglichen Reihenfolge.
-- [ ] Nur ausgewählte Gebiete erscheinen in der Tabelle. Bei aktivem Filter
+- [x] Nur ausgewählte Gebiete erscheinen in der Tabelle. Bei aktivem Filter
   sind die Anzahl sichtbarer und insgesamt verfügbarer Gebiete sowie eine
   Aktion „Alle anzeigen“ sichtbar.
-- [ ] Das letzte ausgewählte verfügbare Gebiet kann nicht abgewählt werden;
+- [x] Das letzte ausgewählte verfügbare Gebiet kann nicht abgewählt werden;
   die Bedienoberfläche macht diese Einschränkung verständlich.
-- [ ] „Alle anzeigen“ stellt sämtliche verfügbaren Gebiete wieder her.
-- [ ] „Nur dieses“ blendet mit einer Aktion alle anderen Gebiete aus;
+- [x] „Alle anzeigen“ stellt sämtliche verfügbaren Gebiete wieder her.
+- [x] „Nur dieses“ blendet mit einer Aktion alle anderen Gebiete aus;
   anschließend können weitere Gebiete direkt ergänzt werden.
-- [ ] Die Auswahl bleibt je Seite unabhängig nach Seitenwechsel,
+- [x] Die Auswahl bleibt je Seite unabhängig nach Seitenwechsel,
   Aktualisierung und Neustart erhalten und funktioniert mit dem gespeicherten
   Bericht auch offline.
-- [ ] Neu in einem aktualisierten DWD-Bericht auftauchende Gebiete werden
+- [x] Neu in einem aktualisierten DWD-Bericht auftauchende Gebiete werden
   automatisch ausgewählt und angezeigt.
-- [ ] Ist nach einer Berichtsaktualisierung keines der bisher ausgewählten
+- [x] Ist nach einer Berichtsaktualisierung keines der bisher ausgewählten
   Gebiete mehr verfügbar, werden alle verfügbaren Gebiete angezeigt und der
   Rückwechsel zur vollständigen Ansicht wird kenntlich gemacht.
-- [ ] Kann die Auswahl nicht dauerhaft gespeichert werden, bleibt sie für die
+- [x] Kann die Auswahl nicht dauerhaft gespeichert werden, bleibt sie für die
   laufende Sitzung nutzbar; ein sichtbarer Hinweis erklärt, dass sie nicht
   dauerhaft gespeichert werden konnte.
-- [ ] Die Darstellung der verbleibenden Gebiete, Zeitspalten, Kartenhorizont-
+- [x] Die Darstellung der verbleibenden Gebiete, Zeitspalten, Kartenhorizont-
   und Jetzt-Markierungen sowie der Nordsee-Gezeitenphase bleibt korrekt.
-- [ ] Wetterlage, Karten, DWD-Daten, Berichtscache und Aktualisierung bleiben
+- [x] Wetterlage, Karten, DWD-Daten, Berichtscache und Aktualisierung bleiben
   unverändert; die Auswahl leitet keine Route oder Gebietsempfehlung ab.
-- [ ] Das Auswahlmenü ist auf Desktop und Touchgeräten bedienbar und
+- [x] Das Auswahlmenü ist auf Desktop und Touchgeräten bedienbar und
   tastaturzugänglich. Seine Bedienung löst keine Carousel-Navigation aus.
-- [ ] Beim Filtern bleiben die Tabellenposition und das geöffnete Auswahlmenü
+- [x] Beim Filtern bleiben die Tabellenposition und das geöffnete Auswahlmenü
   möglichst erhalten. Das Menü ist auch auf dem iPhone vollständig bedienbar
   und wird nicht durch den Tabellenbereich abgeschnitten.
-- [ ] Die Gebietsliste nutzt den verfügbaren Platz responsiv; lange Namen
+- [x] Die Gebietsliste nutzt den verfügbaren Platz responsiv; lange Namen
   werden nur umgebrochen, wenn die verfügbare Breite nicht ausreicht. Bei einer
   Auswahländerung springt die Liste nicht an ihren Anfang.
-- [ ] Fixture-basierte Tests prüfen Auswahl, Rücksetzen, Unabhängigkeit der
+- [x] Fixture-basierte Tests prüfen Auswahl, Rücksetzen, Unabhängigkeit der
   Seiten, neue Gebiete und Offline-Nutzung ohne Live-DWD-Abhängigkeit.
-- [ ] Die Darstellung und Bedienung werden auf Desktop und einem physischen
+- [x] Die Darstellung und Bedienung werden auf Desktop und einem physischen
   Touchgerät manuell geprüft.
 - [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert.
-- [ ] GitHub Actions führt für Pushes auf den Feature-Branch die Testsuite aus.
-- [ ] Pushes auf den Feature-Branch aktualisieren eine eigene Cloudflare-
+- [x] GitHub Actions führt für Pushes auf den Feature-Branch die Testsuite aus.
+- [x] Pushes auf den Feature-Branch aktualisieren eine eigene Cloudflare-
   Pages-Preview, getrennt von der Produktionsversion; die Preview wird vor
   dem Merge geprüft.
-- [ ] Die Änderung gelangt erst nach erfolgreicher Prüfung und Freigabe über
+- [x] Die Änderung gelangt erst nach erfolgreicher Prüfung und Freigabe über
   einen Pull Request nach `main`.
 
 ### Abhängigkeiten
