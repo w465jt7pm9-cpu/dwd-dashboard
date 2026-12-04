@@ -2776,7 +2776,8 @@ Segelgebiet konzentrieren kann.
 - Die Auswahl gilt für die integrierte Nordatlantik-Seite aus US-030 sowie
   Nordsee, Ostsee und das westliche und östliche Mittelmeer aus US-031.
 - Ein kompaktes, aufklappbares Auswahlmenü bietet Mehrfachauswahl per
-  Checkboxen und eine Aktion „Alle anzeigen“.
+  Checkboxen sowie die Aktionen „Alle anzeigen“ und „Nur dieses“ je Gebiet.
+  Änderungen werden sofort angewendet.
 - Standardmäßig sind alle verfügbaren Gebiete sichtbar. Ein sichtbarer Hinweis
   zeigt, wenn die Ansicht gefiltert ist, einschließlich der Anzahl sichtbarer
   und insgesamt verfügbarer Gebiete.
@@ -2800,6 +2801,8 @@ Segelgebiet konzentrieren kann.
 - [ ] Das letzte ausgewählte verfügbare Gebiet kann nicht abgewählt werden;
   die Bedienoberfläche macht diese Einschränkung verständlich.
 - [ ] „Alle anzeigen“ stellt sämtliche verfügbaren Gebiete wieder her.
+- [ ] „Nur dieses“ blendet mit einer Aktion alle anderen Gebiete aus;
+  anschließend können weitere Gebiete direkt ergänzt werden.
 - [ ] Die Auswahl bleibt je Seite unabhängig nach Seitenwechsel,
   Aktualisierung und Neustart erhalten und funktioniert mit dem gespeicherten
   Bericht auch offline.
@@ -2820,6 +2823,9 @@ Segelgebiet konzentrieren kann.
 - [ ] Beim Filtern bleiben die Tabellenposition und das geöffnete Auswahlmenü
   möglichst erhalten. Das Menü ist auch auf dem iPhone vollständig bedienbar
   und wird nicht durch den Tabellenbereich abgeschnitten.
+- [ ] Die Gebietsliste nutzt den verfügbaren Platz responsiv; lange Namen
+  werden nur umgebrochen, wenn die verfügbare Breite nicht ausreicht. Bei einer
+  Auswahländerung springt die Liste nicht an ihren Anfang.
 - [ ] Fixture-basierte Tests prüfen Auswahl, Rücksetzen, Unabhängigkeit der
   Seiten, neue Gebiete und Offline-Nutzung ohne Live-DWD-Abhängigkeit.
 - [ ] Die Darstellung und Bedienung werden auf Desktop und einem physischen

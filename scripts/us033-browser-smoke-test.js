@@ -715,7 +715,7 @@ async function runSeaAreaFilterCheck (browser) {
   const filter = report.locator('.sea-area-filter')
   await report.locator('.ostsee-ts-wrap').evaluate(element => { element.scrollLeft = 250 })
   await filter.locator('summary').click()
-  await filter.getByLabel('Skagerrak').uncheck()
+  await filter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
   const preservedScroll = await report.locator('.ostsee-ts-wrap').evaluate(element => element.scrollLeft)
   if (preservedScroll !== 250 || !(await filter.evaluate(element => element.open))) {
     throw new Error('Filtering should preserve horizontal scroll and the open menu')
@@ -726,14 +726,16 @@ async function runSeaAreaFilterCheck (browser) {
   if (!(await filter.locator('summary').innerText()).includes('2 von 3')) {
     throw new Error('Regional filter count is incorrect')
   }
-  await filter.getByLabel('Kieler Bucht').uncheck()
-  if (!(await filter.getByLabel('Mecklenburger Bucht').isDisabled())) {
+  await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).uncheck()
+  if (!(await filter.getByRole('checkbox', { name: 'Mecklenburger Bucht', exact: true }).isDisabled())) {
     throw new Error('Last selected sea area should not be deselectable')
   }
   const panelBounds = await filter.locator('.sea-area-filter__panel').boundingBox()
-  const reportBounds = await report.boundingBox()
-  if (!panelBounds || !reportBounds || panelBounds.y + panelBounds.height > reportBounds.y + reportBounds.height + 1) {
-    throw new Error('Mobile filter panel is clipped by the report')
+  const pageBounds = await page.locator('.page[data-page="8"] .sea-region-page').boundingBox()
+  if (!panelBounds || !pageBounds ||
+      panelBounds.y < pageBounds.y - 1 ||
+      panelBounds.y + panelBounds.height > pageBounds.y + pageBounds.height + 1) {
+    throw new Error('Mobile filter panel is clipped by the page')
   }
   await page.evaluate(() => localStorage.setItem('test-offline', '1'))
   await navigateToRegionalPage(page, 8)
@@ -764,7 +766,7 @@ async function runSeaAreaFilterCheck (browser) {
     throw new Error('Disappeared selected areas should reset the filter visibly')
   }
   await filter.locator('summary').click()
-  await filter.getByLabel('Skagerrak').uncheck()
+  await filter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
   await filter.locator('.sea-area-filter__all').click()
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
     throw new Error('Show all did not restore all sea areas')
@@ -789,7 +791,7 @@ async function runSeaAreaFilterCheck (browser) {
       return originalSetItem.call(this, key, value)
     }
   })
-  await atlanticFilter.getByLabel('Biskaya').uncheck()
+  await atlanticFilter.getByRole('checkbox', { name: 'Biskaya', exact: true }).uncheck()
   if ((await atlantic.locator('tr.ostsee-ts-area:visible').count()) !== 1) {
     throw new Error('Nordatlantik area filter did not hide the selected area')
   }
@@ -799,17 +801,119 @@ async function runSeaAreaFilterCheck (browser) {
   await page.setViewportSize({ width: 667, height: 375 })
   await page.waitForTimeout(100)
   const landscapePanel = await atlanticFilter.locator('.sea-area-filter__panel').boundingBox()
-  const landscapeReport = await atlantic.boundingBox()
-  if (!landscapePanel || !landscapeReport ||
-      landscapePanel.y < landscapeReport.y - 1 ||
-      landscapePanel.y + landscapePanel.height > landscapeReport.y + landscapeReport.height + 1 ||
+  const landscapePage = await page.locator('.page[data-page="3"] .nordatlantik-page').boundingBox()
+  if (!landscapePanel || !landscapePage ||
+      landscapePanel.y < landscapePage.y - 1 ||
+      landscapePanel.y + landscapePanel.height > landscapePage.y + landscapePage.height + 1 ||
       landscapePanel.height < 50) {
     throw new Error(
-      `Landscape filter must remain usable within the report: ${JSON.stringify({ landscapePanel, landscapeReport })}`
+      `Landscape filter must remain usable within the page: ${JSON.stringify({ landscapePanel, landscapePage })}`
     )
   }
   await context.close()
   console.log('US-036 fixture and offline filter smoke checks passed')
+}
+
+async function runLargeSeaAreaFilterCheck (browser) {
+  const fixture = fs.readFileSync(
+    path.join(root, 'tests', 'fixtures', 'dwd', 'regional-ostsee-forecast.html'),
+    'utf8'
+  )
+  const rows = fixture.match(
+    /<tr>\s*<td align="center" colspan="07">Skagerrak[\s\S]*?(?=<\/table>)/
+  )[0]
+  const names = Array.from({ length: 22 }, (_, index) =>
+    index === 0 ? 'Mecklenburger Bucht' : `Seegebiet ${String(index + 1).padStart(2, '0')}`
+  )
+  const response = fixture.replace(
+    '</table>',
+    names.map(name => rows.replace('Skagerrak', name)).join('') + '</table>'
+  )
+  for (const viewport of [{ width: 1200, height: 800 }, { width: 375, height: 667 }]) {
+    const context = await browser.newContext({
+      viewport,
+      isMobile: viewport.width === 375,
+      hasTouch: viewport.width === 375,
+      serviceWorkers: 'block'
+    })
+    const page = await context.newPage()
+    await page.route('https://www.dwd.de/**', route =>
+      route.request().url().includes('seevorhersage')
+        ? route.fulfill({ contentType: 'text/html', body: response })
+        : route.abort()
+    )
+    await page.route('https://opendata.dwd.de/**', route => route.abort())
+    await navigateToRegionalPage(page, 8)
+    const report = page.locator('#regionalSeaReport-ostsee')
+    const filter = report.locator('.sea-area-filter')
+    const panel = filter.locator('.sea-area-filter__panel')
+    await filter.locator('summary').click()
+    if ((await filter.getByRole('checkbox').count()) !== 23) {
+      throw new Error('Large filter fixture must contain 23 sea areas')
+    }
+    const labelLines = await filter.getByText('Mecklenburger Bucht', { exact: true }).evaluate(label => {
+      const range = document.createRange()
+      range.selectNodeContents(label.lastChild)
+      return range.getClientRects().length
+    })
+    if (viewport.width === 1200) {
+      const columns = await filter.locator('.sea-area-filter__options').evaluate(element =>
+        getComputedStyle(element).gridTemplateColumns.split(' ').length
+      )
+      if (columns < 2 || labelLines !== 1) {
+        throw new Error(`Desktop filter should use multiple columns without wrapping long names: ${columns} columns, ${labelLines} lines`)
+      }
+    }
+    const checkbox = filter.getByRole('checkbox', { name: 'Seegebiet 16', exact: true })
+    await checkbox.scrollIntoViewIfNeeded()
+    const before = await panel.evaluate(element => element.scrollTop)
+    await checkbox.uncheck()
+    const after = await panel.evaluate(element => element.scrollTop)
+    if (Math.abs(before - after) > 1 || (viewport.width === 375 && before === 0)) {
+      throw new Error(`Changing an area must preserve menu scroll: ${before} -> ${after}`)
+    }
+    await filter.getByRole('button', { name: 'Nur Seegebiet 16 anzeigen' }).click()
+    if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 1 ||
+        !(await checkbox.isChecked())) {
+      throw new Error('Only-this action must immediately show exactly its own area')
+    }
+    await filter.getByRole('checkbox', { name: 'Seegebiet 17', exact: true }).check()
+    if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
+      throw new Error('Additional areas must be selectable after only-this')
+    }
+    await filter.getByRole('button', { name: 'Alle anzeigen' }).click()
+    if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 23) {
+      throw new Error('Show all must restore all 23 areas')
+    }
+    const assertPanelBounds = async () => {
+      const panelBounds = await panel.boundingBox()
+      const pageBounds = await page.locator('.page[data-page="8"] .sea-region-page').boundingBox()
+      if (!panelBounds || !pageBounds ||
+          panelBounds.x < pageBounds.x - 1 ||
+          panelBounds.x + panelBounds.width > pageBounds.x + pageBounds.width + 1 ||
+          panelBounds.y < pageBounds.y - 1 ||
+          panelBounds.y + panelBounds.height > pageBounds.y + pageBounds.height + 1) {
+        throw new Error(`Large filter must fit inside the page: ${JSON.stringify({ panelBounds, pageBounds })}`)
+      }
+    }
+    await assertPanelBounds()
+    if (viewport.width === 375) {
+      await filter.locator('summary').click()
+      await report.locator('.sea-region-report__situation summary').click()
+      await filter.locator('summary').click()
+      await assertPanelBounds()
+      await filter.locator('summary').click()
+      await report.locator('.sea-region-report__situation summary').click()
+      await filter.locator('summary').click()
+    }
+    if (viewport.width === 375) {
+      await page.setViewportSize({ width: 667, height: 375 })
+      await page.waitForTimeout(300)
+    }
+    await assertPanelBounds()
+    await context.close()
+  }
+  console.log('US-036 large sea-area filter smoke checks passed')
 }
 
 ;(async () => {
@@ -822,6 +926,7 @@ async function runSeaAreaFilterCheck (browser) {
     await runMobileCheck(browser)
     await runNorthAtlanticMobileCheck(browser)
     await runSeaAreaFilterCheck(browser)
+    await runLargeSeaAreaFilterCheck(browser)
   } finally {
     await browser.close()
     await new Promise(resolve => server.close(resolve))

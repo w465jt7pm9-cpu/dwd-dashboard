@@ -340,7 +340,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   padding: var(--space-3);
 }
 
@@ -369,9 +369,8 @@
   top: 100%;
   left: 0;
   z-index: 5;
-  min-width: 220px;
-  max-width: min(90vw, 360px);
-  max-height: min(35vh, 240px);
+  width: min(44rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)));
+  max-height: 80vh;
   overflow: auto;
   overscroll-behavior: contain;
   background: #101b29;
@@ -387,8 +386,25 @@
   padding: 0;
 }
 
+.sea-area-filter__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  column-gap: var(--space-4);
+}
+
+.sea-area-filter__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .sea-area-filter__panel label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: var(--space-2) 0;
 }
 

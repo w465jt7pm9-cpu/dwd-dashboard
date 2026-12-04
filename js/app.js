@@ -2261,7 +2261,8 @@ document.addEventListener('DOMContentLoaded', () => {
       panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
       focus: active?.matches('input') ? { type: 'input', value: active.value }
         : active?.matches('summary') ? { type: 'summary' }
-          : active?.matches('button') ? { type: 'button' } : null
+          : active?.matches('.sea-area-filter__only') ? { type: 'only', value: active.dataset.area }
+            : active?.matches('.sea-area-filter__all') ? { type: 'all' } : null
     }
   }
 
@@ -2271,14 +2272,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
     const summary = filter.querySelector('summary').getBoundingClientRect()
-    const report = reportElement.getBoundingClientRect()
+    const page = reportElement.closest('.nordatlantik-page, .sea-region-page')
+    const bounds = (page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
-    const below = Math.max(0, report.bottom - summary.bottom)
-    const above = Math.max(0, summary.top - report.top)
-    const opensUp = below < 120 && above > below
+    const below = Math.max(0, bounds.bottom - summary.bottom)
+    const above = Math.max(0, summary.top - bounds.top)
+    const opensUp = above > below
     panel.style.top = opensUp ? 'auto' : '100%'
     panel.style.bottom = opensUp ? '100%' : 'auto'
-    panel.style.maxHeight = `${Math.max(0, Math.min(240, (opensUp ? above : below) - 2))}px`
+    panel.style.maxHeight = `${Math.max(0, (opensUp ? above : below) - 2)}px`
+    panel.style.left = `${Math.min(0, bounds.right - summary.left - panel.getBoundingClientRect().width)}px`
   }
 
   function updateSeaAreaFilterView (reportElement, state, areas) {
@@ -2312,7 +2315,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '.nordatlantik-report__header, .sea-region-report__header'
     )
     const options = state.known.map(name =>
-      `<label><input type="checkbox" value="${escapeHtml(name)}"> ${escapeHtml(name)}</label>`
+      `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>`
     ).join('')
     header.insertAdjacentHTML('beforeend', [
       `<details class="sea-area-filter"${previousView.open ? ' open' : ''}>`,
@@ -2320,7 +2323,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '<div class="sea-area-filter__panel">',
       '<button type="button" class="sea-area-filter__all">Alle anzeigen</button>',
       '<p class="sea-area-filter__help">Mindestens ein Gebiet bleibt ausgewählt.</p>',
-      `<fieldset><legend>Seegebiete auswählen</legend>${options}</fieldset>`,
+      `<fieldset><legend>Seegebiete auswählen</legend><div class="sea-area-filter__options">${options}</div></fieldset>`,
       '</div></details>',
       '<p class="sea-area-filter__reset-notice" role="status" hidden>Ausgewählte Gebiete nicht mehr verfügbar: Alle Gebiete werden angezeigt.</p>',
       '<p class="sea-area-filter__storage-warning" role="status" hidden>Die Gebietsauswahl konnte nicht dauerhaft gespeichert werden.</p>'
@@ -2328,6 +2331,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const filter = reportElement.querySelector('.sea-area-filter')
     filter.addEventListener('toggle', () => positionSeaAreaFilter(reportElement))
+    reportElement.querySelector(
+      '.nordatlantik-report__situation, .sea-region-report__situation'
+    )?.addEventListener('toggle', () => positionSeaAreaFilter(reportElement))
     filter.addEventListener('change', event => {
       const input = event.target
       if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') {
@@ -2339,16 +2345,6 @@ document.addEventListener('DOMContentLoaded', () => {
       state.resetNotice = false
       saveSeaAreaFilterState(key, state)
       updateSeaAreaFilterView(reportElement, state, payload.areas)
-      filter.querySelector('.sea-area-filter__panel').scrollTop = previousView.panelScrollTop
-      if (previousView.focus) {
-        const focusedElement = previousView.focus.type === 'summary'
-          ? filter.querySelector('summary')
-          : previousView.focus.type === 'button'
-            ? filter.querySelector('button')
-            : Array.from(filter.querySelectorAll('input'))
-                .find(input => input.value === previousView.focus.value && !input.disabled)
-        focusedElement?.focus({ preventScroll: true })
-      }
     })
     filter.querySelector('.sea-area-filter__all').addEventListener('click', () => {
       state.excluded = []
@@ -2356,7 +2352,28 @@ document.addEventListener('DOMContentLoaded', () => {
       saveSeaAreaFilterState(key, state)
       updateSeaAreaFilterView(reportElement, state, payload.areas)
     })
+    filter.querySelectorAll('.sea-area-filter__only').forEach(button => {
+      button.addEventListener('click', () => {
+        state.excluded = state.known.filter(name => name !== button.dataset.area)
+        state.resetNotice = false
+        saveSeaAreaFilterState(key, state)
+        updateSeaAreaFilterView(reportElement, state, payload.areas)
+      })
+    })
     updateSeaAreaFilterView(reportElement, state, payload.areas)
+    filter.querySelector('.sea-area-filter__panel').scrollTop = previousView.panelScrollTop
+    if (previousView.focus) {
+      const focusedElement = previousView.focus.type === 'summary'
+        ? filter.querySelector('summary')
+        : previousView.focus.type === 'all'
+          ? filter.querySelector('.sea-area-filter__all')
+          : previousView.focus.type === 'only'
+            ? Array.from(filter.querySelectorAll('.sea-area-filter__only'))
+                .find(button => button.dataset.area === previousView.focus.value)
+            : Array.from(filter.querySelectorAll('input'))
+                .find(input => input.value === previousView.focus.value && !input.disabled)
+      focusedElement?.focus({ preventScroll: true })
+    }
     const wrap = reportElement.querySelector('.ostsee-ts-wrap')
     if (wrap) {
       wrap.scrollTop = previousView.scrollTop
