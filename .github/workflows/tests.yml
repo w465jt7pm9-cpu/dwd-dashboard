@@ -2,17 +2,7 @@ name: Tests
 
 on:
   push:
-    branches:
-      - main
-      - feature/portrait-weather-grid
-      - feature/us-027-lightbox-portrait
-      - feature/us-028-seewetter-portrait-cards
-      - feature/us-029-upperair-portrait-cards
-      - feature/us-030-nordatlantik-streckenwetter
-      - feature/us-032-service-worker-offline
-      - us-031-regionale-seegangberichte
-      - us-034-weatherlage-windstaerken
-      - us-033-inline-zoom-regionale-seegangkarten
+    branches: ['**']
   pull_request:
     branches: [main]
 
@@ -31,5 +21,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run test suite
         run: bash scripts/run-tests.sh
-      - name: Run US-033 browser smoke test
+      - name: Run sea inline-zoom browser smoke tests
         run: npm run test:us033

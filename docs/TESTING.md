@@ -47,7 +47,7 @@ ohne `python3`-Alias läuft.
 | `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für unbeschnittene Karten, Inline-Zoom, Pinch/Pan, Tap nach Pan, Reset und Lightbox-Ausschluss |
+| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für regionale Seegangskarten (US-031) und Nordatlantik (US-030): unbeschnittene Karten, Inline-Zoom, Pinch/Pan, Reset und Lightbox-Ausschluss |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 
@@ -305,12 +305,8 @@ python3 tests/smoke_nordsee_tide_test.py
 
 ## CI und Git-Hooks
 
-GitHub Actions führt die Testsuite bei jedem Push auf `main`,
-`feature/portrait-weather-grid`, `feature/us-027-lightbox-portrait`,
-`feature/us-028-seewetter-portrait-cards` und
-`feature/us-029-upperair-portrait-cards`,
-`feature/us-030-nordatlantik-streckenwetter`,
-`feature/us-032-service-worker-offline` sowie bei Pull Requests nach `main` aus:
+GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei Pull
+Requests nach `main` aus:
 [.github/workflows/tests.yml](../.github/workflows/tests.yml).
 
 Optional können die versionierten Hooks aktiviert werden:

@@ -227,36 +227,38 @@
   box-shadow: none;
 }
 
-.nordatlantik-grid .card img {
-  object-fit: cover;
-}
-
+.nordatlantik-grid .card img,
 .sea-region-grid .card img {
   object-fit: contain;
   object-position: center center;
 }
 
+.nordatlantik-grid .card,
 .sea-region-grid .card {
   touch-action: pan-x pan-y;
 }
 
+.nordatlantik-grid .card.is-inline-zoomed,
 .sea-region-grid .card.is-inline-zoomed {
   touch-action: none;
   overflow: visible;
   z-index: 10;
 }
 
+.nordatlantik-grid .card.is-inline-zoomed .nordatlantik-card__label,
 .sea-region-grid .card.is-inline-zoomed .sea-region-card__label {
   opacity: 0;
   visibility: hidden;
 }
 
+.nordatlantik-grid .card img,
 .sea-region-grid .card img {
   transform: translate(0, 0) scale(1);
   transition: transform 80ms ease-out;
   will-change: transform;
 }
 
+.nordatlantik-grid .card.is-inline-zoomed img,
 .sea-region-grid .card.is-inline-zoomed img {
   transition: none;
   cursor: grab;

@@ -29,19 +29,26 @@ for (const pageIndex of [7, 8, 9, 10]) {
 
 assert.match(app, /REGIONAL_INLINE_ZOOM_MAX_SCALE\s*=\s*3/)
 assert.match(app, /REGIONAL_INLINE_ZOOM_WHEEL_STEP\s*=\s*0\.18/)
-assert.match(app, /REGIONAL_INLINE_ZOOM_TAP_SCALE\s*=\s*1\.5/)
-assert.match(app, /isRegionalSeaReportPageIndex/)
+assert.match(app, /REGIONAL_INLINE_ZOOM_TAP_SCALE\s*=\s*2/)
+assert.match(
+  app,
+  /function isSeaReportPageWithInlineZoom \(pageIndex\) \{\s*return \(\s*pageIndex === NORDATLANTIK_PAGE_INDEX/
+)
+assert.match(
+  app,
+  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'\.nordatlantik-grid \.card, \.sea-region-grid \.card'/
+)
 assert.match(app, /resetRegionalSeaInlineZooms/)
 assert.match(app, /ensureRegionalSeaInlineZoomCard/)
 assert.match(app, /function zoomRegionalSeaInlineAtPoint/)
 
 assert.match(
   css,
-  /\.sea-region-grid \.card img\s*\{[^}]*object-fit:\s*contain;[^}]*object-position:\s*center center;/s
+  /\.nordatlantik-grid \.card img,\s*\.sea-region-grid \.card img\s*\{[^}]*object-fit:\s*contain;[^}]*object-position:\s*center center;/s
 )
 assert.match(
   css,
-  /\.sea-region-grid \.card\.is-inline-zoomed/
+  /\.nordatlantik-grid \.card\.is-inline-zoomed,\s*\.sea-region-grid \.card\.is-inline-zoomed/
 )
 assert.match(
   css,
@@ -49,7 +56,7 @@ assert.match(
 )
 assert.match(
   css,
-  /\.sea-region-grid \.card\.is-inline-zoomed \.sea-region-card__label\s*\{[^}]*visibility:\s*hidden/s
+  /\.nordatlantik-grid \.card\.is-inline-zoomed \.nordatlantik-card__label,\s*\.sea-region-grid \.card\.is-inline-zoomed \.sea-region-card__label\s*\{[^}]*visibility:\s*hidden/s
 )
 assert.doesNotMatch(app, /sea-region-inline-controls/)
 assert.match(app, /isDoubleTap/)
@@ -67,12 +74,12 @@ const context = vm.createContext({
 vm.runInContext(helperMatch[0], context)
 
 assert.strictEqual(context.clampRegionalSeaInlineScale(0.5), 1)
-assert.strictEqual(context.clampRegionalSeaInlineScale(1.5), 1.5)
+assert.strictEqual(context.clampRegionalSeaInlineScale(2), 2)
 assert.strictEqual(context.clampRegionalSeaInlineScale(4), 3)
 
 assert.match(
   app,
-  /if \(isRegionalSeaReportPageIndex\(getImagePageIndex\(imageElement\)\)\) \{\s*event\.preventDefault\(\)\s*event\.stopPropagation\(\)\s*return/
+  /if \(isSeaReportPageWithInlineZoom\(getImagePageIndex\(imageElement\)\)\) \{\s*event\.preventDefault\(\)\s*event\.stopPropagation\(\)\s*return/
 )
 
 console.log('US-033 regional inline zoom regression checks passed')

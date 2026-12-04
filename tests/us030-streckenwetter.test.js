@@ -494,7 +494,10 @@ assert.match(
 )
 assert.match(css, /\.nordatlantik-grid,\s*\.sea-region-grid\s*\{[^}]*gap:\s*0;[^}]*padding:\s*0;/)
 assert.match(css, /\.nordatlantik-grid \.card,\s*\.sea-region-grid \.card\s*\{[^}]*border-radius:\s*0;/)
-assert.match(css, /\.nordatlantik-grid \.card img\s*\{[^}]*object-fit:\s*cover;/)
+assert.match(
+  css,
+  /\.nordatlantik-grid \.card img,\s*\.sea-region-grid \.card img\s*\{[^}]*object-fit:\s*contain;[^}]*object-position:\s*center center;/
+)
 assert.match(css, /\.nordatlantik-map-horizon\s*\{[^}]*display:\s*inline-block/)
 assert.doesNotMatch(source, /Kartenmarken zeigen/)
 assert.doesNotMatch(source, /Zeitreihe seitlich scrollen/)

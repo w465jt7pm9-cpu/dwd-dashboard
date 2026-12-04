@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const REGIONAL_INLINE_ZOOM_MIN_SCALE = 1
   const REGIONAL_INLINE_ZOOM_MAX_SCALE = 3
   const REGIONAL_INLINE_ZOOM_WHEEL_STEP = 0.18
-  const REGIONAL_INLINE_ZOOM_TAP_SCALE = 1.5
+  const REGIONAL_INLINE_ZOOM_TAP_SCALE = 2
   const REGIONAL_INLINE_PAN_STEP_PX = 16
   const REGIONAL_INLINE_TAP_MOVEMENT_THRESHOLD_PX = 6
 
@@ -235,6 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let lightboxPanStartX = 0
   let lightboxPanStartY = 0
   const regionalSeaInlineZoomStates = new WeakMap()
+  const SEA_INLINE_ZOOM_CARD_SELECTOR =
+    '.nordatlantik-grid .card, .sea-region-grid .card'
 
   let pageSwipeStartX = null
   let pageSwipeStartY = null
@@ -3659,8 +3661,9 @@ document.addEventListener('DOMContentLoaded', () => {
     updateOfflineUi()
   }
 
-  function isRegionalSeaReportPageIndex (pageIndex) {
+  function isSeaReportPageWithInlineZoom (pageIndex) {
     return (
+      pageIndex === NORDATLANTIK_PAGE_INDEX ||
       pageIndex === NORDSEE_REPORT_PAGE_INDEX ||
       pageIndex === OSTSEE_REPORT_PAGE_INDEX ||
       pageIndex === WESTMED_REPORT_PAGE_INDEX ||
@@ -3775,7 +3778,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
     pageElement
-      .querySelectorAll('.sea-region-grid .card')
+      .querySelectorAll(SEA_INLINE_ZOOM_CARD_SELECTOR)
       .forEach(resetRegionalSeaInlineZoom)
   }
 
@@ -4058,7 +4061,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ((pageIndex % PAGE_NAMES.length) + PAGE_NAMES.length) % PAGE_NAMES.length
 
     if (
-      isRegionalSeaReportPageIndex(previousPageIndex) &&
+      isSeaReportPageWithInlineZoom(previousPageIndex) &&
       previousPageIndex !== currentPageIndex
     ) {
       const previousPageElement = document.querySelector(
@@ -4676,7 +4679,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardElement = imageElement.closest('.card')
     if (
       cardElement &&
-      isRegionalSeaReportPageIndex(getImagePageIndex(imageElement))
+      isSeaReportPageWithInlineZoom(getImagePageIndex(imageElement))
     ) {
       initRegionalSeaInlineZoomCard(cardElement)
     }
@@ -4695,7 +4698,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     imageElement.addEventListener('click', event => {
-      if (isRegionalSeaReportPageIndex(getImagePageIndex(imageElement))) {
+      if (isSeaReportPageWithInlineZoom(getImagePageIndex(imageElement))) {
         event.preventDefault()
         event.stopPropagation()
         return
@@ -5087,10 +5090,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
-      const regionalCard = event.target.closest?.('.sea-region-grid .card')
-      if (regionalCard) {
+      const inlineZoomCard = event.target.closest?.(
+        SEA_INLINE_ZOOM_CARD_SELECTOR
+      )
+      if (inlineZoomCard) {
         const regionalState =
-          regionalSeaInlineZoomStates.get(regionalCard)
+          regionalSeaInlineZoomStates.get(inlineZoomCard)
         if (regionalState?.scale > 1 || regionalState?.didGesture) {
           pageSwipeStartX = null
           pageSwipeStartY = null
@@ -5120,10 +5125,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
-      const regionalCard = event.target.closest?.('.sea-region-grid .card')
-      if (regionalCard) {
+      const inlineZoomCard = event.target.closest?.(
+        SEA_INLINE_ZOOM_CARD_SELECTOR
+      )
+      if (inlineZoomCard) {
         const regionalState =
-          regionalSeaInlineZoomStates.get(regionalCard)
+          regionalSeaInlineZoomStates.get(inlineZoomCard)
         if (regionalState?.scale > 1 || regionalState?.didGesture) {
           pageSwipeStartX = null
           pageSwipeStartY = null
@@ -5153,7 +5160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
-      if (event.target.closest?.('.sea-region-grid .card')) {
+      if (event.target.closest?.(SEA_INLINE_ZOOM_CARD_SELECTOR)) {
         return
       }
 
