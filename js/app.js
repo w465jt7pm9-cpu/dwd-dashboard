@@ -2291,6 +2291,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
     summary.textContent = `Seegebiete · ${selectedCount} von ${state.known.length}`
+    reportElement.querySelector('.sea-area-filter__help').textContent =
+      selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.' : ''
     reportElement.querySelector('.sea-area-filter__reset-notice').hidden = !state.resetNotice
     reportElement.querySelector('.sea-area-filter__storage-warning').hidden = !state.storageWarning
     reportElement.querySelectorAll('.sea-area-filter input').forEach(input => {
@@ -2322,8 +2324,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '<summary class="sea-area-filter__summary">Seegebiete</summary>',
       '<div class="sea-area-filter__panel">',
       '<button type="button" class="sea-area-filter__all">Alle anzeigen</button>',
-      '<p class="sea-area-filter__help">Mindestens ein Gebiet bleibt ausgewählt.</p>',
-      `<fieldset><legend>Seegebiete auswählen</legend><div class="sea-area-filter__options">${options}</div></fieldset>`,
+      `<fieldset><legend>Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
       '</div></details>',
       '<p class="sea-area-filter__reset-notice" role="status" hidden>Ausgewählte Gebiete nicht mehr verfügbar: Alle Gebiete werden angezeigt.</p>',
       '<p class="sea-area-filter__storage-warning" role="status" hidden>Die Gebietsauswahl konnte nicht dauerhaft gespeichert werden.</p>'

@@ -715,6 +715,10 @@ async function runSeaAreaFilterCheck (browser) {
   const filter = report.locator('.sea-area-filter')
   await report.locator('.ostsee-ts-wrap').evaluate(element => { element.scrollLeft = 250 })
   await filter.locator('summary').click()
+  if ((await filter.locator('legend').innerText()) !== 'Sichtbare Seegebiete' ||
+      (await filter.locator('.sea-area-filter__help').innerText()) !== '') {
+    throw new Error('Filter legend or initial one-area hint is incorrect')
+  }
   await filter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
   const preservedScroll = await report.locator('.ostsee-ts-wrap').evaluate(element => element.scrollLeft)
   if (preservedScroll !== 250 || !(await filter.evaluate(element => element.open))) {
@@ -730,6 +734,14 @@ async function runSeaAreaFilterCheck (browser) {
   if (!(await filter.getByRole('checkbox', { name: 'Mecklenburger Bucht', exact: true }).isDisabled())) {
     throw new Error('Last selected sea area should not be deselectable')
   }
+  if ((await filter.locator('.sea-area-filter__help').innerText()) !== 'Mindestens ein Gebiet bleibt ausgewählt.') {
+    throw new Error('The one-area restriction should be explained when it applies')
+  }
+  await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).check()
+  if ((await filter.locator('.sea-area-filter__help').innerText()) !== '') {
+    throw new Error('The one-area hint should disappear when multiple areas are selected')
+  }
+  await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).uncheck()
   const panelBounds = await filter.locator('.sea-area-filter__panel').boundingBox()
   const pageBounds = await page.locator('.page[data-page="8"] .sea-region-page').boundingBox()
   if (!panelBounds || !pageBounds ||
