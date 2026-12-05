@@ -20,6 +20,9 @@ function loadSeewetterHighlightingHelpers () {
   const normalizeMatch = source.match(
     /function normalizeWetterlageText \(text\) \{[\s\S]*?\n {2}\}/
   )
+  const statusLabelMatch = source.match(
+    /function getSeaReportStatusLabel \(payload, status\) \{[\s\S]*?\n {2}\}/
+  )
   const regionalReportMatch = source.match(
     /function renderRegionalSeaReport \(config, payload, status\) \{[\s\S]*?\n {2}\}/
   )
@@ -29,6 +32,7 @@ function loadSeewetterHighlightingHelpers () {
     !highlightMatch ||
     !overlayMatch ||
     !normalizeMatch ||
+    !statusLabelMatch ||
     !regionalReportMatch
   ) {
     throw new Error('Could not extract Seewetter highlighting helpers from app.js')
@@ -39,6 +43,7 @@ function loadSeewetterHighlightingHelpers () {
   vm.runInContext(highlightMatch[0], context)
   vm.runInContext(normalizeMatch[0], context)
   vm.runInContext(overlayMatch[0], context)
+  vm.runInContext(statusLabelMatch[0], context)
   vm.runInContext(regionalReportMatch[0], context)
 
   return {
@@ -102,6 +107,7 @@ regionalReportContext.regionalSeaReportPayloads = new Map()
 regionalReportContext.formatTimestamp = () => '18:12:09'
 regionalReportContext.captureSeaAreaView = () => ({ open: false, scrollTop: 0, scrollLeft: 0 })
 regionalReportContext.setupSeaAreaFilter = () => {}
+regionalReportContext.setupRegionalSeaTimeseriesScrollHint = () => {}
 regionalReportContext.buildSeaTimeseriesOverlayMarkup = () => '<table></table>'
 regionalReportContext.getCurrentStreckenwetterSlotIndex = () => -1
 regionalReportContext.getSeaReportMapSlotMatches = () => []

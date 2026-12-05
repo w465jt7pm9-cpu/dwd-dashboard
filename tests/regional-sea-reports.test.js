@@ -92,6 +92,35 @@ const helpersMatch = source.match(
 )
 assert.ok(helpersMatch, 'Could not extract regional DWD parser helpers')
 
+const statusLabelMatch = source.match(
+  /function getSeaReportStatusLabel \(payload, status\) \{[\s\S]*?\n  \}/
+)
+assert.ok(statusLabelMatch, 'Could not find sea report status label helper')
+const statusContext = vm.createContext({
+  formatTimestamp: () => '11:00:00'
+})
+vm.runInContext(statusLabelMatch[0], statusContext)
+const statusPayload = {
+  issuedAt: '29.11.2026, 11.00 UTC',
+  updatedAt: Date.UTC(2026, 10, 29, 11)
+}
+const currentStatusLabel = statusContext.getSeaReportStatusLabel(
+  statusPayload,
+  'current'
+)
+assert.strictEqual(
+  statusContext.getSeaReportStatusLabel(statusPayload, 'cached'),
+  currentStatusLabel
+)
+assert.ok(!currentStatusLabel.includes('Gespeicherter Stand'))
+assert.ok(
+  statusContext.getSeaReportStatusLabel(statusPayload, 'offline').includes('Offline')
+)
+assert.ok(
+  statusContext.getSeaReportStatusLabel(statusPayload, 'stale')
+    .includes('Aktualisierung nicht möglich')
+)
+
 const context = vm.createContext({
   Array,
   Map,

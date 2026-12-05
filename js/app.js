@@ -2393,6 +2393,19 @@ document.addEventListener('DOMContentLoaded', () => {
       .forEach(updateRegionalSeaTimeseriesScrollHint)
   })
 
+  function getSeaReportStatusLabel (payload, status) {
+    const onlineLabel =
+      `DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)}`
+    const statusLabels = {
+      current: onlineLabel,
+      cached: onlineLabel,
+      offline: `Offline · zuletzt verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
+      stale: `Aktualisierung nicht möglich · letzter verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
+      storageWarning: `${onlineLabel} · Offline-Speicherung nicht verfügbar`
+    }
+    return statusLabels[status] || onlineLabel
+  }
+
   function renderNordatlantikReport (payload, status) {
     if (!nordatlantikReportElement) {
       return
@@ -2414,14 +2427,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
-    const statusLabels = {
-      current: `DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      cached: `Gespeicherter Stand · DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      offline: `Offline · zuletzt verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      stale: `Aktualisierung nicht möglich · letzter verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      storageWarning: `DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)} · Offline-Speicherung nicht verfügbar`
-    }
-    const statusLabel = statusLabels[status] || statusLabels.cached
+    const statusLabel = getSeaReportStatusLabel(payload, status)
     const tableMarkup = buildSeaTimeseriesOverlayMarkup(payload, {
       regionLabel: 'Streckenwetter',
       regionKey: 'nordatlantik',
@@ -2632,13 +2638,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
-    const statusLabels = {
-      current: `DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      cached: `Gespeicherter Stand · DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      offline: `Offline · zuletzt verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      stale: `Aktualisierung nicht möglich · letzter verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      storageWarning: `DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)} · Offline-Speicherung nicht verfügbar`
-    }
     const tableMarkup = buildSeaTimeseriesOverlayMarkup(payload, {
       regionLabel: config.label,
       regionKey: config.key,
@@ -2656,7 +2655,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '<header class="sea-region-report__header">',
       `<h2>${escapeHtml(payload.reportTitle)}</h2>`,
       `<p class="sea-region-report__status" aria-live="polite">${escapeHtml(
-        statusLabels[status] || statusLabels.cached
+        getSeaReportStatusLabel(payload, status)
       )}</p>`,
       `<details class="sea-region-report__situation" aria-label="Wetterlage"${isWeatherSituationOpen ? ' open' : ''}>`,
       '<summary>Wetterlage</summary>',

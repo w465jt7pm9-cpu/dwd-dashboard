@@ -715,6 +715,26 @@ async function runSeaAreaFilterCheck (browser) {
   const filter = report.locator('.sea-area-filter')
   const timeseries = report.locator('.ostsee-ts-wrap')
   const scrollHint = report.locator('.sea-region-report__scroll-hint')
+  const regionalStatuses = new Set()
+  for (const key of ['nordsee', 'ostsee', 'mittelmeer-west', 'mittelmeer-ost']) {
+    const status = page.locator(`#regionalSeaReport-${key} .sea-region-report__status`)
+    await status.waitFor({ state: 'visible' })
+    const label = await status.innerText()
+    if (label.includes('Gespeicherter Stand') || !label.includes('zuletzt abgerufen')) {
+      throw new Error(`Unexpected online data status for ${key}: ${label}`)
+    }
+    regionalStatuses.add(key)
+  }
+  await navigateToRegionalPage(page, 8)
+  for (const key of regionalStatuses.keys()) {
+    const label = await page.locator(
+      `#regionalSeaReport-${key} .sea-region-report__status`
+    ).innerText()
+    if (label.includes('Gespeicherter Stand') ||
+        !label.includes('zuletzt abgerufen')) {
+      throw new Error(`Unexpected online data status after reload for ${key}: ${label}`)
+    }
+  }
   if (!(await scrollHint.isVisible())) {
     throw new Error('Regional time-series scroll hint should appear when content overflows')
   }
@@ -792,6 +812,7 @@ async function runSeaAreaFilterCheck (browser) {
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
     throw new Error('Show all did not restore all sea areas')
   }
+  await page.evaluate(() => localStorage.removeItem('test-offline'))
   await page.evaluate(() => document.activeElement?.blur())
   for (let index = 0; index < 5; index += 1) {
     await page.keyboard.press('ArrowLeft')
@@ -800,6 +821,18 @@ async function runSeaAreaFilterCheck (browser) {
   const atlantic = page.locator('#nordatlantikReport')
   if ((await atlantic.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
     throw new Error('Nordatlantik should retain its independent area selection')
+  }
+  const atlanticStatus = atlantic.locator('.nordatlantik-report__status')
+  const currentAtlanticStatus = await atlanticStatus.innerText()
+  if (currentAtlanticStatus.includes('Gespeicherter Stand') ||
+      !currentAtlanticStatus.includes('zuletzt abgerufen')) {
+    throw new Error(`Unexpected Nordatlantik data status: ${currentAtlanticStatus}`)
+  }
+  await navigateToRegionalPage(page, 3)
+  const cachedAtlanticStatus = await atlanticStatus.innerText()
+  if (cachedAtlanticStatus.includes('Gespeicherter Stand') ||
+      !cachedAtlanticStatus.includes('zuletzt abgerufen')) {
+    throw new Error(`Unexpected online Nordatlantik status after reload: ${cachedAtlanticStatus}`)
   }
   const atlanticFilter = atlantic.locator('.sea-area-filter')
   await atlanticFilter.locator('summary').click()

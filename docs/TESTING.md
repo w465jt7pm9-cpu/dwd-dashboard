@@ -36,7 +36,7 @@ ohne `python3`-Alias läuft.
 | `boden-refresh-cycle.test.js`         | Veröffentlichungs- und Modelllauf-Zyklen für Bodenwetterkarten             |
 | `us015-forecast-maps.test.js`         | Boden-Prognosekarten: DWD-Dateien, Beschriftungen und Reihenfolge          |
 | `us030-streckenwetter.test.js`        | Streckenwetter-Parsing, Quellverträge, Karten und responsive Seite         |
-| `regional-sea-reports.test.js`        | Regionale DWD-Berichte, Kartenhorizonte, Seiten und Hintergrundvorladung   |
+| `regional-sea-reports.test.js`        | Regionale DWD-Berichte, Statuslabels, Kartenhorizonte, Seiten und Hintergrundvorladung |
 | `sea-timeseries-parsing.test.js`      | Parsing und Struktur der DWD-Seewetter-Zeitreihen                          |
 | `seewetter-highlighting.test.js`      | Strukturierung, Windwarnungen und Hervorhebungen im Seewettertext          |
 | `tide-phase.test.js`                  | Gezeitenphasen-Generator gegen BSH-Referenzdaten und Mondphasen-Zeitpunkte |
@@ -47,7 +47,7 @@ ohne `python3`-Alias läuft.
 | `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Seegangskarten und Inline-Zoom, Gebietsauswahl und Offline-Neustart (US-036) sowie Zeitreihen-Scrollhinweis und kompaktes Gebietsfilterpanel (US-037) |
+| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl und Offline-Neustart (US-036) sowie Zeitreihen-Scrollhinweis und kompaktes Gebietsfilterpanel (US-037) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 

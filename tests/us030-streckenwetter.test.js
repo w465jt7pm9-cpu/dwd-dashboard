@@ -50,6 +50,10 @@ class FakeDOMParser {
 }
 
 const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
+const statusLabelMatch = source.match(
+  /function getSeaReportStatusLabel \(payload, status\) \{[\s\S]*?\n  \}/
+)
+assert.ok(statusLabelMatch, 'Could not extract the sea report status helper')
 const helpersMatch = source.match(
   /function normalizeInlineText \([\s\S]*?function fetchSeaTimeseriesPayload \([\s\S]*?\n {2}\}/
 )
@@ -450,6 +454,7 @@ function createReportRenderContext (isCompactViewport) {
     getCurrentStreckenwetterSlotIndex: () => 0,
     getNordatlantikMapSlotMatches: () => []
   })
+  vm.runInContext(statusLabelMatch[0], renderContext)
   vm.runInContext(
     source.slice(renderReportStart, renderReportEnd),
     renderContext

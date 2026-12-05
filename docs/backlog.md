@@ -2925,6 +2925,9 @@ verlässlich nutzbar sind.
 - [ ] Status und Kernabläufe aus US-031 werden einbezogen: Aktualisierung,
   gespeicherte beziehungsweise veraltete Daten, Offline-Kaltstart,
   Pull-to-Refresh und Scrollen in Bericht oder Zeitreihe.
+- [x] Online werden DWD-Ausgabestand und Abrufzeit unabhängig davon klar
+  angezeigt, ob ein aktueller Bericht geladen oder aus dem frischen lokalen
+  Cache übernommen wurde; Offline- und Aktualisierungsfehler bleiben eindeutig.
 - [x] Bei horizontal überbreiten regionalen Zeitreihen weist ein dezenter,
   kontextbezogener Hinweis auf weitere Zeitpunkte hin und verschwindet nach
   der ersten horizontalen Scrollbewegung.
