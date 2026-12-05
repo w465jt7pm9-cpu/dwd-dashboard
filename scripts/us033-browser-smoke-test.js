@@ -750,10 +750,13 @@ async function runSeaAreaFilterCheck (browser) {
   await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).uncheck()
   const panelBounds = await filter.locator('.sea-area-filter__panel').boundingBox()
   const pageBounds = await page.locator('.page[data-page="8"] .sea-region-page').boundingBox()
+  const mobileViewport = page.viewportSize()
   if (!panelBounds || !pageBounds ||
+      !mobileViewport ||
       panelBounds.y < pageBounds.y - 1 ||
-      panelBounds.y + panelBounds.height > pageBounds.y + pageBounds.height + 1) {
-    throw new Error('Mobile filter panel is clipped by the page')
+      panelBounds.y + panelBounds.height > pageBounds.y + pageBounds.height + 1 ||
+      panelBounds.height > mobileViewport.height / 2 + 1) {
+    throw new Error('Mobile filter panel should remain compact and within the page')
   }
   await page.evaluate(() => localStorage.setItem('test-offline', '1'))
   await navigateToRegionalPage(page, 8)
@@ -875,6 +878,23 @@ async function runLargeSeaAreaFilterCheck (browser) {
     await filter.locator('summary').click()
     if ((await filter.getByRole('checkbox').count()) !== 23) {
       throw new Error('Large filter fixture must contain 23 sea areas')
+    }
+    if (viewport.width === 375) {
+      await page.waitForFunction(() => {
+        const panel = document.querySelector(
+          '#regionalSeaReport-ostsee .sea-area-filter__panel'
+        )
+        return Boolean(
+          panel &&
+          Number.parseFloat(panel.style.maxHeight) <= window.innerHeight / 2 + 1
+        )
+      })
+      const panelBounds = await panel.boundingBox()
+      if (!panelBounds || panelBounds.height > viewport.height / 2 + 1) {
+        throw new Error(
+          `Large mobile filter panel should stay within about half the viewport: ${JSON.stringify({ panelBounds, viewport })}`
+        )
+      }
     }
     const assertButtonSpacing = async () => {
       const buttons = await filter.locator('.sea-area-filter__only').evaluateAll(elements =>

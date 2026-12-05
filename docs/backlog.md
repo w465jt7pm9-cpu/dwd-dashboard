@@ -2928,6 +2928,8 @@ verlässlich nutzbar sind.
 - [x] Bei horizontal überbreiten regionalen Zeitreihen weist ein dezenter,
   kontextbezogener Hinweis auf weitere Zeitpunkte hin und verschwindet nach
   der ersten horizontalen Scrollbewegung.
+- [x] Auf Mobilgeräten bleibt das Gebietsfilterpanel kompakt; seine Liste scrollt
+  innerhalb des Panels und verdeckt nicht nahezu die gesamte Zeitreihe.
 - [ ] Jeder Befund benennt Seite, Viewport, Zustand, Nutzerwirkung und Priorität
   und trennt Beobachtung von Interpretation; verfügbare Screenshots oder
   Playwright-Artefakte machen ihn nachvollziehbar.

@@ -2278,9 +2278,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const below = Math.max(0, bounds.bottom - summary.bottom)
     const above = Math.max(0, summary.top - bounds.top)
     const opensUp = above > below
+    const availableHeight = Math.max(0, (opensUp ? above : below) - 2)
+    const mobileHeightLimit = window.matchMedia('(max-width: 767px)').matches
+      ? window.innerHeight / 2
+      : availableHeight
     panel.style.top = opensUp ? 'auto' : '100%'
     panel.style.bottom = opensUp ? '100%' : 'auto'
-    panel.style.maxHeight = `${Math.max(0, (opensUp ? above : below) - 2)}px`
+    panel.style.maxHeight = `${Math.min(availableHeight, mobileHeightLimit)}px`
     panel.style.left = `${Math.min(0, bounds.right - summary.left - panel.getBoundingClientRect().width)}px`
   }
 
