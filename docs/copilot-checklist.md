@@ -15,6 +15,11 @@ Auftrag betroffen sind.
 - **Verhaltensänderung:** Soll-Verhalten und zuständigen Codepfad benennen.
   Den kleinsten diskriminierenden Test wählen; bei einem Fehler möglichst
   zuerst den Fehlschlag beobachten.
+- **UX/UI-Blick bei Nutzerkontakt:** Bei jeder nutzerseitigen Verhaltens- oder
+  Darstellungsänderung Verständlichkeit, Orientierung, Feedback, Bedienbarkeit
+  (Touch/Tastatur) und responsive Darstellung mitprüfen. Direkt betroffene
+  Verbesserungen im vereinbarten Umfang mitumsetzen; weitergehende Vorschläge
+  zur gemeinsamen Priorisierung benennen.
 
 ## Fachliche Prüfpunkte nach Auswirkung
 

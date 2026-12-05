@@ -10,9 +10,10 @@ bei eingeschränkter Verbindung zur Verfügung.
 
 `Release-1.11` ergänzt Inline-Zoom für die regionalen Seegangskarten. Pinch,
 Mausrad und Tastatur zoomen direkt im Kartenfeld; Doppeltipp und Doppelklick
-schalten zwischen 1× und einem punktbezogenen Zoom auf 1,5× um. Das Maximum
-liegt bei 3×. In der Wetterlage werden Wochentage hervorgehoben, Starkwind
-amber sowie Sturm-/Orkanbegriffe und Beaufort ab 8 einheitlich rot markiert.
+zoomen gezielt auf den jeweiligen Kartenpunkt; ein erneuter Doppeltipp oder
+-klick stellt die Gesamtansicht wieder her. In der Wetterlage werden Wochentage
+hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufort ab 8
+einheitlich rot markiert.
 
 Die vier regionalen Seiten für Nordsee, Ostsee sowie das westliche und östliche
 Mittelmeer zeigen jeweils die DWD-Seegangskarten +00h, +24h, +48h und +72h
@@ -34,6 +35,9 @@ Vom Boden bis in die Höhe: Entdecke DWD-Wetterkarten, Seewetterberichte und
 Seegangsvorhersagen für Nord- und Ostsee sowie das westliche und östliche
 Mittelmeer. Mehrere Seegebiete und
 Vorhersagezeitpunkte machen Entwicklungen auf einen Blick vergleichbar.
+Mit dem Gebietsfilter bestimmst du, welche Seegebiete die Zeitreihe zeigt.
+Deine Auswahl wird pro Seite in deinem Browser gespeichert und beim nächsten
+Öffnen wieder angewendet.
 
 ### Reinzoomen. Zusammenhänge erkennen.
 
@@ -77,30 +81,6 @@ Aktualisierungen orientieren sich an den Veröffentlichungszyklen der verwendete
 - Vanilla JavaScript
 - Service Worker für Cache- und Offline-Unterstützung
 - Deployment über Cloudflare Pages
-
-## Tests
-
-Alle Tests liegen in `tests/` und laufen ohne zusätzliche Abhängigkeiten (nur Node.js und Python 3):
-
-Die vollständige Testbeschreibung mit Testbereichen, manueller UI-Prüfung und
-CI-/Git-Hook-Verhalten steht in [docs/TESTING.md](docs/TESTING.md).
-
-```bash
-bash scripts/run-tests.sh
-```
-
-Damit kein fehlerhafter Stand committet oder gepusht wird, gibt es versionierte Git-Hooks, die den gesamten Testlauf automatisch vor jedem `commit`/`push` ausführen und diesen bei Fehlern abbrechen. Einmalig aktivieren:
-
-```bash
-bash scripts/setup-git-hooks.sh
-```
-
-Zusätzlich läuft die Testsuite über GitHub Actions bei jedem Push auf `main`,
-`feature/portrait-weather-grid`, `feature/us-027-lightbox-portrait`,
-`feature/us-028-seewetter-portrait-cards` und
-`feature/us-029-upperair-portrait-cards`,
-`feature/us-030-nordatlantik-streckenwetter` sowie bei Pull Requests nach `main`
-(`.github/workflows/tests.yml`) als serverseitiges Sicherheitsnetz.
 
 ## Entwicklung
 
