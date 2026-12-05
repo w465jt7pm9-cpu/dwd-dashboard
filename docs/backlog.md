@@ -24,6 +24,7 @@
 
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
+- US-038 – Mittelmeer Ost geografisch auswählen
 
 ## 🟨 DOING
 
@@ -1242,8 +1243,7 @@ Der Text wird nicht als strukturierte API (JSON), sondern als Klartext geliefert
 
 ## 🌍 US-017 – UI-Texte für Internationalisierung strukturieren
 
-**Status:** TODO
-**Priorität:** Mittel
+**Status:** TODO · **Priorität:** Mittel
 
 ---
 
@@ -3053,7 +3053,205 @@ Region abweichen.
 
 ---
 
+## 🗺️ US-038 – Mittelmeer Ost geografisch auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich die Gebiete der Zeitreihe für das östliche Mittelmeer
+zusätzlich auf einer geografischen Karte auswählen können, damit ich die
+Vorhersagen anhand ihrer Lage im Seegebiet finde.
+
+### MVP-Umfang
+
+- Die Kartenwahl gilt ausschließlich für die Seite „Seewettervorhersagen
+  Mittelmeer Ost“ aus US-031 und deren neun aktuell dargestellte DWD-Gebiete.
+- Die bestehende Gebietsliste bleibt verfügbar. Die Karte wird als zusätzliche
+  Auswahlansicht im vorhandenen Gebiete-Panel angeboten.
+- Als Kartenhintergrund dient die METAREA-III(E)-Gebietskarte. Die neun DWD-
+  Referenzkoordinaten werden als beschriftete, auswählbare Punkte dargestellt;
+  sie sind keine behaupteten Gebietsgrenzen.
+- Adria-Nord, Adria-Mitte und Adria-Sued bleiben drei separat auswählbare
+  DWD-Gebiete und werden den METAREA-III(E)-Gebieten 18, 19 und 20
+  zugeordnet.
+- Die Karte dient der Gebietsauswahl, nicht der Routenermittlung oder einer
+  Wetterempfehlung.
+
+### Akzeptanzkriterien
+
+- [ ] Auf der Ostmittelmeer-Seite kann innerhalb des bestehenden Gebiete-
+  Panels zwischen Liste und Karte gewechselt werden.
+- [ ] Die Karte zeigt alle neun DWD-Gebiete mit ihrem aktuellen Namen und
+  ihrer DWD-Referenzposition: Adria-Nord, Adria-Mitte, Adria-Sued,
+  Ionisches MEER-Nord, Ionisches Meer-Sued, Aegaeis-Nord, Aegaeis-Sued,
+  Taurus-West und Taurus-Ost.
+- [ ] Die drei Adria-Punkte sind einzeln auswählbar und stimmen räumlich mit
+  den METAREA-III(E)-Flächen 18–20 überein.
+- [ ] Die Auswahl eines Kartenpunkts schaltet dasselbe Gebiet wie die
+  entsprechende Checkbox in der Liste um. Auswahlzustand, Tabellenfilter und
+  Zähler bleiben zwischen beiden Ansichten synchron.
+- [ ] Ausgewählte und nicht ausgewählte Punkte sind visuell unterscheidbar;
+  die Karte benennt verständlich, dass Punkte DWD-Referenzpositionen und
+  keine Gebietsgrenzen darstellen.
+- [ ] Kartenpunkte sind per Touch und Tastatur bedienbar und haben
+  zugängliche Namen mit Gebiet und Koordinaten.
+- [ ] Fehlende oder nicht lesbare Referenzkoordinaten entfernen ein Gebiet
+  nicht aus der Liste; es wird ohne Kartenpunkt mit verständlichem Hinweis
+  weiter angeboten.
+- [ ] Die Auswahl verwendet denselben gespeicherten Zustand wie die
+  Gebietsliste und bleibt auf das östliche Mittelmeer begrenzt. DWD-Daten,
+  Karten, Bericht, Cache und Verhalten der übrigen Seiten bleiben unverändert.
+- [ ] Fixture-basierte Tests prüfen die Zuordnung aller neun Kartenpunkte
+  zu ihren DWD-Gebieten, einschließlich der drei Adria-Gebiete und eines
+  fehlenden Koordinatenfalls. Desktop- und Touchdarstellung werden geprüft.
+
+### Datenquellen
+
+- Östlicher Mittelmeerbericht aus US-031 mit DWD-Referenzkoordinaten
+- `tests/fixtures/dwd/Metarea_3E.pdf` als geografische Referenzkarte
+
+### Abgrenzung
+
+- Keine Auswahl beliebiger METAREA-III(E)-Polygone und keine Behauptung, dass
+  DWD-Referenzpunkte vollständige DWD-Gebietsflächen definieren.
+- Keine geografische Auswahl auf Nordatlantik, Nordsee, Ostsee oder
+  westlichem Mittelmeer; eine Ausweitung bleibt eine separate Entscheidung.
+- Keine Änderungen an DWD-Quellen, Berichtsdaten, Zeitreihenlogik oder
+  Kartenhorizonten.
+
+---
+
 # 💡 IDEEN (UNSORTIERT)
+
+## 🗺️ Geografische Auswahl auf weitere Seegebiete ausweiten
+
+**Idee:** Nach dem MVP aus US-038 die geografische Auswahl auf Nordatlantik,
+Nordsee, Ostsee und das westliche Mittelmeer ausweiten.
+
+US-036 filtert die dargestellten Gebiete über eine Liste. US-038 ergänzt
+zunächst eine geografische Auswahlansicht für das östliche Mittelmeer; die
+Gebietsauswahl der übrigen Berichte bleibt eine spätere Erweiterung.
+
+**Zuordnungsprinzip:**
+
+- Ein Kartengebiet wird einem oder mehreren bestehenden Berichtsteilen
+  zugeordnet; Berichtsteile behalten ihre eigenen DWD-Bezeichnungen.
+- M6 „Adria“ ist ein Kartenbereich, der auf alle drei Adria-Teilgebiete im
+  Mittelmeer-Ost-Bericht verweist, nicht auf nur eines davon.
+- Nicht bestätigte Zuordnungen werden nicht als verfügbar dargestellt.
+
+**Historische Karteneinteilung aus den Bordwetterkarten**
+(Referenz, nicht mit den aktuellen DWD-Berichtseinträgen gleichsetzen):
+
+- **Nordsee, Nr. 9 (VI/16):** N1 Viking, N2/N3 Utsira (auf der Karte
+  Nord/Süd), N4 Forties, N8 Dogger, N9 Fischer, N10 Deutsche Bucht,
+  N11 Humber und N12 Themse.
+- **Ostsee, Nr. 9 (VI/16):** B4 Ålandsee, B6 Rigaischer Meerbusen,
+  B7 Nördliche, B8 Zentrale, B9 Südöstliche, B10 Südliche und
+  B11 Westliche Ostsee, B12 Belte und Sund, B13 Kattegat, B14 Skagerrak
+  sowie Boddengewässer Ost.
+- **Randgebiete, Nr. 9:** A5/A6 Englischer Kanal Ost-/Westteil und
+  IJsselmeer; ihre Zuordnung zu den heutigen Berichtsgruppen ist offen.
+- **Westliches Mittelmeer, Nr. 11 (XI/03):** M1 Golfe du Lion, M2 Balearen,
+  M3 Ligurisches Meer, M4 westlich Korsika/Sardinien, M5 Tyrrhenisches Meer,
+  M8 Biskaya, M10 Palos, M11 Alboran/Gibraltar und M12 Kanarische Inseln.
+- **Östliches Mittelmeer, Nr. 11:** M6 Adria, M7 Ionisches Meer, M9 Ägäis
+  und Taurus.
+
+**Aktuelle DWD-Gebietseinträge aus dem App-Lauf am 05.12.2026:**
+
+Die folgenden Bezeichnungen und DWD-Referenzkoordinaten wurden aus den
+geladenen US-030/US-031-Zeitreihen abgelesen. DWD-Ausgabestand: Nordsee und
+Ostsee 17 UTC; Nordatlantik sowie beide Mittelmeerberichte 21 UTC.
+
+- **US-030, Strecke Englischer Kanal–Kanarische Inseln (23):** Str. v. Dover
+  (50.70N 1.00E); Engl. Kanal-Ost (50.30N 0.60W); Engl. Kanal-West
+  (49.60N 3.50W); Irland-NW (55.00N 12.50W); Isle of Man-S
+  (53.80N 4.50W); Irland-SW (51.00N 12.50W); Irland-S (50.50N 7.80W);
+  Great Sole Bank (49.30N 10.00W); FitzRoy (46.00N 10.00W); Biskaya
+  (46.00N 5.00W); Finisterre (43.50N 10.00W); Portugal-W
+  (40.00N 10.40W); Westl. Gibraltar (36.00N 8.00W); Gibraltar
+  (36.00N 5.40W); Kap Sao Vicente (37.00N 9.70W); zwischen Portugal und
+  Madeira (35.50N 12.50W); Casablanca-NW (34.00N 9.00W); Madeira-N
+  (34.00N 17.00W); Kanaren-NE (32.00N 12.00W); Teneriffa-NE
+  (30.00N 15.00W); Agadir-SW (29.90N 11.40W); La Palma-N
+  (29.10N 17.90W); Fuerteventura-S (27.50N 14.20W).
+- **US-031, Nordsee (17):** Dt.Bucht-Nord (55.50N 6.00E);
+  Dt.Bucht-West (54.43N 5.70E); Ostfr.Kueste (54.00N 7.25E); Elbe_1
+  (54.00N 8.18E); Nordfr.Kueste (54.75N 7.92E); IJsselmeer
+  (52.75N 5.40E); Humber (53.50N 2.30E); Themse (52.00N 2.80E);
+  Engl-Kan.E (50.30N 0.00E); Engl-Kan.W (49.50N 3.70W); Dogger
+  (55.20N 1.80E); Fischer (57.00N 6.20E); Forties (57.30N 1.20E);
+  Utsira-Sued (58.30N 5.40E); Utsira-Nord (60.00N 4.50E); Viking
+  (59.80N 1.90E); Skagerrak (58.30N 9.80E).
+- **US-031, Ostsee (15):** Skagerrak (58.30N 9.80E); Kattegat
+  (57.00N 11.40E); Belte/Sund (55.50N 10.88E); Kieler_Bucht
+  (54.62N 10.54E); Meckl.Bucht (54.25N 11.42E); Westl.Ruegen
+  (54.67N 12.75E); Boddengew.Ost (54.33N 14.00E);
+  Westl.Ostsee-Nordost (55.10N 12.70E); Suedl.Ostsee-Sued
+  (54.75N 15.50E); Suedl.Ostsee-West (55.08N 14.00E);
+  Suedl.Ostsee-Nordost (55.67N 16.00E); Suedoestl.Ostsee
+  (55.50N 19.00E); Zentrale_Ostsee (57.50N 19.70E);
+  Noerdl.Ostsee (59.25N 20.75E); Rigaisch.Meerb. (57.90N 23.30E).
+- **US-031, Westliches Mittelmeer (10):** Alboran (36.00N 3.30W); Palos
+  (37.00N 0.40W); Ibiza-W (39.00N 0.70E); Mallorca-SE
+  (39.20N 3.70E); Mallorca-N (41.00N 2.90E); Golfe du Lion
+  (42.70N 4.50E); Ligurisches Meer (43.50N 8.40E);
+  Westlich Korsika/Sardinien (41.30N 7.50E); Tyrrhenisches Meer-Nord
+  (41.40N 11.20E); Liparische Inseln-N (38.80N 14.90E).
+- **US-031, Östliches Mittelmeer (9):** Adria-Nord (44.10N 14.00E);
+  Adria-Mitte (42.90N 15.40E); Adria-Sued (41.60N 17.70E);
+  Ionisches MEER-Nord (39.00N 19.00E); Ionisches Meer-Sued
+  (37.00N 19.00E); Aegaeis-Nord (39.00N 25.00E); Aegaeis-Sued
+  (36.00N 25.40E); Taurus-West (35.70N 30.00E); Taurus-Ost
+  (35.80N 33.20E).
+
+**Zusätzliche offizielle Grenzreferenzen (SafetyNET/METAREA, 02.02.2015):**
+
+- `SA_DEU.pdf` zeigt METAREA I mit nummerierten Atlantik-, Nordsee-, Ostsee-
+  und Mittelmeer-Teilgebieten sowie ihren geografischen Grenzen.
+- `Metarea_3W.pdf` teilt METAREA III(W) in die Untergebiete 0–17; dazu gehören
+  unter anderem Alboran, Palos, Alger, Tunis, Provence, Corse, Lion und
+  Baleares.
+- `Metarea_3E.pdf` teilt METAREA III(E) in die Untergebiete 18–53. Die
+  Adria ist dort ausdrücklich in **North Adriatic (18), Central Adriatic
+  (19) und South Adriatic (20)** unterteilt.
+- Die SafetyNET-/METAREA-Grenzen sind eine detailliertere Gliederung als die
+  Gebiete auf den Bordwetterkarten. Die Kennungen und Bezeichnungen sind
+  nicht automatisch eins zu eins austauschbar; dafür braucht es eine
+  bestätigte Zuordnung zu den aktuellen DWD-Berichten.
+- Der aktuelle DWD-Bericht bestätigt **Adria-Nord, Adria-Mitte und
+  Adria-Sued** mit Referenzpunkten, die der Reihenfolge nach zu den
+  METAREA-III(E)-Gebieten 18, 19 und 20 passen. Diese Zuordnung ist damit
+  für die drei Adria-Teilgebiete bestätigt.
+- **Skagerrak** erscheint mit derselben Referenzkoordinate sowohl in der
+  Nordsee- als auch in der Ostsee-Zeitreihe; es entspricht METAREA I B14.
+  Eine Kartenauswahl muss diesen Doppelbezug berücksichtigen.
+- **IJsselmeer** ist ein DWD-Eintrag, aber kein eigenes METAREA-I-Seegebiet.
+
+**Offene Punkte:**
+
+- Die DWD-Referenzkoordinaten sind Punkte, keine Grenzen der jeweiligen
+  DWD-Gebiete. Den vollständigen Crosswalk anhand digitaler oder
+  nachgezeichneter METAREA-Grenzen prüfen; nicht allein aus ähnlich
+  klingenden Namen ableiten.
+- Prüfen, wie die Nordatlantik-Routegebiete südlich von 30°N zugeordnet
+  werden; sie liegen teilweise außerhalb der Kartenausdehnung von
+  `SA_DEU.pdf`.
+- Prüfen, ob die historische Bezeichnung M8 „Biskaya“ und die aktuelle
+  Biskaya-Routefläche in US-030 dieselbe Fläche beschreiben; `SA_DEU.pdf`
+  führt Bay of Biscay als A4.
+
+**Hinweis:** Die Karten-PDFs sind lokale, nicht mitcommittete Arbeitsquellen.
+
+**Quellen:** `tests/fixtures/dwd/bordwetterkarte_nr9_VI16.pdf` und
+`tests/fixtures/dwd/bordwetterkartenr11.pdf`,
+`tests/fixtures/dwd/SA_DEU.pdf`,
+`tests/fixtures/dwd/Metarea_3W.pdf` und
+`tests/fixtures/dwd/Metarea_3E.pdf`; aktuelle Zeitreihen aus US-030 und
+US-031, abgerufen am 05.12.2026.
 
 ## 🔄 Refresh-Zyklus optimieren
 
