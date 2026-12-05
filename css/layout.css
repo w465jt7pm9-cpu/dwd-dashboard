@@ -441,19 +441,26 @@
 }
 
 .sea-area-filter__option {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-2);
 }
 
 .sea-area-filter__panel label {
   display: flex;
   align-items: center;
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: calc(100% - 8rem);
   gap: var(--space-2);
   min-width: 0;
   overflow-wrap: anywhere;
   padding: var(--space-2) 0;
+}
+
+.sea-area-filter__option .sea-area-filter__only {
+  flex: 0 0 auto;
 }
 
 .sea-area-filter__panel button {

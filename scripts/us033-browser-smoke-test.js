@@ -1090,6 +1090,19 @@ async function runLargeSeaAreaFilterCheck (browser) {
           return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
         })
       )
+      const firstActionGap = await filter.locator('.sea-area-filter__option').first().evaluate(option => {
+        const label = option.querySelector('label')
+        const button = option.querySelector('.sea-area-filter__only')
+        if (!label?.lastChild || !button) {
+          return Number.POSITIVE_INFINITY
+        }
+        const range = document.createRange()
+        range.selectNodeContents(label.lastChild)
+        return button.getBoundingClientRect().left - range.getBoundingClientRect().right
+      })
+      if (firstActionGap < 0 || firstActionGap > 24) {
+        throw new Error(`Area name and its only-this button should stay grouped: ${firstActionGap}px apart`)
+      }
       for (let first = 0; first < buttons.length; first += 1) {
         for (let second = first + 1; second < buttons.length; second += 1) {
           const a = buttons[first]

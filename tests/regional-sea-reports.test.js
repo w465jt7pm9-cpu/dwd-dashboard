@@ -63,6 +63,8 @@ assert.match(css, /\.sea-area-filter__panel\s*\{[^}]*width:\s*min\(64rem,\s*calc
 assert.match(css, /@media \(min-width:\s*56rem\)\s*\{\s*\.sea-area-filter__options\s*\{[^}]*min\(100%,\s*22rem\)/)
 assert.match(css, /\.sea-area-filter__heading\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*space-between;/)
 assert.match(css, /\.sea-area-filter__heading h3\s*\{[^}]*font-weight:\s*700;/)
+assert.match(css, /\.sea-area-filter__option\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*flex-start;/)
+assert.match(css, /\.sea-area-filter__panel label\s*\{[^}]*width:\s*fit-content;[^}]*max-width:\s*calc\(100% - 8rem\);/)
 assert.match(source, /<legend class="sea-area-filter__legend">Sichtbare Seegebiete<\/legend>/)
 assert.match(css, /\.sea-area-filter__legend\s*\{[^}]*clip:\s*rect\(0,\s*0,\s*0,\s*0\);/)
 const storedFilters = new Map()
