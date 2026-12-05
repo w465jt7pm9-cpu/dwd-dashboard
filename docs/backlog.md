@@ -2784,8 +2784,12 @@ Segelgebiet konzentrieren kann.
 - Standardmäßig sind alle verfügbaren Gebiete sichtbar. Ein sichtbarer Hinweis
   zeigt, wenn die Ansicht gefiltert ist, einschließlich der Anzahl sichtbarer
   und insgesamt verfügbarer Gebiete.
-- Die Auswahl wird für jede Seite getrennt auf dem Gerät gespeichert und steht
-  auch offline zur Verfügung.
+- Die Auswahl wird für jede Seite getrennt im lokalen Browserprofil gespeichert
+  und steht auch offline zur Verfügung. Sie ist nicht an ein Konto gebunden
+  oder zwischen Geräten synchronisiert; innerhalb desselben Browserprofils wird
+  sie geteilt. Eine appseitige Ablaufzeit gibt es nicht; die Auswahl bleibt bis
+  zum Löschen der Website-Daten erhalten und wird nicht durch eine neue
+  Service-Worker-Cache-Version zurückgesetzt.
 - Mindestens ein verfügbares Gebiet muss ausgewählt bleiben. Neu in einem
   DWD-Bericht auftauchende Gebiete werden automatisch angezeigt.
 - Die Auswahl verändert ausschließlich die Darstellung der Zeitreihe; Karten,

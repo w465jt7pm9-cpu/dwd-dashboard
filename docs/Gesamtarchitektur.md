@@ -117,6 +117,13 @@ kontrolliert das Dashboard. Der Service Worker:
   aber den Karten-Cache; die App entfernt zusätzlich die frühere Registrierung
   mit Scope `/js/`
 
+Unabhängig vom Service-Worker-Cache speichert die App die Seegebietsauswahl aus
+US-036 getrennt je Seite unter Schlüsseln mit dem Präfix
+`dwdSeaAreaFilter:` in `localStorage`. Die Auswahl ist an das Browserprofil und
+den App-Origin gebunden, nicht an ein Nutzerkonto; sie hat keine appseitige
+Ablaufzeit und wird durch Cache-Versionierungen nicht gelöscht. Sie bleibt bis
+zum Löschen der Website-Daten erhalten.
+
 Übernimmt der Service Worker eine bereits geladene Seite erstmals, ruft die App
 die schon angezeigten Karten einmal über den Service Worker ab, damit sie ohne
 erneuten Seitenaufruf offline verfügbar sind.
