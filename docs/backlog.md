@@ -2341,6 +2341,9 @@ aufeinander bezogen beurteilen kann.
   Berichtskopf sichtbar. Auf kleinen Displays ist die variable Wetterlage
   zunächst eingeklappt und kann zum Lesen geöffnet werden. Touch-Scrollen
   innerhalb der Tabelle löst keine Carousel-Navigation aus.
+- [x] Auf schmalen Viewports weist ein dezenter Hinweis auf weitere Zeitpunkte
+  der horizontal scrollbaren Zeitreihe hin und verschwindet nach der ersten
+  horizontalen Scrollbewegung.
 - [x] Beim vertikalen Scrollen der Tabelle bleiben die Zeitspaltenüberschriften
   am oberen Rand des Tabellenbereichs sichtbar. Gebiets-/Stationsnamen sowie
   die Zeilenbeschriftungen bleiben beim horizontalen Scrollen links fixiert.

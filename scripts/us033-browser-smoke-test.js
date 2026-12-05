@@ -828,6 +828,15 @@ async function runSeaAreaFilterCheck (browser) {
       !currentAtlanticStatus.includes('zuletzt abgerufen')) {
     throw new Error(`Unexpected Nordatlantik data status: ${currentAtlanticStatus}`)
   }
+  const atlanticTimeseries = atlantic.locator(
+    '.nordatlantik-report__timeseries .ostsee-ts-wrap'
+  )
+  const atlanticScrollHint = atlantic.locator('.nordatlantik-report__scroll-hint')
+  if (!(await atlanticScrollHint.isVisible())) {
+    throw new Error('Nordatlantik time-series scroll hint should appear when content overflows')
+  }
+  await atlanticTimeseries.evaluate(element => { element.scrollLeft = 250 })
+  await atlanticScrollHint.waitFor({ state: 'hidden' })
   await navigateToRegionalPage(page, 3)
   const cachedAtlanticStatus = await atlanticStatus.innerText()
   if (cachedAtlanticStatus.includes('Gespeicherter Stand') ||

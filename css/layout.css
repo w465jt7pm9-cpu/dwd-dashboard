@@ -479,7 +479,7 @@
   overflow: hidden;
 }
 
-.sea-region-report__scroll-hint {
+.sea-report__scroll-hint {
   position: absolute;
   right: var(--space-2);
   bottom: var(--space-2);
@@ -495,7 +495,7 @@
   pointer-events: none;
 }
 
-.sea-region-report__scroll-hint[hidden] {
+.sea-report__scroll-hint[hidden] {
   display: none;
 }
 

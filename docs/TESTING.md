@@ -47,7 +47,7 @@ ohne `python3`-Alias läuft.
 | `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl und Offline-Neustart (US-036) sowie Zeitreihen-Scrollhinweis und kompaktes Gebietsfilterpanel (US-037) |
+| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037) sowie das kompakte Gebietsfilterpanel (US-037) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 

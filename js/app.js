@@ -2389,8 +2389,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', () => {
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(positionSeaAreaFilter)
-    document.querySelectorAll('.sea-region-report')
-      .forEach(updateRegionalSeaTimeseriesScrollHint)
+    document.querySelectorAll('.nordatlantik-report, .sea-region-report')
+      .forEach(updateSeaTimeseriesScrollHint)
   })
 
   function getSeaReportStatusLabel (payload, status) {
@@ -2452,9 +2452,10 @@ document.addEventListener('DOMContentLoaded', () => {
         payload.forecastPeriod
       )} UTC</h3>`,
       '</header>',
-      `<section class="nordatlantik-report__timeseries" aria-label="Streckenwetter-Zeitreihe">${tableMarkup}</section>`
+      `<section class="nordatlantik-report__timeseries" aria-label="Streckenwetter-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint nordatlantik-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
     setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView)
+    setupSeaTimeseriesScrollHint(nordatlantikReportElement)
   }
 
   function updateSeaReportCurrentTimeColumn (
@@ -2669,18 +2670,18 @@ document.addEventListener('DOMContentLoaded', () => {
       '</header>',
       `<section class="sea-region-report__timeseries" aria-label="${escapeHtml(
         config.label
-      )}-Zeitreihe">${tableMarkup}<span class="sea-region-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
+      )}-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint sea-region-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
     setupSeaAreaFilter(reportElement, config.key, payload, previousView)
-    setupRegionalSeaTimeseriesScrollHint(reportElement)
+    setupSeaTimeseriesScrollHint(reportElement)
   }
 
-  function updateRegionalSeaTimeseriesScrollHint (reportElement) {
+  function updateSeaTimeseriesScrollHint (reportElement) {
     const wrap = reportElement.querySelector(
-      '.sea-region-report__timeseries .ostsee-ts-wrap'
+      '.nordatlantik-report__timeseries .ostsee-ts-wrap, .sea-region-report__timeseries .ostsee-ts-wrap'
     )
     const hint = reportElement.querySelector(
-      '.sea-region-report__scroll-hint'
+      '.sea-report__scroll-hint'
     )
     if (!wrap || !hint) {
       return
@@ -2694,9 +2695,9 @@ document.addEventListener('DOMContentLoaded', () => {
       reportElement.dataset.timeseriesScrollHintDismissed === 'true'
   }
 
-  function setupRegionalSeaTimeseriesScrollHint (reportElement) {
+  function setupSeaTimeseriesScrollHint (reportElement) {
     const wrap = reportElement.querySelector(
-      '.sea-region-report__timeseries .ostsee-ts-wrap'
+      '.nordatlantik-report__timeseries .ostsee-ts-wrap, .sea-region-report__timeseries .ostsee-ts-wrap'
     )
     if (!wrap) {
       return
@@ -2706,12 +2707,12 @@ document.addEventListener('DOMContentLoaded', () => {
       () => {
         if (wrap.scrollLeft > 1) {
           reportElement.dataset.timeseriesScrollHintDismissed = 'true'
-          updateRegionalSeaTimeseriesScrollHint(reportElement)
+          updateSeaTimeseriesScrollHint(reportElement)
         }
       },
       { passive: true }
     )
-    updateRegionalSeaTimeseriesScrollHint(reportElement)
+    updateSeaTimeseriesScrollHint(reportElement)
   }
 
   function updateRegionalSeaReportCurrentTimeColumn (config) {

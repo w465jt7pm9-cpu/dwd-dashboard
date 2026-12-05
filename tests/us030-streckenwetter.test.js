@@ -450,6 +450,7 @@ function createReportRenderContext (isCompactViewport) {
     formatTimestamp: () => '07.11.2026 09:00',
     captureSeaAreaView: () => ({ open: false, scrollTop: 0, scrollLeft: 0 }),
     setupSeaAreaFilter: () => {},
+    setupSeaTimeseriesScrollHint: () => {},
     buildSeaTimeseriesOverlayMarkup: () => '<table></table>',
     getCurrentStreckenwetterSlotIndex: () => 0,
     getNordatlantikMapSlotMatches: () => []
@@ -467,6 +468,10 @@ mobileReport.renderContext.renderNordatlantikReport(report, 'current')
 assert.match(
   mobileReport.reportElement.innerHTML,
   /<details class="nordatlantik-report__situation"[^>]*><summary[^>]*>Wetterlage<\/summary>/
+)
+assert.match(
+  mobileReport.reportElement.innerHTML,
+  /class="sea-report__scroll-hint nordatlantik-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →<\/span>/
 )
 mobileReport.reportElement.situationOpen = true
 mobileReport.renderContext.renderNordatlantikReport(report, 'current')
@@ -508,7 +513,8 @@ assert.match(
 assert.match(css, /\.nordatlantik-map-horizon\s*\{[^}]*display:\s*inline-block/)
 assert.doesNotMatch(source, /Kartenmarken zeigen/)
 assert.doesNotMatch(source, /Zeitreihe seitlich scrollen/)
-assert.doesNotMatch(css, /nordatlantik-map-alignment-note|nordatlantik-report__scroll-hint/)
+assert.doesNotMatch(css, /nordatlantik-map-alignment-note/)
+assert.match(css, /\.sea-report__scroll-hint\s*\{[^}]*position:\s*absolute;[^}]*pointer-events:\s*none;/)
 assert.match(css, /\.nordatlantik-map-aligned-slot\s*\{[^}]*background-color:\s*rgba\(var\(--nordatlantik-map-accent\),\s*0\.08\);[^}]*box-shadow:/)
 assert.match(
   css,
