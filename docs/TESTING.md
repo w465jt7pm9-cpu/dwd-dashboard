@@ -323,6 +323,16 @@ GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei Pull
 Requests nach `main` aus:
 [.github/workflows/tests.yml](../.github/workflows/tests.yml).
 
+Nach erfolgreichem Testlauf deployt derselbe Workflow Pushes auf `main`
+automatisch in das Cloudflare-Pages-Projekt `dwd-dashboard`; per
+`workflow_dispatch` lässt sich der Deploy auf `main` erneut auslösen. Dafür
+müssen die Repository-Secrets `CLOUDFLARE_API_TOKEN` (Berechtigung
+Cloudflare Pages: Edit) und `CLOUDFLARE_ACCOUNT_ID` eingerichtet sein. Der
+Deploy veröffentlicht nur `index.html`, `sw.js`, `css/`, `js/` und `images/`
+und prüft anschließend, ob die Live-Seite den aktuellen Gebietsfilter-Button
+ausliefert. Die Service-Worker-Cache-Version wird mit dem Release angehoben,
+damit installierte App-Shells die neuen Assets übernehmen.
+
 Optional können die versionierten Hooks aktiviert werden:
 
 ```bash

@@ -5,6 +5,10 @@ on:
     branches: ['**']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -23,3 +27,55 @@ jobs:
         run: bash scripts/run-tests.sh
       - name: Run Chromium and WebKit browser smoke tests
         run: npm run test:us033
+
+  deploy:
+    name: Deploy production to Cloudflare Pages
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-pages-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Configure the CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure the CLOUDFLARE_ACCOUNT_ID repository secret."
+            exit 1
+          fi
+      - name: Assemble static site
+        run: |
+          mkdir -p dist
+          cp -R index.html sw.js css js images dist/
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=dwd-dashboard --branch=main
+      - name: Verify production serves the deployment
+        env:
+          BASE_URL: https://dwd-dashboard.pages.dev
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl -fsS -H 'Cache-Control: no-cache' "$BASE_URL/" -o "$RUNNER_TEMP/deployed-index.html" &&
+              curl -fsS -H 'Cache-Control: no-cache' "$BASE_URL/js/app.js" -o "$RUNNER_TEMP/deployed-app.js" &&
+              curl -fsS -H 'Cache-Control: no-cache' "$BASE_URL/css/layout.css" -o "$RUNNER_TEMP/deployed-layout.css" &&
+              grep -Fq 'js/app.js' "$RUNNER_TEMP/deployed-index.html" &&
+              grep -Fq 'sea-area-filter__toggle' "$RUNNER_TEMP/deployed-app.js" &&
+              grep -Fq 'sea-area-filter__toggle' "$RUNNER_TEMP/deployed-layout.css"; then
+              echo "Production serves the current app, including the area-filter button."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Production did not serve the expected app assets after deployment."
+          exit 1
