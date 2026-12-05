@@ -36,7 +36,7 @@ ohne `python3`-Alias läuft.
 | `boden-refresh-cycle.test.js`         | Veröffentlichungs- und Modelllauf-Zyklen für Bodenwetterkarten             |
 | `us015-forecast-maps.test.js`         | Boden-Prognosekarten: DWD-Dateien, Beschriftungen und Reihenfolge          |
 | `us030-streckenwetter.test.js`        | Streckenwetter-Parsing, Quellverträge, Karten und responsive Seite         |
-| `regional-sea-reports.test.js`        | Regionale DWD-Berichte, Statuslabels, Kartenhorizonte, Seiten und Hintergrundvorladung |
+| `regional-sea-reports.test.js`        | Regionale DWD-Berichte, Statuslabels, Kartenhorizonte, Seiten, Hintergrundvorladung und Gebietsfilter-Kopfzeile |
 | `sea-timeseries-parsing.test.js`      | Parsing und Struktur der DWD-Seewetter-Zeitreihen                          |
 | `seewetter-highlighting.test.js`      | Strukturierung, Windwarnungen und Hervorhebungen im Seewettertext          |
 | `tide-phase.test.js`                  | Gezeitenphasen-Generator gegen BSH-Referenzdaten und Mondphasen-Zeitpunkte |
@@ -315,7 +315,9 @@ dass Schriftverkleinerung bis maximal 12 px den Gebiete-Button sowie mindestens
 - [ ] Der Button „Gebiete auswählen“ ist vom Wetterlage-Disclosure
       unterscheidbar; Escape schließt das Auswahlpanel und stellt den Fokus
       auf den Button zurück.
-- [ ] Desktop- und Touch-Darstellung ohne Überlappungen prüfen.
+- [ ] Im Gebietsfilter stehen Überschrift und „Alle anzeigen“ in einer
+      Kopfzeile; der Button ist auf Desktop und Touch rechtsbündig. Bei
+      schmalen Viewports bleiben Überschrift und Button ohne Überlappung lesbar.
 
 ## CI und Git-Hooks
 

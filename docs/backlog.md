@@ -2841,6 +2841,10 @@ Segelgebiet konzentrieren kann.
 - [x] Die Gebietsliste nutzt den verfügbaren Platz responsiv; lange Namen
   werden nur umgebrochen, wenn die verfügbare Breite nicht ausreicht. Bei einer
   Auswahländerung springt die Liste nicht an ihren Anfang.
+- [x] Im Auswahlpanel stehen die hervorgehobene Überschrift „Sichtbare
+  Seegebiete“ und „Alle anzeigen“ in einer gemeinsamen Kopfzeile; der Button
+  bleibt auf Desktop und Touch rechtsbündig. Die Feldset-Beschriftung bleibt
+  für Screenreader erhalten.
 - [x] Fixture-basierte Tests prüfen Auswahl, Rücksetzen, Unabhängigkeit der
   Seiten, neue Gebiete und Offline-Nutzung ohne Live-DWD-Abhängigkeit.
 - [x] Die Darstellung und Bedienung werden auf Desktop und einem physischen
