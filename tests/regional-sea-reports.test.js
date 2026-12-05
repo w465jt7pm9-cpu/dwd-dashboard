@@ -50,10 +50,19 @@ class FakeDOMParser {
 }
 
 const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
+const css = fs.readFileSync(path.join(__dirname, '../css/layout.css'), 'utf8')
 const filterHelpers = source.match(
   /function saveSeaAreaFilterState \([\s\S]*?(?=\n  function captureSeaAreaView)/
 )
 assert.ok(filterHelpers, 'Missing sea area filter state helpers')
+assert.match(
+  source,
+  /<div class="sea-area-filter__heading"><h3>Sichtbare Seegebiete<\/h3><button type="button" class="sea-area-filter__all">Alle anzeigen<\/button><\/div>/
+)
+assert.match(css, /\.sea-area-filter__heading\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*space-between;/)
+assert.match(css, /\.sea-area-filter__heading h3\s*\{[^}]*font-weight:\s*700;/)
+assert.match(source, /<legend class="sea-area-filter__legend">Sichtbare Seegebiete<\/legend>/)
+assert.match(css, /\.sea-area-filter__legend\s*\{[^}]*clip:\s*rect\(0,\s*0,\s*0,\s*0\);/)
 const storedFilters = new Map()
 const filterContext = vm.createContext({
   SEA_AREA_FILTER_STORAGE_KEY_PREFIX: 'filter:',
