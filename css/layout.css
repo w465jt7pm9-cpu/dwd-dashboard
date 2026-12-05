@@ -385,7 +385,7 @@
   top: 100%;
   left: 0;
   z-index: 5;
-  width: min(44rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)));
+  width: min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)));
   max-height: 80vh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -432,6 +432,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: var(--space-1) var(--space-4);
+}
+
+@media (min-width: 56rem) {
+  .sea-area-filter__options {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
 }
 
 .sea-area-filter__option {

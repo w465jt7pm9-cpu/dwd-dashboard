@@ -59,6 +59,8 @@ assert.match(
   source,
   /<div class="sea-area-filter__heading"><h3>Sichtbare Seegebiete<\/h3><button type="button" class="sea-area-filter__all">Alle anzeigen<\/button><\/div>/
 )
+assert.match(css, /\.sea-area-filter__panel\s*\{[^}]*width:\s*min\(64rem,\s*calc\(100vw - var\(--safe-left\) - var\(--safe-right\) - 2 \* var\(--space-3\)\)\);/)
+assert.match(css, /@media \(min-width:\s*56rem\)\s*\{\s*\.sea-area-filter__options\s*\{[^}]*min\(100%,\s*22rem\)/)
 assert.match(css, /\.sea-area-filter__heading\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*space-between;/)
 assert.match(css, /\.sea-area-filter__heading h3\s*\{[^}]*font-weight:\s*700;/)
 assert.match(source, /<legend class="sea-area-filter__legend">Sichtbare Seegebiete<\/legend>/)
