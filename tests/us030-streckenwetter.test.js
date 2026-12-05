@@ -621,7 +621,7 @@ assert.match(
 )
 assert.match(
   source,
-  /document\.addEventListener\('keydown', event => \{[\s\S]*?event\.target\.closest\('summary, details'\)/
+  /document\.addEventListener\('keydown', event => \{[\s\S]*?event\.target\.closest\(\s*'button, input, select, textarea, a, \[contenteditable="true"\], summary, details'\s*\)/
 )
 assert.match(
   css,

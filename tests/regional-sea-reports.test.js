@@ -231,6 +231,8 @@ const regionalConfigs = [
   }
 ]
 
+const regionalMapHorizons = [0, 24, 48, 72]
+
 for (const config of regionalConfigs) {
   const report = context.parseRegionalSeaForecastFromHtml(
     config.source,
@@ -265,33 +267,59 @@ for (const config of regionalConfigs) {
     JSON.parse(JSON.stringify(report.areas[0].rows[0])),
     config.expectedFirstRow
   )
-}
 
-const report = context.parseRegionalSeaForecastFromHtml(
-  northSeaFixture,
-  regionalConfigs[0]
-)
-const mapSlotPayload = {
-  forecastStartAt: report.forecastStartAt,
-  slots: Array.from({ length: 13 }, (_, index) => {
-    const forecastAt = new Date(report.forecastStartAt + index * 6 * 60 * 60 * 1000)
-    const weekdays = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
-    const day = weekdays[forecastAt.getUTCDay()]
-    const hour = String(forecastAt.getUTCHours()).padStart(2, '0')
-    return { key: `${day}${hour}` }
-  })
+  const slotTimestamps = context.getStreckenwetterSlotTimestamps(report)
+  const mapMatches = context.getSeaReportMapSlotMatches(
+    report,
+    regionalMapHorizons
+  )
+  for (const { horizon, slotIndex } of mapMatches) {
+    assert.strictEqual(
+      slotTimestamps[slotIndex],
+      report.forecastStartAt + horizon * 60 * 60 * 1000,
+      `${config.key} +${horizon}h must align with its forecast start`
+    )
+  }
+  const firstSlotAt = slotTimestamps[0]
+  assert.strictEqual(
+    context.getCurrentStreckenwetterSlotIndex(report, firstSlotAt - 1),
+    -1,
+    `${config.key} should not mark a time before its first forecast slot`
+  )
+  assert.strictEqual(
+    context.getCurrentStreckenwetterSlotIndex(report, firstSlotAt),
+    0,
+    `${config.key} should mark its first forecast slot at the exact UTC boundary`
+  )
+
+  const syntheticMapPayload = {
+    forecastStartAt: report.forecastStartAt,
+    slots: Array.from({ length: 13 }, (_, index) => {
+      const forecastAt = new Date(
+        report.forecastStartAt + index * 6 * 60 * 60 * 1000
+      )
+      const weekdays = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
+      const day = weekdays[forecastAt.getUTCDay()]
+      const hour = String(forecastAt.getUTCHours()).padStart(2, '0')
+      return { key: `${day}${hour}` }
+    })
+  }
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(
+      context.getSeaReportMapSlotMatches(
+        syntheticMapPayload,
+        regionalMapHorizons
+      )
+    )),
+    [
+      { horizon: 0, slotIndex: 0 },
+      { horizon: 24, slotIndex: 4 },
+      { horizon: 48, slotIndex: 8 },
+      { horizon: 72, slotIndex: 12 }
+    ],
+    `${config.key} maps horizons from its dynamic forecast start`
+  )
 }
-assert.deepStrictEqual(
-  JSON.parse(JSON.stringify(
-    context.getSeaReportMapSlotMatches(mapSlotPayload, [0, 24, 48, 72])
-  )),
-  [
-    { horizon: 0, slotIndex: 0 },
-    { horizon: 24, slotIndex: 4 },
-    { horizon: 48, slotIndex: 8 },
-    { horizon: 72, slotIndex: 12 }
-  ]
-)
 
 assert.throws(
   () => context.parseRegionalSeaForecastFromHtml(

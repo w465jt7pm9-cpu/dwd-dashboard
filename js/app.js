@@ -209,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const regionalSeaReportRequests = new Map()
   const regionalSeaReportPayloads = new Map()
   const seaAreaFilterStates = new Map()
+  const seaReportWeatherFitListeners = new WeakSet()
   let lightboxImageList = []
   let currentLightboxImageIndex = -1
   let isLightboxOpen = false
@@ -2255,12 +2256,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ? document.activeElement
       : null
     return {
-      open: Boolean(filter?.open),
+      open: filter?.querySelector('.sea-area-filter__toggle')
+        ?.getAttribute('aria-expanded') === 'true',
       scrollTop: wrap?.scrollTop || 0,
       scrollLeft: wrap?.scrollLeft || 0,
       panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
       focus: active?.matches('input') ? { type: 'input', value: active.value }
-        : active?.matches('summary') ? { type: 'summary' }
+        : active?.matches('.sea-area-filter__toggle') ? { type: 'toggle' }
           : active?.matches('.sea-area-filter__only') ? { type: 'only', value: active.dataset.area }
             : active?.matches('.sea-area-filter__all') ? { type: 'all' } : null
     }
@@ -2268,15 +2270,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function positionSeaAreaFilter (reportElement) {
     const filter = reportElement.querySelector('.sea-area-filter')
-    if (!filter?.open) {
+    const toggle = filter?.querySelector('.sea-area-filter__toggle')
+    if (toggle?.getAttribute('aria-expanded') !== 'true') {
       return
     }
-    const summary = filter.querySelector('summary').getBoundingClientRect()
+    const toggleBounds = toggle.getBoundingClientRect()
     const page = reportElement.closest('.nordatlantik-page, .sea-region-page')
     const bounds = (page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
-    const below = Math.max(0, bounds.bottom - summary.bottom)
-    const above = Math.max(0, summary.top - bounds.top)
+    const below = Math.max(0, bounds.bottom - toggleBounds.bottom)
+    const above = Math.max(0, toggleBounds.top - bounds.top)
     const opensUp = above > below
     const availableHeight = Math.max(0, (opensUp ? above : below) - 2)
     const mobileHeightLimit = window.matchMedia('(max-width: 767px)').matches
@@ -2285,16 +2288,17 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.style.top = opensUp ? 'auto' : '100%'
     panel.style.bottom = opensUp ? '100%' : 'auto'
     panel.style.maxHeight = `${Math.min(availableHeight, mobileHeightLimit)}px`
-    panel.style.left = `${Math.min(0, bounds.right - summary.left - panel.getBoundingClientRect().width)}px`
+    panel.style.left = `${Math.min(0, bounds.right - toggleBounds.left - panel.getBoundingClientRect().width)}px`
   }
 
   function updateSeaAreaFilterView (reportElement, state, areas) {
     const selectedCount = state.known.length - state.excluded.length
-    const summary = reportElement.querySelector('.sea-area-filter__summary')
-    if (!summary) {
+    const toggle = reportElement.querySelector('.sea-area-filter__toggle')
+    if (!toggle) {
       return
     }
-    summary.textContent = `Seegebiete · ${selectedCount} von ${state.known.length}`
+    toggle.textContent =
+      `Gebiete auswählen · ${selectedCount} von ${state.known.length}`
     reportElement.querySelector('.sea-area-filter__help').textContent =
       selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.' : ''
     reportElement.querySelector('.sea-area-filter__reset-notice').hidden = !state.resetNotice
@@ -2324,21 +2328,44 @@ document.addEventListener('DOMContentLoaded', () => {
       `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>`
     ).join('')
     header.insertAdjacentHTML('beforeend', [
-      `<details class="sea-area-filter"${previousView.open ? ' open' : ''}>`,
-      '<summary class="sea-area-filter__summary">Seegebiete</summary>',
-      '<div class="sea-area-filter__panel">',
+      '<div class="sea-area-filter">',
+      `<button type="button" class="sea-area-filter__toggle" aria-expanded="${previousView.open}" aria-controls="sea-area-filter-panel-${key}">`,
+      `Gebiete auswählen · ${state.known.length - state.excluded.length} von ${state.known.length}`,
+      '</button>',
+      `<div class="sea-area-filter__panel" id="sea-area-filter-panel-${key}"${previousView.open ? '' : ' hidden'}>`,
       '<button type="button" class="sea-area-filter__all">Alle anzeigen</button>',
       `<fieldset><legend>Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
-      '</div></details>',
+      '</div></div>',
       '<p class="sea-area-filter__reset-notice" role="status" hidden>Ausgewählte Gebiete nicht mehr verfügbar: Alle Gebiete werden angezeigt.</p>',
       '<p class="sea-area-filter__storage-warning" role="status" hidden>Die Gebietsauswahl konnte nicht dauerhaft gespeichert werden.</p>'
     ].join(''))
 
     const filter = reportElement.querySelector('.sea-area-filter')
-    filter.addEventListener('toggle', () => positionSeaAreaFilter(reportElement))
-    reportElement.querySelector(
-      '.nordatlantik-report__situation, .sea-region-report__situation'
-    )?.addEventListener('toggle', () => positionSeaAreaFilter(reportElement))
+    const toggle = filter.querySelector('.sea-area-filter__toggle')
+    const panel = filter.querySelector('.sea-area-filter__panel')
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true'
+      toggle.setAttribute('aria-expanded', String(!isOpen))
+      panel.hidden = isOpen
+      if (!isOpen) {
+        positionSeaAreaFilter(reportElement)
+      }
+    })
+    if (!seaReportWeatherFitListeners.has(reportElement)) {
+      reportElement.addEventListener('toggle', event => {
+        if (
+          !(event.target instanceof HTMLDetailsElement) ||
+          !event.target.matches(
+            '.nordatlantik-report__situation, .sea-region-report__situation'
+          )
+        ) {
+          return
+        }
+        fitSeaRegionWeatherText(reportElement)
+        positionSeaAreaFilter(reportElement)
+      }, true)
+      seaReportWeatherFitListeners.add(reportElement)
+    }
     filter.addEventListener('change', event => {
       const input = event.target
       if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') {
@@ -2368,8 +2395,8 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSeaAreaFilterView(reportElement, state, payload.areas)
     filter.querySelector('.sea-area-filter__panel').scrollTop = previousView.panelScrollTop
     if (previousView.focus) {
-      const focusedElement = previousView.focus.type === 'summary'
-        ? filter.querySelector('summary')
+      const focusedElement = previousView.focus.type === 'toggle'
+        ? filter.querySelector('.sea-area-filter__toggle')
         : previousView.focus.type === 'all'
           ? filter.querySelector('.sea-area-filter__all')
           : previousView.focus.type === 'only'
@@ -2384,9 +2411,12 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.scrollTop = previousView.scrollTop
       wrap.scrollLeft = previousView.scrollLeft
     }
+    fitSeaRegionWeatherText(reportElement)
   }
 
   window.addEventListener('resize', () => {
+    document.querySelectorAll('.sea-region-report')
+      .forEach(fitSeaRegionWeatherText)
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(positionSeaAreaFilter)
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
@@ -2713,6 +2743,51 @@ document.addEventListener('DOMContentLoaded', () => {
       { passive: true }
     )
     updateSeaTimeseriesScrollHint(reportElement)
+  }
+
+  function fitSeaRegionWeatherText (reportElement) {
+    const situation = reportElement.querySelector(
+      '.sea-region-report__situation'
+    )
+    const text = situation?.querySelector('p')
+    const toggle = reportElement.querySelector('.sea-area-filter__toggle')
+    const timeseries = reportElement.querySelector(
+      '.sea-region-report__timeseries'
+    )
+    if (!text || !toggle || !timeseries) {
+      return
+    }
+
+    text.style.removeProperty('font-size')
+    text.style.removeProperty('line-height')
+    if (
+      !situation.open ||
+      !window.matchMedia(
+        '(max-width: 767px) and (orientation: portrait)'
+      ).matches
+    ) {
+      return
+    }
+    if (toggle.getBoundingClientRect().bottom <= window.innerHeight) {
+      return
+    }
+
+    const minimumFontSize = Math.min(
+      12,
+      Number.parseFloat(window.getComputedStyle(text).fontSize)
+    )
+    let fontSize = Number.parseFloat(window.getComputedStyle(text).fontSize)
+    text.style.lineHeight = '1.2'
+    while (
+      (
+        toggle.getBoundingClientRect().bottom > window.innerHeight ||
+        timeseries.getBoundingClientRect().height < 32
+      ) &&
+      fontSize > minimumFontSize
+    ) {
+      fontSize = Math.max(minimumFontSize, fontSize - 0.5)
+      text.style.fontSize = `${fontSize}px`
+    }
   }
 
   function updateRegionalSeaReportCurrentTimeColumn (config) {
@@ -5473,18 +5548,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (event.key === 'Escape') {
-      const filter = document.querySelector(
-        `.page[data-page="${currentPageIndex}"] .sea-area-filter[open]`
+      const toggle = document.querySelector(
+        `.page[data-page="${currentPageIndex}"] .sea-area-filter__toggle[aria-expanded="true"]`
       )
-      if (filter) {
+      if (toggle) {
         event.preventDefault()
-        filter.open = false
-        filter.querySelector('summary').focus({ preventScroll: true })
+        toggle.setAttribute('aria-expanded', 'false')
+        toggle.closest('.sea-area-filter')
+          .querySelector('.sea-area-filter__panel').hidden = true
+        toggle.focus({ preventScroll: true })
         return
       }
     }
 
-    if (event.target.closest('summary, details')) {
+    if (
+      event.target.closest(
+        'button, input, select, textarea, a, [contenteditable="true"], summary, details'
+      )
+    ) {
       return
     }
 

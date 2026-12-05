@@ -47,7 +47,7 @@ ohne `python3`-Alias läuft.
 | `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Desktop- und Mobile-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037) sowie das kompakte Gebietsfilterpanel (US-037) |
+| `us033-browser-smoke-test.js`         | Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel sowie dynamische Wetterlage-Schrift (US-037) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 
@@ -209,6 +209,17 @@ npm run test:us033
 python3 tests/smoke_nordsee_tide_test.py
 ```
 
+Der Browser-Smoke-Test benötigt neben Playwright die Browser Chromium und
+WebKit; lokal lassen sie sich mit `npx playwright install chromium webkit`
+installieren. WebKit mit dem iPhone-Profil automatisiert relevante mobile
+Abläufe einschließlich Pull-to-Refresh, fehlgeschlagener Aktualisierung mit
+veraltetem Fallback und Offline-Neustart. Die Pull-Geste wird als Touch-Event
+synthetisch ausgelöst und prüft den App-Code, nicht iOS-Safari-Überscrollen oder
+andere native iOS-Funktionen; diese bleiben am physischen Gerät zu prüfen.
+Der Test öffnet außerdem eine lange regionale Wetterlage im Portrait und prüft,
+dass Schriftverkleinerung bis maximal 12 px den Gebiete-Button sowie mindestens
+32 px der Zeitreihe sichtbar lässt.
+
 ## Manuelle UI-Prüfung
 
 ### Navigation
@@ -301,6 +312,9 @@ python3 tests/smoke_nordsee_tide_test.py
 - [ ] Karten-Badges bleiben lesbar.
 - [ ] Tastaturbedienung und `ESC` zum Schließen funktionieren.
 - [ ] `aria-label`- und `alt`-Texte bleiben vorhanden.
+- [ ] Der Button „Gebiete auswählen“ ist vom Wetterlage-Disclosure
+      unterscheidbar; Escape schließt das Auswahlpanel und stellt den Fokus
+      auf den Button zurück.
 - [ ] Desktop- und Touch-Darstellung ohne Überlappungen prüfen.
 
 ## CI und Git-Hooks

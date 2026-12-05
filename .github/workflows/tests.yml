@@ -17,9 +17,9 @@ jobs:
           cache: npm
       - name: Install Node dependencies
         run: npm ci
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
       - name: Run test suite
         run: bash scripts/run-tests.sh
-      - name: Run sea inline-zoom browser smoke tests
+      - name: Run Chromium and WebKit browser smoke tests
         run: npm run test:us033

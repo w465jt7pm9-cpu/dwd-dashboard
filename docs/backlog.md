@@ -2781,9 +2781,11 @@ Segelgebiet konzentrieren kann.
 
 - Die Auswahl gilt für die integrierte Nordatlantik-Seite aus US-030 sowie
   Nordsee, Ostsee und das westliche und östliche Mittelmeer aus US-031.
-- Ein kompaktes, aufklappbares Auswahlmenü bietet Mehrfachauswahl per
+- Ein kompaktes Auswahlmenü wird über den klar beschrifteten Button
+  „Gebiete auswählen · n von x“ geöffnet. Es bietet Mehrfachauswahl per
   Checkboxen sowie die Aktionen „Alle anzeigen“ und „Nur dieses“ je Gebiet.
-  Änderungen werden sofort angewendet.
+  Änderungen werden sofort angewendet. Der Button ist visuell und semantisch
+  vom Disclosure „Wetterlage“ unterschieden.
 - Standardmäßig sind alle verfügbaren Gebiete sichtbar. Ein sichtbarer Hinweis
   zeigt, wenn die Ansicht gefiltert ist, einschließlich der Anzahl sichtbarer
   und insgesamt verfügbarer Gebiete.
@@ -2830,6 +2832,9 @@ Segelgebiet konzentrieren kann.
   unverändert; die Auswahl leitet keine Route oder Gebietsempfehlung ab.
 - [x] Das Auswahlmenü ist auf Desktop und Touchgeräten bedienbar und
   tastaturzugänglich. Seine Bedienung löst keine Carousel-Navigation aus.
+- [x] Die Gebietsauswahl startet über einen beschrifteten Button mit
+  `aria-expanded` und `aria-controls`; Escape schließt das Panel und setzt den
+  Fokus auf den Button zurück. „Wetterlage“ bleibt ein separates Disclosure.
 - [x] Beim Filtern bleiben die Tabellenposition und das geöffnete Auswahlmenü
   möglichst erhalten. Das Menü ist auch auf dem iPhone vollständig bedienbar
   und wird nicht durch den Tabellenbereich abgeschnitten.
@@ -2914,20 +2919,24 @@ verlässlich nutzbar sind.
 
 ### Akzeptanzkriterien
 
-- [ ] Die UX/UI-Prüfung deckt Nordsee, Ostsee, westliches Mittelmeer und
+- [x] Die UX/UI-Prüfung deckt Nordsee, Ostsee, westliches Mittelmeer und
   östliches Mittelmeer ab und folgt dem in US-031 beschriebenen Zusammenspiel
   aus Karten, Bericht, Wetterlage und Zeitreihe.
-- [ ] Die erste Review-Runde erstellt eine vergleichbare Ausgangsbewertung für
+- [x] Die erste Review-Runde erstellt eine vergleichbare Ausgangsbewertung für
   alle vier Seiten in repräsentativen Desktop- und Mobilansichten.
-- [ ] Repräsentative Desktop- und Mobilansichten sowie relevante Interaktionen
+- [x] Repräsentative Desktop- und Mobilansichten sowie relevante Interaktionen
   werden mit Playwright reproduzierbar geprüft; Desktop und mobile Hoch- sowie
-  Querformate werden abgedeckt. Die manuelle Geräteprüfung orientiert sich an
-  US-031 und ergänzt insbesondere das dort vorgesehene physische iOS-Gerät.
-- [ ] Die zeitliche Zuordnung der vier Kartenhorizonte zur Zeitreihe sowie
+  Querformate werden abgedeckt. iOS-relevante Abläufe werden, soweit mit
+  Playwright WebKit und iPhone-Viewport-/Touch-Emulation abbildbar, automatisiert;
+  native iOS-Eigenheiten bleiben ergänzend am physischen Gerät zu prüfen.
+- [x] Die zeitliche Zuordnung der vier Kartenhorizonte zur Zeitreihe sowie
   Vorhersagebeginn und „Jetzt“-Markierung sind visuell verständlich.
-- [ ] Status und Kernabläufe aus US-031 werden einbezogen: Aktualisierung,
+- [x] Status und Kernabläufe aus US-031 werden einbezogen: Aktualisierung,
   gespeicherte beziehungsweise veraltete Daten, Offline-Kaltstart,
-  Pull-to-Refresh und Scrollen in Bericht oder Zeitreihe.
+  Pull-to-Refresh und Scrollen in Bericht oder Zeitreihe. Browser-Smoke-Tests
+  prüfen frische Daten, fehlgeschlagenes Refresh mit erhaltenem veraltetem Stand,
+  Offline-Neustart sowie Pull-to-Refresh und horizontales Zeitreihen-Scrollen;
+  die Touch-Geste prüft den App-Code, nicht natives iOS-Überscrollen.
 - [x] Online werden DWD-Ausgabestand und Abrufzeit unabhängig davon klar
   angezeigt, ob ein aktueller Bericht geladen oder aus dem frischen lokalen
   Cache übernommen wurde; Offline- und Aktualisierungsfehler bleiben eindeutig.
@@ -2936,16 +2945,90 @@ verlässlich nutzbar sind.
   der ersten horizontalen Scrollbewegung.
 - [x] Auf Mobilgeräten bleibt das Gebietsfilterpanel kompakt; seine Liste scrollt
   innerhalb des Panels und verdeckt nicht nahezu die gesamte Zeitreihe.
-- [ ] Jeder Befund benennt Seite, Viewport, Zustand, Nutzerwirkung und Priorität
+- [x] Der Filteröffner ist ein eindeutig beschrifteter Button („Gebiete
+  auswählen · n von x“) und dadurch vom Disclosure-Dreieck der Wetterlage
+  unterscheidbar.
+- [x] Jeder Befund benennt Seite, Viewport, Zustand, Nutzerwirkung und Priorität
   und trennt Beobachtung von Interpretation; verfügbare Screenshots oder
   Playwright-Artefakte machen ihn nachvollziehbar.
-- [ ] Lösungsvorschläge berücksichtigen Verständlichkeit, Konsistenz und
+- [x] Lösungsvorschläge berücksichtigen Verständlichkeit, Konsistenz und
   einfache Bedienung und bevorzugen bei vergleichbarem Nutzen die geringste
   zusätzliche Komplexität; gelungene bestehende Muster und fachlich
   unveränderte DWD-Inhalte bleiben erhalten.
-- [ ] Verbesserungsvorschläge werden gemeinsam priorisiert. Ausgewählte
-  Änderungen erhalten passende Akzeptanzkriterien und werden in den betroffenen
-  Browser-Szenarien erneut geprüft.
+- [x] Verbesserungsvorschläge werden gemeinsam priorisiert. Der Hinweis
+  „Weitere Zeiten →“ bleibt auf Wunsch des Nutzers in der bestehenden Position;
+  Testpersonen bestätigten die Darstellung. Es wurde deshalb keine UI-Änderung
+  ausgewählt.
+
+### Erste vergleichende Ausgangsbewertung
+
+**Prüfkontext:** Chromium/Playwright, live geladene DWD-Daten, deutsches Locale,
+online, ungefilterter Bericht, Zeitreihe am linken Anfang. Desktop:
+1280 × 800; Mobil: 390 × 844. Die vier Seiten wurden jeweils in beiden
+Viewports betrachtet. Playwright-Screenshots liegen als nicht-versionierte
+Sitzungsartefakte vor.
+
+| Seite | Beobachtung zum Prüfzeitpunkt | Gemeinsames Muster |
+|---|---|---|
+| Nordsee | 17 Seegebiete; dichte, aber konsistente Tabelle | Vier Kartenhorizonte, DWD-Stand, Vorhersagebeginn und „JETZT“ sind erkennbar |
+| Ostsee | 15 Seegebiete; Warnhinweise in betroffenen Zeitreihenwerten | Gleiches Karten-/Bericht-/Zeitreihenlayout; Warnungen bleiben visuell hervorgehoben |
+| Westliches Mittelmeer | 10 Seegebiete; längerer Wetterlage-Text | Auf Mobilgeräten zunächst eingeklappte Wetterlage hält die Zeitreihe im Fokus |
+| Östliches Mittelmeer | 9 Seegebiete; längerer Wetterlage-Text | Gleiche responsive Struktur; der DWD-Ausgabestand wird wie bei Westmittelmeer separat ausgewiesen |
+
+**Gelungen:** Alle vier Seiten verwenden dieselbe klare Reihenfolge aus
+2×2-Kartenraster auf Mobilgeräten beziehungsweise Viererreihe am Desktop,
+Berichtskopf und Zeitreihe. Die +00h/+24h/+48h/+72h-Kartenbeschriftungen passen
+zu den entsprechend farblich markierten Zeitreihenspalten; „JETZT“ und der
+dynamische Vorhersagebeginn sind separat erkennbar. Status, Wetterlage und
+Gebietsauswahl bleiben im selben Muster, obwohl Umfang und Ausgabestand je
+Region abweichen.
+
+**Befund US-037-01 — Scrollhinweis überdeckt Tabellenwerte (Priorität: mittel)**
+
+- **Seite/Viewport/Zustand:** Alle vier Regionalberichte, Desktop
+  1280 × 800 und Mobil 390 × 844; online, ungefiltert, am linken Anfang der
+  horizontal überbreiten Zeitreihe.
+- **Beobachtung:** Der Hinweis „Weitere Zeiten →“ liegt unten rechts über dem
+  Tabellenbereich und überdeckt in den sichtbaren unteren Zeilen einzelne
+  Datenzellen. Der Hinweis verschwindet nach der ersten horizontalen Bewegung.
+- **Nutzerwirkung/Priorisierung:** Die Überdeckung ist sichtbar, wurde von
+  Testpersonen aber als akzeptabel bewertet; der Hinweis unterstützt die
+  Entdeckung weiterer Zeiten. Der Nutzer bestätigte, die aktuelle Darstellung
+  beizubehalten.
+- **Entscheidung:** Keine UI-Änderung. Die Position und einmalige Ausblendung
+  nach dem ersten Scrollen bleiben bestehen; alternative Platzierungen wurden
+  nicht ausgewählt.
+
+**Befund US-037-02 — Gebietsauswahl und Wetterlage wirken wie gleiche Disclosure-Controls (Priorität: mittel, umgesetzt)**
+
+- **Seite/Viewport/Zustand:** Alle vier Regionalberichte, Desktop und Mobil;
+  Bericht geladen, Gebietsauswahl zunächst geschlossen.
+- **Beobachtung:** Gebietsauswahl und einklappbare Wetterlage verwendeten
+  beide ein Disclosure-Dreieck, obwohl sie unterschiedliche Aufgaben haben.
+- **Nutzerwirkung:** Der Einstieg in die Gebietsauswahl konnte wie ein
+  weiterer auf-/zuklappbarer Informationstext wirken.
+- **Entscheidung/Umsetzung:** Auf Nutzerwunsch startet die Gebietsauswahl nun
+  über den explizit beschrifteten Button „Gebiete auswählen · n von x“; die
+  Wetterlage behält ihr Disclosure. `aria-expanded`/`aria-controls`, Escape,
+  Fokus-Rückgabe und der Schutz vor unbeabsichtigter Seitennavigation sind in
+  Chromium und WebKit/iPhone-Profil geprüft.
+
+**Befund US-037-03 — Lange Wetterlage drängt die Gebietsauswahl aus dem Portrait-Viewport (Priorität: mittel, umgesetzt)**
+
+- **Seite/Viewport/Zustand:** Östliches Mittelmeer, Mobilportrait; Wetterlage
+  geöffnet. Der Browser-Smoke-Test verwendet einen 743 Zeichen langen
+  Wetterlagentext und prüft Chromium sowie das WebKit-iPhone-13-Profil.
+- **Beobachtung:** Bei 390 × 664 CSS-Pixeln lag der Gebiete-Button nach dem
+  langen Wetterlagentext außerhalb des sichtbaren Bereichs; die Zeitreihe war
+  vollständig verdrängt.
+- **Nutzerwirkung:** Bei ausführlicher Wetterlage war der Einstieg in die
+  Gebietsauswahl nicht mehr erreichbar, ohne die Seite zu verschieben.
+- **Entscheidung/Umsetzung:** Auf Nutzerwunsch wird die Schriftgröße nur bei
+  geöffneter Wetterlage im mobilen Portrait dynamisch reduziert, höchstens bis
+  12 px. Der Gebiete-Button bleibt im Viewport und mindestens 32 px der
+  Zeitreihe sichtbar. Beim Schließen der Wetterlage oder beim Wechsel aus dem
+  Portrait werden die Standardwerte wiederhergestellt. Der automatisierte
+  WebKit-Test ersetzt keine Prüfung auf einem physischen iPhone.
 
 ### Abgrenzung
 

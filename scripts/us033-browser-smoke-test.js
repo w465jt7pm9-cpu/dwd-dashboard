@@ -1,7 +1,7 @@
 const http = require('http')
 const fs = require('fs')
 const path = require('path')
-const { chromium } = require('playwright')
+const { chromium, devices, webkit } = require('playwright')
 
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US033_TEST_PORT || 4173)
@@ -651,7 +651,11 @@ async function dispatchSingleTap (session, point) {
   await new Promise(resolve => setTimeout(resolve, 100))
 }
 
-async function runSeaAreaFilterCheck (browser) {
+async function runSeaAreaFilterCheck (
+  browser,
+  deviceOptions = {},
+  browserLabel = 'Chromium'
+) {
   const regionalFixture = fs.readFileSync(
     path.join(root, 'tests', 'fixtures', 'dwd', 'regional-ostsee-forecast.html'),
     'utf8'
@@ -663,26 +667,39 @@ async function runSeaAreaFilterCheck (browser) {
   const regionalRows = regionalFixture.match(
     /<tr>\s*<td align="center" colspan="07">Skagerrak[\s\S]*?(?=<\/table>)/
   )[0]
+  const longWeatherText = Array(6).fill(
+    'Gültig bis Sonntag: Im Randbereich eines Tiefs bei Zypern weht über der Ägäis meist starker Wind aus nördlichen Richtungen.'
+  ).join(' ')
   const atlanticRows = atlanticFixture.match(
     /<tr>\s*<td colspan="7">Westlich Engl\. Kanal[\s\S]*?(?=<\/table>)/
   )[0]
-  const regionalResponse = regionalFixture.replace(
+  const createRegionalResponse = fixture => fixture.replace(
     '</table>',
     regionalRows.replace('Skagerrak', 'Kieler Bucht') +
       regionalRows.replace('Skagerrak', 'Mecklenburger Bucht') + '</table>'
+  )
+  const regionalResponse = createRegionalResponse(regionalFixture)
+  const longWeatherResponse = createRegionalResponse(
+    regionalFixture.replace(
+      'Ein Hoch &uuml;ber der Ukraine wandert unter Abschw&auml;chung nach Ungarn.',
+      longWeatherText
+    )
   )
   const atlanticResponse = atlanticFixture.replace(
     '</table>',
     atlanticRows.replace('Westlich Engl. Kanal', 'Biskaya') + '</table>'
   )
+  let regionalRequestCount = 0
   const context = await browser.newContext({
     viewport: { width: 375, height: 667 },
     isMobile: true,
     hasTouch: true,
     deviceScaleFactor: 2,
-    serviceWorkers: 'block'
+    serviceWorkers: 'block',
+    ...deviceOptions
   })
   const page = await context.newPage()
+  const initialViewport = page.viewportSize()
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'onLine', {
       get: () => localStorage.getItem('test-offline') !== '1'
@@ -694,7 +711,13 @@ async function runSeaAreaFilterCheck (browser) {
       return route.fulfill({ contentType: 'text/html', body: atlanticResponse })
     }
     if (url.includes('seevorhersage') || url.includes('seewettermittelmeer')) {
-      return route.fulfill({ contentType: 'text/html', body: regionalResponse })
+      regionalRequestCount += 1
+      return route.fulfill({
+        contentType: 'text/html',
+        body: url.includes('seewettermittelmeerost')
+          ? longWeatherResponse
+          : regionalResponse
+      })
     }
     return route.abort()
   })
@@ -715,7 +738,26 @@ async function runSeaAreaFilterCheck (browser) {
   const filter = report.locator('.sea-area-filter')
   const timeseries = report.locator('.ostsee-ts-wrap')
   const scrollHint = report.locator('.sea-region-report__scroll-hint')
+  const dispatchPullRefresh = () => page.evaluate(() => {
+    const viewport = document.getElementById('viewport')
+    if (!viewport) {
+      throw new Error('Missing viewport for the pull-to-refresh gesture')
+    }
+    for (const [type, clientY] of [['touchstart', 80], ['touchend', 150]]) {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'changedTouches', {
+        value: [{ clientX: 20, clientY }]
+      })
+      viewport.dispatchEvent(event)
+    }
+  })
   const regionalStatuses = new Set()
+  const pageIndexByRegion = {
+    nordsee: 7,
+    ostsee: 8,
+    'mittelmeer-west': 9,
+    'mittelmeer-ost': 10
+  }
   for (const key of ['nordsee', 'ostsee', 'mittelmeer-west', 'mittelmeer-ost']) {
     const status = page.locator(`#regionalSeaReport-${key} .sea-region-report__status`)
     await status.waitFor({ state: 'visible' })
@@ -723,7 +765,41 @@ async function runSeaAreaFilterCheck (browser) {
     if (label.includes('Gespeicherter Stand') || !label.includes('zuletzt abgerufen')) {
       throw new Error(`Unexpected online data status for ${key}: ${label}`)
     }
+    const report = page.locator(`#regionalSeaReport-${key}`)
+    const cardHorizons = await page.locator(
+      `.page[data-page="${pageIndexByRegion[key]}"] .sea-region-card__label`
+    ).evaluateAll(elements =>
+      elements.map(element => Number(element.dataset.horizon))
+    )
+    const tableHorizons = await report.locator(
+      'thead th.nordatlantik-map-aligned-slot'
+    ).evaluateAll(elements =>
+      elements.map(element => Number(element.dataset.mapHorizon))
+    )
+    const activeTimeColumns = await report.locator(
+      'thead th[aria-current="time"]'
+    ).count()
+    if (JSON.stringify(cardHorizons) !== JSON.stringify([0, 24, 48, 72]) ||
+        tableHorizons.some(horizon => !cardHorizons.includes(horizon)) ||
+        activeTimeColumns > 1) {
+      throw new Error(
+        `Map horizons or current-time marker are inconsistent for ${key}: ${JSON.stringify({ cardHorizons, tableHorizons, activeTimeColumns })}`
+      )
+    }
+    const period = await report.locator('.sea-region-report__period').innerText()
+    if (!period.startsWith('Vorhersagen von ')) {
+      throw new Error(`Forecast start should be visible for ${key}: ${period}`)
+    }
     regionalStatuses.add(key)
+  }
+  const requestsBeforeRefresh = regionalRequestCount
+  const refreshResponse = page.waitForResponse(response =>
+    response.url().includes('seevorhersageostsee')
+  )
+  await dispatchPullRefresh()
+  await refreshResponse
+  if (regionalRequestCount <= requestsBeforeRefresh) {
+    throw new Error('Pull-to-refresh should request a fresh regional report')
   }
   await navigateToRegionalPage(page, 8)
   for (const key of regionalStatuses.keys()) {
@@ -735,25 +811,49 @@ async function runSeaAreaFilterCheck (browser) {
       throw new Error(`Unexpected online data status after reload for ${key}: ${label}`)
     }
   }
+  const failOstseeRequests = route => route.abort()
+  await page.route('**/seevorhersageostsee/**', failOstseeRequests)
+  await dispatchPullRefresh()
+  await page.waitForFunction(() =>
+    document.querySelector('#regionalSeaReport-ostsee .sea-region-report__status')
+      ?.textContent.includes('Aktualisierung nicht möglich')
+  )
+  const staleStatus = await report.locator('.sea-region-report__status').innerText()
+  if (!staleStatus.includes('letzter verfügbarer Stand')) {
+    throw new Error(`Failed refresh should retain and identify stale data: ${staleStatus}`)
+  }
+  await page.unroute('**/seevorhersageostsee/**', failOstseeRequests)
   if (!(await scrollHint.isVisible())) {
     throw new Error('Regional time-series scroll hint should appear when content overflows')
   }
   await timeseries.evaluate(element => { element.scrollLeft = 250 })
   await scrollHint.waitFor({ state: 'hidden' })
-  await filter.locator('summary').click()
+  const filterToggle = filter.getByRole('button', { name: /Gebiete auswählen/ })
+  if (await filterToggle.getAttribute('aria-expanded') !== 'false' ||
+      !(await filter.locator('.sea-area-filter__panel').evaluate(element => element.hidden)) ||
+      await filterToggle.getAttribute('aria-controls') !==
+        await filter.locator('.sea-area-filter__panel').getAttribute('id')) {
+    throw new Error('Area-selection button should expose its collapsed panel state')
+  }
+  await filterToggle.click()
+  if (await filterToggle.getAttribute('aria-expanded') !== 'true' ||
+      !(await filter.locator('.sea-area-filter__panel').isVisible())) {
+    throw new Error('Area selection should open from its explicit button')
+  }
   if ((await filter.locator('legend').innerText()) !== 'Sichtbare Seegebiete' ||
       (await filter.locator('.sea-area-filter__help').innerText()) !== '') {
     throw new Error('Filter legend or initial one-area hint is incorrect')
   }
   await filter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
   const preservedScroll = await timeseries.evaluate(element => element.scrollLeft)
-  if (preservedScroll !== 250 || !(await filter.evaluate(element => element.open))) {
+  if (preservedScroll !== 250 ||
+      await filterToggle.getAttribute('aria-expanded') !== 'true') {
     throw new Error('Filtering should preserve horizontal scroll and the open menu')
   }
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
     throw new Error('Regional filter did not hide only the deselected area')
   }
-  if (!(await filter.locator('summary').innerText()).includes('2 von 3')) {
+  if (!(await filterToggle.innerText()).includes('2 von 3')) {
     throw new Error('Regional filter count is incorrect')
   }
   await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).uncheck()
@@ -783,6 +883,11 @@ async function runSeaAreaFilterCheck (browser) {
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 1) {
     throw new Error('Regional filter selection did not survive an offline restart')
   }
+  const offlineStatus = await report.locator('.sea-region-report__status').innerText()
+  if (!offlineStatus.includes('Offline') ||
+      !offlineStatus.includes('zuletzt verfügbarer Stand')) {
+    throw new Error(`Offline report should identify its last available data: ${offlineStatus}`)
+  }
   await page.evaluate(() => {
     const key = 'dwdRegionalSeaReport:ostsee'
     const payload = JSON.parse(localStorage.getItem(key))
@@ -806,7 +911,7 @@ async function runSeaAreaFilterCheck (browser) {
       !(await report.locator('.sea-area-filter__reset-notice').isVisible())) {
     throw new Error('Disappeared selected areas should reset the filter visibly')
   }
-  await filter.locator('summary').click()
+  await filterToggle.click()
   await filter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
   await filter.locator('.sea-area-filter__all').click()
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
@@ -844,7 +949,8 @@ async function runSeaAreaFilterCheck (browser) {
     throw new Error(`Unexpected online Nordatlantik status after reload: ${cachedAtlanticStatus}`)
   }
   const atlanticFilter = atlantic.locator('.sea-area-filter')
-  await atlanticFilter.locator('summary').click()
+  const atlanticToggle = atlanticFilter.getByRole('button', { name: /Gebiete auswählen/ })
+  await atlanticToggle.click()
   await page.evaluate(() => {
     const originalSetItem = Storage.prototype.setItem
     Storage.prototype.setItem = function (key, value) {
@@ -862,12 +968,13 @@ async function runSeaAreaFilterCheck (browser) {
     throw new Error('Storage failure should leave a visible warning')
   }
   await page.keyboard.press('Escape')
-  if ((await atlanticFilter.evaluate(element => element.open)) ||
-      !(await atlanticFilter.locator('summary').evaluate(element => element === document.activeElement)) ||
+  if (await atlanticToggle.getAttribute('aria-expanded') !== 'false' ||
+      !(await atlanticFilter.locator('.sea-area-filter__panel').evaluate(element => element.hidden)) ||
+      !(await atlanticToggle.evaluate(element => element === document.activeElement)) ||
       (await atlantic.locator('tr.ostsee-ts-area:visible').count()) !== 1) {
     throw new Error('Escape must close the Atlantic filter, restore focus and preserve the selection')
   }
-  await atlanticFilter.locator('summary').click()
+  await atlanticToggle.click()
   await page.setViewportSize({ width: 667, height: 375 })
   await page.waitForTimeout(100)
   const landscapePanel = await atlanticFilter.locator('.sea-area-filter__panel').boundingBox()
@@ -880,8 +987,38 @@ async function runSeaAreaFilterCheck (browser) {
       `Landscape filter must remain usable within the page: ${JSON.stringify({ landscapePanel, landscapePage })}`
     )
   }
+  await page.setViewportSize(initialViewport)
+  await page.evaluate(() =>
+    localStorage.removeItem('dwdRegionalSeaReport:mittelmeer-ost')
+  )
+  await navigateToRegionalPage(page, 10)
+  const eastMedReport = page.locator('#regionalSeaReport-mittelmeer-ost')
+  const eastMedWeather = eastMedReport.locator('.sea-region-report__situation')
+  await eastMedWeather.locator('summary').click()
+  await page.waitForTimeout(100)
+  const weatherFit = await eastMedReport.evaluate(element => {
+    const button = element.querySelector('.sea-area-filter__toggle')
+    const text = element.querySelector('.sea-region-report__situation p')
+    const timeseries = element.querySelector('.sea-region-report__timeseries')
+    return {
+      buttonBottom: button.getBoundingClientRect().bottom,
+      fontSize: Number.parseFloat(getComputedStyle(text).fontSize),
+      viewportHeight: window.innerHeight,
+      textLength: text.textContent.length,
+      timeseriesHeight: timeseries.getBoundingClientRect().height
+    }
+  })
+  if (weatherFit.textLength < 600 ||
+      weatherFit.fontSize < 12 ||
+      weatherFit.fontSize >= 16 ||
+      weatherFit.buttonBottom > weatherFit.viewportHeight ||
+      weatherFit.timeseriesHeight < 32) {
+    throw new Error(
+      `Long portrait weather text should shrink enough to keep the area button and timeseries visible: ${JSON.stringify(weatherFit)}`
+    )
+  }
   await context.close()
-  console.log('US-036 fixture and offline filter smoke checks passed')
+  console.log(`${browserLabel} regional filter, offline, and long-weather portrait checks passed`)
 }
 
 async function runLargeSeaAreaFilterCheck (browser) {
@@ -907,6 +1044,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
       serviceWorkers: 'block'
     })
     const page = await context.newPage()
+    const initialViewport = page.viewportSize()
     await page.route('https://www.dwd.de/**', route =>
       route.request().url().includes('seevorhersage')
         ? route.fulfill({ contentType: 'text/html', body: response })
@@ -916,10 +1054,17 @@ async function runLargeSeaAreaFilterCheck (browser) {
     await navigateToRegionalPage(page, 8)
     const report = page.locator('#regionalSeaReport-ostsee')
     const filter = report.locator('.sea-area-filter')
+    const filterToggle = filter.getByRole('button', { name: /Gebiete auswählen/ })
     const panel = filter.locator('.sea-area-filter__panel')
-    await filter.locator('summary').click()
+    await filterToggle.click()
     if ((await filter.getByRole('checkbox').count()) !== 23) {
       throw new Error('Large filter fixture must contain 23 sea areas')
+    }
+    const carouselTransform = await page.locator('.carousel').evaluate(element => element.style.transform)
+    await filterToggle.focus()
+    await page.keyboard.press('ArrowRight')
+    if (await page.locator('.carousel').evaluate(element => element.style.transform) !== carouselTransform) {
+      throw new Error('Arrow keys on the area-selection button must not navigate pages')
     }
     if (viewport.width === 375) {
       await page.waitForFunction(() => {
@@ -998,12 +1143,13 @@ async function runLargeSeaAreaFilterCheck (browser) {
       throw new Error('Additional areas must be selectable after only-this')
     }
     await page.keyboard.press('Escape')
-    if ((await filter.evaluate(element => element.open)) ||
-        !(await filter.locator('summary').evaluate(element => element === document.activeElement)) ||
+    if (await filterToggle.getAttribute('aria-expanded') !== 'false' ||
+        !(await filter.locator('.sea-area-filter__panel').evaluate(element => element.hidden)) ||
+        !(await filterToggle.evaluate(element => element === document.activeElement)) ||
         (await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
       throw new Error('Escape must close the regional filter, restore focus and preserve the selection')
     }
-    await filter.locator('summary').click()
+    await filterToggle.click()
     await filter.getByRole('button', { name: 'Alle anzeigen' }).click()
     if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 23) {
       throw new Error('Show all must restore all 23 areas')
@@ -1021,13 +1167,13 @@ async function runLargeSeaAreaFilterCheck (browser) {
     }
     await assertPanelBounds()
     if (viewport.width === 375) {
-      await filter.locator('summary').click()
+      await filterToggle.click()
       await report.locator('.sea-region-report__situation summary').click()
-      await filter.locator('summary').click()
+      await filterToggle.click()
       await assertPanelBounds()
-      await filter.locator('summary').click()
+      await filterToggle.click()
       await report.locator('.sea-region-report__situation summary').click()
-      await filter.locator('summary').click()
+      await filterToggle.click()
     }
     if (viewport.width === 375) {
       await page.setViewportSize({ width: 667, height: 375 })
@@ -1067,15 +1213,33 @@ async function runLargeSeaAreaFilterCheck (browser) {
   const server = createServer()
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
 
-  const browser = await chromium.launch({ headless: true })
+  const browsers = []
   try {
+    const browser = await chromium.launch({ headless: true })
+    browsers.push(browser)
     await runDesktopCheck(browser)
     await runMobileCheck(browser)
     await runNorthAtlanticMobileCheck(browser)
     await runSeaAreaFilterCheck(browser)
     await runLargeSeaAreaFilterCheck(browser)
+
+    const webkitBrowser = await webkit.launch({ headless: true })
+    browsers.push(webkitBrowser)
+    const iphone = devices['iPhone 13']
+    await runSeaAreaFilterCheck(
+      webkitBrowser,
+      {
+        userAgent: iphone.userAgent,
+        viewport: iphone.viewport,
+        screen: iphone.screen,
+        deviceScaleFactor: iphone.deviceScaleFactor,
+        isMobile: iphone.isMobile,
+        hasTouch: iphone.hasTouch
+      },
+      'WebKit iPhone-profile'
+    )
   } finally {
-    await browser.close()
+    await Promise.all(browsers.map(browser => browser.close()))
     await new Promise(resolve => server.close(resolve))
   }
 })().catch(error => {
