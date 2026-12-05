@@ -8,12 +8,15 @@ bei eingeschränkter Verbindung zur Verfügung.
 
 ## Aktueller Release
 
-`Release-1.11` ergänzt Inline-Zoom für die regionalen Seegangskarten. Pinch,
-Mausrad und Tastatur zoomen direkt im Kartenfeld; Doppeltipp und Doppelklick
-zoomen gezielt auf den jeweiligen Kartenpunkt; ein erneuter Doppeltipp oder
--klick stellt die Gesamtansicht wieder her. In der Wetterlage werden Wochentage
-hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufort ab 8
-einheitlich rot markiert.
+`Release-1.12` ergänzt die Auswahl einzelner Seegebiete in den fünf integrierten
+Seewetter-Zeitreihen. Die Auswahl bleibt je Seite lokal gespeichert und ist
+auch offline verfügbar. Das Filterpanel hebt „Sichtbare Seegebiete“ hervor und
+stellt die Überschrift und „Alle anzeigen“ in einer gemeinsamen Kopfzeile dar;
+die Feldset-Beschriftung bleibt für Screenreader erhalten.
+
+Inline-Zoom für regionale Seegangskarten und die Nordatlantik-Karten ermöglicht
+Pinch, Mausrad, Tastatur sowie Doppeltipp oder Doppelklick direkt im Kartenfeld.
+Wochentage und Windwarnungen im Wetterlage-Text sind hervorgehoben.
 
 Die vier regionalen Seiten für Nordsee, Ostsee sowie das westliche und östliche
 Mittelmeer zeigen jeweils die DWD-Seegangskarten +00h, +24h, +48h und +72h

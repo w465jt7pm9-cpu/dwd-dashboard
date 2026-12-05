@@ -1,13 +1,17 @@
 # Tests und Qualitätssicherung
 
-> Release-1.10 (2026-11-27): Die vollständige automatisierte Testsuite besteht;
-> der Offline-Kaltstart der vier regionalen Seiten aus US-031 wurde auf
-> Desktop und einem physischen iOS-Gerät geprüft. Der Offline-Kaltstart aus
-> US-032 (Release-1.9.1) wurde auf Desktop sowie iOS und Android geprüft.
+> Release-1.12 (2026-12-05): `bash scripts/run-tests.sh` und
+> `npm run test:us033` bestehen. Die Gebietsfilter-Prüfungen decken die
+> responsive Kopfzeile und Feldset-Beschriftung ab; die manuelle
+> Desktop-/Touch-Sichtprüfung bleibt in der UI-Checkliste.
 >
-> Nach Release-1.11 auf `main` (2026-11-29, Commit `75f1f92`): US-033 prüft
-> zusätzlich die unbeschnittene, zentrierte Darstellung der regionalen Karten
-> sowie den Einzeltipp nach einer Pan-Geste, der keinen Doppeltipp auslösen darf.
+> Release-1.11 (2026-11-29, Commit `75f1f92`): US-033 prüft zusätzlich die
+> unbeschnittene, zentrierte Darstellung der regionalen Karten sowie den
+> Einzeltipp nach einer Pan-Geste, der keinen Doppeltipp auslösen darf.
+> Release-1.10 (2026-11-27): Der Offline-Kaltstart der vier regionalen Seiten
+> aus US-031 wurde auf Desktop und einem physischen iOS-Gerät geprüft. Der
+> Offline-Kaltstart aus US-032 (Release-1.9.1) wurde auf Desktop sowie iOS und
+> Android geprüft.
 
 ## Zweck
 

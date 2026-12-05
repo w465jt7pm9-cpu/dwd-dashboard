@@ -1,5 +1,12 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> Release-1.12 (2026-12-05): US-035 ergänzt Inline-Zoom für Nordatlantik-Karten;
+> US-036 ermöglicht die Auswahl von Seegebieten in den fünf integrierten
+> Zeitreihen. Das responsive Filterpanel hebt die Überschrift hervor und zeigt
+> sie mit „Alle anzeigen“ gemeinsam in einer Kopfzeile; die Feldset-Beschriftung
+> bleibt für Screenreader erhalten.
+> Release-1.11 (2026-11-29): Inline-Zoom für regionale Seegangskarten und
+> Verbesserungen der Wetterlage-Hervorhebungen.
 > Release-1.10 (2026-11-27): US-031 ergänzt vier regionale Integrationsseiten
 > für Nordsee, Ostsee und das westliche sowie östliche Mittelmeer und lädt
 > deren Berichte und Karten im Hintergrund vor; Akzeptanzkriterien,
