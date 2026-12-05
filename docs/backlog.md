@@ -2859,6 +2859,98 @@ Segelgebiet konzentrieren kann.
 
 ---
 
+## 🎨 US-037 – UX/UI der regionalen Seegangseiten elegant prüfen
+
+**Status:** DOING
+**Priorität:** Hoch
+
+### Beschreibung
+
+Als Produktverantwortlicher möchte ich die vier regionalen Seiten aus US-031
+systematisch aus Nutzersicht prüfen und elegante Verbesserungsvorschläge
+gemeinsam priorisieren, damit Karten, Bericht und Zeitreihe klar und
+verlässlich nutzbar sind.
+
+### Zielbild
+
+- Der erste Prüfumfang sind die vier integrierten Seiten aus US-031:
+  Nordsee, Ostsee, westliches und östliches Mittelmeer.
+- Die Prüfung verfolgt den Kernablauf der Seiten: Kartenhorizonte +00h, +24h,
+  +48h und +72h mit passendem Bericht, Wetterlage und Zeitreihe erfassen;
+  ihre zeitliche Zuordnung in der Zeitreihe sowie Vorhersagebeginn und
+  „Jetzt“-Markierung verstehen; DWD-Ausgabestand und Aktualität erkennen;
+  zwischen Seiten wechseln, Zeitreihen und Wetterlage bedienen sowie
+  gespeicherte Inhalte offline nutzen.
+- Geprüft werden visuelle Hierarchie, Informationsdichte, Lesbarkeit,
+  Verständlichkeit der Daten- und Statusanzeigen, Orientierung zwischen Karten
+  und Zeitreihe, Touch-/Tastaturbedienung, Accessibility, responsive Layouts
+  und Dark Mode.
+- Playwright wird für reproduzierbare Browserabläufe, Viewports und
+  Screenshots genutzt, wo es die Fragestellung sinnvoll abdeckt. Fixtures
+  sorgen bei automatisierten Vergleichen für stabile DWD-Inhalte; manuelle
+  Prüfungen ergänzen reale Touch- und Geräteerfahrungen.
+- Eine elegante Lösung ist klar, konsistent und möglichst einfach: vorhandene
+  Muster werden bevorzugt, zusätzliche Bedienelemente und visuelle Unruhe
+  erhalten einen nachvollziehbaren Nutzwert, und DWD-Inhalte bleiben fachlich
+  unverändert. Bei gleichwertigem Nutzen wird die Lösung mit der geringsten
+  zusätzlichen Komplexität bevorzugt.
+- Ergebnisse benennen gelungene Lösungen und konkrete Reibungspunkte. Jeder
+  Befund enthält Seite, Viewport, Zustand und Ablauf, beobachtetes Verhalten,
+  Nutzerwirkung sowie einen priorisierten Lösungsvorschlag mit relevanten
+  Alternativen oder Abwägungen. Screenshots oder Playwright-Artefakte stützen
+  den Befund, wo verfügbar.
+- Vorschläge werden nach Nutzerwirkung und Häufigkeit des Ablaufs eingeordnet;
+  Umsetzungsaufwand und zusätzliche Komplexität machen die Abwägung sichtbar.
+  Die gemeinsame Priorisierung bleibt eine Produktentscheidung.
+- Beobachtung, Codeableitung und Hypothese sind klar unterscheidbar.
+  Verbesserungsvorschläge werden gemeinsam entschieden; ausgewählte
+  Änderungen werden anschließend in denselben relevanten Ansichten und
+  Abläufen überprüft.
+- Spätere Funktionen werden in dieser ersten Runde nur berücksichtigt, wenn
+  sie den Kernablauf der US-031-Seiten sichtbar beeinflussen.
+
+### Akzeptanzkriterien
+
+- [ ] Die UX/UI-Prüfung deckt Nordsee, Ostsee, westliches Mittelmeer und
+  östliches Mittelmeer ab und folgt dem in US-031 beschriebenen Zusammenspiel
+  aus Karten, Bericht, Wetterlage und Zeitreihe.
+- [ ] Die erste Review-Runde erstellt eine vergleichbare Ausgangsbewertung für
+  alle vier Seiten in repräsentativen Desktop- und Mobilansichten.
+- [ ] Repräsentative Desktop- und Mobilansichten sowie relevante Interaktionen
+  werden mit Playwright reproduzierbar geprüft; Desktop und mobile Hoch- sowie
+  Querformate werden abgedeckt. Die manuelle Geräteprüfung orientiert sich an
+  US-031 und ergänzt insbesondere das dort vorgesehene physische iOS-Gerät.
+- [ ] Die zeitliche Zuordnung der vier Kartenhorizonte zur Zeitreihe sowie
+  Vorhersagebeginn und „Jetzt“-Markierung sind visuell verständlich.
+- [ ] Status und Kernabläufe aus US-031 werden einbezogen: Aktualisierung,
+  gespeicherte beziehungsweise veraltete Daten, Offline-Kaltstart,
+  Pull-to-Refresh und Scrollen in Bericht oder Zeitreihe.
+- [x] Bei horizontal überbreiten regionalen Zeitreihen weist ein dezenter,
+  kontextbezogener Hinweis auf weitere Zeitpunkte hin und verschwindet nach
+  der ersten horizontalen Scrollbewegung.
+- [ ] Jeder Befund benennt Seite, Viewport, Zustand, Nutzerwirkung und Priorität
+  und trennt Beobachtung von Interpretation; verfügbare Screenshots oder
+  Playwright-Artefakte machen ihn nachvollziehbar.
+- [ ] Lösungsvorschläge berücksichtigen Verständlichkeit, Konsistenz und
+  einfache Bedienung und bevorzugen bei vergleichbarem Nutzen die geringste
+  zusätzliche Komplexität; gelungene bestehende Muster und fachlich
+  unveränderte DWD-Inhalte bleiben erhalten.
+- [ ] Verbesserungsvorschläge werden gemeinsam priorisiert. Ausgewählte
+  Änderungen erhalten passende Akzeptanzkriterien und werden in den betroffenen
+  Browser-Szenarien erneut geprüft.
+
+### Abgrenzung
+
+- Der erste Prüfumfang umfasst die regionalen Seiten aus US-031; eine
+  vollständige UX/UI-Inventur des gesamten Dashboards folgt bei Bedarf separat.
+- Die Prüfung bewertet und empfiehlt; Änderungen an App-Verhalten, DWD-Daten,
+  Aktualisierungszyklen oder Cache werden erst nach gemeinsamer Entscheidung
+  geplant.
+- Playwright ergänzt manuelle Geräte- und Accessibility-Prüfungen, wenn reale
+  Nutzung dafür erforderlich ist.
+
+---
+
 # 💡 IDEEN (UNSORTIERT)
 
 ## 🔄 Refresh-Zyklus optimieren

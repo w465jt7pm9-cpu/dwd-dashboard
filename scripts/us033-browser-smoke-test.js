@@ -713,14 +713,20 @@ async function runSeaAreaFilterCheck (browser) {
   }
   const report = page.locator('#regionalSeaReport-ostsee')
   const filter = report.locator('.sea-area-filter')
-  await report.locator('.ostsee-ts-wrap').evaluate(element => { element.scrollLeft = 250 })
+  const timeseries = report.locator('.ostsee-ts-wrap')
+  const scrollHint = report.locator('.sea-region-report__scroll-hint')
+  if (!(await scrollHint.isVisible())) {
+    throw new Error('Regional time-series scroll hint should appear when content overflows')
+  }
+  await timeseries.evaluate(element => { element.scrollLeft = 250 })
+  await scrollHint.waitFor({ state: 'hidden' })
   await filter.locator('summary').click()
   if ((await filter.locator('legend').innerText()) !== 'Sichtbare Seegebiete' ||
       (await filter.locator('.sea-area-filter__help').innerText()) !== '') {
     throw new Error('Filter legend or initial one-area hint is incorrect')
   }
   await filter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
-  const preservedScroll = await report.locator('.ostsee-ts-wrap').evaluate(element => element.scrollLeft)
+  const preservedScroll = await timeseries.evaluate(element => element.scrollLeft)
   if (preservedScroll !== 250 || !(await filter.evaluate(element => element.open))) {
     throw new Error('Filtering should preserve horizontal scroll and the open menu')
   }

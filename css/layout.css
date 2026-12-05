@@ -474,8 +474,29 @@
 
 .nordatlantik-report__timeseries,
 .sea-region-report__timeseries {
+  position: relative;
   min-height: 0;
   overflow: hidden;
+}
+
+.sea-region-report__scroll-hint {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 5;
+  padding: 3px 8px;
+  border: 1px solid rgba(193, 225, 255, 0.58);
+  border-radius: var(--radius-pill);
+  background: rgba(8, 16, 28, 0.9);
+  color: rgba(239, 247, 255, 0.96);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.sea-region-report__scroll-hint[hidden] {
+  display: none;
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table,

@@ -2385,6 +2385,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', () => {
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(positionSeaAreaFilter)
+    document.querySelectorAll('.sea-region-report')
+      .forEach(updateRegionalSeaTimeseriesScrollHint)
   })
 
   function renderNordatlantikReport (payload, status) {
@@ -2664,9 +2666,49 @@ document.addEventListener('DOMContentLoaded', () => {
       '</header>',
       `<section class="sea-region-report__timeseries" aria-label="${escapeHtml(
         config.label
-      )}-Zeitreihe">${tableMarkup}</section>`
+      )}-Zeitreihe">${tableMarkup}<span class="sea-region-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
     setupSeaAreaFilter(reportElement, config.key, payload, previousView)
+    setupRegionalSeaTimeseriesScrollHint(reportElement)
+  }
+
+  function updateRegionalSeaTimeseriesScrollHint (reportElement) {
+    const wrap = reportElement.querySelector(
+      '.sea-region-report__timeseries .ostsee-ts-wrap'
+    )
+    const hint = reportElement.querySelector(
+      '.sea-region-report__scroll-hint'
+    )
+    if (!wrap || !hint) {
+      return
+    }
+
+    if (wrap.scrollLeft > 1) {
+      reportElement.dataset.timeseriesScrollHintDismissed = 'true'
+    }
+    hint.hidden =
+      wrap.scrollWidth <= wrap.clientWidth + 1 ||
+      reportElement.dataset.timeseriesScrollHintDismissed === 'true'
+  }
+
+  function setupRegionalSeaTimeseriesScrollHint (reportElement) {
+    const wrap = reportElement.querySelector(
+      '.sea-region-report__timeseries .ostsee-ts-wrap'
+    )
+    if (!wrap) {
+      return
+    }
+    wrap.addEventListener(
+      'scroll',
+      () => {
+        if (wrap.scrollLeft > 1) {
+          reportElement.dataset.timeseriesScrollHintDismissed = 'true'
+          updateRegionalSeaTimeseriesScrollHint(reportElement)
+        }
+      },
+      { passive: true }
+    )
+    updateRegionalSeaTimeseriesScrollHint(reportElement)
   }
 
   function updateRegionalSeaReportCurrentTimeColumn (config) {
