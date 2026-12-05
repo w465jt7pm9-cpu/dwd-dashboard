@@ -3036,7 +3036,7 @@ Region abweichen.
   Gebietsauswahl nicht mehr erreichbar, ohne die Seite zu verschieben.
 - **Entscheidung/Umsetzung:** Auf Nutzerwunsch wird die Schriftgröße nur bei
   geöffneter Wetterlage im mobilen Portrait dynamisch reduziert, höchstens bis
-  12 px. Der Gebiete-Button bleibt im Viewport und mindestens 32 px der
+  10 px. Der Gebiete-Button bleibt im Viewport und mindestens 32 px der
   Zeitreihe sichtbar. Beim Schließen der Wetterlage oder beim Wechsel aus dem
   Portrait werden die Standardwerte wiederhergestellt. Der automatisierte
   WebKit-Test ersetzt keine Prüfung auf einem physischen iPhone.

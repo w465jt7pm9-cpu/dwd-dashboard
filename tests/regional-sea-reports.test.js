@@ -98,6 +98,52 @@ filterContext.saveSeaAreaFilterState('ostsee', selection)
 assert.strictEqual(selection.storageWarning, true)
 assert.deepStrictEqual(Array.from(selection.excluded), ['A'])
 
+const fitWeatherTextMatch = source.match(
+  /function fitSeaRegionWeatherText \(reportElement\) \{[\s\S]*?\n  \}/
+)
+assert.ok(fitWeatherTextMatch, 'Missing mobile weather-text fit helper')
+const weatherTextStyle = {
+  fontSize: '',
+  lineHeight: '',
+  removeProperty (property) {
+    this[property === 'font-size' ? 'fontSize' : 'lineHeight'] = ''
+  }
+}
+const weatherText = { style: weatherTextStyle }
+const weatherSituation = {
+  open: true,
+  querySelector: () => weatherText
+}
+const areaToggle = { getBoundingClientRect: () => ({ bottom: 647 }) }
+const timeseries = {
+  getBoundingClientRect: () => ({
+    height: 3.56 + (12 - Number.parseFloat(weatherTextStyle.fontSize || '12')) * 15
+  })
+}
+const weatherReport = {
+  querySelector: selector => ({
+    '.sea-region-report__situation': weatherSituation,
+    '.sea-area-filter__toggle': areaToggle,
+    '.sea-region-report__timeseries': timeseries
+  })[selector]
+}
+const weatherFitContext = vm.createContext({
+  window: {
+    innerHeight: 667,
+    matchMedia: () => ({ matches: true }),
+    getComputedStyle: () => ({
+      fontSize: weatherTextStyle.fontSize || '12px'
+    })
+  }
+})
+vm.runInContext(fitWeatherTextMatch[0], weatherFitContext)
+weatherFitContext.fitSeaRegionWeatherText(weatherReport)
+assert.strictEqual(
+  weatherTextStyle.fontSize,
+  '10px',
+  'Weather text should shrink if the area button fits but the timeseries is obscured'
+)
+
 const helpersMatch = source.match(
   /function normalizeInlineText \([\s\S]*?function fetchSeaTimeseriesPayload \([\s\S]*?\n {2}\}/
 )

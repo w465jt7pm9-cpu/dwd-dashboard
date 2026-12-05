@@ -2768,12 +2768,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ) {
       return
     }
-    if (toggle.getBoundingClientRect().bottom <= window.innerHeight) {
+    if (
+      toggle.getBoundingClientRect().bottom <= window.innerHeight &&
+      timeseries.getBoundingClientRect().height >= 32
+    ) {
       return
     }
 
     const minimumFontSize = Math.min(
-      12,
+      10,
       Number.parseFloat(window.getComputedStyle(text).fontSize)
     )
     let fontSize = Number.parseFloat(window.getComputedStyle(text).fontSize)

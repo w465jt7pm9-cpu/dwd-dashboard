@@ -1009,7 +1009,7 @@ async function runSeaAreaFilterCheck (
     }
   })
   if (weatherFit.textLength < 600 ||
-      weatherFit.fontSize < 12 ||
+      weatherFit.fontSize < 10 ||
       weatherFit.fontSize >= 16 ||
       weatherFit.buttonBottom > weatherFit.viewportHeight ||
       weatherFit.timeseriesHeight < 32) {

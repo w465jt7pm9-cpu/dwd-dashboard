@@ -221,7 +221,7 @@ veraltetem Fallback und Offline-Neustart. Die Pull-Geste wird als Touch-Event
 synthetisch ausgelöst und prüft den App-Code, nicht iOS-Safari-Überscrollen oder
 andere native iOS-Funktionen; diese bleiben am physischen Gerät zu prüfen.
 Der Test öffnet außerdem eine lange regionale Wetterlage im Portrait und prüft,
-dass Schriftverkleinerung bis maximal 12 px den Gebiete-Button sowie mindestens
+dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 32 px der Zeitreihe sichtbar lässt.
 
 ## Manuelle UI-Prüfung
