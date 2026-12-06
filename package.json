@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "bash scripts/run-tests.sh",
-    "test:us033": "node scripts/us033-browser-smoke-test.js"
+    "test:us033": "node scripts/us033-browser-smoke-test.js && node scripts/sea-map-playback-smoke-test.js"
   },
   "devDependencies": {
     "playwright": "^1.65.1"

@@ -1,4 +1,208 @@
 document.addEventListener('DOMContentLoaded', () => {
+  function initializeSeaMapPlayback () {
+    document.querySelectorAll('.sea-region-page').forEach(pageElement => {
+      const grid = pageElement.querySelector('.sea-region-grid')
+      const cards = Array.from(grid?.querySelectorAll('.card') || [])
+      if (!grid || cards.length < 2) {
+        return
+      }
+
+      const controls = document.createElement('div')
+      controls.className = 'sea-region-playback'
+      controls.setAttribute('role', 'group')
+      controls.setAttribute('aria-label', 'Seegangskarten-Steuerung')
+      controls.innerHTML = [
+        '<button type="button" class="sea-region-playback__open">Zeithorizonte</button>',
+        '<button type="button" class="sea-region-playback__previous" aria-label="Vorheriger Zeithorizont">Zurück</button>',
+        '<button type="button" class="sea-region-playback__toggle" aria-label="Animation abspielen" aria-pressed="false">Abspielen</button>',
+        '<button type="button" class="sea-region-playback__next" aria-label="Nächster Zeithorizont">Weiter</button>',
+        '<output class="sea-region-playback__horizon" aria-live="polite" aria-atomic="true"></output>',
+        '<button type="button" class="sea-region-playback__overview">Alle Karten</button>'
+      ].join('')
+      pageElement.insertBefore(controls, grid)
+
+      const openButton = controls.querySelector('.sea-region-playback__open')
+      const previousButton = controls.querySelector(
+        '.sea-region-playback__previous'
+      )
+      const toggleButton = controls.querySelector(
+        '.sea-region-playback__toggle'
+      )
+      const nextButton = controls.querySelector('.sea-region-playback__next')
+      const overviewButton = controls.querySelector(
+        '.sea-region-playback__overview'
+      )
+      const horizonOutput = controls.querySelector(
+        '.sea-region-playback__horizon'
+      )
+      const horizonLabels = cards.map(card =>
+        card.querySelector('.sea-region-card__label')?.textContent.trim()
+      )
+      const page = pageElement.closest('.page')
+      let activeIndex = 0
+      let timerId = null
+      let transitionTimerId = null
+
+      function clearCardZoom (card) {
+        if (card.classList.contains('is-inline-zoomed')) {
+          card.dispatchEvent(
+            new window.KeyboardEvent('keydown', {
+              key: 'Escape',
+              bubbles: false
+            })
+          )
+        }
+      }
+
+      function clearTransition () {
+        if (transitionTimerId !== null) {
+          window.clearTimeout(transitionTimerId)
+          transitionTimerId = null
+        }
+        grid.classList.remove('is-sea-map-transitioning')
+        cards.forEach(card => {
+          card.classList.remove(
+            'is-sea-map-transition-in',
+            'is-sea-map-transition-out',
+            'is-sea-map-fade-in',
+            'is-sea-map-fade-out'
+          )
+        })
+      }
+
+      function setActiveIndex (index, animate = false) {
+        clearTransition()
+        const previousIndex = activeIndex
+        activeIndex = (index + cards.length) % cards.length
+        const previousCard = cards[previousIndex]
+        const activeCard = cards[activeIndex]
+        clearCardZoom(previousCard)
+        controls.classList.add('is-active')
+        grid.classList.add('is-sea-map-single-view')
+
+        const isAnimatedChange =
+          animate && previousIndex !== activeIndex
+        cards.forEach((card, cardIndex) => {
+          card.hidden =
+            cardIndex !== activeIndex &&
+            !(isAnimatedChange && cardIndex === previousIndex)
+        })
+        horizonOutput.textContent =
+          `Prognosehorizont ${horizonLabels[activeIndex]}, Karte ${activeIndex + 1} von ${cards.length}`
+
+        if (!isAnimatedChange) {
+          return
+        }
+
+        grid.classList.add('is-sea-map-transitioning')
+        previousCard.classList.add('is-sea-map-transition-out')
+        activeCard.classList.add('is-sea-map-transition-in')
+        void activeCard.offsetWidth
+        window.requestAnimationFrame(() => {
+          previousCard.classList.add('is-sea-map-fade-out')
+          activeCard.classList.add('is-sea-map-fade-in')
+        })
+        transitionTimerId = window.setTimeout(() => {
+          clearTransition()
+          previousCard.hidden = true
+        }, 280)
+      }
+
+      function stopPlayback () {
+        if (timerId !== null) {
+          window.clearInterval(timerId)
+          timerId = null
+        }
+        toggleButton.textContent = 'Abspielen'
+        toggleButton.setAttribute('aria-label', 'Animation abspielen')
+        toggleButton.setAttribute('aria-pressed', 'false')
+      }
+
+      function startPlayback () {
+        cards.forEach(clearCardZoom)
+        setActiveIndex(activeIndex)
+        toggleButton.textContent = 'Pause'
+        toggleButton.setAttribute('aria-label', 'Animation pausieren')
+        toggleButton.setAttribute('aria-pressed', 'true')
+        timerId = window.setInterval(() => {
+          const bounds = page?.getBoundingClientRect()
+          const pageIsVisible =
+            bounds &&
+            bounds.left >= -1 &&
+            bounds.right <= window.innerWidth + 1
+          if (document.visibilityState === 'hidden' || !pageIsVisible) {
+            stopPlayback()
+            return
+          }
+          setActiveIndex(activeIndex + 1, true)
+        }, 2000)
+      }
+
+      function showOverview () {
+        stopPlayback()
+        clearTransition()
+        cards.forEach(card => {
+          clearCardZoom(card)
+          card.hidden = false
+        })
+        controls.classList.remove('is-active')
+        grid.classList.remove('is-sea-map-single-view')
+        horizonOutput.textContent =
+          `Kartenübersicht: ${horizonLabels[0]} bis ${horizonLabels[horizonLabels.length - 1]}`
+      }
+
+      openButton.addEventListener('click', () => setActiveIndex(activeIndex))
+      previousButton.addEventListener('click', () => {
+        stopPlayback()
+        setActiveIndex(activeIndex - 1)
+      })
+      nextButton.addEventListener('click', () => {
+        stopPlayback()
+        setActiveIndex(activeIndex + 1)
+      })
+      toggleButton.addEventListener('click', () => {
+        if (timerId === null) {
+          startPlayback()
+        } else {
+          stopPlayback()
+        }
+      })
+      overviewButton.addEventListener('click', showOverview)
+
+      controls.addEventListener('click', event => event.stopPropagation())
+      controls.addEventListener(
+        'touchstart',
+        event => event.stopPropagation(),
+        { passive: true }
+      )
+      controls.addEventListener('keydown', event => {
+        if (['ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(event.key)) {
+          event.stopPropagation()
+        }
+      })
+      ;['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(type => {
+        grid.addEventListener(
+          type,
+          () => {
+            if (timerId !== null) {
+              stopPlayback()
+            }
+          },
+          { capture: true, passive: true }
+        )
+      })
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          stopPlayback()
+        }
+      })
+
+      showOverview()
+    })
+  }
+
+  initializeSeaMapPlayback()
+
   const IMAGE_BASE_URLS = {
     WX_URL: 'https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten',
     WX_ROOT: 'https://www.dwd.de/DWD/wetter',
