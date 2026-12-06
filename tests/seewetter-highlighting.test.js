@@ -105,7 +105,7 @@ regionalReportContext.window = {
   matchMedia: () => ({ matches: false })
 }
 regionalReportContext.regionalSeaReportPayloads = new Map()
-regionalReportContext.regionalSeaPlaybackStates = new WeakMap()
+regionalReportContext.seaMapPlaybackStates = new WeakMap()
 regionalReportContext.formatTimestamp = () => '18:12:09'
 regionalReportContext.captureSeaAreaView = () => ({ open: false, scrollTop: 0, scrollLeft: 0 })
 regionalReportContext.setupSeaAreaFilter = () => {}

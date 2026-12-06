@@ -434,15 +434,18 @@ assert.ok(
 )
 
 function createReportRenderContext (isCompactViewport) {
+  const pageElement = {}
   const reportElement = {
     innerHTML: '',
     situationOpen: null,
+    closest: () => pageElement,
     querySelector () {
       return this.situationOpen === null ? null : { open: this.situationOpen }
     }
   }
   const renderContext = vm.createContext({
     nordatlantikReportElement: reportElement,
+    seaMapPlaybackStates: new WeakMap(),
     window: {
       matchMedia: () => ({ matches: isCompactViewport })
     },
@@ -460,8 +463,25 @@ function createReportRenderContext (isCompactViewport) {
     source.slice(renderReportStart, renderReportEnd),
     renderContext
   )
-  return { renderContext, reportElement }
+  return { renderContext, reportElement, pageElement }
 }
+
+const delayedReport = createReportRenderContext(false)
+const playbackState = { active: true, weatherWasOpen: null }
+delayedReport.renderContext.seaMapPlaybackStates.set(delayedReport.pageElement, playbackState)
+delayedReport.renderContext.renderNordatlantikReport(report, 'current')
+assert.strictEqual(playbackState.weatherWasOpen, true)
+assert.doesNotMatch(
+  delayedReport.reportElement.innerHTML,
+  /<details class="nordatlantik-report__situation"[^>]* open>/
+)
+playbackState.weatherWasOpen = false
+delayedReport.renderContext.renderNordatlantikReport(report, 'current')
+assert.strictEqual(playbackState.weatherWasOpen, false)
+assert.doesNotMatch(
+  delayedReport.reportElement.innerHTML,
+  /<details class="nordatlantik-report__situation"[^>]* open>/
+)
 
 const mobileReport = createReportRenderContext(true)
 mobileReport.renderContext.renderNordatlantikReport(report, 'current')

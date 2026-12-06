@@ -206,6 +206,7 @@
   padding-inline: var(--safe-left) var(--safe-right);
 }
 
+.nordatlantik-page,
 .sea-region-page {
   position: relative;
 }
@@ -241,6 +242,7 @@
   display: none;
 }
 
+.nordatlantik-page.is-sea-playback-active,
 .sea-region-page.is-sea-playback-active {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
@@ -332,23 +334,24 @@
   padding: 0;
 }
 
+.page[data-page='3'] .nordatlantik-grid.is-sea-map-single-view,
 .sea-region-grid.is-sea-map-single-view {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.sea-region-grid.is-sea-map-single-view .card {
+:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-single-view .card {
   grid-column: 1;
   height: clamp(120px, 30vh, 20rem);
   aspect-ratio: auto;
 }
 
-.sea-region-grid.is-sea-map-transitioning {
+:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-transitioning {
   position: relative;
   display: block;
   height: clamp(120px, 30vh, 20rem);
 }
 
-.sea-region-grid.is-sea-map-transitioning .card {
+:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-transitioning .card {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -357,49 +360,53 @@
   transition: opacity 240ms ease;
 }
 
-.sea-region-grid .card.is-sea-map-transition-out {
+:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-out {
   z-index: 1;
   opacity: 1;
 }
 
-.sea-region-grid .card.is-sea-map-transition-in {
+:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-in {
   z-index: 2;
   opacity: 0;
 }
 
-.sea-region-grid .card.is-sea-map-transition-out.is-sea-map-fade-out {
+:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-out.is-sea-map-fade-out {
   opacity: 0;
 }
 
-.sea-region-grid .card.is-sea-map-transition-in.is-sea-map-fade-in {
+:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-in.is-sea-map-fade-in {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sea-region-grid.is-sea-map-transitioning .card {
+  :is(.nordatlantik-grid, .sea-region-grid).is-sea-map-transitioning .card {
     transition-duration: 0.01ms;
   }
 }
 
-.sea-region-grid .card[hidden] {
+:is(.nordatlantik-grid, .sea-region-grid) .card[hidden] {
   display: none;
 }
 
-.sea-region-grid.is-sea-map-single-view .sea-region-card__label {
+:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-single-view
+  :is(.nordatlantik-card__label, .sea-region-card__label) {
   display: none;
 }
 
 @media (orientation: landscape) {
-  .sea-region-page.is-sea-playback-active {
+  :is(.nordatlantik-page, .sea-region-page).is-sea-playback-active {
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .sea-region-page.is-sea-playback-active .sea-region-report {
+  :is(.nordatlantik-page, .sea-region-page).is-sea-playback-active
+    :is(.nordatlantik-report, .sea-region-report) {
     display: none;
   }
 
-  .sea-region-page.is-sea-playback-active .sea-region-grid,
-  .sea-region-page.is-sea-playback-active .sea-region-grid .card {
+  :is(.nordatlantik-page, .sea-region-page).is-sea-playback-active
+    :is(.nordatlantik-grid, .sea-region-grid),
+  :is(.nordatlantik-page, .sea-region-page).is-sea-playback-active
+    :is(.nordatlantik-grid, .sea-region-grid) .card {
     height: 100%;
     min-height: 0;
   }
