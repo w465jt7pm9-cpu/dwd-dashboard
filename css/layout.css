@@ -206,12 +206,203 @@
   padding-inline: var(--safe-left) var(--safe-right);
 }
 
+.sea-region-page {
+  position: relative;
+}
+
+.sea-region-playback {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100% - var(--space-4));
+}
+
+.sea-region-playback:not(.is-active) > :not(.sea-region-playback__open) {
+  display: none;
+}
+
+.sea-region-playback.is-active {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  padding: var(--space-2);
+}
+
+.sea-region-playback.is-active .sea-region-playback__open {
+  display: none;
+}
+
+.sea-region-page.is-sea-playback-active {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.sea-region-playback button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sea-region-playback button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+  flex: 0 0 auto;
+}
+
+.sea-region-playback button,
+.sea-area-filter__toggle {
+  color: #fff;
+  background: #243d57;
+  border: 1px solid #71849a;
+}
+
+.sea-region-playback button:hover,
+.sea-region-playback button:focus-visible,
+.sea-area-filter__toggle:hover,
+.sea-area-filter__toggle:focus-visible {
+  background: #314e6d;
+}
+
+.sea-region-playback__horizon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(193, 225, 255, 0.48);
+  border-radius: var(--radius-pill);
+  background: rgba(8, 16, 28, 0.9);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sea-region-playback__ball {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+}
+
+.sea-region-playback__ball circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.sea-region-playback__ball path {
+  fill: currentColor;
+}
+
+.sea-region-playback__screenreader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .nordatlantik-grid,
 .sea-region-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   padding: 0;
+}
+
+.sea-region-grid.is-sea-map-single-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sea-region-grid.is-sea-map-single-view .card {
+  grid-column: 1;
+  height: clamp(120px, 30vh, 20rem);
+  aspect-ratio: auto;
+}
+
+.sea-region-grid.is-sea-map-transitioning {
+  position: relative;
+  display: block;
+  height: clamp(120px, 30vh, 20rem);
+}
+
+.sea-region-grid.is-sea-map-transitioning .card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transition: opacity 240ms ease;
+}
+
+.sea-region-grid .card.is-sea-map-transition-out {
+  z-index: 1;
+  opacity: 1;
+}
+
+.sea-region-grid .card.is-sea-map-transition-in {
+  z-index: 2;
+  opacity: 0;
+}
+
+.sea-region-grid .card.is-sea-map-transition-out.is-sea-map-fade-out {
+  opacity: 0;
+}
+
+.sea-region-grid .card.is-sea-map-transition-in.is-sea-map-fade-in {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-region-grid.is-sea-map-transitioning .card {
+    transition-duration: 0.01ms;
+  }
+}
+
+.sea-region-grid .card[hidden] {
+  display: none;
+}
+
+.sea-region-grid.is-sea-map-single-view .sea-region-card__label {
+  display: none;
+}
+
+@media (orientation: landscape) {
+  .sea-region-page.is-sea-playback-active {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .sea-region-page.is-sea-playback-active .sea-region-report {
+    display: none;
+  }
+
+  .sea-region-page.is-sea-playback-active .sea-region-grid,
+  .sea-region-page.is-sea-playback-active .sea-region-grid .card {
+    height: 100%;
+    min-height: 0;
+  }
 }
 
 .nordatlantik-grid .card,
@@ -365,19 +556,11 @@
   min-height: 2rem;
   max-width: 100%;
   padding: var(--space-2) var(--space-3);
-  color: #fff;
-  background: #243d57;
-  border: 1px solid #71849a;
   border-radius: var(--radius-pill);
   cursor: pointer;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-}
-
-.sea-area-filter__toggle:hover,
-.sea-area-filter__toggle:focus-visible {
-  background: #314e6d;
 }
 
 .sea-area-filter__panel {

@@ -1,4 +1,267 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const regionalSeaPlaybackStates = new WeakMap()
+
+  function initializeSeaMapPlayback () {
+    const icon = path =>
+      `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`
+    const icons = {
+      play: icon('M8 4v16l12-8z'),
+      pause: icon('M6 4h4v16H6z M14 4h4v16h-4z'),
+      previous: icon('M15.5 4 7 12l8.5 8 1.5-1.6L10.3 12 17 5.6z'),
+      next: icon('M8.5 4 17 12l-8.5 8L7 18.4 13.7 12 7 5.6z'),
+      overview: icon('M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z')
+    }
+    const ballSectors = [
+      'M12 12V2a10 10 0 0 1 10 10Z',
+      'M12 12V2a10 10 0 0 1 0 20Z',
+      'M12 12V2a10 10 0 1 1-10 10Z',
+      'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z'
+    ]
+
+    document.querySelectorAll('.sea-region-page').forEach(pageElement => {
+      const grid = pageElement.querySelector('.sea-region-grid')
+      const cards = Array.from(grid?.querySelectorAll('.card') || [])
+      if (!grid || cards.length < 2) {
+        return
+      }
+
+      const controls = document.createElement('div')
+      controls.className = 'sea-region-playback'
+      controls.setAttribute('role', 'group')
+      controls.setAttribute('aria-label', 'Seegangskarten-Steuerung')
+      controls.innerHTML = [
+        `<button type="button" class="sea-region-playback__open" title="Daumenkino">${icons.play}<span>Daumenkino</span></button>`,
+        `<button type="button" class="sea-region-playback__previous" aria-label="Vorheriger Zeithorizont" title="Vorheriger Zeithorizont">${icons.previous}</button>`,
+        `<button type="button" class="sea-region-playback__toggle" aria-label="Animation abspielen" title="Animation abspielen">${icons.play}</button>`,
+        `<button type="button" class="sea-region-playback__next" aria-label="Nächster Zeithorizont" title="Nächster Zeithorizont">${icons.next}</button>`,
+        '<output class="sea-region-playback__horizon" aria-live="polite" aria-atomic="true"><span class="sea-region-playback__horizon-text" aria-hidden="true"></span><svg class="sea-region-playback__ball" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path/></svg><span class="sea-region-playback__screenreader"></span></output>',
+        `<button type="button" class="sea-region-playback__overview" title="Daumenkino schließen">${icons.overview}<span>Daumenkino schließen</span></button>`
+      ].join('')
+      pageElement.insertBefore(controls, grid)
+
+      const openButton = controls.querySelector('.sea-region-playback__open')
+      const previousButton = controls.querySelector(
+        '.sea-region-playback__previous'
+      )
+      const toggleButton = controls.querySelector(
+        '.sea-region-playback__toggle'
+      )
+      const nextButton = controls.querySelector('.sea-region-playback__next')
+      const overviewButton = controls.querySelector(
+        '.sea-region-playback__overview'
+      )
+      const horizonOutput = controls.querySelector(
+        '.sea-region-playback__horizon'
+      )
+      const horizonText = controls.querySelector(
+        '.sea-region-playback__horizon-text'
+      )
+      const horizonAnnouncement = controls.querySelector(
+        '.sea-region-playback__screenreader'
+      )
+      const ballPath = controls.querySelector('.sea-region-playback__ball path')
+      const horizonLabels = cards.map(card =>
+        card.querySelector('.sea-region-card__label')?.textContent.trim()
+      )
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const playbackState = { active: false, weatherWasOpen: null, stopPlayback }
+      regionalSeaPlaybackStates.set(pageElement, playbackState)
+      let activeIndex = 0
+      let timerId = null
+      let transitionTimerId = null
+      let transitionFrameId = null
+
+      function clearCardZoom (card) {
+        if (card.classList.contains('is-inline-zoomed')) {
+          card.dispatchEvent(
+            new window.KeyboardEvent('keydown', {
+              key: 'Escape',
+              bubbles: false
+            })
+          )
+        }
+      }
+
+      function clearTransition () {
+        if (transitionFrameId !== null) {
+          window.cancelAnimationFrame(transitionFrameId)
+          transitionFrameId = null
+        }
+        if (transitionTimerId !== null) {
+          window.clearTimeout(transitionTimerId)
+          transitionTimerId = null
+        }
+        grid.classList.remove('is-sea-map-transitioning')
+        cards.forEach(card => {
+          card.classList.remove(
+            'is-sea-map-transition-in',
+            'is-sea-map-transition-out',
+            'is-sea-map-fade-in',
+            'is-sea-map-fade-out'
+          )
+        })
+      }
+
+      function setActiveIndex (index, animate = false) {
+        clearTransition()
+        const previousIndex = activeIndex
+        activeIndex = (index + cards.length) % cards.length
+        const previousCard = cards[previousIndex]
+        const activeCard = cards[activeIndex]
+        clearCardZoom(previousCard)
+        controls.classList.add('is-active')
+        pageElement.classList.add('is-sea-playback-active')
+        grid.classList.add('is-sea-map-single-view')
+
+        const isAnimatedChange =
+          animate && !reducedMotion.matches && previousIndex !== activeIndex
+        cards.forEach((card, cardIndex) => {
+          card.hidden =
+            cardIndex !== activeIndex &&
+            !(isAnimatedChange && cardIndex === previousIndex)
+        })
+        horizonText.textContent = horizonLabels[activeIndex]
+        ballPath.setAttribute('d', ballSectors[activeIndex])
+        horizonAnnouncement.textContent =
+          `Prognosehorizont ${horizonLabels[activeIndex]}, Karte ${activeIndex + 1} von ${cards.length}`
+
+        if (!isAnimatedChange) {
+          return
+        }
+
+        grid.classList.add('is-sea-map-transitioning')
+        previousCard.classList.add('is-sea-map-transition-out')
+        activeCard.classList.add('is-sea-map-transition-in')
+        void activeCard.offsetWidth
+        transitionFrameId = window.requestAnimationFrame(() => {
+          transitionFrameId = null
+          previousCard.classList.add('is-sea-map-fade-out')
+          activeCard.classList.add('is-sea-map-fade-in')
+        })
+        transitionTimerId = window.setTimeout(() => {
+          clearTransition()
+          previousCard.hidden = true
+        }, 280)
+      }
+
+      function stopPlayback () {
+        if (timerId !== null) {
+          window.clearInterval(timerId)
+          timerId = null
+        }
+        toggleButton.innerHTML = icons.play
+        toggleButton.setAttribute('aria-label', 'Animation abspielen')
+        toggleButton.title = 'Animation abspielen'
+        horizonOutput.setAttribute('aria-live', 'polite')
+      }
+
+      function startPlayback () {
+        cards.forEach(clearCardZoom)
+        setActiveIndex(activeIndex)
+        toggleButton.innerHTML = icons.pause
+        toggleButton.setAttribute('aria-label', 'Animation pausieren')
+        toggleButton.title = 'Animation pausieren'
+        horizonOutput.setAttribute('aria-live', 'off')
+        timerId = window.setInterval(() => {
+          if (document.visibilityState === 'hidden') {
+            stopPlayback()
+            return
+          }
+          setActiveIndex(activeIndex + 1, true)
+        }, 2000)
+      }
+
+      function openPlayback () {
+        const situation = pageElement.querySelector(
+          '.sea-region-report__situation'
+        )
+        playbackState.active = true
+        playbackState.weatherWasOpen = situation ? situation.open : null
+        if (situation) {
+          situation.open = false
+        }
+        cards.forEach(clearCardZoom)
+        setActiveIndex(0)
+        if (!reducedMotion.matches) {
+          startPlayback()
+        }
+        toggleButton.focus({ preventScroll: true })
+      }
+
+      function showOverview () {
+        stopPlayback()
+        clearTransition()
+        cards.forEach(card => {
+          clearCardZoom(card)
+          card.hidden = false
+        })
+        controls.classList.remove('is-active')
+        pageElement.classList.remove('is-sea-playback-active')
+        grid.classList.remove('is-sea-map-single-view')
+        const situation = pageElement.querySelector(
+          '.sea-region-report__situation'
+        )
+        if (situation && playbackState.weatherWasOpen !== null) {
+          situation.open = playbackState.weatherWasOpen
+        }
+        playbackState.active = false
+        playbackState.weatherWasOpen = null
+      }
+
+      openButton.addEventListener('click', openPlayback)
+      previousButton.addEventListener('click', () => {
+        stopPlayback()
+        setActiveIndex(activeIndex - 1)
+      })
+      nextButton.addEventListener('click', () => {
+        stopPlayback()
+        setActiveIndex(activeIndex + 1)
+      })
+      toggleButton.addEventListener('click', () => {
+        if (timerId === null) {
+          startPlayback()
+        } else {
+          stopPlayback()
+        }
+      })
+      overviewButton.addEventListener('click', () => {
+        showOverview()
+        openButton.focus({ preventScroll: true })
+      })
+
+      controls.addEventListener('click', event => event.stopPropagation())
+      controls.addEventListener(
+        'touchstart',
+        event => event.stopPropagation(),
+        { passive: true }
+      )
+      controls.addEventListener('keydown', event => {
+        if (['ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(event.key)) {
+          event.stopPropagation()
+        }
+      })
+      ;['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(type => {
+        grid.addEventListener(
+          type,
+          () => {
+            if (timerId !== null) {
+              stopPlayback()
+            }
+          },
+          { capture: true, passive: true }
+        )
+      })
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          stopPlayback()
+        }
+      })
+
+    })
+  }
+
+  initializeSeaMapPlayback()
+
   const IMAGE_BASE_URLS = {
     WX_URL: 'https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten',
     WX_ROOT: 'https://www.dwd.de/DWD/wetter',
@@ -2657,9 +2920,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const existingSituation = reportElement.querySelector(
       '.sea-region-report__situation'
     )
-    const isWeatherSituationOpen = existingSituation
+    let isWeatherSituationOpen = existingSituation
       ? existingSituation.open
       : !window.matchMedia('(max-width: 767px)').matches
+
+    const playbackState = regionalSeaPlaybackStates.get(
+      reportElement.closest('.sea-region-page')
+    )
+    if (
+      playbackState?.active &&
+      playbackState.weatherWasOpen === null &&
+      payload
+    ) {
+      playbackState.weatherWasOpen = isWeatherSituationOpen
+      isWeatherSituationOpen = false
+    }
 
     regionalSeaReportPayloads.set(config.key, payload)
     if (!payload) {
@@ -4392,6 +4667,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const previousPageElement = document.querySelector(
         `.page[data-page="${previousPageIndex}"]`
       )
+      const previousRegion = previousPageElement?.querySelector('.sea-region-page')
+      regionalSeaPlaybackStates.get(previousRegion)?.stopPlayback()
       resetRegionalSeaInlineZooms(previousPageElement)
     }
 
