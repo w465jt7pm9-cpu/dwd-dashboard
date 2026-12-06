@@ -37,6 +37,56 @@ function createServer () {
   })
 }
 
+async function checkSafeArea (browser, baseUrl, viewport, insets) {
+  const page = await browser.newPage({ viewport, hasTouch: true })
+  try {
+    await page.route('https://**', route => route.abort())
+    await page.goto(baseUrl)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addStyleTag({
+      content: `:root { --safe-top: ${insets.top}px; --safe-left: ${insets.left}px; --safe-right: ${insets.right}px; }`
+    })
+
+    let currentIndex = 0
+    for (const index of [3, 7, 8, 9, 10]) {
+      while (currentIndex < index) {
+        await page.keyboard.press('ArrowRight')
+        currentIndex += 1
+      }
+      const region = page.locator(`.page[data-page="${index}"]`)
+      const openButton = region.locator('.sea-region-playback__open')
+      await openButton.waitFor({ state: 'visible' })
+      const position = await openButton.evaluate(button => {
+        const rect = button.getBoundingClientRect()
+        const pageRect = button.closest('.page').getBoundingClientRect()
+        return {
+          top: rect.top - pageRect.top,
+          left: rect.left - pageRect.left,
+          right: pageRect.right - rect.right,
+          width: rect.width,
+          height: rect.height
+        }
+      })
+      if (
+        position.top < insets.top ||
+        position.left < insets.left ||
+        position.right < insets.right ||
+        position.width < 44 ||
+        position.height < 44
+      ) {
+        throw new Error(`Playback entry is outside the safe area on page ${index}: ${JSON.stringify(position)}`)
+      }
+      await openButton.tap()
+      const closeButton = region.locator('.sea-region-playback__overview')
+      await closeButton.tap()
+      await page.evaluate(() => document.activeElement?.blur())
+    }
+    console.log(`Playback safe-area checks passed (${browser.browserType().name()}, ${viewport.width}x${viewport.height})`)
+  } finally {
+    await page.close()
+  }
+}
+
 async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
   const page = await browser.newPage({ viewport, hasTouch: true })
   try {
@@ -381,6 +431,8 @@ async function run () {
     for (const browserType of [chromium, webkit]) {
       const browser = await browserType.launch({ headless: true })
       try {
+        await checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 })
+        await checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 })
         await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
         await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
       } finally {

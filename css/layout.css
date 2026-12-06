@@ -213,14 +213,14 @@
 
 .sea-region-playback {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: calc(var(--safe-top) + var(--space-2));
+  right: calc(var(--safe-right) + var(--space-2));
   z-index: 12;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: max-content;
-  max-width: calc(100% - var(--space-4));
+  max-width: calc(100% - var(--safe-left) - var(--safe-right) - 2 * var(--space-2));
 }
 
 .sea-region-playback:not(.is-active) > :not(.sea-region-playback__open) {
