@@ -29,6 +29,7 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+- US-039 – Daumenkino für Nordatlantik-Karten
 
 ## ✅ DONE
 
@@ -2729,6 +2730,13 @@ der Vorhersage leichter vergleichen kann.
 - Automatisierte Tests und Browser-Smoke-Tests waren erfolgreich.
 - Die Prüfung auf Touchgeräten wurde vom Nutzer als erfolgreich bestätigt.
 
+### Nachträglich abgestimmtes Akzeptanzkriterium
+
+- [x] Der Knopf „Daumenkino“ ist auf allen vier Regionalseiten im Hoch- und
+  Querformat vollständig sichtbar und bedienbar, auch auf iPhones mit
+  Statusleiste und in der installierten App. Simulierte Sicherheitsabstände
+  und ein echtes iPhone werden geprüft.
+
 ---
 
 ## 🌦️ US-034 – Windstärke in der Wetterlage schneller erfassbar machen
@@ -3209,6 +3217,73 @@ Vorhersagen anhand ihrer Lage im Seegebiet finde.
   westlichem Mittelmeer; eine Ausweitung bleibt eine separate Entscheidung.
 - Keine Änderungen an DWD-Quellen, Berichtsdaten, Zeitreihenlogik oder
   Kartenhorizonten.
+
+---
+
+## 🌊 US-039 – Daumenkino für Nordatlantik-Karten
+
+**Status:** DOING – umgesetzt; manuelle Screenreader-Prüfung offen
+**Priorität:** Noch festzulegen
+
+### Beschreibung
+
+Als Nutzer möchte ich auch die vorhandenen Nordatlantik-Seegangskarten als
+Daumenkino betrachten, damit ich ihre Entwicklung ebenso einfach vergleichen
+kann wie auf den vier regionalen Seegangseiten.
+
+### Zielbild
+
+- Die Nordatlantik-Seite aus US-030 und US-035 erhält dieselbe optionale
+  Daumenkino-Bedienung wie die regionalen Seiten.
+- Die vorhandenen Karten `+00h`, `+36h`, `+60h` und `+84h` bleiben in ihrer
+  Reihenfolge und mit ihren tatsächlichen Horizonten erkennbar. Die Abstände
+  zwischen den Horizonten sind nicht gleich groß.
+- Karten, Streckenwetterbericht, Zeitreihe und Gebietsauswahl bleiben in der
+  bisherigen Übersicht erhalten.
+
+### Akzeptanzkriterien
+
+- [x] Die Nordatlantik-Seite bietet „Daumenkino“ an; die Viererkartenansicht
+  bleibt der Standard. Die vier vorhandenen Karten werden in der Reihenfolge
+  `+00h`, `+36h`, `+60h`, `+84h` verwendet.
+- [x] Das Daumenkino startet bei `+00h` und zeigt jede Karte zwei Sekunden,
+  bevor es zyklisch zur nächsten wechselt. Bei aktivierter Einstellung
+  „Bewegung reduzieren“ startet es pausiert und ohne Crossfade.
+- [x] Automatische Übergänge verwenden ansonsten ein Crossfade von etwa
+  200–300 ms; manuelle Wechsel erfolgen ohne Effekt. Es werden keine
+  Zwischenkarten berechnet; die sichtbaren Horizonte kennzeichnen die
+  unterschiedlich großen Prognoseabstände.
+- [x] Symbolsteuerung, Pause, vorherige/nächste Karte und „Daumenkino
+  schließen“ entsprechen den regionalen Seiten. Der sichtbare Horizont und
+  der Harvey Ball zeigen stets die tatsächlich ausgewählte Karte; Screenreader
+  erhalten zusätzlich die Position von 1 bis 4.
+- [x] Die Steuerung steht oberhalb der Karte; die Karte bleibt vollständig und
+  proportional sichtbar. Inline-Zoom und Pan bleiben nutzbar und pausieren die
+  Animation bei Karteninteraktion.
+- [x] Im Hochformat bleiben Streckenwetterbericht und Zeitreihe sichtbar;
+  eine geöffnete Wetterlage wird beim Start vorübergehend eingeklappt. Im
+  Querformat werden Bericht und Zeitreihe während des Daumenkinos ausgeblendet.
+  Beim Schließen werden die Übersicht und der vorherige Wetterlage-Zustand
+  wiederhergestellt.
+- [ ] Seitenwechsel pausiert die Animation. Touch, Tastatur, Screenreader,
+  reduzierte Bewegung sowie Hoch- und Querformat werden geprüft; die
+  Bedienelemente bieten mindestens 44 × 44 px Touchfläche.
+- [x] Der Knopf „Daumenkino“ ist im Hoch- und Querformat vollständig sichtbar
+  und bedienbar, auch auf iPhones mit Statusleiste und in der installierten
+  App. Simulierte Sicherheitsabstände und ein echtes iPhone werden geprüft.
+- [x] Automatisierte Tests prüfen die Nordatlantik-Horizonte und ihre
+  Reihenfolge, Animation und Pause, Statusanzeige, reduzierte Bewegung sowie
+  Rückkehr zur Übersicht. Bestehende regionale Daumenkinos und Inline-Zoom
+  bleiben unverändert funktionsfähig.
+- [x] DWD-Quellen, vorhandene Karten, Bericht, Zeitreihenlogik, Aktualisierung
+  und Cache-Verhalten bleiben unverändert; das Daumenkino verursacht keine
+  zusätzlichen Kartenabrufe.
+
+### Abhängigkeiten und Abgrenzung
+
+- Baut auf US-030 und US-035 sowie dem Daumenkino der regionalen Seiten auf.
+- Keine neuen Karten, interpolierten Vorhersagen oder Änderungen an der
+  Gebietsauswahl. Die vier regionalen Seiten behalten ihr bestehendes Verhalten.
 
 ---
 

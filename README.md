@@ -1,30 +1,13 @@
 # DWD Wetter Dashboard
 
-Das DWD Wetter Dashboard ist eine touch-freundliche Übersicht für Wetterkarten,
-Seewetterberichte und Seegangsvorhersagen des Deutschen Wetterdienstes. Es ist
-für die Nutzung vor dem Ablegen und unterwegs auf dem Wasser gedacht. Zuletzt
-erfolgreich geladene Wetterkarten und lokal gespeicherte Berichte stehen auch
-bei eingeschränkter Verbindung zur Verfügung.
+Mit dem DWD Wetter Dashboard hast du Wetterkarten, Seewetterberichte und
+Seegangsvorhersagen des Deutschen Wetterdienstes an einem Ort – vor dem Ablegen
+und unterwegs auf dem Wasser.
 
-## Aktueller Release
+## Letztes Release
 
-`Release-1.12` ergänzt die Auswahl einzelner Seegebiete in den fünf integrierten
-Seewetter-Zeitreihen. Die Auswahl bleibt je Seite lokal gespeichert und ist
-auch offline verfügbar. Das Filterpanel hebt „Sichtbare Seegebiete“ hervor und
-stellt die Überschrift und „Alle anzeigen“ in einer gemeinsamen Kopfzeile dar;
-die Feldset-Beschriftung bleibt für Screenreader erhalten.
-
-Inline-Zoom für regionale Seegangskarten und die Nordatlantik-Karten ermöglicht
-Pinch, Mausrad, Tastatur sowie Doppeltipp oder Doppelklick direkt im Kartenfeld.
-Wochentage und Windwarnungen im Wetterlage-Text sind hervorgehoben.
-
-Die vier regionalen Seiten für Nordsee, Ostsee sowie das westliche und östliche
-Mittelmeer zeigen jeweils die DWD-Seegangskarten +00h, +24h, +48h und +72h
-zusammen mit der regionalen Zeitreihenvorhersage. Kartenhorizonte und aktueller
-Zeitpunkt sind in der Zeitreihe hervorgehoben. Berichte aller Regionen werden
-beim App-Start, bei Rückkehr ins Netz und per Pull-to-Refresh im Hintergrund
-aktualisiert; Karten zusätzlich nur im Seegang-Zeitfenster. Nach erfolgreicher
-Aktualisierung stehen beide auch offline zur Verfügung.
+`Release-1.13` ergänzt das Daumenkino für regionale und Nordatlantik-
+Seegangskarten.
 
 ## Live-Version
 
@@ -34,48 +17,53 @@ Aktualisierung stehen beide auch offline zur Verfügung.
 
 ### Das Wetter im Überblick
 
-Vom Boden bis in die Höhe: Entdecke DWD-Wetterkarten, Seewetterberichte und
-Seegangsvorhersagen für Nord- und Ostsee sowie das westliche und östliche
-Mittelmeer. Mehrere Seegebiete und
-Vorhersagezeitpunkte machen Entwicklungen auf einen Blick vergleichbar.
-Mit dem Gebietsfilter bestimmst du, welche Seegebiete die Zeitreihe zeigt.
-Deine Auswahl wird pro Seite in deinem Browser gespeichert und beim nächsten
-Öffnen wieder angewendet.
+Hier findest du DWD-Wetterkarten vom Boden bis in die Höhe, Seewetterberichte
+und Seegangsvorhersagen für Nord- und Ostsee sowie das westliche und östliche
+Mittelmeer. Die vier regionalen Seiten zeigen Karten für +00h, +24h, +48h und
++72h zusammen mit einer Zeitreihe. Darin sind Kartenhorizonte und der aktuelle
+Zeitpunkt markiert. Mit dem Gebietsfilter wählst du aus, welche Seegebiete
+erscheinen; deine Auswahl bleibt pro Seite im Browser gespeichert.
 
-### Reinzoomen. Zusammenhänge erkennen.
+Für den Nordatlantik findest du vier Seegangskarten und den
+Streckenwetterbericht vom Englischen Kanal bis zu den Kanarischen Inseln.
 
-Öffne eine Karte groß, zoome hinein und verschiebe sie, um Details genauer
-anzusehen. Beim Blättern bleiben die Nachbarkarten griffbereit. Die Darstellung
-bewahrt dabei das natürliche Seitenverhältnis der Bildquelle.
+Für Nord- und Ostsee fassen Zeitreihen Wind, Böen, Welle und Wetterentwicklung
+zusammen. Die Wetterlage liefert zusätzlichen Kontext und hebt Wochentage sowie
+Windwarnungen hervor. In der Nordsee-Zeitreihe zeigt die Gezeitenphase, ob
+gerade Spring-, Mitt- oder Nipptide herrscht.
 
-Für Nord- und Ostsee fassen kompakte Zeitreihen Wind, Böen, Welle und
-Wetterentwicklung zusammen. Die textuelle Wetterlage liefert zusätzlichen
-Kontext; in der Nordsee-Zeitreihe zeigt die Gezeitenphase, ob gerade Spring-,
-Mitt- oder Nipptide herrscht.
+### Karten genauer ansehen
+
+Regionale Seegangskarten und Nordatlantik-Karten kannst du direkt im Kartenfeld
+vergrößern und verschieben – per Pinch, Mausrad, Tastatur, Doppeltipp oder
+Doppelklick. Andere Karten öffnest du für die Detailansicht und kannst dort
+zwischen benachbarten Bildern blättern. Das Seitenverhältnis bleibt erhalten.
+
+Auf den vier regionalen Seiten und im Nordatlantik zeigt das **Daumenkino** die
+vorhandenen Seegangskarten nacheinander. Du kannst es pausieren oder selbst
+zwischen den Zeithorizonten wechseln; der aktuelle Horizont bleibt sichtbar.
+Bei aktivierter Bewegungsreduktion startet die Ansicht pausiert.
 
 ### Für kleine Displays und draußen
 
-Das Kartenraster passt sich der Ausrichtung an: Im Mobiltelefon-Portrait zeigt
-die Startseite sechs Karten. Auf der Seewetter- und Höhenwetter-Seite stehen
-jeweils zwei Karten pro Zeile bereit. Im Landscape sind wieder alle zehn
-Startseitenkarten und alle Karten der beiden Vorhersageseiten sichtbar. Die
-Nordsee-Zeitreihe nutzt im Querformat den Platz, ohne Displayränder oder
-Aussparungen zu überdecken.
+Das Kartenraster passt sich der Ausrichtung deines Geräts an. Im Hochformat
+zeigt die Startseite sechs Karten; auf der Seewetter- und Höhenwetter-Seite
+stehen zwei Karten pro Zeile. Im Querformat sind wieder alle zehn
+Startseitenkarten und alle Karten der beiden Vorhersageseiten sichtbar.
 
-Wische oder tippe dich durchs Dashboard, nutze die Tastatur oder zoome direkt
-in die Karte. Zuletzt geladene Karten und Texte bleiben bei eingeschränkter
-Verbindung verfügbar. Der Dark Mode richtet sich automatisch nach deinem Gerät.
+Zwischen Ansichten wechselst du per Wischen oder mit den Pfeiltasten. Der Dark
+Mode richtet sich automatisch nach deinem Gerät.
 
 ## Daten und Aktualisierung
 
-Die Inhalte stammen aus Produkten des Deutschen Wetterdienstes und werden ohne fachliche Veränderung für die Anzeige aufbereitet.
-Aktualisierungen orientieren sich an den Veröffentlichungszyklen der verwendeten DWD-Produkte, um unnötige Abrufe zu reduzieren.
-
-## Bedienung
-
-- Seitlich wischen oder Pfeiltasten nutzen, um zwischen Ansichten zu wechseln.
-- Karten antippen oder anklicken, um sie vergrößert zu öffnen.
-- In der vergrößerten Ansicht zoomen und die Karte verschieben.
+Die Inhalte stammen aus Produkten des Deutschen Wetterdienstes und werden für
+die Anzeige ohne fachliche Veränderung aufbereitet. Die Aktualisierung
+orientiert sich an den Veröffentlichungszyklen der jeweiligen DWD-Produkte,
+damit unnötige Abrufe vermieden werden. Regionale Berichte werden beim
+App-Start, bei Rückkehr ins Netz und per Pull-to-Refresh im Hintergrund
+aktualisiert; Karten zusätzlich nur im Seegang-Zeitfenster. Bereits erfolgreich
+geladene Karten und gespeicherte Berichte stehen auch bei eingeschränkter
+Verbindung zur Verfügung.
 
 ## Technischer Rahmen
 
@@ -87,20 +75,25 @@ Aktualisierungen orientieren sich an den Veröffentlichungszyklen der verwendete
 
 ## Entwicklung
 
-Dieses Projekt wurde mit Unterstützung von KI entwickelt. Die Idee, Konzeption, Priorisierung der Funktionen sowie die fachliche Ausrichtung stammen vom Autor. KI wurde als Werkzeug zur Unterstützung von Entwurf, Implementierung, Dokumentation und Qualitätssicherung eingesetzt. Alle fachlichen und gestalterischen Entscheidungen wurden durch den Autor getroffen.
+Dieses Projekt entsteht mit Unterstützung von KI. Idee, Konzeption, fachliche
+Ausrichtung und Entscheidungen liegen beim Autor; KI unterstützt bei Entwurf,
+Implementierung, Dokumentation und Qualitätssicherung.
 
 ## Projektunterlagen
 
-- Weitere Architektur-, UI- und Interaktionsdokumente liegen im Ordner `docs/`.
-- User Stories und Umsetzungsstand siehe `docs/backlog.md`.
+- Architektur, Oberfläche und Interaktionen sind im Ordner [docs](docs/README.md)
+  beschrieben.
+- User Stories und ihren Umsetzungsstand findest du im [Backlog](docs/backlog.md).
 
 ## Lizenz
 
-Dieses Projekt steht unter der MIT-Lizenz. Details siehe Datei `LICENSE`.
+Das Projekt steht unter der MIT-Lizenz. Die Einzelheiten stehen in der
+[Lizenzdatei](LICENSE).
 
 ## Projekt unterstützen
 
-Wenn dir dieses Projekt hilft, kannst du seine Weiterentwicklung über GitHub Sponsors unterstützen.
+Wenn dir das Dashboard hilft, kannst du seine Weiterentwicklung über GitHub
+Sponsors unterstützen.
 
 ❤️ Sponsor werden
 
