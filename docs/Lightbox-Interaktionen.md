@@ -1,15 +1,17 @@
 # Lightbox-Interaktionen
 
 > Geltungsbereich: Diese Datei beschreibt die Lightbox für Karten außerhalb
-> der vier regionalen Seegangskarten mit Inline-Zoom. Deren Interaktion ist in
-> [UI-Struktur](UI-Struktur.md) und US-033 im [Backlog](backlog.md) beschrieben.
+> der Nordatlantik- und vier regionalen Seegangseiten mit Inline-Zoom. Deren
+> Interaktion ist in [UI-Struktur](UI-Struktur.md) sowie US-033 und US-035 im
+> [Backlog](backlog.md) beschrieben.
 
 ## Grundverhalten
 
 Die Lightbox öffnet ein ausgewähltes, lightboxfähiges Kartenbild über dem
-Dashboard. Die vier regionalen Seegangskarten öffnen keine Lightbox; sie werden
-direkt im Kartenfeld per Inline-Zoom bedient. Normale Seitennavigation,
-Inline-Zoom und Lightbox-Navigation bleiben getrennte Interaktionen.
+Dashboard. Die Nordatlantik- und vier regionalen Seegangseiten öffnen keine
+Lightbox; ihre Karten werden direkt im Kartenfeld per Inline-Zoom bedient.
+Normale Seitennavigation, Inline-Zoom und Lightbox-Navigation bleiben getrennte
+Interaktionen.
 
 - Öffnen per Klick oder Tap auf eine lightboxfähige Karte
 - Schließen per Hintergrund-Tap, Swipe nach unten oder `ESC` auf Desktop

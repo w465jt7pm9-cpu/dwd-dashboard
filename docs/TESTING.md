@@ -1,5 +1,10 @@
 # Tests und Qualitätssicherung
 
+> Release-1.13: Die Daumenkino-Prüfungen umfassen die regionalen Seiten und
+> Nordatlantik in Chromium und WebKit, einschließlich simulierter Safe Areas.
+> Die Safe-Area-Korrektur wurde auf einem iPhone 17e erfolgreich geprüft.
+> Eine manuelle Screenreader-Prüfung für US-039 ist noch offen.
+>
 > Release-1.12 (2026-12-05): `bash scripts/run-tests.sh` und
 > `npm run test:us033` bestehen. Die Gebietsfilter-Prüfungen decken die
 > responsive Kopfzeile und Feldset-Beschriftung ab; die manuelle
