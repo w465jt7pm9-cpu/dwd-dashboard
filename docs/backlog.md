@@ -2422,7 +2422,7 @@ vergleichbar bleiben.
 
 - Vier zusätzliche integrierte Seiten ergänzen Nordsee, Ostsee, West- und
   Ostmittelmeer; die bisherigen Seiten und Kartenbereiche bleiben erhalten.
-- Jede neue Seite zeigt die vier DWD-Seegangskarten +00h, +24h, +48h und +72h
+- Jede neue Seite zeigt die vier DWD-Seegangskarten `+00h`, `+24h`, `+48h` und `+72h`
   in zeitlicher Reihenfolge oben sowie den passenden Bericht darunter.
 - Der Bericht zeigt DWD-Ausgabestand, Wetterlage und den dynamischen
   Vorhersagebeginn; die Zeitreihe übernimmt Gebiete und DWD-Vorhersagewerte.
@@ -2452,7 +2452,7 @@ vergleichbar bleiben.
   übernommen; Wind und Böen erscheinen in getrennt beschrifteten Zeilen.
 - [x] Vorhandene Spalten werden dynamisch dem nominalen Kartenhorizont ab dem
   DWD-Vorhersagebeginn zugeordnet; nicht vorhandene Spalten werden ausgelassen.
-- [x] Die vier neuen Seiten verwenden +00/+24/+48/+72h; die vorhandenen
+- [x] Die vier neuen Seiten verwenden `+00h`, `+24h`, `+48h` und `+72h`; die vorhandenen
   Kartenbereiche und ihre Reihenfolge bleiben unverändert.
 - [x] Jede Region hat einen eigenen Cache und einen sichtbaren Status für
   aktuellen, gespeicherten, veralteten und Offline-Stand.
@@ -2464,8 +2464,8 @@ vergleichbar bleiben.
 - [x] Fixture- und Seitentests prüfen Kartenquellen, Reihenfolge, Parsing,
   Zeitzuordnung und Netzwerk-Routen ohne Live-DWD-Abhängigkeit.
 - [x] Eine erfolgreiche Online-Aktualisierung lädt und speichert die Berichte
-  aller vier Regionen sowie alle 16 zugehörigen Karten (+00h, +24h, +48h,
-  +72h), ohne dass jede Seite zuvor einzeln geöffnet werden muss.
+  aller vier Regionen sowie alle 16 zugehörigen Karten (`+00h`, `+24h`, `+48h`,
+  `+72h`), ohne dass jede Seite zuvor einzeln geöffnet werden muss.
 - [x] Die Hintergrundaktualisierung aller Regionen erfolgt beim App-Start, bei
   Rückkehr ins Netz und bei Pull-to-Refresh. Karten werden zusätzlich nur im
   Seegang-Zeitfenster und mit bedingten Abrufen aktualisiert; das reguläre
@@ -2639,6 +2639,95 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 - Keine Änderung an der globalen Lightbox- oder Zoom-Logik anderer Seiten.
 - Keine Änderung an Kartenquellen, Kartenreihenfolge, Zeitreihen oder
   Aktualisierungs- und Cacheverhalten aus US-031.
+
+## Folge-US zu US-033: Animierte Zeithorizontansicht
+
+**Status:** DONE
+
+### User Story
+
+Als Nutzer möchte ich die bereits vorhandenen regionalen Seegangskarten
+nacheinander in einer Einzelkartenansicht abspielen können und dabei jederzeit
+den aktuellen Prognosehorizont erkennen, damit ich die zeitliche Entwicklung
+der Vorhersage leichter vergleichen kann.
+
+### Zielbild
+
+- Die optionale Ansicht steht auf allen vier Regionalseiten zur Verfügung.
+- Sie zeigt nacheinander die vorhandenen Horizonte `+00h`, `+24h`, `+48h` und
+  `+72h`; die normale Viererkartenansicht bleibt der Standard.
+- „Daumenkino“ öffnet die Einzelkartenansicht und startet die Animation bei
+  `+00h`. Bei aktivierter Betriebssystem-Einstellung „Bewegung reduzieren“
+  öffnet sich die Ansicht stattdessen pausiert.
+- Abspielen, Pause, vorheriger/nächster Horizont und Rückkehr zur Übersicht
+  sind erreichbar.
+- Eine hybride Steuerung verwendet vertraute Symbole für die häufigen Aktionen
+  sowie Text für den Einstieg und die Rückkehr zur Übersicht.
+- Eine separate Anzeige nennt stets den aktuell dargestellten Horizont und
+  bleibt auch während des Inline-Zooms sichtbar. Ein Harvey Ball ergänzt den
+  Horizont um die Position innerhalb der vier Karten.
+- Im Querformat erhält das Daumenkino möglichst viel Platz; der Bericht wird
+  währenddessen vorübergehend ausgeblendet und danach wieder angezeigt.
+- Die Folge-US ändert weder DWD-Quellen noch Kartenreihenfolge, Cache oder
+  Offline-Verhalten und lädt keine zusätzlichen Karten.
+
+### Akzeptanzkriterien
+
+- [x] Auf jeder Regionalseite kann die Einzelkartenansicht gestartet werden;
+  sie verwendet ausschließlich die vier bereits angezeigten Karten in ihrer
+  bestehenden Reihenfolge.
+- [x] „Daumenkino“ öffnet die Einzelkartenansicht bei `+00h` und startet die
+  Animation sofort; Pause ist unmittelbar erreichbar.
+- [x] Bei aktivierter Einstellung „Bewegung reduzieren“ öffnet „Daumenkino“
+  die Einzelkartenansicht bei `+00h` pausiert. Die Wiedergabe kann anschließend
+  bewusst gestartet werden; Kartenübergänge erfolgen ohne Crossfade.
+- [x] Abspielen wechselt alle zwei Sekunden automatisch zum nächsten Horizont
+  und läuft nach dem letzten wieder beim ersten weiter; Pause hält den aktuellen
+  Horizont an.
+- [x] Automatische Kartenübergänge verwenden ein dezentes Crossfade zwischen
+  den vollständigen Kartenbildern (ca. 200–300 ms); manuelle Vor-/Zurück-
+  Wechsel erfolgen ohne Effekt. Der Status weist während des Übergangs den
+  Zielhorizont eindeutig aus; es werden keine Zwischenkarten berechnet.
+- [x] Vorheriger/nächster Horizont funktionieren auch manuell; „Daumenkino
+  schließen“ beendet die Animation und stellt die bisherige
+  Viererkartenansicht wieder her.
+- [x] Die Steuerung kombiniert ein Symbol und den Text „Daumenkino“ für den
+  Einstieg sowie ein Übersichtssymbol und „Daumenkino schließen“ für die
+  Rückkehr. Vorherige/nächste Karte und Abspielen/Pause verwenden eindeutige
+  Symbole.
+- [x] Alle Aktionsknöpfe folgen der Farbgestaltung von „Gebiete auswählen“,
+  einschließlich Hover- und Fokuszustand; die Horizontanzeige ist visuell
+  davon unterscheidbar und wirkt nicht wie ein Knopf.
+- [x] Der sichtbare, zugängliche Status zeigt bei jedem Wechsel den richtigen
+  Prognosehorizont und bleibt während Zoom und Pan lesbar. Ein kontrastreicher,
+  ausreichend großer Harvey Ball zeigt die Kartenposition von einem Viertel
+  bis vollständig gefüllt; Screenreader geben zusätzlich „Karte n von 4“ aus.
+- [x] Im Hochformat steht die kompakte Daumenkino-Steuerung außerhalb und
+  oberhalb des Kartenbilds. Der Horizont erscheint dort nur einmal mit Harvey
+  Ball; ein zusätzlicher Karten-Badge verdeckt weder Karte noch Legende. Die
+  Karte bleibt vollständig und proportional sichtbar.
+- [x] Beim Öffnen des Daumenkinos wird eine geöffnete Wetterlage
+  vorübergehend eingeklappt. Sie bleibt im Hochformat bei Bedarf bedienbar;
+  beim Schließen des Daumenkinos wird ihr vorheriger Zustand wiederhergestellt.
+- [x] Im Querformat nutzt das Daumenkino den verfügbaren Platz für die
+  proportionale Karte und ihre Bedienung. Bericht und Zeitreihe sind während
+  des Daumenkinos ausgeblendet und nach „Daumenkino schließen“ wieder
+  sichtbar; im Hochformat bleiben sie sichtbar.
+- [x] Die Animation pausiert bei Karteninteraktion und beim Verlassen der
+  Regionalseite; Inline-Zoom, Seitennavigation und Lightbox anderer Seiten
+  bleiben unbeeinträchtigt.
+- [x] Touch-, Tastatur- und responsive Bedienung funktionieren; automatisierte
+  Regressionstests prüfen Reihenfolge, Statusanzeige, Pause und Rückkehr zur
+  Übersicht.
+- [x] Aktionsknöpfe bieten mindestens 44 × 44 px Touchfläche und eindeutige
+  Screenreader-Beschriftungen; am Desktop erläutern Tooltips die Symbole.
+- [x] Es entstehen keine zusätzlichen Netzwerkabrufe; bestehende Bildquellen,
+  Aktualisierung, Cache und Offline-Darstellung bleiben unverändert.
+
+### Abnahme
+
+- Automatisierte Tests und Browser-Smoke-Tests waren erfolgreich.
+- Die Prüfung auf Touchgeräten wurde vom Nutzer als erfolgreich bestätigt.
 
 ---
 
