@@ -325,8 +325,8 @@ dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 
 ## CI und Git-Hooks
 
-`npm run test:us033` prüft zusätzlich das Daumenkino der regionalen
-Seegangskarten in Chromium und WebKit: Start und Umlauf, automatisches
+`npm run test:us033` prüft zusätzlich das Daumenkino der regionalen und der
+Nordatlantik-Seegangskarten in Chromium und WebKit: Start und Umlauf, automatisches
 Crossfade, Pause, manuellen Wechsel, Horizont und Harvey Ball, reduzierte
 Bewegung, Wetterlage sowie Rückkehr zur Viererkartenansicht. Die Prüfung deckt
 auch den Wechsel zwischen Hoch- und Querformat ab.

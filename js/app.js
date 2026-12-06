@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const regionalSeaPlaybackStates = new WeakMap()
+  const seaMapPlaybackStates = new WeakMap()
 
   function initializeSeaMapPlayback () {
     const icon = path =>
@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z'
     ]
 
-    document.querySelectorAll('.sea-region-page').forEach(pageElement => {
-      const grid = pageElement.querySelector('.sea-region-grid')
+    document.querySelectorAll('.sea-region-page, .nordatlantik-page').forEach(pageElement => {
+      const grid = pageElement.querySelector('.sea-region-grid, .nordatlantik-grid')
       const cards = Array.from(grid?.querySelectorAll('.card') || [])
       if (!grid || cards.length < 2) {
         return
@@ -61,11 +61,11 @@ document.addEventListener('DOMContentLoaded', () => {
       )
       const ballPath = controls.querySelector('.sea-region-playback__ball path')
       const horizonLabels = cards.map(card =>
-        card.querySelector('.sea-region-card__label')?.textContent.trim()
+        card.querySelector('.sea-region-card__label, .nordatlantik-card__label')?.textContent.trim()
       )
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
       const playbackState = { active: false, weatherWasOpen: null, stopPlayback }
-      regionalSeaPlaybackStates.set(pageElement, playbackState)
+      seaMapPlaybackStates.set(pageElement, playbackState)
       let activeIndex = 0
       let timerId = null
       let transitionTimerId = null
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       function openPlayback () {
         const situation = pageElement.querySelector(
-          '.sea-region-report__situation'
+          '.sea-region-report__situation, .nordatlantik-report__situation'
         )
         playbackState.active = true
         playbackState.weatherWasOpen = situation ? situation.open : null
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pageElement.classList.remove('is-sea-playback-active')
         grid.classList.remove('is-sea-map-single-view')
         const situation = pageElement.querySelector(
-          '.sea-region-report__situation'
+          '.sea-region-report__situation, .nordatlantik-report__situation'
         )
         if (situation && playbackState.weatherWasOpen !== null) {
           situation.open = playbackState.weatherWasOpen
@@ -2708,9 +2708,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const existingSituation = nordatlantikReportElement.querySelector(
       '.nordatlantik-report__situation'
     )
-    const isWeatherSituationOpen = existingSituation
+    let isWeatherSituationOpen = existingSituation
       ? existingSituation.open
       : !window.matchMedia('(max-width: 767px)').matches
+
+    const playbackState = seaMapPlaybackStates.get(
+      nordatlantikReportElement.closest('.nordatlantik-page')
+    )
+    if (playbackState?.active && !existingSituation && payload) {
+      if (playbackState.weatherWasOpen === null) {
+        playbackState.weatherWasOpen = isWeatherSituationOpen
+      }
+      isWeatherSituationOpen = false
+    }
 
     nordatlantikReportPayload = payload
     if (!payload) {
@@ -2924,7 +2934,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? existingSituation.open
       : !window.matchMedia('(max-width: 767px)').matches
 
-    const playbackState = regionalSeaPlaybackStates.get(
+    const playbackState = seaMapPlaybackStates.get(
       reportElement.closest('.sea-region-page')
     )
     if (
@@ -4667,8 +4677,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const previousPageElement = document.querySelector(
         `.page[data-page="${previousPageIndex}"]`
       )
-      const previousRegion = previousPageElement?.querySelector('.sea-region-page')
-      regionalSeaPlaybackStates.get(previousRegion)?.stopPlayback()
+      const previousRegion = previousPageElement?.querySelector(
+        '.sea-region-page, .nordatlantik-page'
+      )
+      seaMapPlaybackStates.get(previousRegion)?.stopPlayback()
       resetRegionalSeaInlineZooms(previousPageElement)
     }
 

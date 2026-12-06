@@ -37,8 +37,8 @@ function createServer () {
   })
 }
 
-async function checkPlayback (browser, baseUrl, viewport) {
-  const page = await browser.newPage({ viewport })
+async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
+  const page = await browser.newPage({ viewport, hasTouch: true })
   try {
     const fixtures = {
       nordsee: fs.readFileSync(
@@ -52,6 +52,10 @@ async function checkPlayback (browser, baseUrl, viewport) {
       mediterranean: fs.readFileSync(
         path.join(root, 'tests', 'fixtures', 'dwd', 'regional-mediterranean-forecast.html'),
         'utf8'
+      ),
+      atlantic: fs.readFileSync(
+        path.join(root, 'tests', 'fixtures', 'dwd', 'streckenwetterbericht.html'),
+        'utf8'
       )
     }
     const image = Buffer.from(
@@ -61,13 +65,16 @@ async function checkPlayback (browser, baseUrl, viewport) {
     let mapRequests = 0
     await page.route('https://www.dwd.de/**', route => {
       const url = route.request().url()
+      if (url.includes('streckenseewetterbericht')) {
+        return route.fulfill({ contentType: 'text/html', body: fixtures.atlantic })
+      }
       if (url.includes('seevorhersagenordsee')) {
         return route.fulfill({ contentType: 'text/html', body: fixtures.nordsee })
       }
       if (url.includes('seevorhersageostsee')) {
         return route.fulfill({ contentType: 'text/html', body: fixtures.ostsee })
       }
-      if (url.includes('seevorhersagemm')) {
+      if (url.includes('seewettermittelmeer')) {
         return route.fulfill({ contentType: 'text/html', body: fixtures.mediterranean })
       }
       if (url.includes('.png')) {
@@ -78,17 +85,23 @@ async function checkPlayback (browser, baseUrl, viewport) {
     })
     await page.route('https://opendata.dwd.de/**', route => route.abort())
     await page.goto(baseUrl)
-    for (let index = 0; index < 7; index += 1) {
+    const pageIndex = atlantic ? 3 : 7
+    const horizons = atlantic
+      ? ['+00h', '+36h', '+60h', '+84h']
+      : ['+00h', '+24h', '+48h', '+72h']
+    for (let index = 0; index < pageIndex; index += 1) {
       await page.keyboard.press('ArrowRight')
     }
 
-    const region = page.locator('.page[data-page="7"]')
+    const region = page.locator(`.page[data-page="${pageIndex}"]`)
     const controls = region.locator('.sea-region-playback')
     await controls.waitFor()
     const status = controls.locator('.sea-region-playback__horizon')
-    const grid = region.locator('.sea-region-grid')
-    const report = region.locator('.sea-region-report')
-    const situation = report.locator('.sea-region-report__situation')
+    const grid = region.locator(atlantic ? '.nordatlantik-grid' : '.sea-region-grid')
+    const report = region.locator(atlantic ? '.nordatlantik-report' : '.sea-region-report')
+    const situation = report.locator(atlantic
+      ? '.nordatlantik-report__situation'
+      : '.sea-region-report__situation')
     const openButton = controls.locator('.sea-region-playback__open')
     const playButton = controls.locator('.sea-region-playback__toggle')
     const closeButton = controls.locator('.sea-region-playback__overview')
@@ -124,7 +137,11 @@ async function checkPlayback (browser, baseUrl, viewport) {
     if (!(await openButton.textContent()).includes('Daumenkino')) {
       throw new Error('The playback entry should be labelled Daumenkino')
     }
-    await openButton.click()
+    if (atlantic) {
+      await openButton.tap()
+    } else {
+      await openButton.click()
+    }
     if (
       !(await status.textContent()).includes('+00h') ||
       !(await status.textContent()).includes('Karte 1 von 4') ||
@@ -138,18 +155,20 @@ async function checkPlayback (browser, baseUrl, viewport) {
     if (!(await report.isVisible())) {
       throw new Error('The report should remain visible in portrait playback')
     }
-    const timeseries = await report.locator('.sea-region-report__timeseries').boundingBox()
+    const timeseries = await report.locator(
+      atlantic ? '.nordatlantik-report__timeseries' : '.sea-region-report__timeseries'
+    ).boundingBox()
     if (!timeseries || timeseries.height < 32) {
       throw new Error('The portrait timeseries should retain usable vertical space')
     }
     const layout = await region.evaluate(element => {
       const toolbar = element.querySelector('.sea-region-playback').getBoundingClientRect()
-      const map = element.querySelector('.sea-region-grid').getBoundingClientRect()
+      const map = element.querySelector('.sea-region-grid, .nordatlantik-grid').getBoundingClientRect()
       const buttons = Array.from(
         element.querySelectorAll('.sea-region-playback.is-active button')
       ).filter(button => getComputedStyle(button).display !== 'none')
       const mapLabel = element.querySelector(
-        '.sea-region-grid .card:not([hidden]) .sea-region-card__label'
+        '.card:not([hidden]) :is(.sea-region-card__label, .nordatlantik-card__label)'
       )
       return {
         toolbarBottom: toolbar.bottom,
@@ -170,10 +189,11 @@ async function checkPlayback (browser, baseUrl, viewport) {
     }
 
     await page.waitForFunction(
-      () =>
+      ({ pageIndex, horizon }) =>
         document
-          .querySelector('.sea-region-playback__horizon')
-          ?.textContent.includes('+24h'),
+          .querySelector(`.page[data-page="${pageIndex}"] .sea-region-playback__horizon`)
+          ?.textContent.includes(horizon),
+      { pageIndex, horizon: horizons[1] },
       { timeout: 5000 }
     )
     if (!(await grid.evaluate(element =>
@@ -189,6 +209,9 @@ async function checkPlayback (browser, baseUrl, viewport) {
     if (transitioning) {
       throw new Error('Automatic crossfade should finish')
     }
+    if (atlantic && (await grid.locator('.card:not([hidden]) img').getAttribute('data-path')) !== 'na_36.png') {
+      throw new Error('The +36h horizon must show the +36h Nordatlantik map')
+    }
 
     await playButton.click()
     const pausedHorizon = await status.textContent()
@@ -200,7 +223,7 @@ async function checkPlayback (browser, baseUrl, viewport) {
 
     await controls.locator('.sea-region-playback__next').click()
     if (
-      !(await status.textContent()).includes('+48h') ||
+      !(await status.textContent()).includes(horizons[2]) ||
       !(await status.textContent()).includes('Karte 3 von 4') ||
       (await controls.locator('.sea-region-playback__ball path').getAttribute('d')) === pausedBall
     ) {
@@ -211,6 +234,9 @@ async function checkPlayback (browser, baseUrl, viewport) {
     )) {
       throw new Error('Manual map changes should not crossfade')
     }
+    if (atlantic && (await grid.locator('.card:not([hidden]) img').getAttribute('data-path')) !== 'na_60.png') {
+      throw new Error('The +60h horizon must show the +60h Nordatlantik map')
+    }
 
     await playButton.click()
     const activeCard = grid.locator('.card:not([hidden])')
@@ -219,7 +245,7 @@ async function checkPlayback (browser, baseUrl, viewport) {
     if (
       !(await activeCard.evaluate(element => element.classList.contains('is-inline-zoomed'))) ||
       (await playButton.getAttribute('aria-label')) !== 'Animation abspielen' ||
-      !(await status.textContent()).includes('+48h')
+      !(await status.textContent()).includes(horizons[2])
     ) {
       throw new Error('Zooming should pause playback and keep the horizon visible')
     }
@@ -229,11 +255,14 @@ async function checkPlayback (browser, baseUrl, viewport) {
     await controls.locator('.sea-region-playback__next').click()
     const fullBall = await controls.locator('.sea-region-playback__ball path').getAttribute('d')
     if (
-      !(await status.textContent()).includes('+72h') ||
+      !(await status.textContent()).includes(horizons[3]) ||
       !(await status.textContent()).includes('Karte 4 von 4') ||
       fullBall === pausedBall
     ) {
-      throw new Error('The fourth map should show +72h and a full Harvey ball')
+      throw new Error('The fourth map should show its horizon and a full Harvey ball')
+    }
+    if (atlantic && (await grid.locator('.card:not([hidden]) img').getAttribute('data-path')) !== 'na_84.png') {
+      throw new Error('The +84h horizon must show the +84h Nordatlantik map')
     }
     await controls.locator('.sea-region-playback__previous').click()
     if (mapRequests !== requestsBeforeManualSwitch) {
@@ -243,13 +272,15 @@ async function checkPlayback (browser, baseUrl, viewport) {
     await controls.locator('.sea-region-playback__next').click()
     await playButton.click()
     await page.waitForFunction(
-      () => document.querySelector('.sea-region-playback__horizon-text')?.textContent === '+00h',
-      null,
+      pageIndex => document.querySelector(
+        `.page[data-page="${pageIndex}"] .sea-region-playback__horizon-text`
+      )?.textContent === '+00h',
+      pageIndex,
       { timeout: 5000 }
     )
     await playButton.click()
     if (!(await status.textContent()).includes('Karte 1 von 4')) {
-      throw new Error('Playback should wrap from +72h back to +00h')
+      throw new Error('Playback should wrap from the last map back to +00h')
     }
 
     await page.setViewportSize({ width: 844, height: 390 })
@@ -298,7 +329,10 @@ async function checkPlayback (browser, baseUrl, viewport) {
     }
     await playButton.click()
     await page.waitForFunction(
-      () => document.querySelector('.sea-region-playback__horizon-text')?.textContent === '+24h',
+      ({ pageIndex, horizon }) => document.querySelector(
+        `.page[data-page="${pageIndex}"] .sea-region-playback__horizon-text`
+      )?.textContent === horizon,
+      { pageIndex, horizon: horizons[1] },
       { timeout: 5000 }
     )
     if (await grid.evaluate(element => element.classList.contains('is-sea-map-transitioning'))) {
@@ -317,7 +351,7 @@ async function checkPlayback (browser, baseUrl, viewport) {
     if ((await playButton.getAttribute('aria-label')) !== 'Animation abspielen') {
       throw new Error('Leaving the page should pause playback immediately')
     }
-    for (const index of [8, 9, 10]) {
+    for (const index of atlantic ? [] : [8, 9, 10]) {
       const nextRegion = page.locator(`.page[data-page="${index}"]`)
       const nextOpen = nextRegion.locator('.sea-region-playback__open')
       await nextOpen.click()
@@ -333,7 +367,7 @@ async function checkPlayback (browser, baseUrl, viewport) {
         await page.keyboard.press('ArrowRight')
       }
     }
-    console.log(`Sea-map playback checks passed (${browser.browserType().name()})`)
+    console.log(`${atlantic ? 'Nordatlantik' : 'Regional'} playback checks passed (${browser.browserType().name()})`)
   } finally {
     await page.close()
   }
@@ -348,6 +382,7 @@ async function run () {
       const browser = await browserType.launch({ headless: true })
       try {
         await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
+        await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
       } finally {
         await browser.close()
       }

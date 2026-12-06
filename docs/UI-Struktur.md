@@ -41,8 +41,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Kartenhorizont-Indikatoren werden während des Zooms ausgeblendet. Ein Tap
   oder Klick öffnet dort keine Lightbox; beim Seitenwechsel werden die
   Zoom-Zustände zurückgesetzt.
-- Die vier regionalen Seiten bieten ein optionales Daumenkino der vorhandenen
-  Karten. Eine kompakte Symbolsteuerung oberhalb der Karte zeigt den Horizont
+- Nordatlantik und die vier regionalen Seiten bieten ein optionales Daumenkino
+  der vorhandenen Karten. Jede Karte bleibt zwei Sekunden sichtbar, auch bei
+  den ungleichen Nordatlantik-Prognoseabständen. Eine kompakte Symbolsteuerung
+  oberhalb der Karte zeigt den Horizont
   und die Position als Harvey Ball. Das Daumenkino startet bei +00h; bei
   aktivierter Bewegungsreduktion startet es pausiert und ohne Crossfade.
   Im Querformat sind Bericht und Zeitreihe vorübergehend ausgeblendet. Die
