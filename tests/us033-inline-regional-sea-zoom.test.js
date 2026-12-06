@@ -7,15 +7,6 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 const css = fs.readFileSync(path.join(__dirname, '../css/layout.css'), 'utf8')
 const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
 
-assert.match(app, /function initializeSeaMapPlayback/)
-assert.match(app, /Prognosehorizont \$\{horizonLabels\[activeIndex\]\}/)
-assert.match(app, /setInterval\([\s\S]*?\}, 2000\)/)
-assert.match(app, /sea-region-playback__overview/)
-assert.match(app, /is-sea-map-transitioning/)
-assert.match(css, /\.sea-region-grid\.is-sea-map-single-view/)
-assert.match(css, /transition:\s*opacity 240ms ease/)
-assert.match(css, /\.sea-region-grid \.card\[hidden\]\s*\{\s*display:\s*none;/)
-
 for (const pageIndex of [7, 8, 9, 10]) {
   const pageStart = html.indexOf(
     `<section\n            class="page"\n            data-page="${pageIndex}"`

@@ -41,10 +41,13 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Kartenhorizont-Indikatoren werden während des Zooms ausgeblendet. Ein Tap
   oder Klick öffnet dort keine Lightbox; beim Seitenwechsel werden die
   Zoom-Zustände zurückgesetzt.
-- Die vier regionalen Seiten bieten zusätzlich eine optionale Einzelkarten-
-  Animation. Vorheriger/nächster Horizont, Abspielen/Pause und Rückkehr zur
-  Übersicht sind bedienbar; der Prognosehorizont bleibt beim automatischen
-  Crossfade und während Inline-Zoom außerhalb des Kartenbilds sichtbar.
+- Die vier regionalen Seiten bieten ein optionales Daumenkino der vorhandenen
+  Karten. Eine kompakte Symbolsteuerung oberhalb der Karte zeigt den Horizont
+  und die Position als Harvey Ball. Das Daumenkino startet bei +00h; bei
+  aktivierter Bewegungsreduktion startet es pausiert und ohne Crossfade.
+  Im Querformat sind Bericht und Zeitreihe vorübergehend ausgeblendet. Die
+  Wetterlage wird beim Öffnen eingeklappt und ihr vorheriger Zustand beim
+  Schließen wiederhergestellt.
 - Regionale Berichte werden beim App-Start, bei Netzrückkehr und Pull-to-Refresh
   vorab geladen. Die 16 zugehörigen Karten werden nur im Seegang-Zeitfenster
   (07/19 UTC ± 90 Minuten) mit stabilen URLs und `cache: no-cache` zur

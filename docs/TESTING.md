@@ -325,10 +325,11 @@ dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 
 ## CI und Git-Hooks
 
-`npm run test:us033` prüft zusätzlich die Animation der regionalen
-Seegangskarten im Chromium-Browser: Start bei `+00h`, automatischer Wechsel
-mit Crossfade, Pause, manueller Navigation ohne Effekt und Rückkehr zur
-Viererkartenansicht.
+`npm run test:us033` prüft zusätzlich das Daumenkino der regionalen
+Seegangskarten in Chromium und WebKit: Start und Umlauf, automatisches
+Crossfade, Pause, manuellen Wechsel, Horizont und Harvey Ball, reduzierte
+Bewegung, Wetterlage sowie Rückkehr zur Viererkartenansicht. Die Prüfung deckt
+auch den Wechsel zwischen Hoch- und Querformat ab.
 
 GitHub Actions führt die Testsuite bei Pushes auf allen Branches und bei Pull
 Requests nach `main` aus:
