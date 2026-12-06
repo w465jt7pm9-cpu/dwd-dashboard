@@ -84,7 +84,7 @@ Der `docs/`-Ordner ist dein persönliches **Operations-Handbuch für die Weitere
 
 Er hält die Anwendung selbst schlank und trennt klar zwischen:
 
-- 🟢 produktivem Code (`index.html`, `app.js`, CSS)
+- 🟢 produktivem Code (`index.html`, `js/app.js`, CSS)
 - 🔵 Entwicklungslogik (Backlog, Architektur, UI-Struktur, Copilot-Prompts und Planung)
 
 ---

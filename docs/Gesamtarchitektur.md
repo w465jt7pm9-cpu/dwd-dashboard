@@ -24,7 +24,7 @@ flowchart LR
     App[App Controller<br/>app.js]
     Nav[Navigation & Gesten<br/>Swipe / Keyboard / Edge-Tap]
     Lightbox[Lightbox<br/>Zoom / Pan / Peek / Zyklische Navigation]
-    InlineZoom[Regionaler Inline-Zoom<br/>Pinch / Mausrad / Doppeltipp / Pan / Tastatur]
+    InlineZoom[Inline-Zoom Nordatlantik und Regionen<br/>Pinch / Mausrad / Doppeltipp / Pan / Tastatur]
     Refresh[Refresh & Zykluslogik<br/>Auto-Refresh / Pull-to-Refresh]
     Theme[Theme-Manager<br/>System Dark Mode]
     Offline[Offline & Cache-Handling<br/>Banner / letzter Stand / Cache-Fallback]
@@ -65,8 +65,9 @@ Die eigentliche Anwendungslogik liegt in [js/app.js](../js/app.js). Sie steuert:
 
 - Seitennavigation und Gestensteuerung
 - Lightbox-Interaktionen wie Zoom, Pan, Peek und Bildwechsel für Karten
-  außerhalb der vier regionalen Inline-Zoom-Karten
-- eigenständiger Inline-Zoom der vier regionalen Seegangskarten: Pinch,
+  außerhalb der Inline-Zoom-Karten von Nordatlantik und den vier regionalen
+  Seegangseiten
+- eigenständiger Inline-Zoom der Nordatlantik- und regionalen Seegangskarten: Pinch,
   Mausrad, Doppeltipp bzw. Doppelklick, Pan und Tastatur; jede Karte hat einen
   unabhängigen Zustand, und beim Seitenwechsel werden die Zoomzustände
   zurückgesetzt
@@ -175,10 +176,10 @@ Navigationslogik bleibt von der normalen Seitennavigation getrennt.
 
 #### Regionaler Inline-Zoom
 
-Die Karten der vier regionalen Seegangseiten werden direkt im bestehenden
-Kartenfeld vergrößert und verschoben. Dieser Pfad ist von der Lightbox getrennt:
-Die Karte öffnet keine Lightbox, behält ihren eigenen Zoom-/Pan-Zustand und
-wird beim Seitenwechsel zurückgesetzt.
+Die Karten der Nordatlantik- und vier regionalen Seegangseiten werden direkt im
+bestehenden Kartenfeld vergrößert und verschoben. Dieser Pfad ist von der
+Lightbox getrennt: Die Karte öffnet keine Lightbox, behält ihren eigenen
+Zoom-/Pan-Zustand und wird beim Seitenwechsel zurückgesetzt.
 
 ### Qualitätsprinzipien
 
