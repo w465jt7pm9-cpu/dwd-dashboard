@@ -3408,7 +3408,9 @@ Ostsee 17 UTC; Nordatlantik sowie beide Mittelmeerberichte 21 UTC.
   Biskaya-Routefläche in US-030 dieselbe Fläche beschreiben; `SA_DEU.pdf`
   führt Bay of Biscay als A4.
 
-**Hinweis:** Die Karten-PDFs sind lokale, nicht mitcommittete Arbeitsquellen.
+**Hinweis:** Die Karten-PDFs liegen als versionierte Arbeitsquellen im
+Repository, damit die fachliche Referenz auf anderen Rechnern reproduzierbar
+bleibt.
 
 **Quellen:** `tests/fixtures/dwd/bordwetterkarte_nr9_VI16.pdf` und
 `tests/fixtures/dwd/bordwetterkartenr11.pdf`,

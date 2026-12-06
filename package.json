@@ -6,6 +6,6 @@
     "test:us033": "node scripts/us033-browser-smoke-test.js && node scripts/sea-map-playback-smoke-test.js"
   },
   "devDependencies": {
-    "playwright": "^1.65.1"
+    "playwright": "^1.65.2"
   }
 }
