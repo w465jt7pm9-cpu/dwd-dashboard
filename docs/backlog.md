@@ -25,11 +25,11 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-038 – Mittelmeer Ost geografisch auswählen
-- US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+- US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
 ## ✅ DONE
 
@@ -3290,7 +3290,7 @@ kann wie auf den vier regionalen Seegangseiten.
 
 ## 🌊 US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
-**Status:** TODO
+**Status:** DOING
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -3361,10 +3361,10 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 
 ### Akzeptanzkriterien
 
-- [ ] Die neue Seite liegt im Carousel direkt vor der bestehenden
+- [x] Die neue Seite liegt im Carousel direkt vor der bestehenden
   Nordatlantik-Seegangskartenseite und trägt den Namen „Bodendruck &
   Seewetter“; deren Inhalt und Verhalten bleiben unverändert.
-- [ ] Der obere Bereich zeigt `bwk_bodendruck_na_ana.png` als aktuelle
+- [x] Der obere Bereich zeigt `bwk_bodendruck_na_ana.png` als aktuelle
   Analysekarte. Das Daumenkino zeigt genau die fünf oben aufgeführten
   Prognosekarten in ihrer Reihenfolge: `H+36` aus dem 12-UTC-Lauf, `H+36`
   aus dem 00-UTC-Lauf, dann `H+60`, `H+84` und `H+108` aus dem 00-UTC-Lauf.
@@ -3381,29 +3381,29 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Hochformat über „Kartenlegende“ auf der Karte erreichbar und zunächst
   eingeklappt. Fronten sind zusätzlich durch Text oder Symbolik unterscheidbar,
   nicht nur durch Farbe.
-- [ ] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
+- [x] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
   Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
   Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
-- [ ] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
+- [x] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
   und verschoben; ein Klick oder Tap öffnet sie auf keinem Gerät in der
   Lightbox.
-- [ ] Die Analysekarte wird als DWD-Analyse zu den Hauptterminen 00 und
+- [x] Die Analysekarte wird als DWD-Analyse zu den Hauptterminen 00 und
   12 UTC behandelt. Nominelle Bereitstellungszeiten der Prognosekarten sind
   Richtwerte und werden nicht als garantierte Verfügbarkeit vorausgesetzt.
-- [ ] Der Harvey Ball zeigt für die erste Prognosekarte einen leeren Kreis und
+- [x] Der Harvey Ball zeigt für die erste Prognosekarte einen leeren Kreis und
   steigt über die fünf Karten in Viertelschritten bis zum vollen Kreis.
   Horizont, Modelllauf und Kartenposition sind auch für Screenreader
   verständlich, insbesondere bei den beiden H+36-Karten.
-- [ ] Das Daumenkino folgt den Bedien- und Bewegungsregeln aus US-039,
+- [x] Das Daumenkino folgt den Bedien- und Bewegungsregeln aus US-039,
   einschließlich automatischem Start, Pause, manueller Navigation und
   Tastatur-/Touchbedienung. Bei aktivierter Einstellung „Bewegung reduzieren“
   startet es pausiert und beginnt erst nach Betätigung von „Start“.
-- [ ] Beim Seitenaufruf ist zunächst die Analysekarte sichtbar. Das Öffnen des
+- [x] Beim Seitenaufruf ist zunächst die Analysekarte sichtbar. Das Öffnen des
   Daumenkinos zeigt die Prognosekarten ausschließlich als Daumenkino und
   startet die Animation automatisch; bei reduzierter Bewegung startet sie
   pausiert. „Schließen“ kehrt zur Analysekarte zurück und blendet die
   Prognosekarten aus.
-- [ ] Der mittlere Bereich zeigt den dynamisch gelesenen Ausgabestand, die
+- [x] Der mittlere Bereich zeigt den dynamisch gelesenen Ausgabestand, die
   vollständige Wetterlage und direkt darunter die Vorhersageabschnitte der
   berichteten Seegebiete aus der angegebenen DWD-Quelle.
 - [ ] Die Seewettertexte im aktuellen und im Mittelfristbericht verwenden
@@ -3411,14 +3411,14 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufortwerte
   ab 8 rot; Beaufortwerte 6–7 sind amber. Beaufort-Hervorhebungen greifen nicht
   auf Seegangshöhen in Metern über.
-- [ ] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
+- [x] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
   sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter
   Button direkt vor den Vorhersagen zeigt „Gebiete auswählen · n von x“ und
   öffnet ein nach Nordsee und Ostsee gruppiertes Panel. Änderungen filtern
   sofort und ausschließlich die regionalen Vorhersageabschnitte, nicht
   Ausgabestand oder Wetterlage. Auswahlzustand und Verhalten bleiben auf diese
   Seite begrenzt.
-- [ ] Der untere Portrait-Bereich zeigt den DWD-Mittelfristseewetterbericht
+- [x] Der untere Portrait-Bereich zeigt den DWD-Mittelfristseewetterbericht
   vollständig und lesbar: vom Abschnitt „Mittelfrist-Seewetterbericht für
   Nord- und Ostsee“ bis einschließlich der letzten Meldung der
   Meeresoberflächentemperaturen. Der Ausgabestand wird dynamisch übernommen.
@@ -3440,9 +3440,25 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   manuellen Layoutprüfung sichtbar.
 - [ ] Die Darstellung und Bedienung werden auf Desktop sowie auf einem
   physischen Touchgerät in Portrait und Landscape geprüft.
-- [ ] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
+- [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert. GitHub Actions führt die Testsuite
   aus und der Branch erhält eine eigene Cloudflare-Pages-Preview.
+- [ ] Das Daumenkino erscheint auf dem iPhone zentriert.
+
+### Abnahmestand
+
+- Die Testsuite sowie die Browserprüfungen in Chromium und WebKit waren
+  erfolgreich. Auch die GitHub-Actions-Läufe für den Feature-Branch und den
+  Pull Request waren erfolgreich.
+- Die iPhone-Prüfung wurde vom Nutzer soweit bestätigt; ausgenommen ist die
+  noch nicht zentrierte Darstellung des Daumenkinos. Die genaue Abdeckung von
+  Portrait und Landscape ist damit nicht separat bestätigt.
+- Die Hervorhebung ist für explizite Beaufortangaben umgesetzt; bei
+  Windangaben ohne „Bft“ oder „Beaufort“, etwa „Winde 5 bis 6“, ist die
+  farbliche Hervorhebung der Zahlen noch offen.
+- Die vollständige Sichtprüfung der DWD-Kartenlegende, die individuelle
+  Offline-/Fehlerprüfung der neuen Berichte und die Prüfung des Zustandserhalts
+  beim Ausrichtungswechsel sind noch nicht gesondert dokumentiert.
 
 ### Abhängigkeiten und Abgrenzung
 
