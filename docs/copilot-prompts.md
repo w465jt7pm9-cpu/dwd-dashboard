@@ -63,8 +63,7 @@ Setze ausschließlich die vereinbarte Verhaltensänderung um.
   einführen.
 
 Führe den fokussierten Test aus. Wähle weitere Tests und manuelle Prüfungen
-gemäß dem Änderungsrisiko und docs/TESTING.md. Berichte, was tatsächlich
-ausgeführt wurde und was offenbleibt.
+gemäß docs/copilot-checklist.md und dem Testleitfaden docs/TESTING.md.
 ```
 
 ## 4) Seewetter-Zeitreihen
@@ -182,12 +181,10 @@ Umsetzungsskizze. Produktionsarbeit erst nach geklärter Anforderung beginnen.
 ## 11) Abschluss-Review
 
 ```text
-Wende die zur Änderung passenden Punkte aus der Copilot-Checkliste an und
-prüfe den Diff gegen den konkreten Auftrag. Führe keine sachfremden Tests aus.
-
-Berichte Befunde nach Schweregrad, tatsächlich ausgeführte Prüfungen und offene
-Risiken. Behaupte keine Prüfung als erfolgreich, wenn sie nicht ausgeführt
-wurde.
+Prüfe den Diff auf unbeabsichtigte Änderungen und reviewe nur im Auftragsumfang.
+Führe keine sachfremden Tests aus. Berichte Befunde nach Schweregrad und
+orientiere dich für Prüfumfang und Übergabe an docs/copilot-checklist.md.
+Nenne Prüfungen und offene Risiken wahrheitsgemäß.
 ```
 
 ## Pflege dieser Sammlung

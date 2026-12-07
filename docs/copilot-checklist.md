@@ -5,17 +5,12 @@ Diese Checkliste enthält Abnahmekriterien. Den Ablauf beschreibt der
 [Prompt-Sammlung](copilot-prompts.md). Nur die Kriterien anwenden, die vom
 Auftrag betroffen sind.
 
-## Einstieg nach Auftragsart
+## Dokumentation und Nutzerkontakt
 
-- **Frage oder Beratung:** Antwort anhand der Quellen belegen; bei
-  Laufzeitverhalten Beobachtung und Erklärung trennen. Keine Dateien ändern.
-- **Nur Dokumentation:** Aussagen mit der maßgeblichen Quelle abgleichen,
-  relative Links und ggf. Abschnittsanker prüfen. Keine App-Tests für reine
-  Textänderungen.
-- **Verhaltensänderung:** Soll-Verhalten und zuständigen Codepfad benennen.
-  Den kleinsten diskriminierenden Test wählen; bei einem Fehler möglichst
-  zuerst den Fehlschlag beobachten.
-- **UX/UI-Blick bei Nutzerkontakt:** Bei jeder nutzerseitigen Verhaltens- oder
+- [ ] **Dokumentation geändert:** Aussagen mit der maßgeblichen Quelle
+  abgleichen und relative Links sowie Abschnittsanker prüfen. Keine App-Tests
+  für reine Textänderungen.
+- **UX/UI-Blick:** Bei jeder nutzerseitigen Verhaltens- oder
   Darstellungsänderung Verständlichkeit, Orientierung, Feedback, Bedienbarkeit
   (Touch/Tastatur) und responsive Darstellung mitprüfen. Direkt betroffene
   Verbesserungen im vereinbarten Umfang mitumsetzen; weitergehende Vorschläge

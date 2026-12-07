@@ -13,9 +13,6 @@ Dieser Plan steuert den Sitzungsablauf. Die
 - **Dokumentation:** betroffene Aussagen und Verweise aktualisieren.
 - **Verhaltensänderung:** Codepfad und Umfang vor der Umsetzung klären.
 
-Für Fragen oder Änderungen den passenden Prompt in der
-[Prompt-Sammlung](copilot-prompts.md) verwenden.
-
 ### 2. Kleinste Änderung umsetzen
 
 Bei Codeänderungen erst nach der Analyse den vereinbarten Umfang umsetzen.
@@ -24,9 +21,8 @@ Abhängigkeiten vermeiden.
 
 ### 3. Relevante Kriterien und Prüfungen wählen
 
-Nur Kriterien aus der [Checkliste](copilot-checklist.md) und Fachprompts aus
-der [Prompt-Sammlung](copilot-prompts.md) heranziehen, die vom Auftrag
-betroffen sind. Testbefehle und Abdeckung stehen im
+Nur Kriterien aus der [Checkliste](copilot-checklist.md) heranziehen, die vom
+Auftrag betroffen sind. Testbefehle und Abdeckung stehen im
 [Testleitfaden](TESTING.md).
 
 ### 4. Betroffene Dokumentation synchronisieren
