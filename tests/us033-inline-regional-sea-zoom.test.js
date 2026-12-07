@@ -32,11 +32,11 @@ assert.match(app, /REGIONAL_INLINE_ZOOM_WHEEL_STEP\s*=\s*0\.18/)
 assert.match(app, /REGIONAL_INLINE_ZOOM_TAP_SCALE\s*=\s*2/)
 assert.match(
   app,
-  /function isSeaReportPageWithInlineZoom \(pageIndex\) \{\s*return \(\s*pageIndex === NORDATLANTIK_PAGE_INDEX/
+  /function isSeaReportPageWithInlineZoom \(pageIndex\) \{\s*return \(\s*pageIndex === BODEN_SEEWETTER_PAGE_INDEX \|\|/
 )
 assert.match(
   app,
-  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'\.nordatlantik-grid \.card, \.sea-region-grid \.card'/
+  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'\.nordatlantik-grid \.card, \.sea-region-grid \.card, \.boden-seewetter-analysis-card'/
 )
 assert.match(app, /resetRegionalSeaInlineZooms/)
 assert.match(app, /ensureRegionalSeaInlineZoomCard/)
@@ -78,7 +78,7 @@ assert.strictEqual(context.clampRegionalSeaInlineScale(2), 2)
 assert.strictEqual(context.clampRegionalSeaInlineScale(4), 3)
 assert.match(
   app,
-  /if \(isSeaReportPageWithInlineZoom\(getImagePageIndex\(imageElement\)\)\) \{\s*event\.preventDefault\(\)\s*event\.stopPropagation\(\)\s*return/
+  /if \(cardElement\?\.matches\(SEA_INLINE_ZOOM_CARD_SELECTOR\)\) \{\s*event\.preventDefault\(\)\s*event\.stopPropagation\(\)\s*return/
 )
 
 console.log('US-033 regional inline zoom regression checks passed')

@@ -31,6 +31,27 @@ assert.match(page, /H\+36 · Lauf 12 UTC/)
 assert.match(page, /H\+36 · Lauf 00 UTC/)
 assert.match(page, /id="bodenSeewetterCurrent"/)
 assert.match(page, /id="bodenSeewetterMidterm"/)
+assert.match(page, /class="card boden-seewetter-analysis-card"/)
+assert.match(
+  source,
+  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'[^']*\.boden-seewetter-analysis-card'/
+)
+assert.match(
+  source,
+  /function isSeaReportPageWithInlineZoom \(pageIndex\) \{\s*return \(\s*pageIndex === BODEN_SEEWETTER_PAGE_INDEX/
+)
+assert.match(
+  source,
+  /if \(cardElement\?\.matches\(SEA_INLINE_ZOOM_CARD_SELECTOR\)\) \{\s*event\.preventDefault\(\)\s*event\.stopPropagation\(\)\s*return/
+)
+assert.match(
+  css,
+  /\.boden-seewetter-grid\s*\{[^}]*display:\s*none/s
+)
+assert.match(
+  css,
+  /\.boden-seewetter-page\.is-sea-playback-active\s+\.boden-seewetter-grid\s*\{[^}]*display:\s*grid/s
+)
 assert.match(css, /\.page\[data-page='3'\][^{]*\{[^}]*overflow-y:\s*auto/s)
 assert.match(
   css,

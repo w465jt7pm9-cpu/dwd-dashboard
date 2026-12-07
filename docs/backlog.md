@@ -3379,6 +3379,9 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
   Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Fronten sind
   zusätzlich durch Text oder Symbolik unterscheidbar, nicht nur durch Farbe.
+- [ ] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
+  und verschoben; ein Klick oder Tap öffnet sie auf keinem Gerät in der
+  Lightbox.
 - [ ] Die Analysekarte wird als DWD-Analyse zu den Hauptterminen 00 und
   12 UTC behandelt. Nominelle Bereitstellungszeiten der Prognosekarten sind
   Richtwerte und werden nicht als garantierte Verfügbarkeit vorausgesetzt.
@@ -3391,11 +3394,18 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Tastatur-/Touchbedienung. Bei aktivierter Einstellung „Bewegung reduzieren“
   startet es pausiert und beginnt erst nach Betätigung von „Start“.
 - [ ] Beim Seitenaufruf ist zunächst die Analysekarte sichtbar. Das Öffnen des
-  Daumenkinos startet die Animation automatisch; bei reduzierter Bewegung
-  startet sie pausiert. „Schließen“ kehrt zur Analysekarte zurück.
+  Daumenkinos zeigt die Prognosekarten ausschließlich als Daumenkino und
+  startet die Animation automatisch; bei reduzierter Bewegung startet sie
+  pausiert. „Schließen“ kehrt zur Analysekarte zurück und blendet die
+  Prognosekarten aus.
 - [ ] Der mittlere Bereich zeigt den dynamisch gelesenen Ausgabestand, die
   vollständige Wetterlage und direkt darunter die Vorhersageabschnitte der
   berichteten Seegebiete aus der angegebenen DWD-Quelle.
+- [ ] Die Seewettertexte im aktuellen und im Mittelfristbericht verwenden
+  dieselbe Hervorhebung wie US-018/034: Wochentage und Seegebiete sind
+  hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufortwerte
+  ab 8 rot; Beaufortwerte 6–7 sind amber. Beaufort-Hervorhebungen greifen nicht
+  auf Seegangshöhen in Metern über.
 - [ ] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
   sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter
   Button direkt vor den Vorhersagen zeigt „Gebiete auswählen · n von x“ und

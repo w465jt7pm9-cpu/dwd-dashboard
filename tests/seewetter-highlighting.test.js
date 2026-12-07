@@ -26,6 +26,9 @@ function loadSeewetterHighlightingHelpers () {
   const regionalReportMatch = source.match(
     /function renderRegionalSeaReport \(config, payload, status\) \{[\s\S]*?\n {2}\}/
   )
+  const bodenReportMatch = source.match(
+    /function renderBodenSeewetterReport \(reportType, payload, status\) \{[\s\S]*?\n {2}\}/
+  )
 
   if (
     !escapeMatch ||
@@ -33,7 +36,8 @@ function loadSeewetterHighlightingHelpers () {
     !overlayMatch ||
     !normalizeMatch ||
     !statusLabelMatch ||
-    !regionalReportMatch
+    !regionalReportMatch ||
+    !bodenReportMatch
   ) {
     throw new Error('Could not extract Seewetter highlighting helpers from app.js')
   }
@@ -45,12 +49,14 @@ function loadSeewetterHighlightingHelpers () {
   vm.runInContext(overlayMatch[0], context)
   vm.runInContext(statusLabelMatch[0], context)
   vm.runInContext(regionalReportMatch[0], context)
+  vm.runInContext(bodenReportMatch[0], context)
 
   return {
     highlightSeewetterKeywords: context.highlightSeewetterKeywords,
     highlightBeaufortInWindLine: context.highlightBeaufortInWindLine,
     buildWetterlageOverlayMarkup: context.buildWetterlageOverlayMarkup,
     renderRegionalSeaReport: context.renderRegionalSeaReport,
+    renderBodenSeewetterReport: context.renderBodenSeewetterReport,
     context
   }
 }
@@ -60,6 +66,7 @@ const {
   highlightBeaufortInWindLine,
   buildWetterlageOverlayMarkup,
   renderRegionalSeaReport,
+  renderBodenSeewetterReport,
   context: regionalReportContext
 } = loadSeewetterHighlightingHelpers()
 
@@ -133,6 +140,80 @@ assert.ok(
     `<p>${highlightedRegionalWeatherSituation}</p>`
   ),
   'The regional report renderer must use the weatherlage highlighting'
+)
+
+const bodenCurrentReportElement = { innerHTML: '' }
+const bodenMidtermReportElement = { innerHTML: '' }
+regionalReportContext.BODEN_SEEWETTER_REPORT_CONFIGS = {
+  current: { elementId: 'bodenSeewetterCurrent' },
+  midterm: { elementId: 'bodenSeewetterMidterm' }
+}
+regionalReportContext.bodenSeewetterReportPayloads = new Map()
+regionalReportContext.getBodenReportStatusLabel = () => 'DWD-Ausgabestand'
+regionalReportContext.captureSeaAreaView = () => ({})
+regionalReportContext.setupSeaAreaFilter = () => {}
+regionalReportContext.document = {
+  getElementById: id => ({
+    bodenSeewetterCurrent: bodenCurrentReportElement,
+    bodenSeewetterMidterm: bodenMidtermReportElement
+  }[id] || null)
+}
+renderBodenSeewetterReport(
+  'current',
+  {
+    issuedAt: '29.11.2026, 09.00 UTC',
+    updatedAt: 0,
+    weatherSituation: 'Am Montag Sturm in Deutsche Bucht mit 8 Bft.',
+    forecastTitle: 'Vorhersage für Montag bis Dienstag',
+    areas: [{
+      areaName: 'Deutsche Bucht',
+      forecasts: [{
+        day: 'Montag',
+        text: 'Stürmische Winde bei 8 Bft; <img src=x>'
+      }]
+    }]
+  },
+  'cached'
+)
+assert.ok(
+  bodenCurrentReportElement.innerHTML.includes(
+    'Am <span class="weatherlage-weekday">Montag</span> <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span> in <span class="weatherlage-sea-area">Deutsche Bucht</span> mit <span class="weatherlage-bft weatherlage-bft--storm">8</span> Bft.'
+  ),
+  'The Bodendruck report renderer must highlight weather-situation text'
+)
+assert.ok(
+  bodenCurrentReportElement.innerHTML.includes(
+    '<h4><span class="weatherlage-sea-area">Deutsche Bucht</span></h4>'
+  ),
+  'The Bodendruck report renderer must highlight sea-area names'
+)
+assert.ok(
+  bodenCurrentReportElement.innerHTML.includes(
+    '<strong><span class="weatherlage-weekday">Montag</span>:</strong> <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Stürmische</span> Winde bei <span class="weatherlage-bft weatherlage-bft--storm">8</span> Bft; &lt;img src=x&gt;'
+  ),
+  'Forecast text must use the shared highlights and remain HTML-escaped'
+)
+
+renderBodenSeewetterReport(
+  'midterm',
+  {
+    issuedAt: '29.11.2026, 09.00 UTC',
+    updatedAt: 0,
+    sections: [{
+      heading: 'Vorhersagen für Nordsee:',
+      text: 'Mittwoch: Sturm mit 8 Bft.'
+    }]
+  },
+  'cached'
+)
+assert.ok(
+  bodenMidtermReportElement.innerHTML.includes(
+    '<h3>Vorhersagen für <span class="weatherlage-sea-area">Nordsee</span>:</h3>'
+  ) &&
+    bodenMidtermReportElement.innerHTML.includes(
+      '<p><span class="weatherlage-weekday">Mittwoch</span>: <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span> mit <span class="weatherlage-bft weatherlage-bft--storm">8</span> Bft.</p>'
+    ),
+  'The midterm report renderer must use the shared highlights'
 )
 
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).

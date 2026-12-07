@@ -125,8 +125,47 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     const openButton = controls.locator('.sea-region-playback__open')
     const horizon = controls.locator('.sea-region-playback__horizon')
     const grid = region.locator('.boden-seewetter-grid')
+    const analysisCard = region.locator('.boden-seewetter-analysis-card')
+    const analysisImage = analysisCard.locator('img')
+    const lightbox = page.locator('#lightbox')
     const currentPanel = region.locator('#bodenSeewetterCurrent')
     const midtermPanel = region.locator('#bodenSeewetterMidterm')
+    await analysisImage.click()
+    if (await lightbox.getAttribute('aria-hidden') !== 'true') {
+      throw new Error('The Bodendruck analysis map must not open in the lightbox')
+    }
+    const analysisBounds = await analysisCard.boundingBox()
+    await page.touchscreen.tap(
+      analysisBounds.x + analysisBounds.width / 2,
+      analysisBounds.y + analysisBounds.height / 2
+    )
+    await page.waitForTimeout(80)
+    await page.touchscreen.tap(
+      analysisBounds.x + analysisBounds.width / 2,
+      analysisBounds.y + analysisBounds.height / 2
+    )
+    if (
+      !(await analysisCard.evaluate(element =>
+        element.classList.contains('is-inline-zoomed')
+      )) ||
+      await lightbox.getAttribute('aria-hidden') !== 'true'
+    ) {
+      throw new Error('The Bodendruck analysis map should inline-zoom on touch without opening the lightbox')
+    }
+    await analysisCard.focus()
+    await page.keyboard.press('Escape')
+    await analysisCard.hover()
+    await page.mouse.wheel(0, -100)
+    if (
+      !(await analysisCard.evaluate(element =>
+        element.classList.contains('is-inline-zoomed')
+      )) ||
+      Number.parseFloat(await analysisImage.evaluate(image => image.style.width)) <= 100
+    ) {
+      throw new Error('The Bodendruck analysis map should support desktop inline zoom')
+    }
+    await analysisCard.focus()
+    await page.keyboard.press('Escape')
     await currentPanel.locator('h2').waitFor()
     await midtermPanel.locator('h2').waitFor()
     const currentStatus = await currentPanel.locator('.boden-seewetter-status').innerText()
@@ -141,6 +180,9 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       !(await midtermText).includes('Osten 5 bis 8 Grad.')
     ) {
       throw new Error('DWD issue times, current situation, or final midterm temperatures are missing')
+    }
+    if (await grid.evaluate(element => getComputedStyle(element).display) !== 'none') {
+      throw new Error('Forecast map cards should be hidden outside playback')
     }
     const areaFilter = currentPanel.locator('.sea-area-filter')
     await areaFilter.getByRole('button', { name: /Gebiete auswählen/ }).click()
@@ -173,9 +215,11 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       !(await horizon.innerText()).includes('H+36 · Lauf 12 UTC') ||
       (await controls.locator('.sea-region-playback__ball path').getAttribute('d')) ||
       (await controls.locator('.sea-region-playback__toggle').getAttribute('aria-label')) !==
-        'Animation abspielen'
+        'Animation abspielen' ||
+      await grid.evaluate(element => getComputedStyle(element).display) === 'none' ||
+      await grid.locator('.card:not([hidden])').count() !== 1
     ) {
-      throw new Error('Reduced motion should open the first H+36 map paused with an empty Harvey Ball')
+      throw new Error('Reduced motion should show only the first H+36 map, paused with an empty Harvey Ball')
     }
     await controls.locator('.sea-region-playback__next').click()
     if (
@@ -186,12 +230,12 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     }
     await controls.locator('.sea-region-playback__overview').click()
     if (
-      await grid.locator('.card:not([hidden])').count() !== 5 ||
+      await grid.evaluate(element => getComputedStyle(element).display) !== 'none' ||
       await region.locator('.boden-seewetter-analysis-card').evaluate(element =>
         getComputedStyle(element).display === 'none'
       )
     ) {
-      throw new Error('Overview should restore the analysis and all five forecast maps')
+      throw new Error('Closing playback should restore the analysis map and hide forecast cards')
     }
 
     await page.setViewportSize({ width: 844, height: 390 })
@@ -370,6 +414,28 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
     ) {
       throw new Error('Daumenkino should start playing +00h and announce position 1')
     }
+    await page.waitForFunction(
+      ({ pageIndex, atlantic }) => {
+        const gridSelector = atlantic
+          ? '.nordatlantik-grid'
+          : '.sea-region-grid'
+        return document
+          .querySelector(`.page[data-page="${pageIndex}"] ${gridSelector}`)
+          ?.classList.contains('is-sea-map-transitioning')
+      },
+      { pageIndex, atlantic },
+      { timeout: 5000 }
+    )
+    if (!(await status.textContent()).includes(horizons[1])) {
+      throw new Error('Automatic map changes should advance to the next horizon')
+    }
+    await page.waitForTimeout(350)
+    if (await grid.evaluate(element =>
+      element.classList.contains('is-sea-map-transitioning')
+    )) {
+      throw new Error('Automatic crossfade should finish')
+    }
+    await playButton.click()
     if (await situation.evaluate(element => element.open)) {
       throw new Error('Opening playback should collapse the weather situation')
     }
@@ -409,32 +475,10 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
       throw new Error(`Playback toolbar obstructs the map or touch targets: ${JSON.stringify(layout)}`)
     }
 
-    await page.waitForFunction(
-      ({ pageIndex, horizon }) =>
-        document
-          .querySelector(`.page[data-page="${pageIndex}"] .sea-region-playback__horizon`)
-          ?.textContent.includes(horizon),
-      { pageIndex, horizon: horizons[1] },
-      { timeout: 5000 }
-    )
-    if (!(await grid.evaluate(element =>
-      element.classList.contains('is-sea-map-transitioning')
-    ))) {
-      throw new Error('Automatic map changes should crossfade')
-    }
-
-    await page.waitForTimeout(350)
-    const transitioning = await grid.evaluate(element =>
-      element.classList.contains('is-sea-map-transitioning')
-    )
-    if (transitioning) {
-      throw new Error('Automatic crossfade should finish')
-    }
     if (atlantic && (await grid.locator('.card:not([hidden]) img').getAttribute('data-path')) !== 'na_36.png') {
       throw new Error('The +36h horizon must show the +36h Nordatlantik map')
     }
 
-    await playButton.click()
     const pausedHorizon = await status.textContent()
     const pausedBall = await controls.locator('.sea-region-playback__ball path').getAttribute('d')
     await page.waitForTimeout(2200)
@@ -598,15 +642,20 @@ async function run () {
   const server = createServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const baseUrl = `http://127.0.0.1:${server.address().port}/`
+  const bodenSeewetterOnly = process.argv.includes('--boden-seewetter-only')
   try {
     for (const browserType of [chromium, webkit]) {
       const browser = await browserType.launch({ headless: true })
       try {
-        await checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 })
-        await checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 })
-        await checkBodenSeewetterPlayback(browser, baseUrl)
-        await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
-        await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
+        if (bodenSeewetterOnly) {
+          await checkBodenSeewetterPlayback(browser, baseUrl)
+        } else {
+          await checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 })
+          await checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 })
+          await checkBodenSeewetterPlayback(browser, baseUrl)
+          await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
+          await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
+        }
       } finally {
         await browser.close()
       }

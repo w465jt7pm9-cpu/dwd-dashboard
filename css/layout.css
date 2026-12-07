@@ -231,9 +231,13 @@
 }
 
 .boden-seewetter-grid {
-  display: grid;
+  display: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-grid {
+  display: grid;
 }
 
 .boden-seewetter-grid .card {
@@ -682,12 +686,14 @@
 }
 
 .nordatlantik-grid .card,
-.sea-region-grid .card {
+.sea-region-grid .card,
+.boden-seewetter-analysis-card {
   touch-action: pan-x pan-y;
 }
 
 .nordatlantik-grid .card.is-inline-zoomed,
-.sea-region-grid .card.is-inline-zoomed {
+.sea-region-grid .card.is-inline-zoomed,
+.boden-seewetter-analysis-card.is-inline-zoomed {
   touch-action: none;
   overflow: visible;
   z-index: 10;
@@ -700,7 +706,8 @@
 }
 
 .nordatlantik-grid .card img,
-.sea-region-grid .card img {
+.sea-region-grid .card img,
+.boden-seewetter-analysis-card img {
   position: absolute;
   top: 0;
   left: 0;
@@ -710,7 +717,8 @@
 }
 
 .nordatlantik-grid .card.is-inline-zoomed img,
-.sea-region-grid .card.is-inline-zoomed img {
+.sea-region-grid .card.is-inline-zoomed img,
+.boden-seewetter-analysis-card.is-inline-zoomed img {
   transition: none;
   cursor: grab;
 }

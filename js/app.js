@@ -553,7 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lightboxPanStartY = 0
   const regionalSeaInlineZoomStates = new WeakMap()
   const SEA_INLINE_ZOOM_CARD_SELECTOR =
-    '.nordatlantik-grid .card, .sea-region-grid .card'
+    '.nordatlantik-grid .card, .sea-region-grid .card, .boden-seewetter-analysis-card'
 
   let pageSwipeStartX = null
   let pageSwipeStartY = null
@@ -3317,9 +3317,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const previousView = captureSeaAreaView(reportElement)
       const areasMarkup = payload.areas.map(area => [
         `<section class="boden-seewetter-area" data-sea-area="${escapeHtml(area.areaName)}" aria-label="${escapeHtml(area.areaName)}">`,
-        `<h4>${escapeHtml(area.areaName)}</h4>`,
+        `<h4>${highlightSeewetterKeywords(escapeHtml(area.areaName))}</h4>`,
         area.forecasts.map(forecast =>
-          `<p>${forecast.day ? `<strong>${escapeHtml(forecast.day)}:</strong> ` : ''}${escapeHtml(forecast.text)}</p>`
+          `<p>${forecast.day ? `<strong>${highlightSeewetterKeywords(escapeHtml(forecast.day))}:</strong> ` : ''}${highlightSeewetterKeywords(escapeHtml(forecast.text))}</p>`
         ).join(''),
         '</section>'
       ].join('')).join('')
@@ -3332,11 +3332,11 @@ document.addEventListener('DOMContentLoaded', () => {
         '</header>',
         '<section class="boden-seewetter__situation" aria-labelledby="bodenSeewetterSituationHeading">',
         '<h3 id="bodenSeewetterSituationHeading">Aktuelle Wetterlage</h3>',
-        `<p>${escapeHtml(payload.weatherSituation)}</p>`,
+        `<p>${highlightSeewetterKeywords(escapeHtml(payload.weatherSituation))}</p>`,
         '</section>',
         '<section class="boden-seewetter__forecasts" aria-labelledby="bodenSeewetterForecastHeading">',
         '<div class="boden-seewetter__forecast-heading">',
-        `<h3 id="bodenSeewetterForecastHeading">${escapeHtml(payload.forecastTitle)}</h3>`,
+        `<h3 id="bodenSeewetterForecastHeading">${highlightSeewetterKeywords(escapeHtml(payload.forecastTitle))}</h3>`,
         '</div>',
         `<div class="boden-seewetter__area-list">${areasMarkup}</div>`,
         '</section>'
@@ -3361,8 +3361,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sectionsMarkup = payload.sections.map(section => [
       '<section class="boden-seewetter__midterm-section">',
-      `<h3>${escapeHtml(section.heading)}</h3>`,
-      `<p>${escapeHtml(section.text)}</p>`,
+      `<h3>${highlightSeewetterKeywords(escapeHtml(section.heading))}</h3>`,
+      `<p>${highlightSeewetterKeywords(escapeHtml(section.text))}</p>`,
       '</section>'
     ].join('')).join('')
     reportElement.innerHTML = [
@@ -3868,6 +3868,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const WETTERLAGE_SEA_AREAS = [
     'Südwestliche Nordsee',
     'Deutsche Bucht',
+    'Nordsee',
+    'Ostsee',
     'Fischer',
     'Skagerrak',
     'Kattegat',
@@ -4851,6 +4853,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function isSeaReportPageWithInlineZoom (pageIndex) {
     return (
+      pageIndex === BODEN_SEEWETTER_PAGE_INDEX ||
       pageIndex === NORDATLANTIK_PAGE_INDEX ||
       pageIndex === NORDSEE_REPORT_PAGE_INDEX ||
       pageIndex === OSTSEE_REPORT_PAGE_INDEX ||
@@ -5901,7 +5904,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardElement = imageElement.closest('.card')
     if (
       cardElement &&
-      isSeaReportPageWithInlineZoom(getImagePageIndex(imageElement))
+      cardElement.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)
     ) {
       initRegionalSeaInlineZoomCard(cardElement)
     }
@@ -5920,7 +5923,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     imageElement.addEventListener('click', event => {
-      if (isSeaReportPageWithInlineZoom(getImagePageIndex(imageElement))) {
+      if (cardElement?.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)) {
         event.preventDefault()
         event.stopPropagation()
         return
