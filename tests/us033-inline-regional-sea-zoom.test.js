@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 const css = fs.readFileSync(path.join(__dirname, '../css/layout.css'), 'utf8')
 const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
 
-for (const pageIndex of [7, 8, 9, 10]) {
+for (const pageIndex of [8, 9, 10, 11]) {
   const pageStart = html.indexOf(
     `<section\n            class="page"\n            data-page="${pageIndex}"`
   )

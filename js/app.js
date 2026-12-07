@@ -18,8 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
       'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z'
     ]
 
-    document.querySelectorAll('.sea-region-page, .nordatlantik-page').forEach(pageElement => {
-      const grid = pageElement.querySelector('.sea-region-grid, .nordatlantik-grid')
+    document.querySelectorAll(
+      '.sea-region-page, .nordatlantik-page, .boden-seewetter-page'
+    ).forEach(pageElement => {
+      const grid = pageElement.querySelector(
+        '.sea-region-grid, .nordatlantik-grid, .boden-seewetter-grid'
+      )
       const cards = Array.from(grid?.querySelectorAll('.card') || [])
       if (!grid || cards.length < 2) {
         return
@@ -28,7 +32,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const controls = document.createElement('div')
       controls.className = 'sea-region-playback'
       controls.setAttribute('role', 'group')
-      controls.setAttribute('aria-label', 'Seegangskarten-Steuerung')
+      controls.setAttribute(
+        'aria-label',
+        pageElement.classList.contains('boden-seewetter-page')
+          ? 'Bodenluftdruckkarten-Steuerung'
+          : 'Seegangskarten-Steuerung'
+      )
       controls.innerHTML = [
         `<button type="button" class="sea-region-playback__open" title="Daumenkino">${icons.play}<span>Daumenkino</span></button>`,
         `<button type="button" class="sea-region-playback__previous" aria-label="Vorheriger Zeithorizont" title="Vorheriger Zeithorizont">${icons.previous}</button>`,
@@ -61,7 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
       )
       const ballPath = controls.querySelector('.sea-region-playback__ball path')
       const horizonLabels = cards.map(card =>
-        card.querySelector('.sea-region-card__label, .nordatlantik-card__label')?.textContent.trim()
+        card.querySelector(
+          '.sea-region-card__label, .nordatlantik-card__label, .boden-seewetter-card__label'
+        )?.textContent.trim()
       )
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
       const playbackState = { active: false, weatherWasOpen: null, stopPlayback }
@@ -121,7 +132,16 @@ document.addEventListener('DOMContentLoaded', () => {
             !(isAnimatedChange && cardIndex === previousIndex)
         })
         horizonText.textContent = horizonLabels[activeIndex]
-        ballPath.setAttribute('d', ballSectors[activeIndex])
+        const ballProgressIndex =
+          pageElement.classList.contains('boden-seewetter-page')
+            ? activeIndex - 1
+            : activeIndex
+        ballPath.setAttribute(
+          'd',
+          ballProgressIndex < 0
+            ? ''
+            : ballSectors[Math.min(ballProgressIndex, ballSectors.length - 1)]
+        )
         horizonAnnouncement.textContent =
           `Prognosehorizont ${horizonLabels[activeIndex]}, Karte ${activeIndex + 1} von ${cards.length}`
 
@@ -275,17 +295,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const LONG_PRESS_DURATION_MS = 600
   const INFO_OVERLAY_DURATION_MS = 4500
   const EDGE_TAP_ZONE_PX = 26
-  const NORDATLANTIK_PAGE_INDEX = 3
-  const NORDSEE_PAGE_INDEX = 4
-  const OSTSEE_PAGE_INDEX = 5
-  const TEXT_PAGE_INDEX = 6
-  const NORDSEE_REPORT_PAGE_INDEX = 7
-  const OSTSEE_REPORT_PAGE_INDEX = 8
-  const WESTMED_REPORT_PAGE_INDEX = 9
-  const EASTMED_REPORT_PAGE_INDEX = 10
+  const BODEN_SEEWETTER_PAGE_INDEX = 3
+  const NORDATLANTIK_PAGE_INDEX = 4
+  const NORDSEE_PAGE_INDEX = 5
+  const OSTSEE_PAGE_INDEX = 6
+  const TEXT_PAGE_INDEX = 7
+  const NORDSEE_REPORT_PAGE_INDEX = 8
+  const OSTSEE_REPORT_PAGE_INDEX = 9
+  const WESTMED_REPORT_PAGE_INDEX = 10
+  const EASTMED_REPORT_PAGE_INDEX = 11
   const SEEGANG_REFRESH_WINDOW_UTC_HOURS = [7, 19]
   const SEEGANG_REFRESH_WINDOW_SPAN_MINUTES = 90
   const NORDATLANTIK_REPORT_REFRESH_TTL_MS = 5 * 60 * 1000
+  const BODEN_SEEWETTER_REFRESH_TTL_MS = 5 * 60 * 1000
+  const BODEN_SEEWETTER_STALE_AFTER_MS = 18 * 60 * 60 * 1000
+  const BODEN_MIDTERM_STALE_AFTER_MS = 30 * 60 * 60 * 1000
   const BODEN_ANALYSIS_CYCLE_UTC_HOURS = [0, 12]
   const BODEN_FORECAST_RELEASE_UTC_HOURS = {
     RUN_00: 7,
@@ -334,6 +358,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const NORDSEE_TS_CACHE_KEY = 'dwdNordseeTimeseriesCache'
   const NORDSEE_TS_UPDATED_AT_CACHE_KEY = 'dwdNordseeTimeseriesUpdatedAt'
   const NORDATLANTIK_REPORT_CACHE_KEY = 'dwdNordatlantikStreckenwetterCache'
+  const BODEN_SEEWETTER_REPORT_CACHE_KEY = 'dwdBodenSeewetterReport'
+  const BODEN_MIDTERM_REPORT_CACHE_KEY = 'dwdBodenMidtermSeewetterReport'
   const REGIONAL_SEA_REPORT_CACHE_KEY_PREFIX = 'dwdRegionalSeaReport:'
   const SEA_AREA_FILTER_STORAGE_KEY_PREFIX = 'dwdSeaAreaFilter:'
   const REGIONAL_SEA_REPORT_REFRESH_TTL_MS = 5 * 60 * 1000
@@ -355,6 +381,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const DWD_SEEWETTERBERICHT_URL =
     'https://www.dwd.de/DE/leistungen/seewetternordostsee/seewetternordostsee.html'
+  const DWD_MITTELFRIST_SEEWETTERBERICHT_URL =
+    'https://www.dwd.de/DE/leistungen/mittelfristseewetterbericht/mittelfristseewetterbericht.html?nn=16102'
   const DWD_MARITIME_FORECAST_URL =
     'https://opendata.dwd.de/weather/maritime/forecast/german/FQEN50_EDZW_LATEST'
   const DWD_OSTSEE_3DAY_URL =
@@ -378,6 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'Land',
     'See / Seegang',
     'Höhenwetter',
+    'Bodendruck & Seewetter',
     'Seegang Nordatlantik',
     'Seegang Nordsee',
     'Seegang Ostsee',
@@ -387,6 +416,26 @@ document.addEventListener('DOMContentLoaded', () => {
     'Seegang Mittelmeer West mit Zeitreihe',
     'Seegang Mittelmeer Ost mit Zeitreihe'
   ]
+  const BODEN_SEEWETTER_REPORT_CONFIGS = {
+    current: {
+      elementId: 'bodenSeewetterCurrent',
+      cacheKey: BODEN_SEEWETTER_REPORT_CACHE_KEY,
+      sourceUrl: DWD_SEEWETTERBERICHT_URL,
+      label: 'Nord-/Ostsee-Seewetterbericht',
+      refreshTtlMs: BODEN_SEEWETTER_REFRESH_TTL_MS,
+      staleAfterMs: BODEN_SEEWETTER_STALE_AFTER_MS,
+      parse: parseBodenSeewetterberichtFromHtml
+    },
+    midterm: {
+      elementId: 'bodenSeewetterMidterm',
+      cacheKey: BODEN_MIDTERM_REPORT_CACHE_KEY,
+      sourceUrl: DWD_MITTELFRIST_SEEWETTERBERICHT_URL,
+      label: 'Mittelfrist-Seewetterbericht',
+      refreshTtlMs: BODEN_SEEWETTER_REFRESH_TTL_MS,
+      staleAfterMs: BODEN_MIDTERM_STALE_AFTER_MS,
+      parse: parseBodenMittelfristberichtFromHtml
+    }
+  }
   const REGIONAL_SEA_REPORT_CONFIGS = [
     {
       key: 'nordsee',
@@ -469,6 +518,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPageIndex = 0
   let nordatlantikReportRequest = null
   let nordatlantikReportPayload = null
+  const bodenSeewetterReportRequests = new Map()
+  const bodenSeewetterReportPayloads = new Map()
   const regionalSeaReportRequests = new Map()
   const regionalSeaReportPayloads = new Map()
   const seaAreaFilterStates = new Map()
@@ -1238,6 +1289,194 @@ document.addEventListener('DOMContentLoaded', () => {
       'text/html'
     )
     return normalizeInlineText(parsedFragment.body?.textContent || '')
+  }
+
+  function getBodenReportPreHtml (rawHtml, reportTitle, label) {
+    if (!rawHtml) {
+      throw new Error(`Leere DWD-Quelle für ${label}`)
+    }
+
+    const parsedDocument = new DOMParser().parseFromString(rawHtml, 'text/html')
+    const title = normalizeInlineText(reportTitle).toLocaleLowerCase('de-DE')
+    const reportElement = Array.from(parsedDocument.querySelectorAll('pre'))
+      .find(element =>
+        normalizeInlineText(element.textContent)
+          .toLocaleLowerCase('de-DE')
+          .startsWith(title)
+      )
+
+    if (!reportElement) {
+      throw new Error(`DWD-Berichtsblock für ${label} nicht gefunden`)
+    }
+
+    return reportElement.innerHTML
+  }
+
+  function splitBodenReportSections (reportHtml) {
+    const sectionPattern = /<(b|strong)\b[^>]*>([\s\S]*?)<\/\1>/gi
+    const sections = []
+    let currentSection = null
+    let cursor = 0
+    let match
+
+    while ((match = sectionPattern.exec(reportHtml))) {
+      if (currentSection) {
+        currentSection.text = normalizeInlineText(
+          `${currentSection.text} ${extractHtmlFragmentText(
+            reportHtml.slice(cursor, match.index)
+          )}`
+        )
+      }
+
+      currentSection = {
+        heading: extractHtmlFragmentText(match[2]),
+        text: ''
+      }
+      sections.push(currentSection)
+      cursor = sectionPattern.lastIndex
+    }
+
+    if (currentSection) {
+      currentSection.text = normalizeInlineText(
+        `${currentSection.text} ${extractHtmlFragmentText(
+          reportHtml.slice(cursor)
+        )}`
+      )
+    }
+
+    return sections.filter(section => section.heading)
+  }
+
+  function parseBodenReportIssue (text, label) {
+    const issueMatch = normalizeInlineText(text).match(
+      /\bam\s+(\d{2}\.\d{2}\.\d{4}),?\s+(\d{2}[.:]\d{2})\s+(UTC|GZ|MEZ|MESZ)\b/i
+    )
+    if (!issueMatch) {
+      throw new Error(`DWD-Ausgabestand für ${label} nicht gefunden`)
+    }
+
+    return `${issueMatch[1]}, ${issueMatch[2].replace('.', ':')} ${issueMatch[3].toUpperCase()}`
+  }
+
+  function getBodenForecastAreaGroup (areaName) {
+    const normalizedName = normalizeInlineText(areaName).toLocaleLowerCase('de-DE')
+    if (
+      /(nordsee|deutsche bucht|^fischer$|dogger|viking|utsira|forties|humber|themse)/i
+        .test(normalizedName)
+    ) {
+      return 'Nordsee'
+    }
+    if (
+      /(ostsee|skagerrak|kattegat|belte|sund|åland|rigais|bodden)/i
+        .test(normalizedName)
+    ) {
+      return 'Ostsee'
+    }
+    return 'Weitere Seegebiete'
+  }
+
+  function parseBodenSeewetterberichtFromHtml (rawHtml) {
+    const reportSections = splitBodenReportSections(
+      getBodenReportPreHtml(
+        rawHtml,
+        'Seewetterbericht für Nord- und Ostsee',
+        'Nord-/Ostsee-Seewetterbericht'
+      )
+    )
+    const titleIndex = reportSections.findIndex(section =>
+      /^Seewetterbericht für Nord- und Ostsee$/i.test(section.heading)
+    )
+    const weatherIndex = reportSections.findIndex(section =>
+      /^Aktuelle Wetterlage$/i.test(section.heading)
+    )
+    const forecastIndex = reportSections.findIndex(section =>
+      /^Vorhersage für\b/i.test(section.heading)
+    )
+    if (titleIndex < 0 || weatherIndex < 0 || forecastIndex < 0) {
+      throw new Error('DWD-Berichtskopf, Wetterlage oder Vorhersage fehlt')
+    }
+
+    const weekdayPattern =
+      /^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag):?$/i
+    const areas = []
+    let currentArea = null
+    reportSections.slice(forecastIndex + 1).forEach(section => {
+      if (weekdayPattern.test(section.heading)) {
+        if (currentArea) {
+          currentArea.forecasts.push({
+            day: section.heading.replace(/:$/, ''),
+            text: section.text
+          })
+        }
+        return
+      }
+
+      if (currentArea) {
+        areas.push(currentArea)
+      }
+      currentArea = {
+        areaName: section.heading,
+        group: getBodenForecastAreaGroup(section.heading),
+        forecasts: []
+      }
+      if (section.text) {
+        currentArea.forecasts.push({ day: '', text: section.text })
+      }
+    })
+    if (currentArea) {
+      areas.push(currentArea)
+    }
+
+    if (!areas.length) {
+      throw new Error('Keine Seegebiete in der DWD-Vorhersage gefunden')
+    }
+
+    return {
+      issuedAt: parseBodenReportIssue(
+        reportSections[titleIndex].text,
+        'Nord-/Ostsee-Seewetterbericht'
+      ),
+      weatherSituation: reportSections[weatherIndex].text,
+      forecastTitle: reportSections[forecastIndex].heading,
+      areas
+    }
+  }
+
+  function parseBodenMittelfristberichtFromHtml (rawHtml) {
+    const reportSections = splitBodenReportSections(
+      getBodenReportPreHtml(
+        rawHtml,
+        'Mittelfrist-Seewetterbericht für Nord- und Ostsee',
+        'Mittelfrist-Seewetterbericht'
+      )
+    )
+    const titleIndex = reportSections.findIndex(section =>
+      /^Mittelfrist-Seewetterbericht für Nord- und Ostsee$/i.test(section.heading)
+    )
+    if (titleIndex < 0) {
+      throw new Error('DWD-Kopf des Mittelfrist-Seewetterberichts fehlt')
+    }
+
+    const sections = []
+    let seaTemperatureSections = 0
+    reportSections.slice(titleIndex + 1).some(section => {
+      sections.push(section)
+      if (/^Meeresoberflächentemperaturen:?\s*$/i.test(section.heading)) {
+        seaTemperatureSections += 1
+      }
+      return seaTemperatureSections === 2
+    })
+    if (!seaTemperatureSections) {
+      throw new Error('DWD-Meeresoberflächentemperaturen nicht gefunden')
+    }
+
+    return {
+      issuedAt: parseBodenReportIssue(
+        reportSections[titleIndex].text,
+        'Mittelfrist-Seewetterbericht'
+      ),
+      sections
+    }
   }
 
   function parseStreckenwetterForecastStartAt (forecastPeriod) {
@@ -2538,8 +2777,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
     const toggleBounds = toggle.getBoundingClientRect()
-    const page = reportElement.closest('.nordatlantik-page, .sea-region-page')
-    const bounds = (page || reportElement).getBoundingClientRect()
+    const page = reportElement.closest(
+      '.nordatlantik-page, .sea-region-page, .boden-seewetter-page'
+    )
+    const scrollViewport = page?.closest('.page')
+    const bounds = (scrollViewport || page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
     const below = Math.max(0, bounds.bottom - toggleBounds.bottom)
     const above = Math.max(0, toggleBounds.top - bounds.top)
@@ -2554,7 +2796,12 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.style.left = `${Math.min(0, bounds.right - toggleBounds.left - panel.getBoundingClientRect().width)}px`
   }
 
-  function updateSeaAreaFilterView (reportElement, state, areas) {
+  function updateSeaAreaFilterView (
+    reportElement,
+    state,
+    areas,
+    applyFilter = null
+  ) {
     const selectedCount = state.known.length - state.excluded.length
     const toggle = reportElement.querySelector('.sea-area-filter__toggle')
     if (!toggle) {
@@ -2570,26 +2817,54 @@ document.addEventListener('DOMContentLoaded', () => {
       input.checked = !state.excluded.includes(input.value)
       input.disabled = input.checked && selectedCount === 1
     })
-    let areaIndex = -1
-    reportElement.querySelectorAll('.ostsee-ts-table tbody tr').forEach(row => {
-      if (row.classList.contains('ostsee-ts-area')) {
-        areaIndex += 1
-      }
-      if (areaIndex >= 0 && areas[areaIndex]) {
-        row.hidden = state.excluded.includes(areas[areaIndex].areaName)
-      }
-    })
+    if (applyFilter) {
+      applyFilter(reportElement, state, areas)
+    } else {
+      let areaIndex = -1
+      reportElement.querySelectorAll('.ostsee-ts-table tbody tr').forEach(row => {
+        if (row.classList.contains('ostsee-ts-area')) {
+          areaIndex += 1
+        }
+        if (areaIndex >= 0 && areas[areaIndex]) {
+          row.hidden = state.excluded.includes(areas[areaIndex].areaName)
+        }
+      })
+    }
     positionSeaAreaFilter(reportElement)
   }
 
-  function setupSeaAreaFilter (reportElement, key, payload, previousView) {
+  function setupSeaAreaFilter (
+    reportElement,
+    key,
+    payload,
+    previousView,
+    { groupBy = null, applyFilter = null } = {}
+  ) {
     const state = getSeaAreaFilterState(key, payload.areas)
     const header = reportElement.querySelector(
-      '.nordatlantik-report__header, .sea-region-report__header'
+      '.nordatlantik-report__header, .sea-region-report__header, .boden-seewetter__forecast-heading'
     )
-    const options = state.known.map(name =>
+    const renderOption = name =>
       `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>`
-    ).join('')
+    const areasByName = new Map(
+      payload.areas.map(area => [area.areaName, area])
+    )
+    const options = groupBy
+      ? ['Nordsee', 'Ostsee', 'Weitere Seegebiete']
+        .map(group => {
+          const names = state.known.filter(
+            name => areasByName.get(name)?.[groupBy] === group
+          )
+          return names.length
+            ? `<section class="sea-area-filter__group"><h4>${escapeHtml(group)}</h4>${names.map(renderOption).join('')}</section>`
+            : ''
+        })
+        .join('')
+      : state.known.map(renderOption).join('')
+
+    if (!header) {
+      throw new Error('Seegebietsauswahl benötigt einen Berichtskopf')
+    }
     header.insertAdjacentHTML('beforeend', [
       '<div class="sea-area-filter">',
       `<button type="button" class="sea-area-filter__toggle" aria-expanded="${previousView.open}" aria-controls="sea-area-filter-panel-${key}">`,
@@ -2639,23 +2914,23 @@ document.addEventListener('DOMContentLoaded', () => {
         : [...state.excluded, input.value]
       state.resetNotice = false
       saveSeaAreaFilterState(key, state)
-      updateSeaAreaFilterView(reportElement, state, payload.areas)
+      updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
     })
     filter.querySelector('.sea-area-filter__all').addEventListener('click', () => {
       state.excluded = []
       state.resetNotice = false
       saveSeaAreaFilterState(key, state)
-      updateSeaAreaFilterView(reportElement, state, payload.areas)
+      updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
     })
     filter.querySelectorAll('.sea-area-filter__only').forEach(button => {
       button.addEventListener('click', () => {
         state.excluded = state.known.filter(name => name !== button.dataset.area)
         state.resetNotice = false
         saveSeaAreaFilterState(key, state)
-        updateSeaAreaFilterView(reportElement, state, payload.areas)
+        updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
       })
     })
-    updateSeaAreaFilterView(reportElement, state, payload.areas)
+    updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
     filter.querySelector('.sea-area-filter__panel').scrollTop = previousView.panelScrollTop
     if (previousView.focus) {
       const focusedElement = previousView.focus.type === 'toggle'
@@ -2680,7 +2955,9 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', () => {
     document.querySelectorAll('.sea-region-report')
       .forEach(fitSeaRegionWeatherText)
-    document.querySelectorAll('.nordatlantik-report, .sea-region-report')
+    document.querySelectorAll(
+      '.nordatlantik-report, .sea-region-report, .boden-seewetter-current'
+    )
       .forEach(positionSeaAreaFilter)
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(updateSeaTimeseriesScrollHint)
@@ -2885,6 +3162,309 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return nordatlantikReportRequest
   }
+
+  function parseBodenReportIssuedAtTimestamp (issuedAt) {
+    const match = String(issuedAt || '').match(
+      /^(\d{2})\.(\d{2})\.(\d{4}),\s+(\d{2})[:.](\d{2})\s+(UTC|GZ|MEZ|MESZ)$/i
+    )
+    if (!match) {
+      return null
+    }
+
+    const day = Number(match[1])
+    const month = Number(match[2]) - 1
+    const year = Number(match[3])
+    const hour = Number(match[4])
+    const minute = Number(match[5])
+    const timezone = match[6].toUpperCase()
+    const offsetHours = timezone === 'MEZ' ? 1 : timezone === 'MESZ' ? 2 : 0
+    const localTimestamp = Date.UTC(year, month, day, hour, minute)
+    const localDate = new Date(localTimestamp)
+    if (
+      localDate.getUTCDate() !== day ||
+      localDate.getUTCMonth() !== month ||
+      localDate.getUTCFullYear() !== year ||
+      hour > 23 ||
+      minute > 59
+    ) {
+      return null
+    }
+
+    return localTimestamp - offsetHours * HOUR_IN_MS
+  }
+
+  function isBodenReportStale (payload, staleAfterMs, now = Date.now()) {
+    const issuedAt = parseBodenReportIssuedAtTimestamp(payload?.issuedAt)
+    return issuedAt === null || now - issuedAt > staleAfterMs
+  }
+
+  function formatBodenReportAge (updatedAt) {
+    const elapsedMinutes = Math.floor(
+      Math.max(0, Date.now() - Number(updatedAt)) / 60000
+    )
+    if (!Number.isFinite(elapsedMinutes)) {
+      return 'Abrufzeit unbekannt'
+    }
+    if (elapsedMinutes < 60) {
+      return `vor ${elapsedMinutes} Min.`
+    }
+    const elapsedHours = Math.floor(elapsedMinutes / 60)
+    if (elapsedHours < 48) {
+      return `vor ${elapsedHours} Std.`
+    }
+    return `vor ${Math.floor(elapsedHours / 24)} Tagen`
+  }
+
+  function getBodenReportStatusLabel (payload, status, config) {
+    const prefix = {
+      offline: 'Offline · ',
+      stale: 'Aktualisierung nicht möglich · ',
+      storageWarning: 'Offline-Speicherung nicht verfügbar · '
+    }[status] || ''
+    const stalePrefix = isBodenReportStale(payload, config.staleAfterMs)
+      ? 'VERALTET · '
+      : ''
+    return `${prefix}${stalePrefix}DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatBodenReportAge(payload.updatedAt)}`
+  }
+
+  function getCachedBodenSeewetterReport (reportType) {
+    const config = BODEN_SEEWETTER_REPORT_CONFIGS[reportType]
+    try {
+      const serializedPayload = localStorage.getItem(config.cacheKey)
+      if (!serializedPayload) {
+        return null
+      }
+
+      const payload = JSON.parse(serializedPayload)
+      const isValidPayload = reportType === 'current'
+        ? Array.isArray(payload?.areas) &&
+          payload.areas.length > 0 &&
+          typeof payload.weatherSituation === 'string' &&
+          typeof payload.forecastTitle === 'string' &&
+          payload.areas.every(area =>
+            typeof area?.areaName === 'string' &&
+            typeof area.group === 'string' &&
+            Array.isArray(area.forecasts) &&
+            area.forecasts.every(forecast =>
+              typeof forecast?.day === 'string' &&
+              typeof forecast.text === 'string'
+            )
+          )
+        : Array.isArray(payload?.sections) &&
+          payload.sections.length > 0 &&
+          payload.sections.every(section =>
+            typeof section?.heading === 'string' &&
+            typeof section.text === 'string'
+          )
+      const updatedAt = Number(payload?.updatedAt)
+      return isValidPayload &&
+        parseBodenReportIssuedAtTimestamp(payload?.issuedAt) !== null &&
+        Number.isFinite(updatedAt) &&
+        updatedAt > 0
+        ? payload
+        : null
+    } catch (error) {
+      console.warn(`${config.label}: gespeicherter Stand ist ungültig.`, error)
+      return null
+    }
+  }
+
+  function setCachedBodenSeewetterReport (reportType, payload) {
+    const config = BODEN_SEEWETTER_REPORT_CONFIGS[reportType]
+    try {
+      localStorage.setItem(config.cacheKey, JSON.stringify(payload))
+      return true
+    } catch (error) {
+      console.warn(`${config.label} konnte nicht offline gespeichert werden.`, error)
+      return false
+    }
+  }
+
+  function renderBodenReportError (reportType, message) {
+    const config = BODEN_SEEWETTER_REPORT_CONFIGS[reportType]
+    const reportElement = document.getElementById(config.elementId)
+    if (!reportElement) {
+      return
+    }
+
+    reportElement.innerHTML = [
+      `<p class="boden-seewetter-status" role="status">${escapeHtml(message)}</p>`,
+      `<button class="boden-seewetter-retry" type="button" data-boden-report-retry="${reportType}">Erneut versuchen</button>`
+    ].join('')
+  }
+
+  function renderBodenSeewetterReport (reportType, payload, status) {
+    const config = BODEN_SEEWETTER_REPORT_CONFIGS[reportType]
+    const reportElement = document.getElementById(config.elementId)
+    if (!reportElement) {
+      return
+    }
+
+    bodenSeewetterReportPayloads.set(reportType, payload)
+    if (!payload) {
+      renderBodenReportError(reportType, status)
+      return
+    }
+
+    const statusMarkup = `<p class="boden-seewetter-status" role="status">${escapeHtml(
+      getBodenReportStatusLabel(payload, status, config)
+    )}</p>`
+    const retryMarkup = status === 'stale'
+      ? `<button class="boden-seewetter-retry" type="button" data-boden-report-retry="${reportType}">Erneut versuchen</button>`
+      : ''
+
+    if (reportType === 'current') {
+      const previousView = captureSeaAreaView(reportElement)
+      const areasMarkup = payload.areas.map(area => [
+        `<section class="boden-seewetter-area" data-sea-area="${escapeHtml(area.areaName)}" aria-label="${escapeHtml(area.areaName)}">`,
+        `<h4>${escapeHtml(area.areaName)}</h4>`,
+        area.forecasts.map(forecast =>
+          `<p>${forecast.day ? `<strong>${escapeHtml(forecast.day)}:</strong> ` : ''}${escapeHtml(forecast.text)}</p>`
+        ).join(''),
+        '</section>'
+      ].join('')).join('')
+
+      reportElement.innerHTML = [
+        '<header class="boden-seewetter__report-header">',
+        '<h2>Seewetterbericht Nord- und Ostsee</h2>',
+        statusMarkup,
+        retryMarkup,
+        '</header>',
+        '<section class="boden-seewetter__situation" aria-labelledby="bodenSeewetterSituationHeading">',
+        '<h3 id="bodenSeewetterSituationHeading">Aktuelle Wetterlage</h3>',
+        `<p>${escapeHtml(payload.weatherSituation)}</p>`,
+        '</section>',
+        '<section class="boden-seewetter__forecasts" aria-labelledby="bodenSeewetterForecastHeading">',
+        '<div class="boden-seewetter__forecast-heading">',
+        `<h3 id="bodenSeewetterForecastHeading">${escapeHtml(payload.forecastTitle)}</h3>`,
+        '</div>',
+        `<div class="boden-seewetter__area-list">${areasMarkup}</div>`,
+        '</section>'
+      ].join('')
+
+      setupSeaAreaFilter(
+        reportElement,
+        'boden-seewetter',
+        payload,
+        previousView,
+        {
+          groupBy: 'group',
+          applyFilter: (element, state) => {
+            element.querySelectorAll('[data-sea-area]').forEach(area => {
+              area.hidden = state.excluded.includes(area.dataset.seaArea)
+            })
+          }
+        }
+      )
+      return
+    }
+
+    const sectionsMarkup = payload.sections.map(section => [
+      '<section class="boden-seewetter__midterm-section">',
+      `<h3>${escapeHtml(section.heading)}</h3>`,
+      `<p>${escapeHtml(section.text)}</p>`,
+      '</section>'
+    ].join('')).join('')
+    reportElement.innerHTML = [
+      '<header class="boden-seewetter__report-header">',
+      '<h2>Mittelfrist-Seewetterbericht Nord- und Ostsee</h2>',
+      statusMarkup,
+      retryMarkup,
+      '</header>',
+      `<div class="boden-seewetter__midterm-content">${sectionsMarkup}</div>`
+    ].join('')
+  }
+
+  function ensureBodenSeewetterReportContent (reportType, force = false) {
+    const config = BODEN_SEEWETTER_REPORT_CONFIGS[reportType]
+    const cachedPayload = getCachedBodenSeewetterReport(reportType)
+    if (cachedPayload) {
+      renderBodenSeewetterReport(
+        reportType,
+        cachedPayload,
+        navigator.onLine ? 'cached' : 'offline'
+      )
+    }
+
+    if (!navigator.onLine) {
+      if (!cachedPayload) {
+        renderBodenReportError(
+          reportType,
+          `Offline: kein gespeicherter ${config.label} verfügbar.`
+        )
+      }
+      return Promise.resolve()
+    }
+
+    if (
+      !force &&
+      cachedPayload &&
+      Date.now() - Number(cachedPayload.updatedAt) < config.refreshTtlMs
+    ) {
+      return Promise.resolve()
+    }
+
+    if (bodenSeewetterReportRequests.has(reportType)) {
+      return bodenSeewetterReportRequests.get(reportType)
+    }
+
+    const request = (async () => {
+      try {
+        const response = await fetch(config.sourceUrl, { cache: 'no-store' })
+        if (!response.ok) {
+          throw new Error(
+            `${config.label} nicht erreichbar (HTTP ${response.status})`
+          )
+        }
+
+        const payload = {
+          ...config.parse(await response.text()),
+          updatedAt: Date.now()
+        }
+        const wasCached = setCachedBodenSeewetterReport(reportType, payload)
+        renderBodenSeewetterReport(
+          reportType,
+          payload,
+          wasCached ? 'current' : 'storageWarning'
+        )
+      } catch (error) {
+        console.warn(`${config.label} konnte nicht aktualisiert werden.`, error)
+        const fallbackPayload = getCachedBodenSeewetterReport(reportType)
+        if (fallbackPayload) {
+          renderBodenSeewetterReport(reportType, fallbackPayload, 'stale')
+        } else {
+          renderBodenReportError(
+            reportType,
+            `${config.label} derzeit nicht verfügbar. Bitte erneut versuchen.`
+          )
+        }
+      } finally {
+        bodenSeewetterReportRequests.delete(reportType)
+      }
+    })()
+    bodenSeewetterReportRequests.set(reportType, request)
+    return request
+  }
+
+  function ensureBodenSeewetterPageContent (force = false) {
+    return Promise.all([
+      ensureBodenSeewetterReportContent('current', force),
+      ensureBodenSeewetterReportContent('midterm', force)
+    ])
+  }
+
+  document.getElementById('bodenSeewetterPage')?.addEventListener(
+    'click',
+    event => {
+      const retryButton = event.target.closest('[data-boden-report-retry]')
+      if (retryButton) {
+        void ensureBodenSeewetterReportContent(
+          retryButton.dataset.bodenReportRetry,
+          true
+        )
+      }
+    }
+  )
 
   function getCachedRegionalSeaReport (config) {
     try {
@@ -4166,6 +4746,10 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    if (currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX) {
+      void ensureBodenSeewetterPageContent(force)
+    }
+
     const currentPageImages = getPageImages(currentPageIndex)
 
     if (!currentPageImages.length) {
@@ -4670,18 +5254,17 @@ document.addEventListener('DOMContentLoaded', () => {
       page.inert = Number(page.dataset.page) !== currentPageIndex
     })
 
-    if (
-      isSeaReportPageWithInlineZoom(previousPageIndex) &&
-      previousPageIndex !== currentPageIndex
-    ) {
+    if (previousPageIndex !== currentPageIndex) {
       const previousPageElement = document.querySelector(
         `.page[data-page="${previousPageIndex}"]`
       )
-      const previousRegion = previousPageElement?.querySelector(
-        '.sea-region-page, .nordatlantik-page'
+      const previousMapPage = previousPageElement?.querySelector(
+        '.sea-region-page, .nordatlantik-page, .boden-seewetter-page'
       )
-      seaMapPlaybackStates.get(previousRegion)?.stopPlayback()
-      resetRegionalSeaInlineZooms(previousPageElement)
+      seaMapPlaybackStates.get(previousMapPage)?.stopPlayback()
+      if (isSeaReportPageWithInlineZoom(previousPageIndex)) {
+        resetRegionalSeaInlineZooms(previousPageElement)
+      }
     }
 
     if (carouselElement) {
@@ -4692,6 +5275,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (currentPageIndex === 0) {
       void preloadWetterlageInBackground()
+    }
+    if (currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX) {
+      void ensureBodenSeewetterPageContent()
     }
     if (currentPageIndex === NORDATLANTIK_PAGE_INDEX) {
       void ensureNordatlantikReportContent()
@@ -5198,6 +5784,15 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
+  function isBodenSeewetterReportInteraction (target) {
+    return (
+      currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX &&
+      target?.closest?.(
+        '#bodenSeewetterCurrent, #bodenSeewetterMidterm'
+      ) != null
+    )
+  }
+
   function isRegionalSeaReportInteraction (target) {
     const config = getRegionalSeaReportConfigForPageIndex(currentPageIndex)
     return Boolean(
@@ -5211,11 +5806,20 @@ document.addEventListener('DOMContentLoaded', () => {
   function isSeaReportInteraction (target) {
     return (
       isNordatlantikReportInteraction(target) ||
+      isBodenSeewetterReportInteraction(target) ||
       isRegionalSeaReportInteraction(target)
     )
   }
 
   function getCurrentPageReportScrollTop () {
+    if (currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX) {
+      return (
+        document.querySelector(
+          `.page[data-page="${BODEN_SEEWETTER_PAGE_INDEX}"]`
+        )?.scrollTop || 0
+      )
+    }
+
     if (currentPageIndex === NORDATLANTIK_PAGE_INDEX) {
       return (
         nordatlantikReportElement?.querySelector(
@@ -5240,6 +5844,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function refreshCurrentPageSeaReport (force = false) {
+    if (currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX) {
+      return ensureBodenSeewetterPageContent(force)
+    }
+
     if (currentPageIndex === NORDATLANTIK_PAGE_INDEX) {
       return ensureNordatlantikReportContent(force)
     }

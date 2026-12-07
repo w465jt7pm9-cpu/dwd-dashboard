@@ -397,10 +397,10 @@ assert.throws(
 
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 for (const [pageIndex, region, paths] of [
-  [7, 'nordsee', ['nordsa_00.png', 'nordsa_24.png', 'nordsa_48.png', 'nordsa_72.png']],
-  [8, 'ostsee', ['ostsa_00.png', 'ostsa_24.png', 'ostsa_48.png', 'ostsa_72.png']],
-  [9, 'mittelmeer-west', ['wmitme_00.png', 'wmitme_24.png', 'wmitme_48.png', 'wmitme_72.png']],
-  [10, 'mittelmeer-ost', ['omitme_00.png', 'omitme_24.png', 'omitme_48.png', 'omitme_72.png']]
+  [8, 'nordsee', ['nordsa_00.png', 'nordsa_24.png', 'nordsa_48.png', 'nordsa_72.png']],
+  [9, 'ostsee', ['ostsa_00.png', 'ostsa_24.png', 'ostsa_48.png', 'ostsa_72.png']],
+  [10, 'mittelmeer-west', ['wmitme_00.png', 'wmitme_24.png', 'wmitme_48.png', 'wmitme_72.png']],
+  [11, 'mittelmeer-ost', ['omitme_00.png', 'omitme_24.png', 'omitme_48.png', 'omitme_72.png']]
 ]) {
   const pageStart = html.indexOf(
     `<section\n            class="page"\n            data-page="${pageIndex}"`
@@ -433,9 +433,9 @@ const interactionEnd = source.indexOf(
 )
 assert.ok(interactionStart >= 0 && interactionEnd > interactionStart)
 const interactionContext = vm.createContext({
-  currentPageIndex: 7,
+  currentPageIndex: 8,
   getRegionalSeaReportConfigForPageIndex: pageIndex =>
-    pageIndex === 7 ? regionalConfigs[0] : null
+    pageIndex === 8 ? regionalConfigs[0] : null
 })
 vm.runInContext(
   source.slice(interactionStart, interactionEnd),
@@ -457,7 +457,7 @@ assert.strictEqual(
   }),
   false
 )
-interactionContext.currentPageIndex = 6
+interactionContext.currentPageIndex = 7
 assert.strictEqual(
   interactionContext.isRegionalSeaReportInteraction({
     closest: () => ({})
@@ -489,7 +489,7 @@ function createRegionalPrefetchHarness ({
 } = {}) {
   const configs = regionalConfigs.map((config, index) => ({
     ...config,
-    pageIndex: index + 7,
+    pageIndex: index + 8,
     mapForecastHours: [0, 24, 48, 72]
   }))
   const imagesByPage = new Map(

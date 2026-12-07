@@ -390,17 +390,26 @@ assert.doesNotMatch(existingTimeseries, /nordatlantik-map-aligned-slot/)
 
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 const pageMatches = Array.from(
-  html.matchAll(/<section class="page" data-page="(\d+)" aria-label="([^"]+)">/g),
-  ([, index, label]) => ({ index: Number(index), label })
-)
-assert.deepStrictEqual(pageMatches.slice(2, 5), [
+  html.matchAll(/<section\b([^>]*)>/g),
+  ([, attributes]) => {
+    if (!/\bclass="page"/.test(attributes)) {
+      return null
+    }
+    return {
+      index: Number(attributes.match(/\bdata-page="(\d+)"/)?.[1]),
+      label: attributes.match(/\baria-label="([^"]+)"/)?.[1]
+    }
+  }
+).filter(Boolean)
+assert.deepStrictEqual(pageMatches.slice(2, 6), [
   { index: 2, label: 'Höhenwetter' },
-  { index: 3, label: 'Seegang Nordatlantik' },
-  { index: 4, label: 'Seegang Nordsee' }
+  { index: 3, label: 'Bodendruck &amp; Seewetter' },
+  { index: 4, label: 'Seegang Nordatlantik' },
+  { index: 5, label: 'Seegang Nordsee' }
 ])
 
 const northAtlanticPage = html.match(
-  /<section class="page" data-page="3" aria-label="Seegang Nordatlantik">([\s\S]*?)<section class="page" data-page="4"/
+  /<section class="page" data-page="4" aria-label="Seegang Nordatlantik">([\s\S]*?)<section class="page" data-page="5"/
 )
 assert.ok(northAtlanticPage, 'Nordatlantik page or report container is missing')
 assert.deepStrictEqual(
@@ -597,8 +606,8 @@ assert.ok(
     timeseriesInteractionEnd > timeseriesInteractionStart
 )
 const interactionContext = vm.createContext({
-  currentPageIndex: 3,
-  NORDATLANTIK_PAGE_INDEX: 3
+  currentPageIndex: 4,
+  NORDATLANTIK_PAGE_INDEX: 4
 })
 vm.runInContext(
   source.slice(timeseriesInteractionStart, timeseriesInteractionEnd),
@@ -645,9 +654,9 @@ assert.match(
 )
 assert.match(
   css,
-  /@media\s*\(max-width:\s*767px\)\s*and\s*\(orientation:\s*portrait\)\s*\{\s*\.page\[data-page='3'\] \.nordatlantik-grid,\s*\.sea-region-page \.sea-region-grid\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/
+  /@media\s*\(max-width:\s*767px\)\s*and\s*\(orientation:\s*portrait\)\s*\{\s*\.page\[data-page='4'\] \.nordatlantik-grid,\s*\.sea-region-page \.sea-region-grid\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/
 )
-assert.match(css, /\.page\[data-page='3'\],\s*\.sea-region-page\s*\{\s*min-width:\s*0/)
+assert.match(css, /\.page\[data-page='4'\],\s*\.sea-region-page\s*\{\s*min-width:\s*0/)
 assert.match(
   css,
   /\.nordatlantik-report__timeseries \.ostsee-ts-table,\s*\.sea-region-report__timeseries \.ostsee-ts-table\s*\{\s*min-width:\s*1320px/
