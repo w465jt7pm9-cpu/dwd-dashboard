@@ -48,7 +48,7 @@ async function checkSafeArea (browser, baseUrl, viewport, insets) {
     })
 
     let currentIndex = 0
-    for (const index of [3, 7, 8, 9, 10]) {
+    for (const index of [3, 4, 8, 9, 10, 11]) {
       while (currentIndex < index) {
         await page.keyboard.press('ArrowRight')
         currentIndex += 1
@@ -82,6 +82,297 @@ async function checkSafeArea (browser, baseUrl, viewport, insets) {
       await page.evaluate(() => document.activeElement?.blur())
     }
     console.log(`Playback safe-area checks passed (${browser.browserType().name()}, ${viewport.width}x${viewport.height})`)
+  } finally {
+    await page.close()
+  }
+}
+
+async function checkBodenSeewetterPlayback (browser, baseUrl) {
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 667 },
+    hasTouch: true
+  })
+  const image = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmYQAAAAASUVORK5CYII=',
+    'base64'
+  )
+  const currentReport = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br><b>Südwestliche Nordsee</b><br><b>Montag</b><br>Westliche Winde 5 bis 6.<br><b>Deutsche Bucht</b><br><b>Dienstag</b><br>Südwestliche Winde 4 bis 5.<br><b>Skagerrak</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.</pre>`
+  const midtermReport = `<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br><b>Mittwoch:</b><br>Westliche Winde 5 bis 6.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br><b>Donnerstag:</b><br>Nordwestliche Winde 6.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad.</pre>`
+
+  try {
+    await page.route('https://www.dwd.de/**', route => {
+      const url = route.request().url()
+      if (url.includes('.png')) {
+        return route.fulfill({ contentType: 'image/png', body: image })
+      }
+      if (url.includes('seewetternordostsee')) {
+        return route.fulfill({ contentType: 'text/html', body: currentReport })
+      }
+      if (url.includes('mittelfristseewetterbericht')) {
+        return route.fulfill({ contentType: 'text/html', body: midtermReport })
+      }
+      return route.abort()
+    })
+    await page.route('https://opendata.dwd.de/**', route => route.abort())
+    await page.goto(baseUrl)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (let index = 0; index < 3; index += 1) {
+      await page.keyboard.press('ArrowRight')
+    }
+
+    const region = page.locator('.page[data-page="3"]')
+    const controls = region.locator('.sea-region-playback')
+    const openButton = controls.locator('.sea-region-playback__open')
+    const horizon = controls.locator('.sea-region-playback__horizon')
+    const grid = region.locator('.boden-seewetter-grid')
+    const analysisCard = region.locator('.boden-seewetter-analysis-card')
+    const analysisImage = analysisCard.locator('img')
+    const lightbox = page.locator('#lightbox')
+    const currentPanel = region.locator('#bodenSeewetterCurrent')
+    const midtermPanel = region.locator('#bodenSeewetterMidterm')
+    await analysisImage.click()
+    if (await lightbox.getAttribute('aria-hidden') !== 'true') {
+      throw new Error('The Bodendruck analysis map must not open in the lightbox')
+    }
+    const analysisBounds = await analysisCard.boundingBox()
+    await page.touchscreen.tap(
+      analysisBounds.x + analysisBounds.width / 2,
+      analysisBounds.y + analysisBounds.height / 2
+    )
+    await page.waitForTimeout(80)
+    await page.touchscreen.tap(
+      analysisBounds.x + analysisBounds.width / 2,
+      analysisBounds.y + analysisBounds.height / 2
+    )
+    if (
+      !(await analysisCard.evaluate(element =>
+        element.classList.contains('is-inline-zoomed')
+      )) ||
+      await lightbox.getAttribute('aria-hidden') !== 'true'
+    ) {
+      throw new Error('The Bodendruck analysis map should inline-zoom on touch without opening the lightbox')
+    }
+    await analysisCard.focus()
+    await page.keyboard.press('Escape')
+    await analysisCard.hover()
+    await page.mouse.wheel(0, -100)
+    if (
+      !(await analysisCard.evaluate(element =>
+        element.classList.contains('is-inline-zoomed')
+      )) ||
+      Number.parseFloat(await analysisImage.evaluate(image => image.style.width)) <= 100
+    ) {
+      throw new Error('The Bodendruck analysis map should support desktop inline zoom')
+    }
+    await analysisCard.focus()
+    await page.keyboard.press('Escape')
+    await currentPanel.locator('h2').waitFor()
+    await midtermPanel.locator('h2').waitFor()
+    const legend = region.locator('.boden-seewetter-front-legend')
+    const legendToggle = legend.locator('summary')
+    const legendContent = legend.locator('.boden-seewetter-front-legend__content')
+    if (
+      await legend.evaluate(element => element.open) ||
+      await legendContent.isVisible()
+    ) {
+      throw new Error('The map legend should be collapsed by default')
+    }
+    for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 768, height: 1024 }]) {
+      await page.setViewportSize(viewport)
+      const layout = await region.evaluate(element => {
+        const map = element.querySelector('.boden-seewetter-analysis-card')
+        const imageStyle = getComputedStyle(map.querySelector('img'))
+        const mapRect = map.getBoundingClientRect()
+        const legendRect = element.querySelector('.boden-seewetter-front-legend summary').getBoundingClientRect()
+        const playbackRect = element.querySelector('.sea-region-playback__open').getBoundingClientRect()
+        return {
+          mapHeight: mapRect.height,
+          maxHeight: window.innerHeight * 0.32,
+          fit: imageStyle.objectFit,
+          position: imageStyle.objectPosition,
+          legend: { left: legendRect.left, right: legendRect.right, top: legendRect.top, bottom: legendRect.bottom, height: legendRect.height },
+          playbackLeft: playbackRect.left,
+          map: { left: mapRect.left, top: mapRect.top, bottom: mapRect.bottom },
+          reportTop: element.querySelector('.boden-seewetter-current').getBoundingClientRect().top
+        }
+      })
+      if (
+        layout.mapHeight > layout.maxHeight + 1 ||
+        layout.fit !== 'contain' ||
+        layout.position !== '50% 50%' ||
+        layout.legend.left < layout.map.left ||
+        layout.legend.top < layout.map.top ||
+        layout.legend.bottom >= layout.map.bottom ||
+        layout.legend.height < 44 ||
+        layout.legend.right > layout.playbackLeft ||
+        layout.reportTop - layout.map.bottom > 8
+      ) {
+        throw new Error(`Compact map or legend controls are incorrectly laid out: ${JSON.stringify(layout)}`)
+      }
+    }
+    await page.setViewportSize({ width: 375, height: 667 })
+    await legendToggle.tap()
+    if (
+      !(await legendContent.isVisible()) ||
+      !(await legendContent.innerText()).includes('Boden = Meereshöhe') ||
+      !(await legendContent.innerText()).includes('Konvergenz: gelb')
+    ) {
+      throw new Error('The map legend should open with the full text')
+    }
+    await legendToggle.focus()
+    await page.keyboard.press('Escape')
+    if (
+      await legend.evaluate(element => element.open) ||
+      !(await legendToggle.evaluate(element => element === document.activeElement))
+    ) {
+      throw new Error('Escape should close the map legend and return focus')
+    }
+    await page.keyboard.press('Enter')
+    if (!(await legendContent.isVisible())) {
+      throw new Error('The map legend should be keyboard operable')
+    }
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme })
+      const colors = await legendContent.evaluate(element => ({
+        color: getComputedStyle(element).color,
+        background: getComputedStyle(element).backgroundColor
+      }))
+      if (colors.color !== 'rgb(255, 255, 255)' || colors.background !== 'rgb(36, 61, 87)') {
+        throw new Error(`The legend should remain readable in ${colorScheme} mode: ${JSON.stringify(colors)}`)
+      }
+    }
+    await page.keyboard.press('Enter')
+    const currentStatus = await currentPanel.locator('.boden-seewetter-status').innerText()
+    const midtermStatus = await midtermPanel.locator('.boden-seewetter-status').innerText()
+    const midtermText = await midtermPanel.innerText()
+    if (
+      !currentStatus.includes('06.12.2026, 12:30 MEZ') ||
+      !currentStatus.includes('zuletzt abgerufen') ||
+      !midtermStatus.includes('06.12.2026, 23:06 UTC') ||
+      !(await currentPanel.locator('.boden-seewetter__situation').innerText())
+        .includes('Ein Hoch liegt über dem Nordatlantik.') ||
+      !(await midtermText).includes('Osten 5 bis 8 Grad.')
+    ) {
+      throw new Error('DWD issue times, current situation, or final midterm temperatures are missing')
+    }
+    if (await grid.evaluate(element => getComputedStyle(element).display) !== 'none') {
+      throw new Error('Forecast map cards should be hidden outside playback')
+    }
+    const areaFilter = currentPanel.locator('.sea-area-filter')
+    await areaFilter.getByRole('button', { name: /Gebiete auswählen/ }).click()
+    const initiallyHiddenAreas = await currentPanel
+      .locator('[data-sea-area]')
+      .evaluateAll(areas => areas.some(area => area.hidden))
+    if (
+      (await areaFilter.locator('.sea-area-filter__group h4').allTextContents())
+        .join('|') !== 'Nordsee|Ostsee' ||
+      await currentPanel.locator('[data-sea-area]').count() !== 3 ||
+      initiallyHiddenAreas
+    ) {
+      throw new Error('Forecast areas should be grouped and visible by default')
+    }
+    await areaFilter.getByRole('checkbox', { name: 'Skagerrak', exact: true }).uncheck()
+    if (
+      !(await currentPanel.locator('[data-sea-area="Skagerrak"]').evaluate(element =>
+        element.hidden
+      )) ||
+      !(await currentPanel.locator('.boden-seewetter__situation').innerText())
+        .includes('Ein Hoch liegt über dem Nordatlantik.')
+    ) {
+      throw new Error('Area filtering should only hide the selected forecast')
+    }
+    await areaFilter.locator('.sea-area-filter__all').click()
+    await areaFilter.getByRole('button', { name: /Gebiete auswählen/ }).click()
+    await openButton.waitFor({ state: 'visible' })
+    await openButton.click()
+    if (
+      !(await horizon.innerText()).includes('H+36 · Lauf 12 UTC') ||
+      await legend.isVisible() ||
+      (await controls.locator('.sea-region-playback__ball path').getAttribute('d')) ||
+      (await controls.locator('.sea-region-playback__toggle').getAttribute('aria-label')) !==
+        'Animation abspielen' ||
+      await grid.evaluate(element => getComputedStyle(element).display) === 'none' ||
+      await grid.locator('.card:not([hidden])').count() !== 1
+    ) {
+      throw new Error('Reduced motion should show only the first H+36 map, paused with an empty Harvey Ball')
+    }
+    await controls.locator('.sea-region-playback__next').click()
+    if (
+      !(await horizon.innerText()).includes('H+36 · Lauf 00 UTC') ||
+      !(await controls.locator('.sea-region-playback__ball path').getAttribute('d'))
+    ) {
+      throw new Error('The second H+36 run should advance the Harvey Ball by one quarter')
+    }
+    await controls.locator('.sea-region-playback__overview').click()
+    if (
+      await grid.evaluate(element => getComputedStyle(element).display) !== 'none' ||
+      await region.locator('.boden-seewetter-analysis-card').evaluate(element =>
+        getComputedStyle(element).display === 'none'
+      )
+    ) {
+      throw new Error('Closing playback should restore the analysis map and hide forecast cards')
+    }
+
+    await page.setViewportSize({ width: 844, height: 390 })
+    const landscape = await region.evaluate(element => ({
+      analysis: getComputedStyle(
+        element.querySelector('.boden-seewetter-analysis-card')
+      ).display,
+      maps: getComputedStyle(
+        element.querySelector('.boden-seewetter-grid')
+      ).display,
+      report: getComputedStyle(
+        element.querySelector('.boden-seewetter-current')
+      ).display
+    }))
+    if (
+      landscape.analysis === 'none' ||
+      landscape.maps !== 'none' ||
+      landscape.report !== 'none' ||
+      await legend.isVisible()
+    ) {
+      throw new Error(`Landscape should show only the analysis map: ${JSON.stringify(landscape)}`)
+    }
+    await openButton.click()
+    const activeLandscape = await region.evaluate(element => ({
+      analysis: getComputedStyle(
+        element.querySelector('.boden-seewetter-analysis-card')
+      ).display,
+      maps: getComputedStyle(
+        element.querySelector('.boden-seewetter-grid')
+      ).display,
+      report: getComputedStyle(
+        element.querySelector('.boden-seewetter-current')
+      ).display
+    }))
+    if (
+      activeLandscape.analysis !== 'none' ||
+      activeLandscape.maps === 'none' ||
+      activeLandscape.report !== 'none'
+    ) {
+      throw new Error(`Landscape playback should show forecast maps only: ${JSON.stringify(activeLandscape)}`)
+    }
+    await controls.locator('.sea-region-playback__overview').click()
+
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await openButton.click()
+    if (
+      (await controls.locator('.sea-region-playback__toggle').getAttribute('aria-label')) !==
+      'Animation pausieren'
+    ) {
+      throw new Error('Playback should start automatically when reduced motion is disabled')
+    }
+    await page.waitForFunction(
+      () =>
+        document.querySelector(
+          '.page[data-page="3"] .sea-region-playback__horizon-text'
+        )?.textContent === 'H+36 · Lauf 00 UTC',
+      null,
+      { timeout: 5000 }
+    )
+    await controls.locator('.sea-region-playback__overview').click()
+    console.log(`Bodendruck & Seewetter playback checks passed (${browser.browserType().name()})`)
   } finally {
     await page.close()
   }
@@ -135,7 +426,7 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
     })
     await page.route('https://opendata.dwd.de/**', route => route.abort())
     await page.goto(baseUrl)
-    const pageIndex = atlantic ? 3 : 7
+    const pageIndex = atlantic ? 4 : 8
     const horizons = atlantic
       ? ['+00h', '+36h', '+60h', '+84h']
       : ['+00h', '+24h', '+48h', '+72h']
@@ -199,6 +490,28 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
     ) {
       throw new Error('Daumenkino should start playing +00h and announce position 1')
     }
+    await page.waitForFunction(
+      ({ pageIndex, atlantic }) => {
+        const gridSelector = atlantic
+          ? '.nordatlantik-grid'
+          : '.sea-region-grid'
+        return document
+          .querySelector(`.page[data-page="${pageIndex}"] ${gridSelector}`)
+          ?.classList.contains('is-sea-map-transitioning')
+      },
+      { pageIndex, atlantic },
+      { timeout: 5000 }
+    )
+    if (!(await status.textContent()).includes(horizons[1])) {
+      throw new Error('Automatic map changes should advance to the next horizon')
+    }
+    await page.waitForTimeout(350)
+    if (await grid.evaluate(element =>
+      element.classList.contains('is-sea-map-transitioning')
+    )) {
+      throw new Error('Automatic crossfade should finish')
+    }
+    await playButton.click()
     if (await situation.evaluate(element => element.open)) {
       throw new Error('Opening playback should collapse the weather situation')
     }
@@ -238,32 +551,10 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
       throw new Error(`Playback toolbar obstructs the map or touch targets: ${JSON.stringify(layout)}`)
     }
 
-    await page.waitForFunction(
-      ({ pageIndex, horizon }) =>
-        document
-          .querySelector(`.page[data-page="${pageIndex}"] .sea-region-playback__horizon`)
-          ?.textContent.includes(horizon),
-      { pageIndex, horizon: horizons[1] },
-      { timeout: 5000 }
-    )
-    if (!(await grid.evaluate(element =>
-      element.classList.contains('is-sea-map-transitioning')
-    ))) {
-      throw new Error('Automatic map changes should crossfade')
-    }
-
-    await page.waitForTimeout(350)
-    const transitioning = await grid.evaluate(element =>
-      element.classList.contains('is-sea-map-transitioning')
-    )
-    if (transitioning) {
-      throw new Error('Automatic crossfade should finish')
-    }
     if (atlantic && (await grid.locator('.card:not([hidden]) img').getAttribute('data-path')) !== 'na_36.png') {
       throw new Error('The +36h horizon must show the +36h Nordatlantik map')
     }
 
-    await playButton.click()
     const pausedHorizon = await status.textContent()
     const pausedBall = await controls.locator('.sea-region-playback__ball path').getAttribute('d')
     await page.waitForTimeout(2200)
@@ -401,7 +692,7 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
     if ((await playButton.getAttribute('aria-label')) !== 'Animation abspielen') {
       throw new Error('Leaving the page should pause playback immediately')
     }
-    for (const index of atlantic ? [] : [8, 9, 10]) {
+    for (const index of atlantic ? [] : [9, 10, 11]) {
       const nextRegion = page.locator(`.page[data-page="${index}"]`)
       const nextOpen = nextRegion.locator('.sea-region-playback__open')
       await nextOpen.click()
@@ -413,7 +704,7 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
       }
       await nextRegion.locator('.sea-region-playback__overview').click()
       await page.evaluate(() => document.activeElement.blur())
-      if (index < 10) {
+      if (index < 11) {
         await page.keyboard.press('ArrowRight')
       }
     }
@@ -427,14 +718,20 @@ async function run () {
   const server = createServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const baseUrl = `http://127.0.0.1:${server.address().port}/`
+  const bodenSeewetterOnly = process.argv.includes('--boden-seewetter-only')
   try {
     for (const browserType of [chromium, webkit]) {
       const browser = await browserType.launch({ headless: true })
       try {
-        await checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 })
-        await checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 })
-        await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
-        await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
+        if (bodenSeewetterOnly) {
+          await checkBodenSeewetterPlayback(browser, baseUrl)
+        } else {
+          await checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 })
+          await checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 })
+          await checkBodenSeewetterPlayback(browser, baseUrl)
+          await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
+          await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
+        }
       } finally {
         await browser.close()
       }

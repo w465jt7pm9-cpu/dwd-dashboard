@@ -140,13 +140,21 @@
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .page[data-page='3'] .nordatlantik-grid,
+  .page[data-page='4'] .nordatlantik-grid,
   .sea-region-page .sea-region-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.page[data-page='3'],
+.page[data-page='3'] {
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+.page[data-page='4'],
 .sea-region-page {
   min-width: 0;
 }
@@ -206,6 +214,296 @@
   padding-inline: var(--safe-left) var(--safe-right);
 }
 
+.boden-seewetter-page {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom)
+    var(--safe-left);
+}
+
+.boden-seewetter-analysis-card {
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 10;
+  max-height: 32vh;
+}
+
+.boden-seewetter-grid {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-grid {
+  display: grid;
+}
+
+.boden-seewetter-grid .card {
+  aspect-ratio: 16 / 10;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.boden-seewetter-grid .card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.boden-seewetter-grid .card img,
+.card.boden-seewetter-analysis-card img {
+  object-fit: contain;
+  object-position: center center;
+}
+
+.boden-seewetter-card__label {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.boden-seewetter-front-legend {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-2));
+  left: calc(var(--safe-left) + var(--space-2));
+  z-index: 12;
+  font-size: 0.85rem;
+}
+
+.boden-seewetter-front-legend summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  width: fit-content;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-pill);
+  background: #243d57;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.boden-seewetter-front-legend summary::-webkit-details-marker {
+  display: none;
+}
+
+.boden-seewetter-front-legend summary:is(:hover, :focus-visible) {
+  background: #314e6d;
+}
+
+.boden-seewetter-front-legend__content {
+  width: max-content;
+  max-width: min(20rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-2)));
+  margin-top: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  background: #243d57;
+  color: #fff;
+  line-height: 1.5;
+}
+
+.boden-seewetter-front-legend__content ul {
+  list-style: none;
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-front-legend {
+  display: none;
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-analysis-card {
+  display: none;
+}
+
+.boden-seewetter-grid.is-sea-map-single-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.boden-seewetter-grid.is-sea-map-single-view .card {
+  height: clamp(120px, 30vh, 20rem);
+  aspect-ratio: auto;
+}
+
+.boden-seewetter-grid.is-sea-map-transitioning {
+  position: relative;
+  display: block;
+  height: clamp(120px, 30vh, 20rem);
+}
+
+.boden-seewetter-grid.is-sea-map-transitioning .card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transition: opacity 240ms ease;
+}
+
+.boden-seewetter-grid .card.is-sea-map-transition-out {
+  z-index: 1;
+  opacity: 1;
+}
+
+.boden-seewetter-grid .card.is-sea-map-transition-in {
+  z-index: 2;
+  opacity: 0;
+}
+
+.boden-seewetter-grid .card.is-sea-map-transition-out.is-sea-map-fade-out {
+  opacity: 0;
+}
+
+.boden-seewetter-grid .card.is-sea-map-transition-in.is-sea-map-fade-in {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boden-seewetter-grid.is-sea-map-transitioning .card {
+    transition-duration: 0.01ms;
+  }
+}
+
+.boden-seewetter-grid .card[hidden] {
+  display: none;
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-card__label {
+  display: none;
+}
+
+.boden-seewetter-report {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  line-height: 1.5;
+}
+
+.boden-seewetter__report-header,
+.boden-seewetter__situation,
+.boden-seewetter__forecasts,
+.boden-seewetter__midterm-content {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.boden-seewetter__report-header h2,
+.boden-seewetter__report-header p,
+.boden-seewetter__situation h3,
+.boden-seewetter__situation p,
+.boden-seewetter__forecasts h3,
+.boden-seewetter-area h4,
+.boden-seewetter-area p,
+.boden-seewetter__midterm-section h3,
+.boden-seewetter__midterm-section p {
+  margin: 0;
+}
+
+.boden-seewetter__report-header h2 {
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+}
+
+.boden-seewetter-status {
+  font-size: 0.82rem;
+  opacity: 0.88;
+}
+
+.boden-seewetter__forecast-heading {
+  display: grid;
+  gap: var(--space-2);
+  position: relative;
+  z-index: 3;
+}
+
+.boden-seewetter__area-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.boden-seewetter-area {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.boden-seewetter-area[hidden] {
+  display: none;
+}
+
+.boden-seewetter__midterm-section {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.boden-seewetter-retry {
+  width: fit-content;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  color: #fff;
+  background: #243d57;
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+}
+
+@media (orientation: landscape) {
+  .page[data-page='3'] {
+    overflow: hidden;
+    touch-action: auto;
+  }
+
+  .boden-seewetter-page {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .boden-seewetter-analysis-card {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .boden-seewetter-page > :is(
+      .boden-seewetter-grid,
+      .boden-seewetter-front-legend,
+      .boden-seewetter-report
+    ) {
+    display: none;
+  }
+
+  .boden-seewetter-page.is-sea-playback-active {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .boden-seewetter-page.is-sea-playback-active .boden-seewetter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: 100%;
+    min-height: 0;
+  }
+
+  .boden-seewetter-page.is-sea-playback-active .boden-seewetter-grid .card {
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+}
+
 .nordatlantik-page,
 .sea-region-page {
   position: relative;
@@ -243,7 +541,8 @@
 }
 
 .nordatlantik-page.is-sea-playback-active,
-.sea-region-page.is-sea-playback-active {
+.sea-region-page.is-sea-playback-active,
+.boden-seewetter-page.is-sea-playback-active {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 
@@ -334,24 +633,25 @@
   padding: 0;
 }
 
-.page[data-page='3'] .nordatlantik-grid.is-sea-map-single-view,
-.sea-region-grid.is-sea-map-single-view {
+.page[data-page='4'] .nordatlantik-grid.is-sea-map-single-view,
+.sea-region-grid.is-sea-map-single-view,
+.boden-seewetter-grid.is-sea-map-single-view {
   grid-template-columns: minmax(0, 1fr);
 }
 
-:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-single-view .card {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid).is-sea-map-single-view .card {
   grid-column: 1;
   height: clamp(120px, 30vh, 20rem);
   aspect-ratio: auto;
 }
 
-:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-transitioning {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid).is-sea-map-transitioning {
   position: relative;
   display: block;
   height: clamp(120px, 30vh, 20rem);
 }
 
-:is(.nordatlantik-grid, .sea-region-grid).is-sea-map-transitioning .card {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid).is-sea-map-transitioning .card {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -360,36 +660,37 @@
   transition: opacity 240ms ease;
 }
 
-:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-out {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid) .card.is-sea-map-transition-out {
   z-index: 1;
   opacity: 1;
 }
 
-:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-in {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid) .card.is-sea-map-transition-in {
   z-index: 2;
   opacity: 0;
 }
 
-:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-out.is-sea-map-fade-out {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid) .card.is-sea-map-transition-out.is-sea-map-fade-out {
   opacity: 0;
 }
 
-:is(.nordatlantik-grid, .sea-region-grid) .card.is-sea-map-transition-in.is-sea-map-fade-in {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid) .card.is-sea-map-transition-in.is-sea-map-fade-in {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.nordatlantik-grid, .sea-region-grid).is-sea-map-transitioning .card {
+  :is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid).is-sea-map-transitioning .card {
     transition-duration: 0.01ms;
   }
 }
 
-:is(.nordatlantik-grid, .sea-region-grid) .card[hidden] {
+:is(.nordatlantik-grid, .sea-region-grid, .boden-seewetter-grid) .card[hidden] {
   display: none;
 }
 
 :is(.nordatlantik-grid, .sea-region-grid).is-sea-map-single-view
-  :is(.nordatlantik-card__label, .sea-region-card__label) {
+  :is(.nordatlantik-card__label, .sea-region-card__label),
+.boden-seewetter-grid.is-sea-map-single-view .boden-seewetter-card__label {
   display: none;
 }
 
@@ -432,12 +733,14 @@
 }
 
 .nordatlantik-grid .card,
-.sea-region-grid .card {
+.sea-region-grid .card,
+.boden-seewetter-analysis-card {
   touch-action: pan-x pan-y;
 }
 
 .nordatlantik-grid .card.is-inline-zoomed,
-.sea-region-grid .card.is-inline-zoomed {
+.sea-region-grid .card.is-inline-zoomed,
+.boden-seewetter-analysis-card.is-inline-zoomed {
   touch-action: none;
   overflow: visible;
   z-index: 10;
@@ -450,7 +753,8 @@
 }
 
 .nordatlantik-grid .card img,
-.sea-region-grid .card img {
+.sea-region-grid .card img,
+.boden-seewetter-analysis-card img {
   position: absolute;
   top: 0;
   left: 0;
@@ -460,7 +764,8 @@
 }
 
 .nordatlantik-grid .card.is-inline-zoomed img,
-.sea-region-grid .card.is-inline-zoomed img {
+.sea-region-grid .card.is-inline-zoomed img,
+.boden-seewetter-analysis-card.is-inline-zoomed img {
   transition: none;
   cursor: grab;
 }
@@ -622,6 +927,17 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: var(--space-1) var(--space-4);
+}
+
+.sea-area-filter__group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.sea-area-filter__group h4 {
+  margin: 0;
+  font-size: 0.95rem;
 }
 
 @media (min-width: 56rem) {

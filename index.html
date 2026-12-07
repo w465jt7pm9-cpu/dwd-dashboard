@@ -336,7 +336,107 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="3" aria-label="Seegang Nordatlantik">
+          <section
+            class="page"
+            data-page="3"
+            aria-label="Bodendruck &amp; Seewetter"
+          >
+            <main class="boden-seewetter-page" id="bodenSeewetterPage">
+              <details class="boden-seewetter-front-legend">
+                <summary>Kartenlegende <span aria-hidden="true">ⓘ</span></summary>
+                <div class="boden-seewetter-front-legend__content">
+                  <p>Boden = Meereshöhe</p>
+                  <ul>
+                    <li>Warmfront: rot</li>
+                    <li>Kaltfront: blau</li>
+                    <li>Okklusion: pink</li>
+                    <li>Konvergenz: gelb</li>
+                  </ul>
+                </div>
+              </details>
+              <figure class="card boden-seewetter-analysis-card">
+                <img
+                  data-base="WX_URL"
+                  data-path="bwk_bodendruck_na_ana.png"
+                  alt="DWD-Bodenluftdruck-Analysekarte; Gültigkeitszeit und Legende auf der Karte"
+                />
+              </figure>
+              <section
+                class="boden-seewetter-grid"
+                aria-label="Bodenluftdruck-Prognosekarten"
+              >
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_v36.png"
+                    alt="Bodenluftdruck H+36, Modelllauf 12 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+36 · Lauf 12 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_036.png"
+                    alt="Bodenluftdruck H+36, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+36 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_060.png"
+                    alt="Bodenluftdruck H+60, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+60 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_084.png"
+                    alt="Bodenluftdruck H+84, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+84 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_108.png"
+                    alt="Bodenluftdruck H+108, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+108 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="boden-seewetter-report boden-seewetter-current"
+                id="bodenSeewetterCurrent"
+                aria-label="Seewetterbericht Nord- und Ostsee"
+              >
+                <p class="boden-seewetter-status" aria-live="polite">
+                  Seewetterbericht wird geladen ...
+                </p>
+              </section>
+              <section
+                class="boden-seewetter-report boden-seewetter-midterm"
+                id="bodenSeewetterMidterm"
+                aria-label="Mittelfrist-Seewetterbericht Nord- und Ostsee"
+              >
+                <p class="boden-seewetter-status" aria-live="polite">
+                  Mittelfrist-Seewetterbericht wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section class="page" data-page="4" aria-label="Seegang Nordatlantik">
             <main class="nordatlantik-page" id="nordatlantikPage">
               <section class="nordatlantik-grid" aria-label="Nordatlantik Seegang">
                 <figure class="card">
@@ -403,7 +503,7 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="4" aria-label="Seegang Nordsee">
+          <section class="page" data-page="5" aria-label="Seegang Nordsee">
             <main class="nordsea-grid">
               <section
                 class="nordsea-row nordsea-row--two"
@@ -452,7 +552,7 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="5" aria-label="Seegang Ostsee">
+          <section class="page" data-page="6" aria-label="Seegang Ostsee">
             <main class="ostsee-grid">
               <section
                 class="ostsee-row ostsee-row--two"
@@ -494,7 +594,7 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="6" aria-label="Seewetter Texte">
+          <section class="page" data-page="7" aria-label="Seewetter Texte">
             <main class="links-page">
               <div class="links-title">Seewetter Texte</div>
               <a
@@ -535,7 +635,7 @@
           </section>
           <section
             class="page"
-            data-page="7"
+            data-page="8"
             aria-label="Seegang Nordsee mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -606,7 +706,7 @@
           </section>
           <section
             class="page"
-            data-page="8"
+            data-page="9"
             aria-label="Seegang Ostsee mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -677,7 +777,7 @@
           </section>
           <section
             class="page"
-            data-page="9"
+            data-page="10"
             aria-label="Seegang Mittelmeer West mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -751,7 +851,7 @@
           </section>
           <section
             class="page"
-            data-page="10"
+            data-page="11"
             aria-label="Seegang Mittelmeer Ost mit Zeitreihe"
           >
             <main class="sea-region-page">

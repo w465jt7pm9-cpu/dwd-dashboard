@@ -25,11 +25,11 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-038 – Mittelmeer Ost geografisch auswählen
+- US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
-- US-039 – Daumenkino für Nordatlantik-Karten
 
 ## ✅ DONE
 
@@ -64,6 +64,7 @@
 - US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
 - US-033 – Inline-Zoom für regionale Seegangskarten
 - US-034 – Windstärke in der Wetterlage schneller erfassbar machen
+- US-039 – Daumenkino für Nordatlantik-Karten
 
 ---
 
@@ -3222,7 +3223,7 @@ Vorhersagen anhand ihrer Lage im Seegebiet finde.
 
 ## 🌊 US-039 – Daumenkino für Nordatlantik-Karten
 
-**Status:** DOING – umgesetzt; manuelle Screenreader-Prüfung offen
+**Status:** DONE
 **Priorität:** Noch festzulegen
 
 ### Beschreibung
@@ -3265,7 +3266,7 @@ kann wie auf den vier regionalen Seegangseiten.
   Querformat werden Bericht und Zeitreihe während des Daumenkinos ausgeblendet.
   Beim Schließen werden die Übersicht und der vorherige Wetterlage-Zustand
   wiederhergestellt.
-- [ ] Seitenwechsel pausiert die Animation. Touch, Tastatur, Screenreader,
+- [x] Seitenwechsel pausiert die Animation. Touch, Tastatur, Screenreader,
   reduzierte Bewegung sowie Hoch- und Querformat werden geprüft; die
   Bedienelemente bieten mindestens 44 × 44 px Touchfläche.
 - [x] Der Knopf „Daumenkino“ ist im Hoch- und Querformat vollständig sichtbar
@@ -3284,6 +3285,175 @@ kann wie auf den vier regionalen Seegangseiten.
 - Baut auf US-030 und US-035 sowie dem Daumenkino der regionalen Seiten auf.
 - Keine neuen Karten, interpolierten Vorhersagen oder Änderungen an der
   Gebietsauswahl. Die vier regionalen Seiten behalten ihr bestehendes Verhalten.
+
+---
+
+## 🌊 US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
+
+**Status:** TODO
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich vor der bestehenden Nordatlantik-Seegangskartenseite eine
+kompakte Seite mit Bodenluftdruckkarte und den aktuellen Seewetterberichten sehen,
+damit ich Analyse, Vorhersage und Wetterlage für Nord- und Ostsee an einem Ort
+überblicken kann.
+
+Bodenwetter-Analysekarten stellen Wettermeldungen und ausgewertete
+Wetterelemente dar. Die Bodendruck-Isobaren beziehen sich auf Meereshöhe;
+Fronten sind farbcodiert: Warmfront rot, Kaltfront blau, Okklusion pink und
+Konvergenz gelb. Die Analysekarte wird zu den Hauptterminen 00 und 12 UTC
+aktualisiert.
+
+### Datenquellen
+
+- DWD-Bodenluftdruck-Analysekarte: `bwk_bodendruck_na_ana.png`
+- DWD-Prognosekarten in dieser Reihenfolge:
+  - `https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ico_tkboden_na_v36.png`
+  - `https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ico_tkboden_na_036.png`
+  - `https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ico_tkboden_na_060.png`
+  - `https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ico_tkboden_na_084.png`
+  - `https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ico_tkboden_na_108.png`
+- DWD-Seewetterbericht Nord- und Ostsee:
+  `https://www.dwd.de/DE/leistungen/seewetternordostsee/seewetternordostsee.html`
+- DWD-Mittelfristseewetterbericht:
+  `https://www.dwd.de/DE/leistungen/mittelfristseewetterbericht/mittelfristseewetterbericht.html?nn=16102`
+
+### Kartenhorizonte und Legende
+
+- `ico_tkboden_na_v36.png`: H+36 aus dem 12-UTC-Modelllauf, Bereitstellung
+  nominell ab 19 UTC.
+- `ico_tkboden_na_036.png`: H+36 aus dem 00-UTC-Modelllauf, Bereitstellung
+  nominell ab 07 UTC.
+- `ico_tkboden_na_060.png`: H+60 aus dem 00-UTC-Modelllauf, Bereitstellung
+  nominell ab 07 UTC.
+- `ico_tkboden_na_084.png`: H+84 aus dem 00-UTC-Modelllauf, Bereitstellung
+  nominell ab 07:30 UTC.
+- `ico_tkboden_na_108.png`: H+108 aus dem 00-UTC-Modelllauf, Bereitstellung
+  nominell ab 07:30 UTC.
+
+Die Bereitstellungszeiten können betriebsbedingt variieren und sind keine
+garantierten Veröffentlichungszeitpunkte.
+
+Die Legende der Bodenwetter-Analysekarten enthält „Boden“ als Hinweis auf
+Meereshöhe, eine Zeile mit Wochentag (zwei Anfangsbuchstaben), Datum
+(zweistelliger Tag, Monatsname, vierstelliges Jahr) und zweistelliger
+UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
+
+### Zielbild
+
+- Eine neue Seite wird in die bestehende Carousel-Navigation direkt vor der
+  Nordatlantik-Seegangskartenseite aus US-030 eingefügt.
+- Der Anzeigename im Carousel lautet „Bodendruck & Seewetter“.
+- Im Portrait besteht die Seite aus drei Bereichen:
+  1. Oben: aktuelle Bodenluftdruck-Analysekarte und ein Daumenkino mit fünf
+     Prognosekarten aus dem Horizontbereich `H+36` bis `H+108`.
+  2. Mitte: aktueller Seewetterbericht für Nord- und Ostsee mit Ausgabestand
+     und Wetterlage; direkt darunter die regionalen Vorhersageabschnitte.
+  3. Unten: Text des Mittelfristseewetterberichts.
+- Im Landscape bleiben nur die Bodenluftdruckkarte und ihre Daumenkino-
+  Bedienung sichtbar; die Berichtstexte werden ausgeblendet.
+- Im Portrait bilden Karte und beide Berichte einen durchgehenden Seitenfluss
+  ohne verschachtelte Scrollbereiche.
+- Die Prognosekarten und Berichtstexte bleiben ihren DWD-Quellen zugeordnet;
+  die Seite leitet daraus keine eigenen Wetterbewertungen ab.
+
+### Akzeptanzkriterien
+
+- [ ] Die neue Seite liegt im Carousel direkt vor der bestehenden
+  Nordatlantik-Seegangskartenseite und trägt den Namen „Bodendruck &
+  Seewetter“; deren Inhalt und Verhalten bleiben unverändert.
+- [ ] Der obere Bereich zeigt `bwk_bodendruck_na_ana.png` als aktuelle
+  Analysekarte. Das Daumenkino zeigt genau die fünf oben aufgeführten
+  Prognosekarten in ihrer Reihenfolge: `H+36` aus dem 12-UTC-Lauf, `H+36`
+  aus dem 00-UTC-Lauf, dann `H+60`, `H+84` und `H+108` aus dem 00-UTC-Lauf.
+  Jede Karte zeigt ihren DWD-Prognosehorizont und Modelllauf sichtbar an
+  (insbesondere „H+36 · Lauf 12 UTC“ und „H+36 · Lauf 00 UTC“); Horizonte
+  werden nicht abgeleitet oder interpoliert.
+- [ ] Die Analysekarte bleibt vollständig einschließlich Legende sichtbar.
+  „Boden“ bezeichnet Meereshöhe; Datum und UTC-Zeit stammen aus der DWD-Karte,
+  nicht aus der lokalen Uhr. Die Legendenzeile mit Copyright und „Deutscher
+  Wetterdienst“ bleibt erhalten.
+- [ ] Die Analysekarte hat einen aussagekräftigen Alternativtext mit Kartentyp
+  und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
+  Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Sie ist im
+  Hochformat über „Kartenlegende“ auf der Karte erreichbar und zunächst
+  eingeklappt. Fronten sind zusätzlich durch Text oder Symbolik unterscheidbar,
+  nicht nur durch Farbe.
+- [ ] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
+  Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
+  Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
+- [ ] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
+  und verschoben; ein Klick oder Tap öffnet sie auf keinem Gerät in der
+  Lightbox.
+- [ ] Die Analysekarte wird als DWD-Analyse zu den Hauptterminen 00 und
+  12 UTC behandelt. Nominelle Bereitstellungszeiten der Prognosekarten sind
+  Richtwerte und werden nicht als garantierte Verfügbarkeit vorausgesetzt.
+- [ ] Der Harvey Ball zeigt für die erste Prognosekarte einen leeren Kreis und
+  steigt über die fünf Karten in Viertelschritten bis zum vollen Kreis.
+  Horizont, Modelllauf und Kartenposition sind auch für Screenreader
+  verständlich, insbesondere bei den beiden H+36-Karten.
+- [ ] Das Daumenkino folgt den Bedien- und Bewegungsregeln aus US-039,
+  einschließlich automatischem Start, Pause, manueller Navigation und
+  Tastatur-/Touchbedienung. Bei aktivierter Einstellung „Bewegung reduzieren“
+  startet es pausiert und beginnt erst nach Betätigung von „Start“.
+- [ ] Beim Seitenaufruf ist zunächst die Analysekarte sichtbar. Das Öffnen des
+  Daumenkinos zeigt die Prognosekarten ausschließlich als Daumenkino und
+  startet die Animation automatisch; bei reduzierter Bewegung startet sie
+  pausiert. „Schließen“ kehrt zur Analysekarte zurück und blendet die
+  Prognosekarten aus.
+- [ ] Der mittlere Bereich zeigt den dynamisch gelesenen Ausgabestand, die
+  vollständige Wetterlage und direkt darunter die Vorhersageabschnitte der
+  berichteten Seegebiete aus der angegebenen DWD-Quelle.
+- [ ] Die Seewettertexte im aktuellen und im Mittelfristbericht verwenden
+  dieselbe Hervorhebung wie US-018/034: Wochentage und Seegebiete sind
+  hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufortwerte
+  ab 8 rot; Beaufortwerte 6–7 sind amber. Beaufort-Hervorhebungen greifen nicht
+  auf Seegangshöhen in Metern über.
+- [ ] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
+  sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter
+  Button direkt vor den Vorhersagen zeigt „Gebiete auswählen · n von x“ und
+  öffnet ein nach Nordsee und Ostsee gruppiertes Panel. Änderungen filtern
+  sofort und ausschließlich die regionalen Vorhersageabschnitte, nicht
+  Ausgabestand oder Wetterlage. Auswahlzustand und Verhalten bleiben auf diese
+  Seite begrenzt.
+- [ ] Der untere Portrait-Bereich zeigt den DWD-Mittelfristseewetterbericht
+  vollständig und lesbar: vom Abschnitt „Mittelfrist-Seewetterbericht für
+  Nord- und Ostsee“ bis einschließlich der letzten Meldung der
+  Meeresoberflächentemperaturen. Der Ausgabestand wird dynamisch übernommen.
+- [ ] Bodenluftdruckkarte, Nord-/Ostsee-Seewetterbericht und
+  Mittelfristbericht laden unabhängig voneinander. Offline verfügbare oder
+  veraltete Cache-Inhalte bleiben mit ihrem letzten Ausgabestand erkennbar;
+  Ausgabestand und Alter bleiben sichtbar. Die Veraltet-Kennzeichnung folgt
+  einer je Quelle am DWD-Aktualisierungszyklus orientierten Frischegrenze und
+  behandelt nominelle Bereitstellungszeiten nicht als Garantie. Während des
+  Ladens ist der jeweilige Zustand erkennbar. Ohne Cache erscheint im
+  betroffenen Bereich ein verständlicher Fehler mit einer Möglichkeit zum
+  erneuten Laden. Die übrigen Bereiche bleiben nutzbar.
+- [ ] Im Portrait sind alle drei Bereiche nutzbar; im Landscape sind nur
+  Bodenluftdruckkarte und Daumenkino sichtbar. Wechsel zwischen den
+  Ausrichtungen verliert keinen Auswahl- oder Kartenstatus.
+- [ ] Fixture-basierte Tests prüfen Prognosekarten, Horizonte und Modellläufe,
+  Berichtsausgabestand, Wetterlage und Filterung der Seegebiete ohne
+  Live-DWD-Abrufe. Die vollständige Legende der Analysekarte bleibt bei der
+  manuellen Layoutprüfung sichtbar.
+- [ ] Die Darstellung und Bedienung werden auf Desktop sowie auf einem
+  physischen Touchgerät in Portrait und Landscape geprüft.
+- [ ] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
+  bis zur Prüfung und Freigabe unverändert. GitHub Actions führt die Testsuite
+  aus und der Branch erhält eine eigene Cloudflare-Pages-Preview.
+
+### Abhängigkeiten und Abgrenzung
+
+- Verwendet die bestehende Carousel-Navigation, das Daumenkino-Muster aus
+  US-039, die Bodenwetter-Kartenlogik aus US-015, die Berichtsextraktion aus
+  US-016 und das Auswahl-Bedienmuster aus US-036. US-036 filtert dort
+  Zeitreihen; diese US filtert ausschließlich die regionalen Textvorhersagen
+  auf der neuen Seite.
+- Bestehende Nordatlantik- und regionale Seiten sowie deren DWD-Quellen und
+  Cache-/Refresh-Verhalten bleiben unverändert; Quellen- und Cache-Verhalten
+  der neuen Seite sind in dieser US separat festgelegt.
 
 ---
 

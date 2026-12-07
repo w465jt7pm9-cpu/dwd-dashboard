@@ -56,7 +56,7 @@ async function navigateToRegionalPage (page, pageIndex) {
 }
 
 async function navigateToNordsee (page) {
-  await navigateToRegionalPage(page, 7)
+  await navigateToRegionalPage(page, 8)
 }
 
 async function assertRegionalMapsAreUncropped (page, pageIndex) {
@@ -102,7 +102,7 @@ function seaCardHorizon (card) {
 }
 
 function nordseeCard (page) {
-  return seaCard(page, 7)
+  return seaCard(page, 8)
 }
 
 async function runRegionalPageDesktopCheck (browser, pageIndex) {
@@ -169,7 +169,7 @@ async function runRegionalPageDesktopCheck (browser, pageIndex) {
   }
 
   await page.close()
-  if (pageIndex === 3) {
+  if (pageIndex === 4) {
     console.log('US-035 desktop Playwright smoke check passed')
   }
 }
@@ -205,7 +205,7 @@ async function runDesktopCheck (browser) {
   })
   await navigateToNordsee(page)
 
-  await assertRegionalMapsAreUncropped(page, 7)
+  await assertRegionalMapsAreUncropped(page, 8)
 
   const card = nordseeCard(page)
   const controlCount = await card.locator('button').count()
@@ -295,7 +295,7 @@ async function runDesktopCheck (browser) {
   }
 
   const secondCard = page.locator(
-    '.page[data-page="7"] .sea-region-grid .card'
+    '.page[data-page="8"] .sea-region-grid .card'
   ).nth(1)
   await secondCard.hover()
   await page.mouse.wheel(0, -500)
@@ -331,7 +331,7 @@ async function runDesktopCheck (browser) {
     throw new Error('Card tap/click opened the Lightbox')
   }
 
-  for (const pageIndex of [3, 8, 9, 10]) {
+  for (const pageIndex of [4, 9, 10, 11]) {
     await runRegionalPageDesktopCheck(browser, pageIndex)
   }
 
@@ -347,7 +347,7 @@ async function runMobileCheck (browser) {
   })
   const page = await context.newPage()
   await navigateToNordsee(page)
-  await assertRegionalMapsAreUncropped(page, 7)
+  await assertRegionalMapsAreUncropped(page, 8)
 
   const card = nordseeCard(page)
   const cardRect = await card.boundingBox()
@@ -488,10 +488,10 @@ async function runNorthAtlanticMobileCheck (browser) {
     deviceScaleFactor: 2
   })
   const page = await context.newPage()
-  await navigateToRegionalPage(page, 3)
-  await assertRegionalMapsAreUncropped(page, 3)
+  await navigateToRegionalPage(page, 4)
+  await assertRegionalMapsAreUncropped(page, 4)
 
-  const card = seaCard(page, 3)
+  const card = seaCard(page, 4)
   const horizon = seaCardHorizon(card)
   const cardRect = await card.boundingBox()
   if (!cardRect) {
@@ -722,7 +722,7 @@ async function runSeaAreaFilterCheck (
     return route.abort()
   })
   await page.route('https://opendata.dwd.de/**', route => route.abort())
-  await navigateToRegionalPage(page, 8)
+  await navigateToRegionalPage(page, 9)
 
   for (const key of ['nordsee', 'ostsee', 'mittelmeer-west', 'mittelmeer-ost']) {
     const regionFilter = page.locator(`#regionalSeaReport-${key} .sea-area-filter`)
@@ -753,10 +753,10 @@ async function runSeaAreaFilterCheck (
   })
   const regionalStatuses = new Set()
   const pageIndexByRegion = {
-    nordsee: 7,
-    ostsee: 8,
-    'mittelmeer-west': 9,
-    'mittelmeer-ost': 10
+    nordsee: 8,
+    ostsee: 9,
+    'mittelmeer-west': 10,
+    'mittelmeer-ost': 11
   }
   for (const key of ['nordsee', 'ostsee', 'mittelmeer-west', 'mittelmeer-ost']) {
     const status = page.locator(`#regionalSeaReport-${key} .sea-region-report__status`)
@@ -801,7 +801,7 @@ async function runSeaAreaFilterCheck (
   if (regionalRequestCount <= requestsBeforeRefresh) {
     throw new Error('Pull-to-refresh should request a fresh regional report')
   }
-  await navigateToRegionalPage(page, 8)
+  await navigateToRegionalPage(page, 9)
   for (const key of regionalStatuses.keys()) {
     const label = await page.locator(
       `#regionalSeaReport-${key} .sea-region-report__status`
@@ -869,7 +869,7 @@ async function runSeaAreaFilterCheck (
   }
   await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).uncheck()
   const panelBounds = await filter.locator('.sea-area-filter__panel').boundingBox()
-  const pageBounds = await page.locator('.page[data-page="8"] .sea-region-page').boundingBox()
+  const pageBounds = await page.locator('.page[data-page="9"] .sea-region-page').boundingBox()
   const mobileViewport = page.viewportSize()
   if (!panelBounds || !pageBounds ||
       !mobileViewport ||
@@ -879,7 +879,7 @@ async function runSeaAreaFilterCheck (
     throw new Error('Mobile filter panel should remain compact and within the page')
   }
   await page.evaluate(() => localStorage.setItem('test-offline', '1'))
-  await navigateToRegionalPage(page, 8)
+  await navigateToRegionalPage(page, 9)
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 1) {
     throw new Error('Regional filter selection did not survive an offline restart')
   }
@@ -894,7 +894,7 @@ async function runSeaAreaFilterCheck (
     payload.areas.push({ ...payload.areas[0], areaName: 'Neue Bucht' })
     localStorage.setItem(key, JSON.stringify(payload))
   })
-  await navigateToRegionalPage(page, 8)
+  await navigateToRegionalPage(page, 9)
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
     throw new Error('New sea area should be shown alongside the saved selection')
   }
@@ -906,7 +906,7 @@ async function runSeaAreaFilterCheck (
     )
     localStorage.setItem(key, JSON.stringify(payload))
   })
-  await navigateToRegionalPage(page, 8)
+  await navigateToRegionalPage(page, 9)
   if ((await report.locator('tr.ostsee-ts-area:visible').count()) !== 2 ||
       !(await report.locator('.sea-area-filter__reset-notice').isVisible())) {
     throw new Error('Disappeared selected areas should reset the filter visibly')
@@ -942,7 +942,7 @@ async function runSeaAreaFilterCheck (
   }
   await atlanticTimeseries.evaluate(element => { element.scrollLeft = 250 })
   await atlanticScrollHint.waitFor({ state: 'hidden' })
-  await navigateToRegionalPage(page, 3)
+  await navigateToRegionalPage(page, 4)
   const cachedAtlanticStatus = await atlanticStatus.innerText()
   if (cachedAtlanticStatus.includes('Gespeicherter Stand') ||
       !cachedAtlanticStatus.includes('zuletzt abgerufen')) {
@@ -978,7 +978,7 @@ async function runSeaAreaFilterCheck (
   await page.setViewportSize({ width: 667, height: 375 })
   await page.waitForTimeout(100)
   const landscapePanel = await atlanticFilter.locator('.sea-area-filter__panel').boundingBox()
-  const landscapePage = await page.locator('.page[data-page="3"] .nordatlantik-page').boundingBox()
+  const landscapePage = await page.locator('.page[data-page="4"] .nordatlantik-page').boundingBox()
   if (!landscapePanel || !landscapePage ||
       landscapePanel.y < landscapePage.y - 1 ||
       landscapePanel.y + landscapePanel.height > landscapePage.y + landscapePage.height + 1 ||
@@ -991,7 +991,7 @@ async function runSeaAreaFilterCheck (
   await page.evaluate(() =>
     localStorage.removeItem('dwdRegionalSeaReport:mittelmeer-ost')
   )
-  await navigateToRegionalPage(page, 10)
+  await navigateToRegionalPage(page, 11)
   const eastMedReport = page.locator('#regionalSeaReport-mittelmeer-ost')
   const eastMedWeather = eastMedReport.locator('.sea-region-report__situation')
   await eastMedWeather.locator('summary').click()
@@ -1051,7 +1051,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
         : route.abort()
     )
     await page.route('https://opendata.dwd.de/**', route => route.abort())
-    await navigateToRegionalPage(page, 8)
+    await navigateToRegionalPage(page, 9)
     const report = page.locator('#regionalSeaReport-ostsee')
     const filter = report.locator('.sea-area-filter')
     const filterToggle = filter.getByRole('button', { name: /Gebiete auswählen/ })
@@ -1169,7 +1169,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
     }
     const assertPanelBounds = async () => {
       const panelBounds = await panel.boundingBox()
-      const pageBounds = await page.locator('.page[data-page="8"] .sea-region-page').boundingBox()
+      const pageBounds = await page.locator('.page[data-page="9"] .sea-region-page').boundingBox()
       if (!panelBounds || !pageBounds ||
           panelBounds.x < pageBounds.x - 1 ||
           panelBounds.x + panelBounds.width > pageBounds.x + pageBounds.width + 1 ||
@@ -1199,20 +1199,20 @@ async function runLargeSeaAreaFilterCheck (browser) {
       await page.keyboard.press('ArrowRight')
       await page.waitForTimeout(300)
       const pageState = await page.evaluate(() => ({
-        previousInert: document.querySelector('.page[data-page="8"]').inert,
-        currentInert: document.querySelector('.page[data-page="9"]').inert
+        previousInert: document.querySelector('.page[data-page="9"]').inert,
+        currentInert: document.querySelector('.page[data-page="10"]').inert
       }))
       if (!pageState.previousInert || pageState.currentInert) {
         throw new Error(`Changing pages must enable the new page for keyboard focus: ${JSON.stringify(pageState)}`)
       }
-      const newPageCard = page.locator('.page[data-page="9"] .card[tabindex]').first()
+      const newPageCard = page.locator('.page[data-page="10"] .card[tabindex]').first()
       await newPageCard.focus()
       if (!(await newPageCard.evaluate(element => element === document.activeElement))) {
         throw new Error('Controls on the newly selected page must accept keyboard focus')
       }
       await page.keyboard.press('ArrowLeft')
       await page.waitForTimeout(300)
-      const returnedPageInert = await page.locator('.page[data-page="8"]').evaluate(element => element.inert)
+      const returnedPageInert = await page.locator('.page[data-page="9"]').evaluate(element => element.inert)
       if (returnedPageInert) {
         throw new Error('Returning to a page must restore keyboard access')
       }
