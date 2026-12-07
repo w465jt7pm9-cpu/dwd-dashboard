@@ -168,6 +168,80 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await page.keyboard.press('Escape')
     await currentPanel.locator('h2').waitFor()
     await midtermPanel.locator('h2').waitFor()
+    const legend = region.locator('.boden-seewetter-front-legend')
+    const legendToggle = legend.locator('summary')
+    const legendContent = legend.locator('.boden-seewetter-front-legend__content')
+    if (
+      await legend.evaluate(element => element.open) ||
+      await legendContent.isVisible()
+    ) {
+      throw new Error('The map legend should be collapsed by default')
+    }
+    for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 768, height: 1024 }]) {
+      await page.setViewportSize(viewport)
+      const layout = await region.evaluate(element => {
+        const map = element.querySelector('.boden-seewetter-analysis-card')
+        const imageStyle = getComputedStyle(map.querySelector('img'))
+        const mapRect = map.getBoundingClientRect()
+        const legendRect = element.querySelector('.boden-seewetter-front-legend summary').getBoundingClientRect()
+        const playbackRect = element.querySelector('.sea-region-playback__open').getBoundingClientRect()
+        return {
+          mapHeight: mapRect.height,
+          maxHeight: window.innerHeight * 0.32,
+          fit: imageStyle.objectFit,
+          position: imageStyle.objectPosition,
+          legend: { left: legendRect.left, right: legendRect.right, top: legendRect.top, bottom: legendRect.bottom, height: legendRect.height },
+          playbackLeft: playbackRect.left,
+          map: { left: mapRect.left, top: mapRect.top, bottom: mapRect.bottom },
+          reportTop: element.querySelector('.boden-seewetter-current').getBoundingClientRect().top
+        }
+      })
+      if (
+        layout.mapHeight > layout.maxHeight + 1 ||
+        layout.fit !== 'contain' ||
+        layout.position !== '50% 50%' ||
+        layout.legend.left < layout.map.left ||
+        layout.legend.top < layout.map.top ||
+        layout.legend.bottom >= layout.map.bottom ||
+        layout.legend.height < 44 ||
+        layout.legend.right > layout.playbackLeft ||
+        layout.reportTop - layout.map.bottom > 8
+      ) {
+        throw new Error(`Compact map or legend controls are incorrectly laid out: ${JSON.stringify(layout)}`)
+      }
+    }
+    await page.setViewportSize({ width: 375, height: 667 })
+    await legendToggle.tap()
+    if (
+      !(await legendContent.isVisible()) ||
+      !(await legendContent.innerText()).includes('Boden = Meereshöhe') ||
+      !(await legendContent.innerText()).includes('Konvergenz: gelb')
+    ) {
+      throw new Error('The map legend should open with the full text')
+    }
+    await legendToggle.focus()
+    await page.keyboard.press('Escape')
+    if (
+      await legend.evaluate(element => element.open) ||
+      !(await legendToggle.evaluate(element => element === document.activeElement))
+    ) {
+      throw new Error('Escape should close the map legend and return focus')
+    }
+    await page.keyboard.press('Enter')
+    if (!(await legendContent.isVisible())) {
+      throw new Error('The map legend should be keyboard operable')
+    }
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme })
+      const colors = await legendContent.evaluate(element => ({
+        color: getComputedStyle(element).color,
+        background: getComputedStyle(element).backgroundColor
+      }))
+      if (colors.color !== 'rgb(255, 255, 255)' || colors.background !== 'rgb(36, 61, 87)') {
+        throw new Error(`The legend should remain readable in ${colorScheme} mode: ${JSON.stringify(colors)}`)
+      }
+    }
+    await page.keyboard.press('Enter')
     const currentStatus = await currentPanel.locator('.boden-seewetter-status').innerText()
     const midtermStatus = await midtermPanel.locator('.boden-seewetter-status').innerText()
     const midtermText = await midtermPanel.innerText()
@@ -213,6 +287,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await openButton.click()
     if (
       !(await horizon.innerText()).includes('H+36 · Lauf 12 UTC') ||
+      await legend.isVisible() ||
       (await controls.locator('.sea-region-playback__ball path').getAttribute('d')) ||
       (await controls.locator('.sea-region-playback__toggle').getAttribute('aria-label')) !==
         'Animation abspielen' ||
@@ -253,7 +328,8 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     if (
       landscape.analysis === 'none' ||
       landscape.maps !== 'none' ||
-      landscape.report !== 'none'
+      landscape.report !== 'none' ||
+      await legend.isVisible()
     ) {
       throw new Error(`Landscape should show only the analysis map: ${JSON.stringify(landscape)}`)
     }

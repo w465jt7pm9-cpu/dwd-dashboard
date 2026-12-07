@@ -3377,8 +3377,13 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Wetterdienst“ bleibt erhalten.
 - [ ] Die Analysekarte hat einen aussagekräftigen Alternativtext mit Kartentyp
   und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
-  Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Fronten sind
-  zusätzlich durch Text oder Symbolik unterscheidbar, nicht nur durch Farbe.
+  Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Sie ist im
+  Hochformat über „Kartenlegende“ auf der Karte erreichbar und zunächst
+  eingeklappt. Fronten sind zusätzlich durch Text oder Symbolik unterscheidbar,
+  nicht nur durch Farbe.
+- [ ] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
+  Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
+  Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
 - [ ] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
   und verschoben; ein Klick oder Tap öffnet sie auf keinem Gerät in der
   Lightbox.

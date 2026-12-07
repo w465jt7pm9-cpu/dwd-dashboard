@@ -3466,6 +3466,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   )
 
+  document.querySelector('.boden-seewetter-front-legend')?.addEventListener(
+    'keydown',
+    event => {
+      if (event.key === 'Escape' && event.currentTarget.open) {
+        event.preventDefault()
+        event.stopPropagation()
+        event.currentTarget.open = false
+        event.currentTarget.querySelector('summary')?.focus()
+      }
+    }
+  )
+
   function getCachedRegionalSeaReport (config) {
     try {
       const cachedPayload = localStorage.getItem(
@@ -5791,7 +5803,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return (
       currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX &&
       target?.closest?.(
-        '#bodenSeewetterCurrent, #bodenSeewetterMidterm'
+        '#bodenSeewetterCurrent, #bodenSeewetterMidterm, .boden-seewetter-front-legend'
       ) != null
     )
   }

@@ -219,7 +219,7 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom)
     var(--safe-left);
 }
@@ -228,6 +228,7 @@
   width: 100%;
   flex: 0 0 auto;
   aspect-ratio: 16 / 10;
+  max-height: 32vh;
 }
 
 .boden-seewetter-grid {
@@ -252,7 +253,7 @@
 }
 
 .boden-seewetter-grid .card img,
-.boden-seewetter-analysis-card img {
+.card.boden-seewetter-analysis-card img {
   object-fit: contain;
   object-position: center center;
 }
@@ -272,10 +273,55 @@
 }
 
 .boden-seewetter-front-legend {
-  margin: 0;
-  padding-inline: var(--space-2);
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-2));
+  left: calc(var(--safe-left) + var(--space-2));
+  z-index: 12;
   font-size: 0.85rem;
+}
+
+.boden-seewetter-front-legend summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  width: fit-content;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-pill);
+  background: #243d57;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.boden-seewetter-front-legend summary::-webkit-details-marker {
+  display: none;
+}
+
+.boden-seewetter-front-legend summary:is(:hover, :focus-visible) {
+  background: #314e6d;
+}
+
+.boden-seewetter-front-legend__content {
+  width: max-content;
+  max-width: min(20rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-2)));
+  margin-top: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  background: #243d57;
+  color: #fff;
   line-height: 1.5;
+}
+
+.boden-seewetter-front-legend__content ul {
+  list-style: none;
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-front-legend {
+  display: none;
 }
 
 .boden-seewetter-page.is-sea-playback-active .boden-seewetter-analysis-card {
@@ -340,8 +386,8 @@
 
 .boden-seewetter-report {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-2);
   line-height: 1.5;
 }
 
@@ -428,6 +474,7 @@
   .boden-seewetter-analysis-card {
     height: 100%;
     min-height: 0;
+    max-height: none;
     aspect-ratio: auto;
   }
 

@@ -205,7 +205,7 @@ assert.strictEqual(
 )
 assert.strictEqual(
   context.isSeaReportInteraction({
-    closest: selector => selector === '#bodenSeewetterCurrent, #bodenSeewetterMidterm'
+    closest: selector => selector === '#bodenSeewetterCurrent, #bodenSeewetterMidterm, .boden-seewetter-front-legend'
       ? {}
       : null
   }),

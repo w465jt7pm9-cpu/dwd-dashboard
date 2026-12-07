@@ -342,6 +342,18 @@
             aria-label="Bodendruck &amp; Seewetter"
           >
             <main class="boden-seewetter-page" id="bodenSeewetterPage">
+              <details class="boden-seewetter-front-legend">
+                <summary>Kartenlegende <span aria-hidden="true">ⓘ</span></summary>
+                <div class="boden-seewetter-front-legend__content">
+                  <p>Boden = Meereshöhe</p>
+                  <ul>
+                    <li>Warmfront: rot</li>
+                    <li>Kaltfront: blau</li>
+                    <li>Okklusion: pink</li>
+                    <li>Konvergenz: gelb</li>
+                  </ul>
+                </div>
+              </details>
               <figure class="card boden-seewetter-analysis-card">
                 <img
                   data-base="WX_URL"
@@ -404,13 +416,6 @@
                   </figcaption>
                 </figure>
               </section>
-              <p
-                class="boden-seewetter-front-legend"
-                aria-label="Fronten und Wetterlinien"
-              >
-                Boden = Meereshöhe · Warmfront: rot · Kaltfront: blau ·
-                Okklusion: pink · Konvergenz: gelb
-              </p>
               <section
                 class="boden-seewetter-report boden-seewetter-current"
                 id="bodenSeewetterCurrent"
