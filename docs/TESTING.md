@@ -67,6 +67,10 @@ Die Hervorhebung einheitenloser Windwerte wird in
 `seewetter-highlighting.test.js` und im Browser-Smoke-Test für beide Berichte
 geprüft. Die Prüffälle in US-040 im [Backlog](backlog.md) umfassen auch
 Wassertemperaturen und Seegang im selben Satz.
+Die Tests prüfen außerdem die kompakte Temperaturdarstellung, den
+Originalwert für Screenreader und den Fallback bei nicht eindeutig zerlegbaren
+Temperaturabschnitten sowie die Aufteilung von Mittelfrist-Vorhersagen in
+Tagesabsätze.
 
 ### DWD-Quellformat-Verträge (US-024)
 

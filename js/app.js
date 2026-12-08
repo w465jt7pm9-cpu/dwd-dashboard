@@ -3297,6 +3297,57 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join('')
   }
 
+  function renderBodenSeaTemperatures (text) {
+    const input = text.trim()
+    const pattern = /(Nordosten|Nordwesten|Südosten|Südwesten|Norden|Süden|Westen|Osten)\s*:?\s*(-?\d+(?:[.,]\d+)?)(?:\s+bis\s+(-?\d+(?:[.,]\d+)?))?\s+Grad\b/iy
+    const items = []
+    let position = 0
+    let punctuation = ''
+
+    while (position < input.length) {
+      pattern.lastIndex = position
+      const match = pattern.exec(input)
+      if (!match) {
+        return escapeHtml(text)
+      }
+
+      const [, area, first, last] = match
+      const range = last ? `${first}–${last}` : first
+      const original = last ? `${first} bis ${last} Grad` : `${first} Grad`
+      items.push(
+        `<span class="boden-seewetter__temperature-item"><strong>${escapeHtml(area)}</strong> <span aria-hidden="true">${escapeHtml(range)}°</span><span class="boden-seewetter__temperature-original">${escapeHtml(original)}</span></span>`
+      )
+      position = pattern.lastIndex
+      if (input.slice(position) === '.') {
+        punctuation = '.'
+        position += 1
+      } else if (position < input.length) {
+        const whitespace = input.slice(position).match(/^\s+/)
+        if (!whitespace) {
+          return escapeHtml(text)
+        }
+        position += whitespace[0].length
+      }
+    }
+
+    return items.length ? items.join(' · ') + punctuation : escapeHtml(text)
+  }
+
+  function renderBodenMidtermForecast (text) {
+    const markers = Array.from(text.matchAll(
+      /(?:^|(?<=[.!?])\s+)(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s*:(?=\s|$)/gi
+    ))
+    if (!markers.length || markers[0].index !== 0) {
+      return `<p>${highlightSeewetterKeywords(escapeHtml(text))}</p>`
+    }
+
+    return markers.map((marker, index) => {
+      const start = marker.index
+      const end = markers[index + 1]?.index ?? text.length
+      return `<p>${highlightSeewetterKeywords(escapeHtml(text.slice(start, end).trim()))}</p>`
+    }).join('')
+  }
+
   function renderBodenSeewetterReport (reportType, payload, status) {
     const config = BODEN_SEEWETTER_REPORT_CONFIGS[reportType]
     const reportElement = document.getElementById(config.elementId)
@@ -3323,7 +3374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `<section class="boden-seewetter-area" data-sea-area="${escapeHtml(area.areaName)}" aria-label="${escapeHtml(area.areaName)}">`,
         `<h4>${highlightSeewetterKeywords(escapeHtml(area.areaName))}</h4>`,
         area.forecasts.map(forecast =>
-          `<p>${forecast.day ? `<strong>${highlightSeewetterKeywords(escapeHtml(forecast.day))}:</strong> ` : ''}${highlightSeewetterKeywords(escapeHtml(forecast.text))}</p>`
+          `<p>${forecast.day ? `<strong>${highlightSeewetterKeywords(escapeHtml(forecast.day))}:</strong> ` : ''}${highlightSeewetterForecast(escapeHtml(forecast.text))}</p>`
         ).join(''),
         '</section>'
       ].join('')).join('')
@@ -3366,7 +3417,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const sectionsMarkup = payload.sections.map(section => [
       '<section class="boden-seewetter__midterm-section">',
       `<h3>${highlightSeewetterKeywords(escapeHtml(section.heading))}</h3>`,
-      `<p>${highlightSeewetterKeywords(escapeHtml(section.text))}</p>`,
+      /^Meeresoberflächentemperaturen:?\s*$/i.test(section.heading)
+        ? `<p>${renderBodenSeaTemperatures(section.text)}</p>`
+        : /^Vorhersagen?\s+für\b/i.test(section.heading)
+          ? renderBodenMidtermForecast(section.text)
+          : `<p>${highlightSeewetterKeywords(escapeHtml(section.text))}</p>`,
       '</section>'
     ].join('')).join('')
     reportElement.innerHTML = [
@@ -3964,6 +4019,30 @@ document.addEventListener('DOMContentLoaded', () => {
         '<span class="weatherlage-sea-area">$&</span>'
       )
     return highlightWindSeverityTerms(highlightedLine)
+  }
+
+  function highlightSeewetterForecast (escapedText) {
+    const withWindValues = escapedText.replace(
+      /(?<![\p{L}])Wind\s*:\s*[\s\S]*?(?=\.(?!\d)|\b(?:Sicht(?:\s*\/\s*Wetter)?|Wetter|Seegang|Wassertemperaturen?|Meeresoberflächentemperaturen?|Temperaturen?|Stand)\b|$)/giu,
+      section => section.replace(
+        /(?<![\p{L}\p{N}.,:])(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/gu,
+        (match, firstValue, lastValue, offset, text) => {
+          const remaining = text.slice(offset + match.length)
+          if (
+            /^[.,:]\d/.test(remaining) ||
+            /^\s*(?:bis|[-–])\s*\d/i.test(remaining) ||
+            !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s*$)/i.test(remaining)
+          ) {
+            return match
+          }
+          return match.replace(
+            /\b(?:1[0-2]|[0-9])\b/g,
+            value => highlightBeaufortValue(Number(value))
+          )
+        }
+      )
+    )
+    return highlightSeewetterKeywords(withWindValues)
   }
 
   function highlightBeaufortInWindLine (lineText) {

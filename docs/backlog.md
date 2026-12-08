@@ -3422,6 +3422,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Uneindeutige Zahlen bleiben unverändert; insbesondere Wassertemperaturen,
   Seegangshöhen, Datums- und Zeitangaben werden nicht als Beaufortwerte
   behandelt. Das gilt auch, wenn sie im selben Satz wie Windangaben stehen.
+  Auch die Werte in „Wind: West um 4, später zunehmend 5 bis 6“ und
+  „Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7“ werden erkannt.
   Bestehende Hervorhebungen und der Originaltext bleiben erhalten.
 - [x] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
   sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter
@@ -3434,6 +3436,13 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   vollständig und lesbar: vom Abschnitt „Mittelfrist-Seewetterbericht für
   Nord- und Ostsee“ bis einschließlich der letzten Meldung der
   Meeresoberflächentemperaturen. Der Ausgabestand wird dynamisch übernommen.
+- [x] In den Mittelfrist-Vorhersagen stehen eindeutig erkennbare Wochentage
+  mit ihrem jeweiligen Text in kompakten, getrennten Absätzen. Nicht eindeutig
+  gegliederte Texte bleiben vollständig und unverändert.
+- [x] Eindeutig zugeordnete Meeresoberflächentemperaturen erscheinen kompakt
+  mit hervorgehobenen Gebieten, z. B. „Osten 5–8° · Süden 5–9°“. Der
+  Originalwert bleibt für Screenreader verfügbar; nicht eindeutig zerlegbare
+  Angaben bleiben unverändert. Temperaturwerte erhalten keine Windwarnfarben.
 - [ ] Bodenluftdruckkarte, Nord-/Ostsee-Seewetterbericht und
   Mittelfristbericht laden unabhängig voneinander. Offline verfügbare oder
   veraltete Cache-Inhalte bleiben mit ihrem letzten Ausgabestand erkennbar;
@@ -3468,6 +3477,9 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Wellenhöhen (z. B. „6 bis 8 m“), Datum und Uhrzeit sowie uneindeutige Zahlen.
   Im gemischten Satz „Winde 6 bis 8, Wassertemperatur 6 bis 8 °C“ werden nur
   die Windwerte markiert; auch ein anschließender Seegangswert bleibt ungefärbt.
+- [x] Berichtsvorhersagen mit „Wind:“ werden einschließlich Richtungs- und
+  Verlaufsangaben geprüft; Sicht/Wetter, Seegang und Wassertemperatur bleiben
+  außerhalb des Windabschnitts unverändert.
 - [ ] Die Darstellung wird in beiden Berichten auf Lesbarkeit und unveränderten
   Wortlaut geprüft; die vorhandenen Hervorhebungs- und Renderingtests bestehen
   weiterhin.

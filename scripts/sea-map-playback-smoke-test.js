@@ -141,8 +141,8 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmYQAAAAASUVORK5CYII=',
     'base64'
   )
-  const currentReport = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br><b>Südwestliche Nordsee</b><br><b>Montag</b><br>Westliche Winde 5 bis 6. Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.<br><b>Deutsche Bucht</b><br><b>Dienstag</b><br>Südwestliche Winde 4 bis 5.<br><b>Skagerrak</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.</pre>`
-  const midtermReport = `<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br><b>Mittwoch:</b><br>Westliche Winde 5 bis 6.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br><b>Donnerstag:</b><br>Nordwestliche Winde 6.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad.</pre>`
+  const currentReport = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br><b>Südwestliche Nordsee</b><br><b>Montag</b><br>Westliche Winde 5 bis 6. Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m. Wind: West um 4, später zunehmend 5 bis 6. Sicht/Wetter: Regen. Seegang: 6 bis 8 Meter. Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7, nordwestdrehend.<br><b>Deutsche Bucht</b><br><b>Dienstag</b><br>Südwestliche Winde 4 bis 5.<br><b>Skagerrak</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.</pre>`
+  const midtermReport = `<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br>Donnerstag: Westliche Winde 5 bis 6. Freitag: West um 7. Samstag: Süd 4. Sonntag: Nord 5.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br><b>Donnerstag:</b><br>Nordwestliche Winde 6.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad Süden 5 bis 9 Grad Westen 5 bis 9 Grad.</pre>`
 
   try {
     await page.route('https://www.dwd.de/**', route => {
@@ -216,12 +216,31 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     const currentHighlights = await currentPanel.locator('.weatherlage-bft').allTextContents()
     const midtermHighlights = await midtermPanel.locator('.weatherlage-bft').allTextContents()
     if (
-      currentHighlights.join(',') !== '6,6,8' ||
+      currentHighlights.join(',') !== '6,6,8,6,6,7' ||
       midtermHighlights.join(',') !== '6,6' ||
       !(await currentPanel.innerText()).includes('Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.') ||
-      !(await midtermPanel.innerText()).includes('Norden 8 bis 10 Grad.')
+      !(await midtermPanel.innerText()).includes('Norden 8–10°')
     ) {
       throw new Error(`Wind highlights must preserve temperature and wave values: ${JSON.stringify({ currentHighlights, midtermHighlights })}`)
+    }
+    const temperatures = midtermPanel.locator('.boden-seewetter__temperature-item')
+    if (
+      (await temperatures.locator('strong').allTextContents()).join(',') !== 'Norden,Osten,Süden,Westen' ||
+      (await temperatures.locator('[aria-hidden="true"]').allTextContents()).join(',') !== '8–10°,5–8°,5–9°,5–9°' ||
+      (await temperatures.locator('.boden-seewetter__temperature-original').allTextContents()).join(',') !== '8 bis 10 Grad,5 bis 8 Grad,5 bis 9 Grad,5 bis 9 Grad' ||
+      await temperatures.locator('.weatherlage-bft').count() !== 0
+    ) {
+      throw new Error('Sea temperatures should be compact, accessible and free of wind-warning colors')
+    }
+    const forecastDays = midtermPanel.locator('.boden-seewetter__midterm-section')
+      .filter({ hasText: 'Vorhersagen für die Nordsee:' })
+      .locator('p')
+    const forecastDayTexts = await forecastDays.allTextContents()
+    if (
+      forecastDayTexts.join('|') !==
+      'Donnerstag: Westliche Winde 5 bis 6.|Freitag: West um 7.|Samstag: Süd 4.|Sonntag: Nord 5.'
+    ) {
+      throw new Error(`Each midterm forecast day should have its own compact paragraph: ${JSON.stringify(forecastDayTexts)}`)
     }
     const legend = region.locator('.boden-seewetter-front-legend')
     const legendToggle = legend.locator('summary')
@@ -240,6 +259,13 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         const mapRect = map.getBoundingClientRect()
         const legendRect = element.querySelector('.boden-seewetter-front-legend summary').getBoundingClientRect()
         const playbackRect = element.querySelector('.sea-region-playback__open').getBoundingClientRect()
+        const temperaturesFit = Array.from(
+          element.querySelectorAll('.boden-seewetter__temperature-item')
+        ).every(item => {
+          const rect = item.getBoundingClientRect()
+          const parent = item.parentElement.getBoundingClientRect()
+          return rect.left >= parent.left - 1 && rect.right <= parent.right + 1
+        })
         return {
           mapHeight: mapRect.height,
           maxHeight: window.innerHeight * 0.32,
@@ -248,7 +274,8 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
           legend: { left: legendRect.left, right: legendRect.right, top: legendRect.top, bottom: legendRect.bottom, height: legendRect.height },
           playbackLeft: playbackRect.left,
           map: { left: mapRect.left, top: mapRect.top, bottom: mapRect.bottom },
-          reportTop: element.querySelector('.boden-seewetter-current').getBoundingClientRect().top
+          reportTop: element.querySelector('.boden-seewetter-current').getBoundingClientRect().top,
+          temperaturesFit
         }
       })
       if (
@@ -260,7 +287,8 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         layout.legend.bottom >= layout.map.bottom ||
         layout.legend.height < 44 ||
         layout.legend.right > layout.playbackLeft ||
-        layout.reportTop - layout.map.bottom > 8
+        layout.reportTop - layout.map.bottom > 8 ||
+        !layout.temperaturesFit
       ) {
         throw new Error(`Compact map or legend controls are incorrectly laid out: ${JSON.stringify(layout)}`)
       }
@@ -306,7 +334,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       !midtermStatus.includes('06.12.2026, 23:06 UTC') ||
       !(await currentPanel.locator('.boden-seewetter__situation').innerText())
         .includes('Ein Hoch liegt über dem Nordatlantik.') ||
-      !(await midtermText).includes('Osten 5 bis 8 Grad.')
+      !(await midtermText).includes('Westen 5–9°')
     ) {
       throw new Error('DWD issue times, current situation, or final midterm temperatures are missing')
     }

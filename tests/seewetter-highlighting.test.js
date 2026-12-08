@@ -29,6 +29,12 @@ function loadSeewetterHighlightingHelpers () {
   const bodenReportMatch = source.match(
     /function renderBodenSeewetterReport \(reportType, payload, status\) \{[\s\S]*?\n {2}\}/
   )
+  const temperatureMatch = source.match(
+    /function renderBodenSeaTemperatures \(text\) \{[\s\S]*?\n {2}\}/
+  )
+  const midtermForecastMatch = source.match(
+    /function renderBodenMidtermForecast \(text\) \{[\s\S]*?\n {2}\}/
+  )
 
   if (
     !escapeMatch ||
@@ -37,7 +43,9 @@ function loadSeewetterHighlightingHelpers () {
     !normalizeMatch ||
     !statusLabelMatch ||
     !regionalReportMatch ||
-    !bodenReportMatch
+    !bodenReportMatch ||
+    !temperatureMatch ||
+    !midtermForecastMatch
   ) {
     throw new Error('Could not extract Seewetter highlighting helpers from app.js')
   }
@@ -49,10 +57,13 @@ function loadSeewetterHighlightingHelpers () {
   vm.runInContext(overlayMatch[0], context)
   vm.runInContext(statusLabelMatch[0], context)
   vm.runInContext(regionalReportMatch[0], context)
+  vm.runInContext(temperatureMatch[0], context)
+  vm.runInContext(midtermForecastMatch[0], context)
   vm.runInContext(bodenReportMatch[0], context)
 
   return {
     highlightSeewetterKeywords: context.highlightSeewetterKeywords,
+    highlightSeewetterForecast: context.highlightSeewetterForecast,
     highlightBeaufortInWindLine: context.highlightBeaufortInWindLine,
     buildWetterlageOverlayMarkup: context.buildWetterlageOverlayMarkup,
     renderRegionalSeaReport: context.renderRegionalSeaReport,
@@ -63,6 +74,7 @@ function loadSeewetterHighlightingHelpers () {
 
 const {
   highlightSeewetterKeywords,
+  highlightSeewetterForecast,
   highlightBeaufortInWindLine,
   buildWetterlageOverlayMarkup,
   renderRegionalSeaReport,
@@ -116,6 +128,31 @@ for (const [input, expected] of [
   ['Seegang 6 bis 8 m und Wassertemperaturen 6 bis 8 Grad.', 'Seegang 6 bis 8 m und Wassertemperaturen 6 bis 8 Grad.']
 ]) {
   assert.strictEqual(highlightSeewetterKeywords(input), expected, input)
+}
+
+for (const [input, expected] of [
+  [
+    'Wind: West um 4, später zunehmend 5 bis 6. Sicht/Wetter: Regen. Seegang: 6 bis 8 Meter.',
+    `Wind: West um 4, später zunehmend 5 bis ${strong6}. Sicht/Wetter: Regen. Seegang: 6 bis 8 Meter.`
+  ],
+  [
+    'Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7, nordwestdrehend. Sicht/Wetter: 8 km.',
+    `Wind: West bis Südwest 5 bis ${strong6}, Nordteil strichweise <span class="weatherlage-bft weatherlage-bft--strong">7</span>, nordwestdrehend. Sicht/Wetter: 8 km.`
+  ],
+  [
+    'Wind: West 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.',
+    `Wind: West ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.`
+  ],
+  [
+    'Wind: West 6 bis 8 m/s, um 6 Uhr, später 7. Seegang: 6 bis 8 m.',
+    'Wind: West 6 bis 8 m/s, um 6 Uhr, später <span class="weatherlage-bft weatherlage-bft--strong">7</span>. Seegang: 6 bis 8 m.'
+  ],
+  [
+    'Wind: West 6,5 m/s, Stand 06.12.2026 08:00 UTC. Wassertemperatur 6 bis 8 °C.',
+    'Wind: West 6,5 m/s, Stand 06.12.2026 08:00 UTC. Wassertemperatur 6 bis 8 °C.'
+  ]
+]) {
+  assert.strictEqual(highlightSeewetterForecast(input), expected, input)
 }
 
 const regionalReportElement = {
@@ -244,12 +281,12 @@ renderBodenSeewetterReport(
     forecastTitle: 'Vorhersage',
     areas: [{
       areaName: 'Deutsche Bucht',
-      forecasts: [{ day: '', text: 'Westliche Winde 5 bis 6.' }]
+      forecasts: [{ day: '', text: 'Wind: West um 4, später zunehmend 5 bis 6. Sicht/Wetter: Regen. Seegang: 6 bis 8 Meter.' }]
     }]
   },
   'cached'
 )
-assert.ok(bodenCurrentReportElement.innerHTML.includes(`Westliche Winde 5 bis ${strong6}.`))
+assert.ok(bodenCurrentReportElement.innerHTML.includes(`Wind: West um 4, später zunehmend 5 bis ${strong6}. Sicht/Wetter: Regen. Seegang: 6 bis 8 Meter.`))
 assert.ok(bodenCurrentReportElement.innerHTML.includes('Wassertemperatur 6 bis 8 °C.'))
 
 renderBodenSeewetterReport(
@@ -267,6 +304,65 @@ assert.ok(
     `Winde ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C und Seegang 6 bis 8 m.`
   )
 )
+
+renderBodenSeewetterReport(
+  'midterm',
+  {
+    sections: [
+      {
+        heading: 'Meeresoberflächentemperaturen:',
+        text: 'Osten 5 bis 8 Grad Süden 5 bis 9 Grad Westen 5 bis 9 Grad'
+      },
+      {
+        heading: 'Meeresoberflächentemperaturen:',
+        text: 'Unklar: Winde 8 Bft; <img src=x>'
+      }
+    ]
+  },
+  'cached'
+)
+const temperatureMarkup = bodenMidtermReportElement.innerHTML
+assert.ok(temperatureMarkup.includes('<strong>Osten</strong> <span aria-hidden="true">5–8°</span>'))
+assert.ok(temperatureMarkup.includes('<strong>Süden</strong> <span aria-hidden="true">5–9°</span>'))
+assert.ok(temperatureMarkup.includes('<strong>Westen</strong> <span aria-hidden="true">5–9°</span>'))
+assert.ok(temperatureMarkup.includes('5 bis 8 Grad</span>'))
+assert.ok(temperatureMarkup.includes('</span> · <span class="boden-seewetter__temperature-item">'))
+assert.ok(temperatureMarkup.includes('Unklar: Winde 8 Bft; &lt;img src=x&gt;'))
+assert.ok(!temperatureMarkup.includes('weatherlage-bft'))
+
+renderBodenSeewetterReport(
+  'midterm',
+  {
+    sections: [
+      {
+        heading: 'Vorhersagen für die Nordsee:',
+        text: 'Donnerstag: Winde 5 bis 6. Freitag: West um 7. Samstag: Süd 4. Sonntag: Nord 5.'
+      },
+      {
+        heading: 'Vorhersagen für die Ostsee:',
+        text: 'Ab Montag: wechselnd, am Dienstag: weiterhin schwach.'
+      },
+      {
+        heading: 'Wetterlage:',
+        text: 'Montag: Ein Tief zieht auf. Dienstag: Es schwächt sich ab.'
+      }
+    ]
+  },
+  'cached'
+)
+const midtermMarkup = bodenMidtermReportElement.innerHTML
+assert.ok(midtermMarkup.includes(
+  `<p><span class="weatherlage-weekday">Donnerstag</span>: Winde 5 bis ${strong6}.</p>` +
+  '<p><span class="weatherlage-weekday">Freitag</span>: West um 7.</p>' +
+  '<p><span class="weatherlage-weekday">Samstag</span>: Süd 4.</p>' +
+  '<p><span class="weatherlage-weekday">Sonntag</span>: Nord 5.</p>'
+))
+assert.ok(midtermMarkup.includes(
+  '<p>Ab <span class="weatherlage-weekday">Montag</span>: wechselnd, am <span class="weatherlage-weekday">Dienstag</span>: weiterhin schwach.</p>'
+))
+assert.ok(midtermMarkup.includes(
+  '<p><span class="weatherlage-weekday">Montag</span>: Ein Tief zieht auf. <span class="weatherlage-weekday">Dienstag</span>: Es schwächt sich ab.</p>'
+))
 
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).
 assert.strictEqual(

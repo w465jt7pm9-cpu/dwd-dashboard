@@ -446,6 +446,10 @@
   gap: var(--space-1);
 }
 
+.boden-seewetter__temperature-item {
+  white-space: nowrap;
+}
+
 .boden-seewetter-retry {
   width: fit-content;
   min-height: 2.5rem;
@@ -675,7 +679,8 @@
   fill: currentColor;
 }
 
-.sea-region-playback__screenreader {
+.sea-region-playback__screenreader,
+.boden-seewetter__temperature-original {
   position: absolute;
   width: 1px;
   height: 1px;
