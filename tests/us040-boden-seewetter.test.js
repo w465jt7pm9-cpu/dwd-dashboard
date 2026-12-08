@@ -105,7 +105,9 @@ const functions = [
   'parseBodenSeewetterberichtFromHtml',
   'parseBodenMittelfristberichtFromHtml',
   'parseBodenReportIssuedAtTimestamp',
-  'isBodenReportStale'
+  'isBodenReportStale',
+  'formatBodenReportAge',
+  'getBodenReportStatusLabel'
 ].map(extractFunction)
 const context = vm.createContext({
   DOMParser: FixtureDomParser,
@@ -203,6 +205,25 @@ assert.strictEqual(
   ),
   true
 )
+const statusPayload = { issuedAt: '06.12.2026, 12:30 MEZ', updatedAt: Date.now() }
+const freshConfig = { staleAfterMs: Infinity }
+const compactStatus = 'DWD: 06.12.2026 12:30 MEZ · Abruf: vor 0 Min.'
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'current', freshConfig), compactStatus)
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'cached', freshConfig), compactStatus)
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'offline', freshConfig), `Offline · ${compactStatus}`)
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'stale', freshConfig), `Aktualisierung nicht möglich · ${compactStatus}`)
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'storageWarning', freshConfig), `Offline-Speicherung nicht verfügbar · ${compactStatus}`)
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'current', { staleAfterMs: -Infinity }), `VERALTET · ${compactStatus}`)
+assert.strictEqual(context.getBodenReportStatusLabel(statusPayload, 'offline', { staleAfterMs: -Infinity }), `Offline · VERALTET · ${compactStatus}`)
+assert.strictEqual(
+  context.getBodenReportStatusLabel({ ...statusPayload, updatedAt: null }, 'offline', freshConfig),
+  'Offline · DWD: 06.12.2026 12:30 MEZ · Abruf: unbekannt'
+)
+assert.strictEqual(context.formatBodenReportAge(undefined), 'unbekannt')
+assert.strictEqual(context.formatBodenReportAge(''), 'unbekannt')
+assert.strictEqual(context.formatBodenReportAge('invalid'), 'unbekannt')
+assert.strictEqual(context.formatBodenReportAge(Date.now() - 3 * 60 * 60 * 1000), 'vor 3 Std.')
+assert.strictEqual(context.formatBodenReportAge(Date.now() - 3 * 24 * 60 * 60 * 1000), 'vor 3 Tagen')
 assert.strictEqual(
   context.isSeaReportInteraction({
     closest: selector => selector === '#bodenSeewetterCurrent, #bodenSeewetterMidterm, .boden-seewetter-front-legend'

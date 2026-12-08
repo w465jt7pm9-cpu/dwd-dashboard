@@ -3380,10 +3380,14 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Wetterdienst“ bleibt erhalten.
 - [ ] Die Analysekarte hat einen aussagekräftigen Alternativtext mit Kartentyp
   und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
-  Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Sie ist im
-  Hoch- und Querformat über „Kartenlegende“ auf der Karte erreichbar und
+  Meereshöhe, H und T, Fronttypen samt Farbzuteilung und Isobaren. Sie erläutert
+  enge Isobaren als Hinweis auf meist stärkeren Wind und ist im
+  Hoch- und Querformat über „Wetterkarte verstehen“ auf der Karte erreichbar und
   zunächst eingeklappt; im Daumenkino ist sie ausgeblendet. Fronten sind
   zusätzlich durch Text oder Symbolik unterscheidbar, nicht nur durch Farbe.
+- [x] Kartenlegende und Daumenkino-Buttons verwenden einen dezenten Glaseffekt
+  mit ausreichendem Kontrast. Ohne unterstützte Hintergrundunschärfe sowie bei
+  reduzierter Transparenz bleiben ihre Hintergründe deckend.
 - [x] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
   Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
   Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
@@ -3411,6 +3415,10 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Der mittlere Bereich zeigt den dynamisch gelesenen Ausgabestand, die
   vollständige Wetterlage und direkt darunter die Vorhersageabschnitte der
   berichteten Seegebiete aus der angegebenen DWD-Quelle.
+- [x] Beide Berichte zeigen den Status platzsparend als
+  „DWD: 06.12.2026 12:30 MEZ · Abruf: vor 0 Min.“; bei unbekannter Abrufzeit
+  steht „Abruf: unbekannt“. Offline-, Veraltet-, Aktualisierungs- und
+  Speicherwarnungen bleiben sichtbar und dürfen umbrechen.
 - [ ] Die Seewettertexte im aktuellen und im Mittelfristbericht verwenden
   dieselbe Hervorhebung wie US-018/034: Wochentage und Seegebiete sind
   hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufortwerte
@@ -3424,6 +3432,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   behandelt. Das gilt auch, wenn sie im selben Satz wie Windangaben stehen.
   Auch die Werte in „Wind: West um 4, später zunehmend 5 bis 6“ und
   „Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7“ werden erkannt.
+  In Mittelfrist-Vorhersagen gilt dies auch für Richtungs- und Verlaufstexte
+  wie „wechselnde Richtungen 5 bis 7“, „Nord um 6“ und „zunehmend 7 bis 8“.
   Bestehende Hervorhebungen und der Originaltext bleiben erhalten.
 - [x] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
   sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter
@@ -3440,7 +3450,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   mit ihrem jeweiligen Text in kompakten, getrennten Absätzen. Nicht eindeutig
   gegliederte Texte bleiben vollständig und unverändert.
 - [x] Eindeutig zugeordnete Meeresoberflächentemperaturen erscheinen kompakt
-  mit hervorgehobenen Gebieten, z. B. „Osten 5–8° · Süden 5–9°“. Der
+  mit hervorgehobenen Gebieten, z. B. „Norden 8–10° · Mitte 8–11°“ oder
+  „Osten 5–8° · Süden 5–9°“. Der
   Originalwert bleibt für Screenreader verfügbar; nicht eindeutig zerlegbare
   Angaben bleiben unverändert. Temperaturwerte erhalten keine Windwarnfarben.
 - [ ] Bodenluftdruckkarte, Nord-/Ostsee-Seewetterbericht und
@@ -3480,6 +3491,9 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Berichtsvorhersagen mit „Wind:“ werden einschließlich Richtungs- und
   Verlaufsangaben geprüft; Sicht/Wetter, Seegang und Wassertemperatur bleiben
   außerhalb des Windabschnitts unverändert.
+- [x] Mittelfrist-Vorhersagen prüfen Windrichtungen und Verlauf sowohl bei
+  eingebetteten als auch separat überschriebenen Tagen. Für die Nordsee wird
+  das Temperaturgebiet „Mitte“ einschließlich der Originalwerte geprüft.
 - [ ] Die Darstellung wird in beiden Berichten auf Lesbarkeit und unveränderten
   Wortlaut geprüft; die vorhandenen Hervorhebungs- und Renderingtests bestehen
   weiterhin.

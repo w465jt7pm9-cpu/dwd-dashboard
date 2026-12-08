@@ -142,9 +142,14 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     'base64'
   )
   const currentReport = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br><b>Südwestliche Nordsee</b><br><b>Montag</b><br>Westliche Winde 5 bis 6. Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m. Wind: West um 4, später zunehmend 5 bis 6. Sicht/Wetter: Regen. Seegang: 6 bis 8 Meter. Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7, nordwestdrehend.<br><b>Deutsche Bucht</b><br><b>Dienstag</b><br>Südwestliche Winde 4 bis 5.<br><b>Skagerrak</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.</pre>`
-  const midtermReport = `<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br>Donnerstag: Westliche Winde 5 bis 6. Freitag: West um 7. Samstag: Süd 4. Sonntag: Nord 5.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br><b>Donnerstag:</b><br>Nordwestliche Winde 6.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad Süden 5 bis 9 Grad Westen 5 bis 9 Grad.</pre>`
+  const midtermReport = `<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br>Donnerstag: Südteil zeitweise wechselnde Richtungen 5 bis 7, sonst Nordwest bis Nord um 6, später strichweise 8. Freitag: Nordwest bis Nord um 7, abnehmend 4 bis 5. Samstag: Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise 6. Sonntag: Süd bis Südost um 5, Nordostteil zunehmend 7 bis 8, Südwestteil west- bis nordwestdrehend um 6.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad Mitte 8 bis 11 Grad Süden 8 bis 11 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br>Freitag: Ostteil wechselnde Richtungen 6 bis 8. Sonntag: Ostteil nördliche Winde 5 bis 6, zunehmend 5 bis 6.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad Süden 5 bis 9 Grad Westen 5 bis 9 Grad.</pre>`
 
   try {
+    await page.addInitScript(() => {
+      const realNow = Date.now
+      const offset = Date.parse('2026-12-06T12:36:00Z') - realNow()
+      Date.now = () => realNow() + offset
+    })
     await page.route('https://www.dwd.de/**', route => {
       const url = route.request().url()
       if (url.includes('.png')) {
@@ -164,6 +169,10 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     for (let index = 0; index < 3; index += 1) {
       await page.keyboard.press('ArrowRight')
     }
+    await page.waitForFunction(() => {
+      const activePage = document.querySelector('.page[data-page="3"]')
+      return activePage && Math.abs(activePage.getBoundingClientRect().left) < 1
+    })
 
     const region = page.locator('.page[data-page="3"]')
     const controls = region.locator('.sea-region-playback')
@@ -217,7 +226,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     const midtermHighlights = await midtermPanel.locator('.weatherlage-bft').allTextContents()
     if (
       currentHighlights.join(',') !== '6,6,8,6,6,7' ||
-      midtermHighlights.join(',') !== '6,6' ||
+      midtermHighlights.join(',') !== '7,6,8,7,6,7,8,6,6,8,6,6' ||
       !(await currentPanel.innerText()).includes('Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.') ||
       !(await midtermPanel.innerText()).includes('Norden 8–10°')
     ) {
@@ -225,9 +234,9 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     }
     const temperatures = midtermPanel.locator('.boden-seewetter__temperature-item')
     if (
-      (await temperatures.locator('strong').allTextContents()).join(',') !== 'Norden,Osten,Süden,Westen' ||
-      (await temperatures.locator('[aria-hidden="true"]').allTextContents()).join(',') !== '8–10°,5–8°,5–9°,5–9°' ||
-      (await temperatures.locator('.boden-seewetter__temperature-original').allTextContents()).join(',') !== '8 bis 10 Grad,5 bis 8 Grad,5 bis 9 Grad,5 bis 9 Grad' ||
+      (await temperatures.locator('strong').allTextContents()).join(',') !== 'Norden,Mitte,Süden,Osten,Süden,Westen' ||
+      (await temperatures.locator('[aria-hidden="true"]').allTextContents()).join(',') !== '8–10°,8–11°,8–11°,5–8°,5–9°,5–9°' ||
+      (await temperatures.locator('.boden-seewetter__temperature-original').allTextContents()).join(',') !== '8 bis 10 Grad,8 bis 11 Grad,8 bis 11 Grad,5 bis 8 Grad,5 bis 9 Grad,5 bis 9 Grad' ||
       await temperatures.locator('.weatherlage-bft').count() !== 0
     ) {
       throw new Error('Sea temperatures should be compact, accessible and free of wind-warning colors')
@@ -238,20 +247,78 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     const forecastDayTexts = await forecastDays.allTextContents()
     if (
       forecastDayTexts.join('|') !==
-      'Donnerstag: Westliche Winde 5 bis 6.|Freitag: West um 7.|Samstag: Süd 4.|Sonntag: Nord 5.'
+      'Donnerstag: Südteil zeitweise wechselnde Richtungen 5 bis 7, sonst Nordwest bis Nord um 6, später strichweise 8.|Freitag: Nordwest bis Nord um 7, abnehmend 4 bis 5.|Samstag: Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise 6.|Sonntag: Süd bis Südost um 5, Nordostteil zunehmend 7 bis 8, Südwestteil west- bis nordwestdrehend um 6.'
     ) {
       throw new Error(`Each midterm forecast day should have its own compact paragraph: ${JSON.stringify(forecastDayTexts)}`)
     }
     const legend = region.locator('.boden-seewetter-front-legend')
     const legendToggle = legend.locator('summary')
     const legendContent = legend.locator('.boden-seewetter-front-legend__content')
+    const legendEntries = [
+      'Boden = Meereshöhe',
+      'H / T Hoch- / Tiefdruck',
+      '🔴 Warmfront · 🔵 Kaltfront',
+      '🩷 Okklusion · 🟡 Konvergenz',
+      'Schwarze Linien: Luftdruck',
+      'Enge Linien: meist stärkerer Wind'
+    ]
+    async function checkLegendFits () {
+      const bounds = await legendContent.evaluate(element => {
+        const rect = element.getBoundingClientRect()
+        return {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: window.innerWidth,
+          height: window.innerHeight,
+          overflow: element.scrollWidth > element.clientWidth
+        }
+      })
+      if (bounds.left < 0 || bounds.right > bounds.width || bounds.top < 0 || bounds.bottom > bounds.height || bounds.overflow) {
+        throw new Error(`The open map legend should fit on screen: ${JSON.stringify(bounds)}`)
+      }
+    }
+    async function checkGlassButton (button) {
+      const style = await button.evaluate(element => {
+        const computed = getComputedStyle(element)
+        const supportsBlur = CSS.supports('backdrop-filter', 'blur(1px)') ||
+          CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
+        const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)').matches
+        const components = computed.backgroundColor.match(/[\d.]+/g).map(Number)
+        const alpha = components[3] ?? 1
+        const luminance = components.slice(0, 3).map(channel => {
+          const composite = (channel * alpha + 255 * (1 - alpha)) * 0.94 + 255 * 0.06
+          const value = composite / 255
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+        })
+        return {
+          color: computed.color,
+          background: computed.backgroundColor,
+          blur: computed.backdropFilter || computed.webkitBackdropFilter,
+          alpha,
+          supportsBlur,
+          reducedTransparency,
+          contrast: 1.05 / (0.2126 * luminance[0] + 0.7152 * luminance[1] + 0.0722 * luminance[2] + 0.05)
+        }
+      })
+      if (
+        style.color !== 'rgb(255, 255, 255)' ||
+        style.contrast < 4.5 ||
+        (style.supportsBlur && !style.reducedTransparency && !style.blur.includes('blur')) ||
+        ((!style.supportsBlur || style.reducedTransparency) && (style.blur !== 'none' || style.alpha !== 1))
+      ) {
+        throw new Error(`The map button glass effect or contrast is incorrect: ${JSON.stringify(style)}`)
+      }
+    }
     if (
       await legend.evaluate(element => element.open) ||
-      await legendContent.isVisible()
+      await legendContent.isVisible() ||
+      !(await legendToggle.innerText()).includes('Wetterkarte verstehen')
     ) {
       throw new Error('The map legend should be collapsed by default')
     }
-    for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 768, height: 1024 }]) {
+    for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 393, height: 852 }, { width: 768, height: 1024 }]) {
       await page.setViewportSize(viewport)
       const layout = await region.evaluate(element => {
         const map = element.querySelector('.boden-seewetter-analysis-card')
@@ -266,6 +333,17 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
           const parent = item.parentElement.getBoundingClientRect()
           return rect.left >= parent.left - 1 && rect.right <= parent.right + 1
         })
+        const statusLines = Array.from(
+          element.querySelectorAll('.boden-seewetter-status')
+        ).map(status => {
+          const range = document.createRange()
+          range.selectNodeContents(status)
+          return {
+            lines: new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size,
+            fontSize: Number.parseFloat(getComputedStyle(status).fontSize),
+            fits: status.scrollWidth <= status.clientWidth
+          }
+        })
         return {
           mapHeight: mapRect.height,
           maxHeight: window.innerHeight * 0.32,
@@ -275,7 +353,8 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
           playbackLeft: playbackRect.left,
           map: { left: mapRect.left, top: mapRect.top, bottom: mapRect.bottom },
           reportTop: element.querySelector('.boden-seewetter-current').getBoundingClientRect().top,
-          temperaturesFit
+          temperaturesFit,
+          statusLines
         }
       })
       if (
@@ -288,20 +367,28 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         layout.legend.height < 44 ||
         layout.legend.right > layout.playbackLeft ||
         layout.reportTop - layout.map.bottom > 8 ||
-        !layout.temperaturesFit
+        !layout.temperaturesFit ||
+        (viewport.width === 393 && (
+          layout.statusLines.length !== 2 ||
+          layout.statusLines.some(status => status.lines !== 1 || status.fontSize < 12 || !status.fits)
+        ))
       ) {
         throw new Error(`Compact map or legend controls are incorrectly laid out: ${JSON.stringify(layout)}`)
       }
     }
-    await page.setViewportSize({ width: 375, height: 667 })
+    await page.setViewportSize({ width: 320, height: 568 })
     await legendToggle.tap()
-    if (
-      !(await legendContent.isVisible()) ||
-      !(await legendContent.innerText()).includes('Boden = Meereshöhe') ||
-      !(await legendContent.innerText()).includes('Konvergenz: gelb')
-    ) {
+    const portraitLegendText = await legendContent.innerText()
+    if (!(await legendContent.isVisible()) || legendEntries.some(entry => !portraitLegendText.includes(entry))) {
       throw new Error('The map legend should open with the full text')
     }
+    await checkLegendFits()
+    for (const color of ['rot', 'blau', 'pink', 'gelb']) {
+      if (await legendContent.getByRole('img', { name: color }).count() !== 1) {
+        throw new Error(`The map legend should expose the color ${color} to assistive technology`)
+      }
+    }
+    await page.setViewportSize({ width: 375, height: 667 })
     await legendToggle.focus()
     await page.keyboard.press('Escape')
     if (
@@ -323,15 +410,35 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       if (colors.color !== 'rgb(255, 255, 255)' || colors.background !== 'rgb(36, 61, 87)') {
         throw new Error(`The legend should remain readable in ${colorScheme} mode: ${JSON.stringify(colors)}`)
       }
+      await checkGlassButton(legendToggle)
+      await checkGlassButton(openButton)
     }
     await page.keyboard.press('Enter')
+    if (browser.browserType().name() === 'chromium') {
+      const client = await page.context().newCDPSession(page)
+      await client.send('Emulation.setEmulatedMedia', {
+        features: [
+          { name: 'prefers-reduced-motion', value: 'reduce' },
+          { name: 'prefers-reduced-transparency', value: 'reduce' }
+        ]
+      })
+      if (!(await page.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches))) {
+        throw new Error('Reduced transparency should be emulated for the fallback check')
+      }
+      await checkGlassButton(legendToggle)
+      await checkGlassButton(openButton)
+      await client.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
+      })
+      await client.detach()
+      await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
+    }
     const currentStatus = await currentPanel.locator('.boden-seewetter-status').innerText()
     const midtermStatus = await midtermPanel.locator('.boden-seewetter-status').innerText()
     const midtermText = await midtermPanel.innerText()
     if (
-      !currentStatus.includes('06.12.2026, 12:30 MEZ') ||
-      !currentStatus.includes('zuletzt abgerufen') ||
-      !midtermStatus.includes('06.12.2026, 23:06 UTC') ||
+      !currentStatus.includes('DWD: 06.12.2026 12:30 MEZ · Abruf: vor ') ||
+      !midtermStatus.includes('DWD: 06.12.2026 23:06 UTC · Abruf: vor ') ||
       !(await currentPanel.locator('.boden-seewetter__situation').innerText())
         .includes('Ein Hoch liegt über dem Nordatlantik.') ||
       !(await midtermText).includes('Westen 5–9°')
@@ -368,6 +475,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await areaFilter.getByRole('button', { name: /Gebiete auswählen/ }).click()
     await openButton.waitFor({ state: 'visible' })
     await openButton.click()
+    await checkGlassButton(controls.locator('.sea-region-playback__next'))
     if (
       !(await horizon.innerText()).includes('H+36 · Lauf 12 UTC') ||
       await legend.isVisible() ||
@@ -429,15 +537,16 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     ) {
       throw new Error(`Landscape should show the analysis map and its legend: ${JSON.stringify(landscape)}`)
     }
+    await legendToggle.tap()
+    await checkLegendFits()
+    await legendToggle.tap()
     await page.setViewportSize({ width: 1376, height: 1032 })
     await legendToggle.click()
-    if (
-      !(await legendContent.isVisible()) ||
-      !(await legendContent.innerText()).includes('Boden = Meereshöhe') ||
-      !(await legendContent.innerText()).includes('Konvergenz: gelb')
-    ) {
+    const landscapeLegendText = await legendContent.innerText()
+    if (!(await legendContent.isVisible()) || legendEntries.some(entry => !landscapeLegendText.includes(entry))) {
       throw new Error('The map legend should remain readable in iPad landscape')
     }
+    await checkLegendFits()
     await legendToggle.click()
     await openButton.click()
     const activeLandscape = await region.evaluate(element => ({

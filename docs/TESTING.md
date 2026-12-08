@@ -70,7 +70,13 @@ Wassertemperaturen und Seegang im selben Satz.
 Die Tests prüfen außerdem die kompakte Temperaturdarstellung, den
 Originalwert für Screenreader und den Fallback bei nicht eindeutig zerlegbaren
 Temperaturabschnitten sowie die Aufteilung von Mittelfrist-Vorhersagen in
-Tagesabsätze.
+Tagesabsätze. Die Nordsee-Prüffälle enthalten Windrichtungs- und Verlaufsangaben
+sowie das Temperaturgebiet „Mitte“.
+Für beide Berichte prüfen die US-040-Tests die kompakte Statuszeile und ihre
+Warnzustände; der Browser-Smoke-Test prüft sie bei 393 Pixeln Breite einzeilig
+und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende und
+den Glaseffekt der Karten-Buttons einschließlich Kontrast und deckendem
+Fallback bei reduzierter Transparenz.
 
 ### DWD-Quellformat-Verträge (US-024)
 

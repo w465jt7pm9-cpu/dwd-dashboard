@@ -3203,12 +3203,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function formatBodenReportAge (updatedAt) {
-    const elapsedMinutes = Math.floor(
-      Math.max(0, Date.now() - Number(updatedAt)) / 60000
-    )
-    if (!Number.isFinite(elapsedMinutes)) {
-      return 'Abrufzeit unbekannt'
+    const timestamp = Number(updatedAt)
+    if (updatedAt == null || !Number.isFinite(timestamp) || timestamp <= 0) {
+      return 'unbekannt'
     }
+    const elapsedMinutes = Math.floor(
+      Math.max(0, Date.now() - timestamp) / 60000
+    )
     if (elapsedMinutes < 60) {
       return `vor ${elapsedMinutes} Min.`
     }
@@ -3228,7 +3229,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const stalePrefix = isBodenReportStale(payload, config.staleAfterMs)
       ? 'VERALTET · '
       : ''
-    return `${prefix}${stalePrefix}DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatBodenReportAge(payload.updatedAt)}`
+    const issuedAt = payload.issuedAt.replace(/,\s*/, ' ')
+    return `${prefix}${stalePrefix}DWD: ${issuedAt} · Abruf: ${formatBodenReportAge(payload.updatedAt)}`
   }
 
   function getCachedBodenSeewetterReport (reportType) {
@@ -3299,7 +3301,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderBodenSeaTemperatures (text) {
     const input = text.trim()
-    const pattern = /(Nordosten|Nordwesten|Südosten|Südwesten|Norden|Süden|Westen|Osten)\s*:?\s*(-?\d+(?:[.,]\d+)?)(?:\s+bis\s+(-?\d+(?:[.,]\d+)?))?\s+Grad\b/iy
+    const pattern = /(Nordosten|Nordwesten|Südosten|Südwesten|Norden|Süden|Westen|Osten|Mitte)\s*:?\s*(-?\d+(?:[.,]\d+)?)(?:\s+bis\s+(-?\d+(?:[.,]\d+)?))?\s+Grad\b/iy
     const items = []
     let position = 0
     let punctuation = ''
@@ -3338,13 +3340,13 @@ document.addEventListener('DOMContentLoaded', () => {
       /(?:^|(?<=[.!?])\s+)(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s*:(?=\s|$)/gi
     ))
     if (!markers.length || markers[0].index !== 0) {
-      return `<p>${highlightSeewetterKeywords(escapeHtml(text))}</p>`
+      return `<p>${highlightBodenMidtermWind(escapeHtml(text))}</p>`
     }
 
     return markers.map((marker, index) => {
       const start = marker.index
       const end = markers[index + 1]?.index ?? text.length
-      return `<p>${highlightSeewetterKeywords(escapeHtml(text.slice(start, end).trim()))}</p>`
+      return `<p>${highlightBodenMidtermWind(escapeHtml(text.slice(start, end).trim()))}</p>`
     }).join('')
   }
 
@@ -3414,16 +3416,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
-    const sectionsMarkup = payload.sections.map(section => [
-      '<section class="boden-seewetter__midterm-section">',
-      `<h3>${highlightSeewetterKeywords(escapeHtml(section.heading))}</h3>`,
-      /^Meeresoberflächentemperaturen:?\s*$/i.test(section.heading)
-        ? `<p>${renderBodenSeaTemperatures(section.text)}</p>`
-        : /^Vorhersagen?\s+für\b/i.test(section.heading)
-          ? renderBodenMidtermForecast(section.text)
-          : `<p>${highlightSeewetterKeywords(escapeHtml(section.text))}</p>`,
-      '</section>'
-    ].join('')).join('')
+    let isMidtermForecast = false
+    const sectionsMarkup = payload.sections.map(section => {
+      const forecastHeading = /^Vorhersagen?\s+für\b/i.test(section.heading)
+      const weekdayHeading = /^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag):?\s*$/i.test(section.heading)
+      if (!weekdayHeading) {
+        isMidtermForecast = forecastHeading
+      }
+
+      return [
+        '<section class="boden-seewetter__midterm-section">',
+        `<h3>${highlightSeewetterKeywords(escapeHtml(section.heading))}</h3>`,
+        /^Meeresoberflächentemperaturen:?\s*$/i.test(section.heading)
+          ? `<p>${renderBodenSeaTemperatures(section.text)}</p>`
+          : forecastHeading
+            ? renderBodenMidtermForecast(section.text)
+            : isMidtermForecast && weekdayHeading
+              ? `<p>${highlightBodenMidtermWind(escapeHtml(section.text))}</p>`
+              : `<p>${highlightSeewetterKeywords(escapeHtml(section.text))}</p>`,
+        '</section>'
+      ].join('')
+    }).join('')
     reportElement.innerHTML = [
       '<header class="boden-seewetter__report-header">',
       '<h2>Mittelfrist-Seewetterbericht Nord- und Ostsee</h2>',
@@ -4009,7 +4022,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function highlightSeewetterKeywords (escapedLine) {
-    const highlightedLine = highlightBeaufortMentions(escapedLine)
+    return highlightSeewetterStructure(highlightBeaufortMentions(escapedLine))
+  }
+
+  function highlightSeewetterStructure (escapedLine) {
+    const highlightedLine = escapedLine
       .replace(
         WETTERLAGE_WEEKDAY_REGEX,
         '<span class="weatherlage-weekday">$1</span>'
@@ -4019,6 +4036,33 @@ document.addEventListener('DOMContentLoaded', () => {
         '<span class="weatherlage-sea-area">$&</span>'
       )
     return highlightWindSeverityTerms(highlightedLine)
+  }
+
+  function highlightBodenMidtermWind (escapedText) {
+    const boundary = escapedText.search(
+      /\b(?:Wassertemperatur(?:en)?|Meeresoberflächentemperatur(?:en)?|Lufttemperatur(?:en)?|Temperatur(?:en)?|Seegang|Wellenhöhe(?:n)?|Wellen|Sicht|Wetter|Luftdruck|Niederschlag|Uhrzeit|Stand)\b/iu
+    )
+    const windText = boundary < 0 ? escapedText : escapedText.slice(0, boundary)
+    const remaining = boundary < 0 ? '' : escapedText.slice(boundary)
+    const highlightedWind = windText.replace(
+      /(?<![\p{L}\p{N}_])(?:Richtungen|Wind(?:e|en)?|(?:nord|süd)(?:ost|west)?(?:drehend)?|(?:ost|west)(?:drehend)?|zunehmend|abnehmend|strichweise)(?:\s+um)?\s+(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu,
+      (match, firstValue, lastValue, offset, text) => {
+        const tail = text.slice(offset + match.length)
+        if (
+          /^[.,:]\d/.test(tail) ||
+          /^\s*(?:bis|[-–])\s*\d/i.test(tail) ||
+          !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s*$)/i.test(tail)
+        ) {
+          return match
+        }
+        return match.replace(
+          /\b(?:1[0-2]|[0-9])\b/g,
+          value => highlightBeaufortValue(Number(value))
+        )
+      }
+    )
+    return highlightSeewetterKeywords(highlightedWind) +
+      highlightSeewetterStructure(remaining)
   }
 
   function highlightSeewetterForecast (escapedText) {

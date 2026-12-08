@@ -64,6 +64,7 @@ function loadSeewetterHighlightingHelpers () {
   return {
     highlightSeewetterKeywords: context.highlightSeewetterKeywords,
     highlightSeewetterForecast: context.highlightSeewetterForecast,
+    highlightBodenMidtermWind: context.highlightBodenMidtermWind,
     highlightBeaufortInWindLine: context.highlightBeaufortInWindLine,
     buildWetterlageOverlayMarkup: context.buildWetterlageOverlayMarkup,
     renderRegionalSeaReport: context.renderRegionalSeaReport,
@@ -75,6 +76,7 @@ function loadSeewetterHighlightingHelpers () {
 const {
   highlightSeewetterKeywords,
   highlightSeewetterForecast,
+  highlightBodenMidtermWind,
   highlightBeaufortInWindLine,
   buildWetterlageOverlayMarkup,
   renderRegionalSeaReport,
@@ -110,6 +112,7 @@ assert.strictEqual(
 )
 
 const strong6 = '<span class="weatherlage-bft weatherlage-bft--strong">6</span>'
+const strong7 = '<span class="weatherlage-bft weatherlage-bft--strong">7</span>'
 const storm8 = '<span class="weatherlage-bft weatherlage-bft--storm">8</span>'
 for (const [input, expected] of [
   ['Westliche Winde 5 bis 6.', `Westliche Winde 5 bis ${strong6}.`],
@@ -153,6 +156,25 @@ for (const [input, expected] of [
   ]
 ]) {
   assert.strictEqual(highlightSeewetterForecast(input), expected, input)
+}
+
+for (const [input, expected] of [
+  [
+    'Südteil zeitweise wechselnde Richtungen 5 bis 7, sonst Nordwest bis Nord um 6, später strichweise 8.',
+    `Südteil zeitweise wechselnde Richtungen 5 bis ${strong7}, sonst Nordwest bis Nord um ${strong6}, später strichweise ${storm8}.`
+  ],
+  ['Nordwest bis Nord um 7, abnehmend 4 bis 5.', `Nordwest bis Nord um ${strong7}, abnehmend 4 bis 5.`],
+  ['Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise 6.', `Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise ${strong6}.`],
+  ['Süd bis Südost um 5, Nordostteil zunehmend 7 bis 8, Südwestteil west- bis nordwestdrehend um 6.', `Süd bis Südost um 5, Nordostteil zunehmend ${strong7} bis ${storm8}, Südwestteil west- bis nordwestdrehend um ${strong6}.`],
+  ['Ostteil wechselnde Richtungen 6 bis 8.', `Ostteil wechselnde Richtungen ${strong6} bis ${storm8}.`],
+  ['Nord um 6 Uhr, Wassertemperatur zunehmend 7 bis 8 Grad; Seegang zunehmend 6 bis 8 Meter.', 'Nord um 6 Uhr, Wassertemperatur zunehmend 7 bis 8 Grad; Seegang zunehmend 6 bis 8 Meter.'],
+  ['Nord um 6, Wassertemperaturen zunehmend 7 bis 8 Grad, Seegang zunehmend 6 bis 8 Meter.', `Nord um ${strong6}, Wassertemperaturen zunehmend 7 bis 8 Grad, Seegang zunehmend 6 bis 8 Meter.`],
+  ['Nord um 6, Wellenhöhe zunehmend 7 bis 8 Meter.', `Nord um ${strong6}, Wellenhöhe zunehmend 7 bis 8 Meter.`],
+  ['Nord um 6 bis 8 m/s, später strichweise 6,5 m/s.', 'Nord um 6 bis 8 m/s, später strichweise 6,5 m/s.'],
+  ['Nord um 6.12.2026 08:00 UTC.', 'Nord um 6.12.2026 08:00 UTC.'],
+  ['Wassertemperatur zunehmend 6 bis 8 Bft.', 'Wassertemperatur zunehmend 6 bis 8 Bft.']
+]) {
+  assert.strictEqual(highlightBodenMidtermWind(input), expected, input)
 }
 
 const regionalReportElement = {
@@ -311,6 +333,10 @@ renderBodenSeewetterReport(
     sections: [
       {
         heading: 'Meeresoberflächentemperaturen:',
+        text: 'Norden 8 bis 10 Grad Mitte 8 bis 11 Grad Süden 8 bis 11 Grad'
+      },
+      {
+        heading: 'Meeresoberflächentemperaturen:',
         text: 'Osten 5 bis 8 Grad Süden 5 bis 9 Grad Westen 5 bis 9 Grad'
       },
       {
@@ -322,6 +348,9 @@ renderBodenSeewetterReport(
   'cached'
 )
 const temperatureMarkup = bodenMidtermReportElement.innerHTML
+assert.ok(temperatureMarkup.includes('<strong>Norden</strong> <span aria-hidden="true">8–10°</span>'))
+assert.ok(temperatureMarkup.includes('<strong>Mitte</strong> <span aria-hidden="true">8–11°</span>'))
+assert.ok(temperatureMarkup.includes('<strong>Süden</strong> <span aria-hidden="true">8–11°</span>'))
 assert.ok(temperatureMarkup.includes('<strong>Osten</strong> <span aria-hidden="true">5–8°</span>'))
 assert.ok(temperatureMarkup.includes('<strong>Süden</strong> <span aria-hidden="true">5–9°</span>'))
 assert.ok(temperatureMarkup.includes('<strong>Westen</strong> <span aria-hidden="true">5–9°</span>'))
@@ -353,7 +382,7 @@ renderBodenSeewetterReport(
 const midtermMarkup = bodenMidtermReportElement.innerHTML
 assert.ok(midtermMarkup.includes(
   `<p><span class="weatherlage-weekday">Donnerstag</span>: Winde 5 bis ${strong6}.</p>` +
-  '<p><span class="weatherlage-weekday">Freitag</span>: West um 7.</p>' +
+  `<p><span class="weatherlage-weekday">Freitag</span>: West um ${strong7}.</p>` +
   '<p><span class="weatherlage-weekday">Samstag</span>: Süd 4.</p>' +
   '<p><span class="weatherlage-weekday">Sonntag</span>: Nord 5.</p>'
 ))
@@ -363,6 +392,23 @@ assert.ok(midtermMarkup.includes(
 assert.ok(midtermMarkup.includes(
   '<p><span class="weatherlage-weekday">Montag</span>: Ein Tief zieht auf. <span class="weatherlage-weekday">Dienstag</span>: Es schwächt sich ab.</p>'
 ))
+
+renderBodenSeewetterReport(
+  'midterm',
+  {
+    sections: [
+      { heading: 'Vorhersagen für die Nordsee:', text: '' },
+      { heading: 'Freitag:', text: 'Nordwest bis Nord um 7, später strichweise 8.' },
+      { heading: 'Meeresoberflächentemperaturen:', text: 'Mitte 8 bis 11 Grad' },
+      { heading: 'Samstag:', text: 'Nord um 6.' }
+    ]
+  },
+  'cached'
+)
+assert.ok(bodenMidtermReportElement.innerHTML.includes(
+  `<p>Nordwest bis Nord um ${strong7}, später strichweise ${storm8}.</p>`
+))
+assert.ok(bodenMidtermReportElement.innerHTML.includes('<p>Nord um 6.</p>'))
 
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).
 assert.strictEqual(
