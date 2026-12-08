@@ -97,6 +97,27 @@ assert.strictEqual(
   '<span class="weatherlage-bft weatherlage-bft--strong">6</span>-<span class="weatherlage-bft weatherlage-bft--strong">7</span> Bft und <span class="weatherlage-bft weatherlage-bft--storm">8</span>-<span class="weatherlage-bft weatherlage-bft--storm">9</span> Beaufort'
 )
 
+const strong6 = '<span class="weatherlage-bft weatherlage-bft--strong">6</span>'
+const storm8 = '<span class="weatherlage-bft weatherlage-bft--storm">8</span>'
+for (const [input, expected] of [
+  ['Westliche Winde 5 bis 6.', `Westliche Winde 5 bis ${strong6}.`],
+  ['Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.', `Winde ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.`],
+  ['Winde 7 bis 12.', 'Winde <span class="weatherlage-bft weatherlage-bft--strong">7</span> bis <span class="weatherlage-bft weatherlage-bft--storm">12</span>.'],
+  ['Wind von 8.', `Wind von ${storm8}.`],
+  ['Winde 6 bis 8 Bft.', `Winde ${strong6} bis ${storm8} Bft.`],
+  ['Wassertemperatur 6 bis 8 °C, Seegang 6 bis 8 m, Stand 06.12.2026 08 UTC.', 'Wassertemperatur 6 bis 8 °C, Seegang 6 bis 8 m, Stand 06.12.2026 08 UTC.'],
+  ['Wind 6 bis 8 m/s.', 'Wind 6 bis 8 m/s.'],
+  ['Wind 6 bis 8 °C.', 'Wind 6 bis 8 °C.'],
+  ['Wind 6 bis 8 Grad.', 'Wind 6 bis 8 Grad.'],
+  ['Wind 6,5 m/s.', 'Wind 6,5 m/s.'],
+  ['Wind 6 bis 8 Uhr.', 'Wind 6 bis 8 Uhr.'],
+  ['Wind 6 bis 13.', 'Wind 6 bis 13.'],
+  ['Winde am 6. um 8 Uhr.', 'Winde am 6. um 8 Uhr.'],
+  ['Seegang 6 bis 8 m und Wassertemperaturen 6 bis 8 Grad.', 'Seegang 6 bis 8 m und Wassertemperaturen 6 bis 8 Grad.']
+]) {
+  assert.strictEqual(highlightSeewetterKeywords(input), expected, input)
+}
+
 const regionalReportElement = {
   innerHTML: '',
   querySelector: () => null,
@@ -214,6 +235,37 @@ assert.ok(
       '<p><span class="weatherlage-weekday">Mittwoch</span>: <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span> mit <span class="weatherlage-bft weatherlage-bft--storm">8</span> Bft.</p>'
     ),
   'The midterm report renderer must use the shared highlights'
+)
+
+renderBodenSeewetterReport(
+  'current',
+  {
+    weatherSituation: 'Wassertemperatur 6 bis 8 °C.',
+    forecastTitle: 'Vorhersage',
+    areas: [{
+      areaName: 'Deutsche Bucht',
+      forecasts: [{ day: '', text: 'Westliche Winde 5 bis 6.' }]
+    }]
+  },
+  'cached'
+)
+assert.ok(bodenCurrentReportElement.innerHTML.includes(`Westliche Winde 5 bis ${strong6}.`))
+assert.ok(bodenCurrentReportElement.innerHTML.includes('Wassertemperatur 6 bis 8 °C.'))
+
+renderBodenSeewetterReport(
+  'midterm',
+  {
+    sections: [{
+      heading: 'Vorhersagen',
+      text: 'Winde 6 bis 8, Wassertemperatur 6 bis 8 °C und Seegang 6 bis 8 m.'
+    }]
+  },
+  'cached'
+)
+assert.ok(
+  bodenMidtermReportElement.innerHTML.includes(
+    `Winde ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C und Seegang 6 bis 8 m.`
+  )
 )
 
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).

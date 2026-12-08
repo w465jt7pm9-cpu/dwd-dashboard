@@ -457,10 +457,6 @@
 }
 
 @media (orientation: landscape) {
-  .boden-seewetter-page.is-sea-playback-active .boden-seewetter-front-legend {
-    display: block;
-  }
-
   .page[data-page='3'] {
     overflow: hidden;
     touch-action: auto;
@@ -598,6 +594,69 @@
   font-size: 0.82rem;
   font-weight: 700;
   text-align: center;
+}
+
+.sea-region-playback__overview-short,
+.sea-region-playback__horizon-compact {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .sea-region-playback__overview-full {
+    display: none;
+  }
+
+  .sea-region-playback__overview-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 520px) {
+  .boden-seewetter-page .sea-region-playback__overview-full {
+    display: none;
+  }
+
+  .boden-seewetter-page .sea-region-playback__overview-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 350px) {
+  .sea-region-playback.is-active {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+
+  .sea-region-playback__overview-short {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .boden-seewetter-page .sea-region-playback.is-active {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+
+  .boden-seewetter-page .sea-region-playback__horizon {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+    font-size: 0.7rem;
+  }
+
+  .boden-seewetter-page .sea-region-playback__horizon-text {
+    display: none;
+  }
+
+  .boden-seewetter-page .sea-region-playback__horizon-compact {
+    display: inline;
+  }
+}
+
+@media (max-width: 440px) {
+  .boden-seewetter-page .sea-region-playback__overview-short {
+    display: none;
+  }
 }
 
 .sea-region-playback__ball {

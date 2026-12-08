@@ -43,8 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
         `<button type="button" class="sea-region-playback__previous" aria-label="Vorheriger Zeithorizont" title="Vorheriger Zeithorizont">${icons.previous}</button>`,
         `<button type="button" class="sea-region-playback__toggle" aria-label="Animation abspielen" title="Animation abspielen">${icons.play}</button>`,
         `<button type="button" class="sea-region-playback__next" aria-label="Nächster Zeithorizont" title="Nächster Zeithorizont">${icons.next}</button>`,
-        '<output class="sea-region-playback__horizon" aria-live="polite" aria-atomic="true"><span class="sea-region-playback__horizon-text" aria-hidden="true"></span><svg class="sea-region-playback__ball" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path/></svg><span class="sea-region-playback__screenreader"></span></output>',
-        `<button type="button" class="sea-region-playback__overview" title="Daumenkino schließen">${icons.overview}<span>Daumenkino schließen</span></button>`
+        '<output class="sea-region-playback__horizon" aria-live="polite" aria-atomic="true"><span class="sea-region-playback__horizon-text" aria-hidden="true"></span><span class="sea-region-playback__horizon-compact" aria-hidden="true"></span><svg class="sea-region-playback__ball" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path/></svg><span class="sea-region-playback__screenreader"></span></output>',
+        `<button type="button" class="sea-region-playback__overview" aria-label="Daumenkino schließen" title="Daumenkino schließen">${icons.overview}<span class="sea-region-playback__overview-full">Daumenkino schließen</span><span class="sea-region-playback__overview-short">Schließen</span></button>`
       ].join('')
       pageElement.insertBefore(controls, grid)
 
@@ -64,6 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
       )
       const horizonText = controls.querySelector(
         '.sea-region-playback__horizon-text'
+      )
+      const horizonCompact = controls.querySelector(
+        '.sea-region-playback__horizon-compact'
       )
       const horizonAnnouncement = controls.querySelector(
         '.sea-region-playback__screenreader'
@@ -132,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
             !(isAnimatedChange && cardIndex === previousIndex)
         })
         horizonText.textContent = horizonLabels[activeIndex]
+        horizonCompact.textContent = horizonLabels[activeIndex]?.replace(' · Lauf ', ' · ')
         const ballProgressIndex =
           pageElement.classList.contains('boden-seewetter-page')
             ? activeIndex - 1
@@ -3903,7 +3907,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WETTERLAGE_STORM_WIND_REGEX =
     /(^|[^\p{L}])((?:Sturm(?:s|e|en|wind|böe|böen|boe|boeen|stärke|warnung)?|stürm[\p{L}-]*|Orkan[\p{L}-]*))(?=$|[^\p{L}])/giu
   const WETTERLAGE_BEAUFORT_MENTION_REGEX =
-    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)/gi
+    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])(Wind(?:e|en)?\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu
 
   function highlightWindSeverityTerms (escapedLine) {
     return escapedLine
@@ -3927,12 +3931,30 @@ document.addEventListener('DOMContentLoaded', () => {
   function highlightBeaufortMentions (escapedText) {
     return escapedText.replace(
       WETTERLAGE_BEAUFORT_MENTION_REGEX,
-      (match, value) => highlightBeaufortValue(Number(value))
+      (match, explicitValue, windPrefix, firstValue, separator, lastValue, offset, text) => {
+        if (explicitValue !== undefined) {
+          return highlightBeaufortValue(Number(explicitValue))
+        }
+
+        const remaining = text.slice(offset + match.length)
+        if (
+          /^[.,]\d/.test(remaining) ||
+          /^\s*(?:bis|[-–])\s*\d/i.test(remaining) ||
+          !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s*$)/i.test(remaining)
+        ) {
+          return match
+        }
+
+        return match.replace(
+          /\b(?:1[0-2]|[0-9])\b/g,
+          value => highlightBeaufortValue(Number(value))
+        )
+      }
     )
   }
 
   function highlightSeewetterKeywords (escapedLine) {
-    const highlightedLine = escapedLine
+    const highlightedLine = highlightBeaufortMentions(escapedLine)
       .replace(
         WETTERLAGE_WEEKDAY_REGEX,
         '<span class="weatherlage-weekday">$1</span>'
@@ -3941,9 +3963,7 @@ document.addEventListener('DOMContentLoaded', () => {
         WETTERLAGE_SEA_AREA_REGEX,
         '<span class="weatherlage-sea-area">$&</span>'
       )
-    return highlightBeaufortMentions(
-      highlightWindSeverityTerms(highlightedLine)
-    )
+    return highlightWindSeverityTerms(highlightedLine)
   }
 
   function highlightBeaufortInWindLine (lineText) {

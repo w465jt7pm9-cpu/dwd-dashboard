@@ -63,6 +63,11 @@ ohne `python3`-Alias läuft.
 Die BSH-Referenzdateien in `tests/` sind Bestandteil der Regressionstests und
 sollen bei fachlichen Änderungen nicht stillschweigend ersetzt werden.
 
+Die Hervorhebung einheitenloser Windwerte wird in
+`seewetter-highlighting.test.js` und im Browser-Smoke-Test für beide Berichte
+geprüft. Die Prüffälle in US-040 im [Backlog](backlog.md) umfassen auch
+Wassertemperaturen und Seegang im selben Satz.
+
 ### DWD-Quellformat-Verträge (US-024)
 
 Mehrere Parser hängen an stabilen Text- und HTML-Markern der DWD-Quellen. Diese

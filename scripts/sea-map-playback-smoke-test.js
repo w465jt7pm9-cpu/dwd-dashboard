@@ -37,6 +37,51 @@ function createServer () {
   })
 }
 
+async function checkCompactPlaybackControls (page, controls, boden) {
+  const originalViewport = page.viewportSize()
+  for (const width of [320, 350, 360, 393, 420, 440, 520, 600]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.waitForTimeout(300)
+    const layout = await controls.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      const items = Array.from(element.children)
+        .filter(child => getComputedStyle(child).display !== 'none')
+      const rectangles = items.map(item => {
+        const rect = item.getBoundingClientRect()
+        return { top: rect.top, left: rect.left, right: rect.right, width: rect.width, height: rect.height }
+      })
+      const close = element.querySelector('.sea-region-playback__overview')
+      return {
+        bounds: { left: bounds.left, right: bounds.right },
+        rectangles,
+        full: getComputedStyle(close.querySelector('.sea-region-playback__overview-full')).display !== 'none',
+        short: getComputedStyle(close.querySelector('.sea-region-playback__overview-short')).display !== 'none',
+        name: close.getAttribute('aria-label')
+      }
+    })
+    const expectedMode = boden
+      ? (width <= 440 ? 'icon' : width <= 520 ? 'short' : 'full')
+      : (width <= 350 ? 'icon' : width <= 420 ? 'short' : 'full')
+    const actualMode = layout.full ? 'full' : layout.short ? 'short' : 'icon'
+    if (
+      actualMode !== expectedMode ||
+      layout.name !== 'Daumenkino schließen' ||
+      layout.rectangles.length !== 5 ||
+      layout.rectangles.some(rect =>
+        Math.abs(rect.top - layout.rectangles[0].top) > 1 ||
+        rect.left < layout.bounds.left - 1 ||
+        rect.right > layout.bounds.right + 1 ||
+        rect.left < -1 || rect.right > width + 1 ||
+        rect.width < 44 || rect.height < 44
+      )
+    ) {
+      throw new Error(`Playback controls should fit on one accessible row at ${width}px: ${JSON.stringify(layout)}`)
+    }
+  }
+  await page.setViewportSize(originalViewport)
+  await page.waitForTimeout(300)
+}
+
 async function checkSafeArea (browser, baseUrl, viewport, insets) {
   const page = await browser.newPage({ viewport, hasTouch: true })
   try {
@@ -96,7 +141,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmYQAAAAASUVORK5CYII=',
     'base64'
   )
-  const currentReport = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br><b>Südwestliche Nordsee</b><br><b>Montag</b><br>Westliche Winde 5 bis 6.<br><b>Deutsche Bucht</b><br><b>Dienstag</b><br>Südwestliche Winde 4 bis 5.<br><b>Skagerrak</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.</pre>`
+  const currentReport = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br><b>Südwestliche Nordsee</b><br><b>Montag</b><br>Westliche Winde 5 bis 6. Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.<br><b>Deutsche Bucht</b><br><b>Dienstag</b><br>Südwestliche Winde 4 bis 5.<br><b>Skagerrak</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.</pre>`
   const midtermReport = `<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br><b>Mittwoch:</b><br>Westliche Winde 5 bis 6.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br><b>Donnerstag:</b><br>Nordwestliche Winde 6.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad.</pre>`
 
   try {
@@ -168,6 +213,16 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await page.keyboard.press('Escape')
     await currentPanel.locator('h2').waitFor()
     await midtermPanel.locator('h2').waitFor()
+    const currentHighlights = await currentPanel.locator('.weatherlage-bft').allTextContents()
+    const midtermHighlights = await midtermPanel.locator('.weatherlage-bft').allTextContents()
+    if (
+      currentHighlights.join(',') !== '6,6,8' ||
+      midtermHighlights.join(',') !== '6,6' ||
+      !(await currentPanel.innerText()).includes('Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.') ||
+      !(await midtermPanel.innerText()).includes('Norden 8 bis 10 Grad.')
+    ) {
+      throw new Error(`Wind highlights must preserve temperature and wave values: ${JSON.stringify({ currentHighlights, midtermHighlights })}`)
+    }
     const legend = region.locator('.boden-seewetter-front-legend')
     const legendToggle = legend.locator('summary')
     const legendContent = legend.locator('.boden-seewetter-front-legend__content')
@@ -303,7 +358,20 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     ) {
       throw new Error('The second H+36 run should advance the Harvey Ball by one quarter')
     }
-    await controls.locator('.sea-region-playback__overview').click()
+    for (let index = 0; index < 3; index += 1) {
+      await controls.locator('.sea-region-playback__next').click()
+    }
+    await checkCompactPlaybackControls(page, controls, true)
+    await page.setViewportSize({ width: 320, height: 900 })
+    await page.waitForTimeout(300)
+    if (
+      !(await controls.locator('.sea-region-playback__horizon-compact').innerText()).includes('H+108 · 00 UTC') ||
+      !(await controls.locator('.sea-region-playback__screenreader').textContent()).includes('H+108 · Lauf 00 UTC') ||
+      await controls.getByRole('button', { name: 'Daumenkino schließen' }).count() !== 1
+    ) {
+      throw new Error('Compact controls should retain the run and accessible labels')
+    }
+    await controls.getByRole('button', { name: 'Daumenkino schließen' }).tap()
     if (
       await grid.evaluate(element => getComputedStyle(element).display) !== 'none' ||
       await region.locator('.boden-seewetter-analysis-card').evaluate(element =>
@@ -362,9 +430,9 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       activeLandscape.analysis !== 'none' ||
       activeLandscape.maps === 'none' ||
       activeLandscape.report !== 'none' ||
-      activeLandscape.legend === 'none'
+      activeLandscape.legend !== 'none'
     ) {
-      throw new Error(`Landscape playback should keep the map legend visible: ${JSON.stringify(activeLandscape)}`)
+      throw new Error(`Landscape playback should hide the analysis map legend: ${JSON.stringify(activeLandscape)}`)
     }
     for (const viewport of [
       { width: 852, height: 393 },
@@ -391,17 +459,14 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
           element.querySelector('.boden-seewetter-grid .card:not([hidden]) img')
         )
         const legend = element.querySelector('.boden-seewetter-front-legend')
-        const legendSummaryRect = legend.querySelector('summary').getBoundingClientRect()
         return {
           controlsCenter:
             (firstControlRect.left + lastControlRect.right) / 2,
           pageCenter: (pageRect.left + pageRect.right) / 2,
           controlsBottom: controlsRect.bottom,
-          controlsStart: firstControlRect.left,
           gridTop: gridRect.top,
           gridHeight: gridRect.height,
           legendDisplay: getComputedStyle(legend).display,
-          legendRight: legendSummaryRect.right,
           card: {
             centerX: (cardRect.left + cardRect.right) / 2,
             centerY: (cardRect.top + cardRect.bottom) / 2,
@@ -420,8 +485,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         layout.gridTop < layout.controlsBottom ||
         layout.gridHeight < viewport.height * 0.75 ||
         layout.card.height < layout.gridHeight * 0.9 ||
-        layout.legendDisplay === 'none' ||
-        layout.legendRight >= layout.controlsStart ||
+        layout.legendDisplay !== 'none' ||
         layout.imageFit !== 'contain' ||
         layout.imagePosition !== '50% 50%'
       ) {
@@ -433,6 +497,9 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       throw new Error('Bodendruck playback maps must not open in the lightbox')
     }
     await controls.locator('.sea-region-playback__overview').click()
+    if (!(await legend.isVisible())) {
+      throw new Error('Closing landscape playback should restore the analysis map legend')
+    }
 
     await page.setViewportSize({ width: 375, height: 667 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -592,6 +659,7 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
       throw new Error('Automatic crossfade should finish')
     }
     await playButton.click()
+    await checkCompactPlaybackControls(page, controls, false)
     if (await situation.evaluate(element => element.open)) {
       throw new Error('Opening playback should collapse the weather situation')
     }

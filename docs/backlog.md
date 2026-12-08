@@ -3258,6 +3258,9 @@ kann wie auf den vier regionalen Seegangseiten.
   schließen“ entsprechen den regionalen Seiten. Der sichtbare Horizont und
   der Harvey Ball zeigen stets die tatsächlich ausgewählte Karte; Screenreader
   erhalten zusätzlich die Position von 1 bis 4.
+- [x] Im schmalen Portrait bleibt die Steuerung einzeilig: Der
+  Schließen-Button zeigt bei Bedarf kürzeren Text oder nur sein Symbol und
+  behält den zugänglichen Namen „Daumenkino schließen“.
 - [x] Die Steuerung steht oberhalb der Karte; die Karte bleibt vollständig und
   proportional sichtbar. Inline-Zoom und Pan bleiben nutzbar und pausieren die
   Animation bei Karteninteraktion.
@@ -3379,8 +3382,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
   Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Sie ist im
   Hoch- und Querformat über „Kartenlegende“ auf der Karte erreichbar und
-  zunächst eingeklappt. Fronten sind zusätzlich durch Text oder Symbolik
-  unterscheidbar, nicht nur durch Farbe.
+  zunächst eingeklappt; im Daumenkino ist sie ausgeblendet. Fronten sind
+  zusätzlich durch Text oder Symbolik unterscheidbar, nicht nur durch Farbe.
 - [x] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
   Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
   Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
@@ -3413,6 +3416,13 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufortwerte
   ab 8 rot; Beaufortwerte 6–7 sind amber. Beaufort-Hervorhebungen greifen nicht
   auf Seegangshöhen in Metern über.
+- [x] Auch ohne Einheit werden eindeutig zu einer Windangabe gehörende Werte
+  eingefärbt, etwa in „Winde 5 bis 6“: 5 bleibt unverändert, 6 und 7 sind
+  amber, Werte ab 8 rot. In Bereichen wird jeder Wert einzeln bewertet.
+  Uneindeutige Zahlen bleiben unverändert; insbesondere Wassertemperaturen,
+  Seegangshöhen, Datums- und Zeitangaben werden nicht als Beaufortwerte
+  behandelt. Das gilt auch, wenn sie im selben Satz wie Windangaben stehen.
+  Bestehende Hervorhebungen und der Originaltext bleiben erhalten.
 - [x] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
   sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter
   Button direkt vor den Vorhersagen zeigt „Gebiete auswählen · n von x“ und
@@ -3448,6 +3458,20 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Das Daumenkino erscheint im Landscape zentriert und nutzt die verfügbare
   Kartenhöhe.
 
+### Prüfungen zur Windhervorhebung
+
+- [x] Fixture-basierte Regressionstests ohne Live-DWD-Abruf prüfen die
+  Vorhersagetexte des aktuellen und des Mittelfristberichts:
+  „Winde 5 bis 6“ markiert nur 6 amber; „Winde 6 bis 8“ markiert 6 amber
+  und 8 rot. Explizite Angaben wie „6–7 Bft“ behalten ihr bisheriges Verhalten.
+- [x] Negativfälle prüfen Wassertemperaturen im Winter (z. B. „6 bis 8 °C“),
+  Wellenhöhen (z. B. „6 bis 8 m“), Datum und Uhrzeit sowie uneindeutige Zahlen.
+  Im gemischten Satz „Winde 6 bis 8, Wassertemperatur 6 bis 8 °C“ werden nur
+  die Windwerte markiert; auch ein anschließender Seegangswert bleibt ungefärbt.
+- [ ] Die Darstellung wird in beiden Berichten auf Lesbarkeit und unveränderten
+  Wortlaut geprüft; die vorhandenen Hervorhebungs- und Renderingtests bestehen
+  weiterhin.
+
 ### Abnahmestand
 
 - Die Testsuite sowie die Browserprüfungen in Chromium und WebKit waren
@@ -3456,9 +3480,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - Die iPhone-Prüfung wurde vom Nutzer soweit bestätigt; ausgenommen ist die
   noch nicht zentrierte Darstellung des Daumenkinos. Die genaue Abdeckung von
   Portrait und Landscape ist damit nicht separat bestätigt.
-- Die Hervorhebung ist für explizite Beaufortangaben umgesetzt; bei
-  Windangaben ohne „Bft“ oder „Beaufort“, etwa „Winde 5 bis 6“, ist die
-  farbliche Hervorhebung der Zahlen noch offen.
+- Eindeutige Windangaben wie „Winde 5 bis 6“ werden auch ohne „Bft“ oder
+  „Beaufort“ hervorgehoben; uneindeutige Angaben bleiben unverändert.
 - Die vollständige Sichtprüfung der DWD-Kartenlegende, die individuelle
   Offline-/Fehlerprüfung der neuen Berichte und die Prüfung des Zustandserhalts
   beim Ausrichtungswechsel sind noch nicht gesondert dokumentiert.
