@@ -36,7 +36,7 @@ assert.match(
 )
 assert.match(
   app,
-  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'\.nordatlantik-grid \.card, \.sea-region-grid \.card, \.boden-seewetter-analysis-card'/
+  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'\.nordatlantik-grid \.card, \.sea-region-grid \.card, \.boden-seewetter-analysis-card, \.boden-seewetter-grid \.card'/
 )
 assert.match(app, /resetRegionalSeaInlineZooms/)
 assert.match(app, /ensureRegionalSeaInlineZoomCard/)

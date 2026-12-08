@@ -329,10 +329,20 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       landscape.analysis === 'none' ||
       landscape.maps !== 'none' ||
       landscape.report !== 'none' ||
-      await legend.isVisible()
+      !(await legend.isVisible())
     ) {
-      throw new Error(`Landscape should show only the analysis map: ${JSON.stringify(landscape)}`)
+      throw new Error(`Landscape should show the analysis map and its legend: ${JSON.stringify(landscape)}`)
     }
+    await page.setViewportSize({ width: 1376, height: 1032 })
+    await legendToggle.click()
+    if (
+      !(await legendContent.isVisible()) ||
+      !(await legendContent.innerText()).includes('Boden = Meereshöhe') ||
+      !(await legendContent.innerText()).includes('Konvergenz: gelb')
+    ) {
+      throw new Error('The map legend should remain readable in iPad landscape')
+    }
+    await legendToggle.click()
     await openButton.click()
     const activeLandscape = await region.evaluate(element => ({
       analysis: getComputedStyle(
@@ -343,14 +353,84 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       ).display,
       report: getComputedStyle(
         element.querySelector('.boden-seewetter-current')
+      ).display,
+      legend: getComputedStyle(
+        element.querySelector('.boden-seewetter-front-legend')
       ).display
     }))
     if (
       activeLandscape.analysis !== 'none' ||
       activeLandscape.maps === 'none' ||
-      activeLandscape.report !== 'none'
+      activeLandscape.report !== 'none' ||
+      activeLandscape.legend === 'none'
     ) {
-      throw new Error(`Landscape playback should show forecast maps only: ${JSON.stringify(activeLandscape)}`)
+      throw new Error(`Landscape playback should keep the map legend visible: ${JSON.stringify(activeLandscape)}`)
+    }
+    for (const viewport of [
+      { width: 852, height: 393 },
+      { width: 1376, height: 1032 }
+    ]) {
+      await page.setViewportSize(viewport)
+      const layout = await region.evaluate(element => {
+        const pageRect = element.getBoundingClientRect()
+        const controls = element.querySelector('.sea-region-playback')
+        const controlsRect = controls.getBoundingClientRect()
+        const firstControlRect = controls
+          .querySelector('.sea-region-playback__previous')
+          .getBoundingClientRect()
+        const lastControlRect = controls
+          .querySelector('.sea-region-playback__overview')
+          .getBoundingClientRect()
+        const gridRect = element
+          .querySelector('.boden-seewetter-grid')
+          .getBoundingClientRect()
+        const cardRect = element
+          .querySelector('.boden-seewetter-grid .card:not([hidden])')
+          .getBoundingClientRect()
+        const imageStyle = getComputedStyle(
+          element.querySelector('.boden-seewetter-grid .card:not([hidden]) img')
+        )
+        const legend = element.querySelector('.boden-seewetter-front-legend')
+        const legendSummaryRect = legend.querySelector('summary').getBoundingClientRect()
+        return {
+          controlsCenter:
+            (firstControlRect.left + lastControlRect.right) / 2,
+          pageCenter: (pageRect.left + pageRect.right) / 2,
+          controlsBottom: controlsRect.bottom,
+          controlsStart: firstControlRect.left,
+          gridTop: gridRect.top,
+          gridHeight: gridRect.height,
+          legendDisplay: getComputedStyle(legend).display,
+          legendRight: legendSummaryRect.right,
+          card: {
+            centerX: (cardRect.left + cardRect.right) / 2,
+            centerY: (cardRect.top + cardRect.bottom) / 2,
+            height: cardRect.height
+          },
+          gridCenterX: (gridRect.left + gridRect.right) / 2,
+          gridCenterY: (gridRect.top + gridRect.bottom) / 2,
+          imageFit: imageStyle.objectFit,
+          imagePosition: imageStyle.objectPosition
+        }
+      })
+      if (
+        Math.abs(layout.controlsCenter - layout.pageCenter) > 1 ||
+        Math.abs(layout.card.centerX - layout.gridCenterX) > 1 ||
+        Math.abs(layout.card.centerY - layout.gridCenterY) > 1 ||
+        layout.gridTop < layout.controlsBottom ||
+        layout.gridHeight < viewport.height * 0.75 ||
+        layout.card.height < layout.gridHeight * 0.9 ||
+        layout.legendDisplay === 'none' ||
+        layout.legendRight >= layout.controlsStart ||
+        layout.imageFit !== 'contain' ||
+        layout.imagePosition !== '50% 50%'
+      ) {
+        throw new Error(`Landscape playback should center the map and use the available height at ${viewport.width}x${viewport.height}: ${JSON.stringify(layout)}`)
+      }
+    }
+    await grid.locator('.card:not([hidden]) img').click()
+    if (await lightbox.getAttribute('aria-hidden') !== 'true') {
+      throw new Error('Bodendruck playback maps must not open in the lightbox')
     }
     await controls.locator('.sea-region-playback__overview').click()
 

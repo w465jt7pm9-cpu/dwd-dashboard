@@ -34,7 +34,7 @@ assert.match(page, /id="bodenSeewetterMidterm"/)
 assert.match(page, /class="card boden-seewetter-analysis-card"/)
 assert.match(
   source,
-  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'[^']*\.boden-seewetter-analysis-card'/
+  /SEA_INLINE_ZOOM_CARD_SELECTOR\s*=\s*'\.nordatlantik-grid \.card, \.sea-region-grid \.card, \.boden-seewetter-analysis-card, \.boden-seewetter-grid \.card'/
 )
 assert.match(
   source,

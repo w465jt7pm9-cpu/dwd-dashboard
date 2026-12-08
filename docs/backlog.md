@@ -3378,15 +3378,17 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [ ] Die Analysekarte hat einen aussagekräftigen Alternativtext mit Kartentyp
   und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
   Meereshöhe und benennt die Fronttypen samt Farbzuteilung. Sie ist im
-  Hochformat über „Kartenlegende“ auf der Karte erreichbar und zunächst
-  eingeklappt. Fronten sind zusätzlich durch Text oder Symbolik unterscheidbar,
-  nicht nur durch Farbe.
+  Hoch- und Querformat über „Kartenlegende“ auf der Karte erreichbar und
+  zunächst eingeklappt. Fronten sind zusätzlich durch Text oder Symbolik
+  unterscheidbar, nicht nur durch Farbe.
 - [x] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
   Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
   Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
 - [x] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
   und verschoben; ein Klick oder Tap öffnet sie auf keinem Gerät in der
   Lightbox.
+- [x] Ein Klick oder Tap auf eine Prognosekarte im Daumenkino öffnet keine
+  Lightbox; die Karte bleibt per Inline-Zoom bedienbar.
 - [x] Die Analysekarte wird als DWD-Analyse zu den Hauptterminen 00 und
   12 UTC behandelt. Nominelle Bereitstellungszeiten der Prognosekarten sind
   Richtwerte und werden nicht als garantierte Verfügbarkeit vorausgesetzt.
@@ -3443,7 +3445,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert. GitHub Actions führt die Testsuite
   aus und der Branch erhält eine eigene Cloudflare-Pages-Preview.
-- [ ] Das Daumenkino erscheint auf dem iPhone zentriert.
+- [x] Das Daumenkino erscheint im Landscape zentriert und nutzt die verfügbare
+  Kartenhöhe.
 
 ### Abnahmestand
 

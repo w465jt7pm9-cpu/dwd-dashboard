@@ -553,7 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lightboxPanStartY = 0
   const regionalSeaInlineZoomStates = new WeakMap()
   const SEA_INLINE_ZOOM_CARD_SELECTOR =
-    '.nordatlantik-grid .card, .sea-region-grid .card, .boden-seewetter-analysis-card'
+    '.nordatlantik-grid .card, .sea-region-grid .card, .boden-seewetter-analysis-card, .boden-seewetter-grid .card'
 
   let pageSwipeStartX = null
   let pageSwipeStartY = null

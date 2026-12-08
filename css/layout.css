@@ -457,6 +457,10 @@
 }
 
 @media (orientation: landscape) {
+  .boden-seewetter-page.is-sea-playback-active .boden-seewetter-front-legend {
+    display: block;
+  }
+
   .page[data-page='3'] {
     overflow: hidden;
     touch-action: auto;
@@ -480,19 +484,18 @@
 
   .boden-seewetter-page > :is(
       .boden-seewetter-grid,
-      .boden-seewetter-front-legend,
       .boden-seewetter-report
     ) {
     display: none;
   }
 
   .boden-seewetter-page.is-sea-playback-active {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .boden-seewetter-page.is-sea-playback-active .boden-seewetter-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     height: 100%;
     min-height: 0;
   }
