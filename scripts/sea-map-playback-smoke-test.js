@@ -48,7 +48,11 @@ async function checkCompactPlaybackControls (page, controls, boden) {
         .filter(child => getComputedStyle(child).display !== 'none')
       const rectangles = items.map(item => {
         const rect = item.getBoundingClientRect()
-        return { top: rect.top, left: rect.left, right: rect.right, width: rect.width, height: rect.height }
+        return {
+          top: rect.top, left: rect.left, right: rect.right,
+          width: rect.width, height: rect.height,
+          fits: item.scrollWidth <= item.clientWidth + 1
+        }
       })
       const close = element.querySelector('.sea-region-playback__overview')
       return {
@@ -68,11 +72,14 @@ async function checkCompactPlaybackControls (page, controls, boden) {
       layout.name !== 'Daumenkino schließen' ||
       layout.rectangles.length !== 5 ||
       layout.rectangles.some(rect =>
-        Math.abs(rect.top - layout.rectangles[0].top) > 1 ||
+        Math.abs(
+          rect.top + rect.height / 2 -
+          (layout.rectangles[0].top + layout.rectangles[0].height / 2)
+        ) > 1 ||
         rect.left < layout.bounds.left - 1 ||
         rect.right > layout.bounds.right + 1 ||
         rect.left < -1 || rect.right > width + 1 ||
-        rect.width < 44 || rect.height < 44
+        rect.width < 44 || rect.height < 44 || !rect.fits
       )
     ) {
       throw new Error(`Playback controls should fit on one accessible row at ${width}px: ${JSON.stringify(layout)}`)
@@ -622,6 +629,14 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       await controls.locator('.sea-region-playback__next').click()
     }
     await checkCompactPlaybackControls(page, controls, true)
+    const wideHorizonStyle = await page.addStyleTag({
+      content: '.boden-seewetter-page .sea-region-playback__horizon { font-size: 1.2rem !important; }'
+    })
+    try {
+      await checkCompactPlaybackControls(page, controls, true)
+    } finally {
+      await wideHorizonStyle.evaluate(element => element.remove())
+    }
     await page.setViewportSize({ width: 320, height: 900 })
     await page.waitForTimeout(300)
     if (
