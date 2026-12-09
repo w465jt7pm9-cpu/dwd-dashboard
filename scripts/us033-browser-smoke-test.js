@@ -48,7 +48,12 @@ async function navigateToRegionalPage (page, pageIndex) {
     waitUntil: 'domcontentloaded'
   })
   await page.waitForTimeout(750)
-  for (let index = 0; index < pageIndex; index += 1) {
+  const activeIndex = await page.locator('.page').evaluateAll(elements =>
+    Number(elements.find(element => !element.inert)?.dataset.page)
+  )
+  const pageCount = await page.locator('.page').count()
+  const steps = (pageIndex - activeIndex + pageCount) % pageCount
+  for (let index = 0; index < steps; index += 1) {
     await page.keyboard.press('ArrowRight')
     await page.waitForTimeout(80)
   }
@@ -138,6 +143,178 @@ async function runCarouselNavigationCheck (browser) {
   } finally {
     await page.close()
   }
+}
+
+async function runLastCarouselPageCheck (browser) {
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
+  const url = `http://127.0.0.1:${port}/index.html`
+  const storageKey = 'dwdLastCarouselPage'
+  try {
+    await context.route('https://**', route => route.abort())
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', {
+        get: () => localStorage.getItem('test-us041-offline') !== '1'
+      })
+    })
+    const activePage = () => page.locator('.page').evaluateAll(elements => {
+      const active = elements.filter(element => !element.inert)
+      return active.length === 1 ? active[0].dataset.pageId : null
+    })
+    await page.goto(url)
+    const pageIds = await page.locator('.page').evaluateAll(elements =>
+      elements.map(element => element.dataset.pageId)
+    )
+    if (pageIds.some(id => !id) || new Set(pageIds).size !== pageIds.length) {
+      throw new Error('Every carousel page must have a unique stable ID')
+    }
+    if (await activePage() !== 'boden-seewetter') {
+      throw new Error('A new browser should start on Bodendruck & Seewetter')
+    }
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    if (await page.evaluate(key => localStorage.getItem(key), storageKey) !== 'ostsee') {
+      throw new Error('Page navigation should persist the stable page ID')
+    }
+    let releaseScript
+    let notifyScriptRequest
+    const scriptRequested = new Promise(resolve => { notifyScriptRequest = resolve })
+    await page.route('**/js/app.js', async route => {
+      await new Promise(resolve => {
+        releaseScript = resolve
+        notifyScriptRequest()
+      })
+      await route.continue()
+    })
+    const reload = page.reload({ waitUntil: 'domcontentloaded' })
+    try {
+      await scriptRequested
+      const opacity = await page.locator('#carousel').evaluate(element => getComputedStyle(element).opacity)
+      if (opacity !== '0') {
+        throw new Error('The previous start page must not be visible while restoring')
+      }
+    } finally {
+      releaseScript()
+      await reload
+      await page.unroute('**/js/app.js')
+    }
+    if (await activePage() !== 'ostsee' ||
+        await page.locator('#carousel').evaluate(element => getComputedStyle(element).opacity) !== '1' ||
+        !await page.locator('[data-page-id="ostsee"]').evaluate(
+          element => Math.abs(element.getBoundingClientRect().left) < 1
+        )) {
+      throw new Error('Reload should reveal the restored page directly')
+    }
+    const reopened = await context.newPage()
+    await reopened.goto(url)
+    if (await reopened.locator('.page:not([inert])').getAttribute('data-page-id') !== 'ostsee') {
+      throw new Error('A new app window should restore the saved page')
+    }
+    await reopened.close()
+    await page.evaluate(() => localStorage.setItem('test-us041-offline', '1'))
+    await page.reload()
+    if (await activePage() !== 'ostsee') {
+      throw new Error('Offline startup should restore the saved page')
+    }
+    await page.evaluate(() => {
+      localStorage.removeItem('test-us041-offline')
+      localStorage.setItem('dwdLastCarouselPage', 'removed-page')
+    })
+    await page.reload()
+    if (await activePage() !== 'boden-seewetter') {
+      throw new Error('A removed or invalid page should fall back to the start page')
+    }
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+    const appScript = '<script src="js/app.js"></script>'
+    const inject = script => html.replace(appScript, `<script>${script}</script>${appScript}`)
+    await page.route('**/index.html', route => route.fulfill({
+      contentType: 'text/html',
+      body: inject(`
+        const page = document.querySelector('[data-page-id="ostsee"]')
+        page.hidden = true
+      `)
+    }))
+    await page.evaluate(key => localStorage.setItem(key, 'ostsee'), storageKey)
+    await page.reload()
+    if (await activePage() !== 'boden-seewetter') {
+      throw new Error('A hidden page should fall back to the start page')
+    }
+    await page.unroute('**/index.html')
+    await page.route('**/index.html', route => route.fulfill({
+      contentType: 'text/html',
+      body: inject(`
+        const height = document.querySelector('[data-page-id="hoehenwetter"]')
+        const land = document.querySelector('[data-page-id="land"]')
+        const marker = document.createComment('page position')
+        height.before(marker)
+        land.before(height)
+        marker.replaceWith(land)
+        land.dataset.page = '6'
+        height.dataset.page = '8'
+      `)
+    }))
+    await page.evaluate(key => localStorage.setItem(key, 'land'), storageKey)
+    await page.reload()
+    if (await activePage() !== 'land' ||
+        await page.locator('#carousel').evaluate(element => element.style.transform) !== 'translateX(-600vw)') {
+      throw new Error('Restoration should follow the stable ID after pages are reordered')
+    }
+    await page.unroute('**/index.html')
+  } finally {
+    await context.close()
+  }
+
+  const blockedContext = await browser.newContext({ serviceWorkers: 'block' })
+  const blockedPage = await blockedContext.newPage()
+  try {
+    await blockedContext.route('https://**', route => route.abort())
+    await blockedPage.addInitScript(() => {
+      const get = Storage.prototype.getItem
+      const set = Storage.prototype.setItem
+      Storage.prototype.getItem = function (key) {
+        if (key === 'dwdLastCarouselPage') throw new Error('Storage unavailable')
+        return get.call(this, key)
+      }
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'dwdLastCarouselPage') throw new Error('Storage unavailable')
+        return set.call(this, key, value)
+      }
+    })
+    const warnings = []
+    blockedPage.on('console', message => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    await blockedPage.goto(url)
+    if (await blockedPage.locator('.page:not([inert])').getAttribute('data-page-id') !== 'boden-seewetter') {
+      throw new Error('Unavailable storage should fall back to the start page')
+    }
+    await blockedPage.keyboard.press('ArrowRight')
+    if (await blockedPage.locator('.page:not([inert])').getAttribute('data-page-id') !== 'nordsee' ||
+        !warnings.some(message => message.includes('Carousel-Seite konnte nicht gespeichert werden'))) {
+      throw new Error('Navigation must remain usable and report storage errors')
+    }
+  } finally {
+    await blockedContext.close()
+  }
+
+  const offlineContext = await browser.newContext()
+  const onlinePage = await offlineContext.newPage()
+  try {
+    await onlinePage.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' })
+    await onlinePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await onlinePage.keyboard.press('ArrowRight')
+    await onlinePage.keyboard.press('ArrowRight')
+    await onlinePage.close()
+    await offlineContext.setOffline(true)
+    const offlinePage = await offlineContext.newPage()
+    await offlinePage.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' })
+    if (await offlinePage.locator('.page:not([inert])').getAttribute('data-page-id') !== 'ostsee') {
+      throw new Error('A genuinely offline app restart should restore the saved page')
+    }
+  } finally {
+    await offlineContext.close()
+  }
+  console.log(`Last carousel page checks passed (${browser.browserType().name()})`)
 }
 
 async function runRegionalPageDesktopCheck (browser, pageIndex) {
@@ -1299,6 +1476,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
     await runCarouselNavigationCheck(browser)
+    await runLastCarouselPageCheck(browser)
     await runDesktopCheck(browser)
     await runMobileCheck(browser)
     await runNorthAtlanticMobileCheck(browser)
@@ -1307,6 +1485,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
 
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
+    await runLastCarouselPageCheck(webkitBrowser)
     const iphone = devices['iPhone 13']
     await runSeaAreaFilterCheck(
       webkitBrowser,

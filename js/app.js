@@ -402,6 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WETTERLAGE_STALE_AFTER_MS = 24 * 60 * 60 * 1000
   const LAST_KNOWN_IMAGE_URL_KEY_PREFIX = 'dwdImageLastKnownUrl:'
   const THEME_STORAGE_KEY = 'dwdTheme'
+  const LAST_CAROUSEL_PAGE_STORAGE_KEY = 'dwdLastCarouselPage'
   const SERVICE_WORKER_IMAGE_FALLBACK_MESSAGE = 'dwd-image-cache-fallback'
   const LEGACY_SERVICE_WORKER_SCOPE_PATH = './js/'
 
@@ -5420,11 +5421,45 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   }
 
+  function getInitialCarouselPageIndex () {
+    let pageId
+    try {
+      pageId = localStorage.getItem(LAST_CAROUSEL_PAGE_STORAGE_KEY)
+    } catch (error) {
+      console.warn('Carousel-Seite konnte nicht gelesen werden:', error)
+      return BODEN_SEEWETTER_PAGE_INDEX
+    }
+    const page = Array.from(document.querySelectorAll('.page')).find(
+      element => element.dataset.pageId === pageId
+    )
+    const index = Number(page?.dataset.page)
+    const pageStyle = page && getComputedStyle(page)
+    if (
+      !page || page.hidden || page.getAttribute('aria-hidden') === 'true' ||
+      pageStyle.display === 'none' || pageStyle.visibility !== 'visible' ||
+      !Number.isInteger(index) || index < 0 || index >= PAGE_NAMES.length
+    ) {
+      return BODEN_SEEWETTER_PAGE_INDEX
+    }
+    return index
+  }
+
   function goToPage (pageIndex) {
     // Cyclic navigation: wrap around at boundaries
     const previousPageIndex = currentPageIndex
     currentPageIndex =
       ((pageIndex % PAGE_NAMES.length) + PAGE_NAMES.length) % PAGE_NAMES.length
+
+    const currentPage = document.querySelector(
+      `.page[data-page="${currentPageIndex}"]`
+    )
+    if (currentPage?.dataset.pageId) {
+      try {
+        localStorage.setItem(LAST_CAROUSEL_PAGE_STORAGE_KEY, currentPage.dataset.pageId)
+      } catch (error) {
+        console.warn('Carousel-Seite konnte nicht gespeichert werden:', error)
+      }
+    }
 
     document.querySelectorAll('.page').forEach(page => {
       page.inert = Number(page.dataset.page) !== currentPageIndex
@@ -6690,7 +6725,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateOfflineUi()
   void preloadWetterlageInBackground()
-  goToPage(0)
+  goToPage(getInitialCarouselPageIndex())
+  if (document.documentElement.classList.contains('carousel-restoring')) {
+    carouselElement?.getBoundingClientRect()
+    document.documentElement.classList.remove('carousel-restoring')
+  }
   void preloadRegionalSeaDataInBackground(true)
   refreshVisibleImages()
 

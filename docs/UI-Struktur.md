@@ -7,7 +7,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 
 - Carousel mit neun Seiten, darunter Bodendruck & Seewetter, Nordatlantik
   sowie vier integrierte Seiten für Nordsee, Ostsee und das Mittelmeer.
-  Bodendruck & Seewetter ist die Startseite; die Landseite steht am Ende.
+  Die zuletzt aktive Seite wird beim erneuten Öffnen lokal wiederhergestellt,
+  auch offline. Ohne verfügbare gespeicherte Seite startet Bodendruck &
+  Seewetter; die Landseite steht am Ende. Zoom und Scrollposition werden nicht
+  durch diese Funktion gespeichert.
 - Navigation per Swipe, Pfeiltasten und Edge-Tap; Aktualisierung über den
   automatischen Datenzyklus (Seegangskarten gemeinsam ~07/~19 UTC) und
   Pull-to-Refresh.

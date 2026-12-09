@@ -59,6 +59,13 @@ ohne `python3`-Alias läuft.
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 
+Der Browser-Smoke-Test prüft in Chromium und WebKit auch US-041:
+Wiederherstellung anhand eindeutiger Seiten-IDs, Umordnung, Rückfälle,
+unverfügbaren Speicher und einen Offline-Neustart über den Service Worker.
+Bei verzögertem Laden der App bleibt das Carousel bis zur Wiederherstellung
+unsichtbar. Die Prüfung auf einem physischen Gerät und als installierte App
+bleibt offen.
+
 Die BSH-Referenzdateien in `tests/` sind Bestandteil der Regressionstests und
 sollen bei fachlichen Änderungen nicht stillschweigend ersetzt werden.
 

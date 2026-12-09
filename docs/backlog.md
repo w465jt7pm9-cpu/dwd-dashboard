@@ -29,6 +29,7 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+- US-041 – Zuletzt aktive Seite beim Neustart öffnen
 
 ## ✅ DONE
 
@@ -3527,14 +3528,48 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 
 ---
 
+## 🧭 US-041 – Zuletzt aktive Seite beim Neustart öffnen
+
+**Status:** DOING
+**Priorität:** Mittel
+
+### Beschreibung
+
+Als Nutzer möchte ich beim erneuten Öffnen der App auf der zuletzt aktiven
+Carousel-Seite beginnen, damit ich meine Arbeit dort fortsetzen kann.
+
+### Akzeptanzkriterien
+
+- [x] Die zuletzt aktivierte Carousel-Seite wird lokal im jeweiligen Browser
+  gespeichert und beim Neuladen oder erneuten Öffnen der App wieder angezeigt.
+  Die Wiederherstellung ist immer aktiv; es gibt keine Einstellung dafür.
+- [x] Die gespeicherte Seite wird direkt angezeigt, ohne dass zuvor kurz die
+  reguläre Startseite erscheint.
+- [x] Die Speicherung verwendet eine stabile Seiten-ID statt der Position.
+  Einfügen oder Umordnen von Seiten verändert das gespeicherte Ziel nicht.
+- [x] Ohne gespeicherte oder bei ungültiger, entfernter, ausgeblendeter oder
+  anderweitig nicht verfügbarer Seite öffnet die App die reguläre Startseite
+  „Bodendruck & Seewetter“.
+- [x] Auch beim Offline-Start wird die gespeicherte Seite geöffnet, sofern sie
+  verfügbar ist; ihre bestehenden Offline-Inhalte und Fallbacks bleiben
+  unverändert.
+- [x] Ist der lokale Speicher nicht verfügbar, bleibt die App auf der
+  regulären Startseite bedienbar und die Navigation funktioniert weiterhin.
+- [x] Automatisierte Tests prüfen Wiederherstellung, Umordnung, Rückfall und
+  Offline-Start sowie das Verhalten bei nicht verfügbarem Speicher.
+- [ ] Ein manueller Neustart-Test auf einem physischen Gerät bestätigt die
+  Wiederherstellung auch für die installierte App.
+
+### Abgrenzung
+
+- Gespeichert wird nur die Carousel-Seite, nicht Zoom oder Scrollposition.
+- Die Auswahl gilt pro Browser bzw. App-Speicher und wird nicht zwischen
+  Geräten synchronisiert. Seitenverwaltung und Ausblenden sind nicht Teil
+  dieser Story.
+
+---
+
 # 💡 IDEEN (UNSORTIERT)
-
-## 🧭 Zuletzt aktive Seite beim Neustart öffnen
-
-**Idee:** Beim Neustart die zuletzt aktive Carousel-Seite wieder anzeigen.
-Eine stabile Seiten-ID statt der Position speichern, damit Einfügen und
-Umordnen von Seiten das Ziel nicht verändern. Ist die gespeicherte Seite
-ausgeblendet, entfernt oder nicht verfügbar, auf die Startseite zurückfallen.
 
 ## 🗺️ Geografische Auswahl auf weitere Seegebiete ausweiten
 

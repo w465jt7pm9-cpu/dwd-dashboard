@@ -626,7 +626,7 @@ function testRegionalPrefetchTriggers () {
   )
   assert.match(
     source,
-    /goToPage\(0\)\s+void preloadRegionalSeaDataInBackground\(true\)/
+    /goToPage\(getInitialCarouselPageIndex\(\)\)[\s\S]*?void preloadRegionalSeaDataInBackground\(true\)/
   )
   assert.strictEqual(
     (source.match(/void preloadRegionalSeaDataInBackground\(true\)/g) || [])

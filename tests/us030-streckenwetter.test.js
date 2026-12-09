@@ -414,7 +414,7 @@ assert.deepStrictEqual(pageMatches, [
 ])
 
 const northAtlanticPage = html.match(
-  /<section class="page" data-page="3" aria-label="Seegang Nordatlantik">([\s\S]*?)<section\s+class="page"\s+data-page="4"/
+  /<section class="page" data-page="3" data-page-id="nordatlantik" aria-label="Seegang Nordatlantik">([\s\S]*?)<section\s+class="page"\s+data-page="4"/
 )
 assert.ok(northAtlanticPage, 'Nordatlantik page or report container is missing')
 assert.deepStrictEqual(

@@ -14,6 +14,18 @@
       content="black-translucent"
     />
     <meta name="format-detection" content="telephone=no" />
+    <script>
+      try {
+        if (localStorage.getItem('dwdLastCarouselPage')) {
+          document.documentElement.classList.add('carousel-restoring')
+        }
+      } catch (error) {
+        console.warn('Carousel-Seite konnte nicht gelesen werden:', error)
+      }
+      window.addEventListener('load', () => {
+        document.documentElement.classList.remove('carousel-restoring')
+      })
+    </script>
     <title>DWD Wetterkarten – Dashboard</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png" />
@@ -71,6 +83,7 @@
           <section
             class="page"
             data-page="0"
+            data-page-id="boden-seewetter"
             aria-label="Bodendruck &amp; Seewetter"
           >
             <main class="boden-seewetter-page" id="bodenSeewetterPage">
@@ -172,6 +185,7 @@
           <section
             class="page"
             data-page="1"
+            data-page-id="nordsee"
             aria-label="Seegang Nordsee mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -243,6 +257,7 @@
           <section
             class="page"
             data-page="2"
+            data-page-id="ostsee"
             aria-label="Seegang Ostsee mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -311,7 +326,7 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="3" aria-label="Seegang Nordatlantik">
+          <section class="page" data-page="3" data-page-id="nordatlantik" aria-label="Seegang Nordatlantik">
             <main class="nordatlantik-page" id="nordatlantikPage">
               <section class="nordatlantik-grid" aria-label="Nordatlantik Seegang">
                 <figure class="card">
@@ -381,6 +396,7 @@
           <section
             class="page"
             data-page="4"
+            data-page-id="mittelmeer-west"
             aria-label="Seegang Mittelmeer West mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -455,6 +471,7 @@
           <section
             class="page"
             data-page="5"
+            data-page-id="mittelmeer-ost"
             aria-label="Seegang Mittelmeer Ost mit Zeitreihe"
           >
             <main class="sea-region-page">
@@ -526,7 +543,7 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="6" aria-label="Höhenwetter">
+          <section class="page" data-page="6" data-page-id="hoehenwetter" aria-label="Höhenwetter">
             <main class="upperair-grid">
               <section class="upper-row" aria-label="500 hPa">
                 <figure class="card">
@@ -620,7 +637,7 @@
               </section>
             </main>
           </section>
-          <section class="page" data-page="7" aria-label="Seewetter Texte">
+          <section class="page" data-page="7" data-page-id="seewetter-texte" aria-label="Seewetter Texte">
             <main class="links-page">
               <div class="links-title">Seewetter Texte</div>
               <a
@@ -659,7 +676,7 @@
               </div>
             </main>
           </section>
-          <section class="page" data-page="8" aria-label="Land">
+          <section class="page" data-page="8" data-page-id="land" aria-label="Land">
             <main class="dashboard">
               <section class="dashboard__top">
                 <figure class="card">
