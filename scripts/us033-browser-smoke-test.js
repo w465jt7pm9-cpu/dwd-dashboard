@@ -150,6 +150,9 @@ async function runLastCarouselPageCheck (browser) {
   const page = await context.newPage()
   const url = `http://127.0.0.1:${port}/index.html`
   const storageKey = 'dwdLastCarouselPage'
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+  const appScript = '<script src="js/app.js"></script>'
+  const inject = script => html.replace(appScript, `<script>${script}</script>${appScript}`)
   try {
     await context.route('https://**', route => route.abort())
     await page.addInitScript(() => {
@@ -161,7 +164,28 @@ async function runLastCarouselPageCheck (browser) {
       const active = elements.filter(element => !element.inert)
       return active.length === 1 ? active[0].dataset.pageId : null
     })
-    await page.goto(url)
+    let releaseImage
+    const imageReady = new Promise(resolve => { releaseImage = resolve })
+    await page.route('**/us041-delayed-image.png', async route => {
+      await imageReady
+      await route.fulfill({ status: 204 })
+    }, { times: 1 })
+    await page.route('**/index.html', route => route.fulfill({
+      contentType: 'text/html',
+      body: html.replace(appScript, `<img src="us041-delayed-image.png" alt="">${appScript}`)
+    }), { times: 1 })
+    try {
+      await Promise.all([
+        page.waitForRequest('**/us041-delayed-image.png'),
+        page.goto(url, { waitUntil: 'domcontentloaded' })
+      ])
+      if (await page.evaluate(() => document.readyState) === 'complete' ||
+          await activePage() !== 'boden-seewetter') {
+        throw new Error('Carousel initialization should not depend on unrelated resources finishing')
+      }
+    } finally {
+      releaseImage()
+    }
     const pageIds = await page.locator('.page').evaluateAll(elements =>
       elements.map(element => element.dataset.pageId)
     )
@@ -206,13 +230,13 @@ async function runLastCarouselPageCheck (browser) {
       throw new Error('Reload should reveal the restored page directly')
     }
     const reopened = await context.newPage()
-    await reopened.goto(url)
+    await reopened.goto(url, { waitUntil: 'domcontentloaded' })
     if (await reopened.locator('.page:not([inert])').getAttribute('data-page-id') !== 'ostsee') {
       throw new Error('A new app window should restore the saved page')
     }
     await reopened.close()
     await page.evaluate(() => localStorage.setItem('test-us041-offline', '1'))
-    await page.reload()
+    await page.reload({ waitUntil: 'domcontentloaded' })
     if (await activePage() !== 'ostsee') {
       throw new Error('Offline startup should restore the saved page')
     }
@@ -220,13 +244,10 @@ async function runLastCarouselPageCheck (browser) {
       localStorage.removeItem('test-us041-offline')
       localStorage.setItem('dwdLastCarouselPage', 'removed-page')
     })
-    await page.reload()
+    await page.reload({ waitUntil: 'domcontentloaded' })
     if (await activePage() !== 'boden-seewetter') {
       throw new Error('A removed or invalid page should fall back to the start page')
     }
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
-    const appScript = '<script src="js/app.js"></script>'
-    const inject = script => html.replace(appScript, `<script>${script}</script>${appScript}`)
     await page.route('**/index.html', route => route.fulfill({
       contentType: 'text/html',
       body: inject(`
@@ -235,7 +256,7 @@ async function runLastCarouselPageCheck (browser) {
       `)
     }))
     await page.evaluate(key => localStorage.setItem(key, 'ostsee'), storageKey)
-    await page.reload()
+    await page.reload({ waitUntil: 'domcontentloaded' })
     if (await activePage() !== 'boden-seewetter') {
       throw new Error('A hidden page should fall back to the start page')
     }
@@ -254,7 +275,7 @@ async function runLastCarouselPageCheck (browser) {
       `)
     }))
     await page.evaluate(key => localStorage.setItem(key, 'land'), storageKey)
-    await page.reload()
+    await page.reload({ waitUntil: 'domcontentloaded' })
     if (await activePage() !== 'land' ||
         await page.locator('#carousel').evaluate(element => element.style.transform) !== 'translateX(-600vw)') {
       throw new Error('Restoration should follow the stable ID after pages are reordered')
@@ -284,7 +305,7 @@ async function runLastCarouselPageCheck (browser) {
     blockedPage.on('console', message => {
       if (message.type() === 'warning') warnings.push(message.text())
     })
-    await blockedPage.goto(url)
+    await blockedPage.goto(url, { waitUntil: 'domcontentloaded' })
     if (await blockedPage.locator('.page:not([inert])').getAttribute('data-page-id') !== 'boden-seewetter') {
       throw new Error('Unavailable storage should fall back to the start page')
     }
