@@ -77,6 +77,11 @@ Warnzustände; der Browser-Smoke-Test prüft sie bei 393 Pixeln Breite einzeilig
 und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende und
 den Glaseffekt der Karten-Buttons einschließlich Kontrast und deckendem
 Fallback bei reduzierter Transparenz.
+Für die Bodendruck-Seite prüfen Chromium und WebKit, dass beide Berichte auch
+im Landscape mit und ohne Daumenkino scrollbar erreichbar sind. Chromium prüft
+zusätzlich Touch-Swipes auf der ungezoomten Analyse- und Prognosekarte sowie
+das Verschieben der gezoomten Analysekarte ohne Seitenscrollen. Die Prüfung
+auf einem physischen Touchgerät bleibt offen.
 
 ### DWD-Quellformat-Verträge (US-024)
 

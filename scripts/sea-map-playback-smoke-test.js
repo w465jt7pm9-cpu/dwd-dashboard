@@ -334,6 +334,33 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         throw new Error(`The open map legend should fit on screen: ${JSON.stringify(bounds)}`)
       }
     }
+    async function swipeUpMap (card) {
+      const bounds = await card.boundingBox()
+      const client = await page.context().newCDPSession(page)
+      const x = bounds.x + bounds.width / 2
+      const startY = bounds.y + bounds.height * 0.75
+      try {
+        await client.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [{ x, y: startY }]
+        })
+        for (let step = 1; step <= 8; step += 1) {
+          await client.send('Input.dispatchTouchEvent', {
+            type: 'touchMove',
+            touchPoints: [{ x, y: startY - step * 20 }]
+          })
+          await page.waitForTimeout(40)
+        }
+        await page.waitForTimeout(200)
+        await client.send('Input.dispatchTouchEvent', {
+          type: 'touchEnd',
+          touchPoints: []
+        })
+        await page.waitForTimeout(1000)
+      } finally {
+        await client.detach()
+      }
+    }
     async function checkGlassButton (button) {
       const style = await button.evaluate(element => {
         const computed = getComputedStyle(element)
@@ -573,6 +600,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     }
 
     await page.setViewportSize({ width: 844, height: 390 })
+    await page.waitForTimeout(600)
     const landscape = await region.evaluate(element => ({
       analysis: getComputedStyle(
         element.querySelector('.boden-seewetter-analysis-card')
@@ -587,14 +615,69 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     if (
       landscape.analysis === 'none' ||
       landscape.maps !== 'none' ||
-      landscape.report !== 'none' ||
+      landscape.report === 'none' ||
       !(await legend.isVisible())
     ) {
-      throw new Error(`Landscape should show the analysis map and its legend: ${JSON.stringify(landscape)}`)
+      throw new Error(`Landscape should show the analysis map, legend and reports: ${JSON.stringify(landscape)}`)
+    }
+    const landscapeScroll = await region.evaluate(element => {
+      const current = element.querySelector('.boden-seewetter-current')
+      const midterm = element.querySelector('.boden-seewetter-midterm')
+      const height = element.clientHeight
+      const contentHeight = element.scrollHeight
+      element.scrollTop += current.getBoundingClientRect().top - element.getBoundingClientRect().top
+      const currentVisible = current.getBoundingClientRect().top < element.getBoundingClientRect().bottom
+      element.scrollTop += midterm.getBoundingClientRect().top - element.getBoundingClientRect().top
+      const midtermVisible = midterm.getBoundingClientRect().top < element.getBoundingClientRect().bottom
+      const scrolled = element.scrollTop > 0
+      element.scrollTop = 0
+      return { height, contentHeight, currentVisible, midtermVisible, scrolled }
+    })
+    if (
+      landscapeScroll.contentHeight <= landscapeScroll.height ||
+      !landscapeScroll.currentVisible ||
+      !landscapeScroll.midtermVisible ||
+      !landscapeScroll.scrolled
+    ) {
+      throw new Error(`Both reports should be reachable by scrolling in landscape: ${JSON.stringify(landscapeScroll)}`)
+    }
+    if (browser.browserType().name() === 'chromium') {
+      await swipeUpMap(analysisCard)
+      if (await region.evaluate(element => element.scrollTop) <= 0) {
+        throw new Error('Swiping the unzoomed analysis map should scroll the landscape page')
+      }
+      await region.evaluate(element => { element.scrollTop = 0 })
+      await page.waitForTimeout(100)
+      const bounds = await analysisCard.boundingBox()
+      await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+      await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+      if (!(await analysisCard.evaluate(element => element.classList.contains('is-inline-zoomed')))) {
+        throw new Error('The landscape analysis map should zoom on double tap')
+      }
+      const beforePan = await analysisImage.evaluate(element => element.style.transform)
+      await swipeUpMap(analysisCard)
+      if (
+        await region.evaluate(element => element.scrollTop) !== 0 ||
+        await analysisImage.evaluate(element => element.style.transform) === beforePan
+      ) {
+        throw new Error('Swiping the zoomed analysis map should pan it without scrolling the page')
+      }
+      await analysisCard.focus()
+      await page.keyboard.press('Escape')
+    }
+    if (await legend.evaluate(element => element.open)) {
+      throw new Error('The landscape legend should initially be closed')
     }
     await legendToggle.tap()
+    await page.waitForTimeout(100)
+    if (!(await legend.evaluate(element => element.open))) {
+      throw new Error('The landscape legend should open on tap')
+    }
     await checkLegendFits()
     await legendToggle.tap()
+    if (await legend.evaluate(element => element.open)) {
+      throw new Error('The landscape legend should close on tap')
+    }
     await page.setViewportSize({ width: 1376, height: 1032 })
     await legendToggle.click()
     const landscapeLegendText = await legendContent.innerText()
@@ -621,10 +704,29 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     if (
       activeLandscape.analysis !== 'none' ||
       activeLandscape.maps === 'none' ||
-      activeLandscape.report !== 'none' ||
+      activeLandscape.report === 'none' ||
       activeLandscape.legend !== 'none'
     ) {
-      throw new Error(`Landscape playback should hide the analysis map legend: ${JSON.stringify(activeLandscape)}`)
+      throw new Error(`Landscape playback should show reports and hide the analysis map legend: ${JSON.stringify(activeLandscape)}`)
+    }
+    const playbackScroll = await region.evaluate(element => {
+      const report = element.querySelector('.boden-seewetter-current')
+      element.scrollTop += report.getBoundingClientRect().top - element.getBoundingClientRect().top
+      const reachable = element.scrollTop > 0 &&
+        report.getBoundingClientRect().top < element.getBoundingClientRect().bottom
+      element.scrollTop = 0
+      return reachable
+    })
+    if (!playbackScroll) {
+      throw new Error('Reports should remain reachable in landscape playback')
+    }
+    if (browser.browserType().name() === 'chromium') {
+      await swipeUpMap(grid.locator('.card:not([hidden])'))
+      if (await region.evaluate(element => element.scrollTop) <= 0) {
+        throw new Error('Swiping the unzoomed playback map should scroll the landscape page')
+      }
+      await region.evaluate(element => { element.scrollTop = 0 })
+      await page.waitForTimeout(100)
     }
     for (const viewport of [
       { width: 852, height: 393 },

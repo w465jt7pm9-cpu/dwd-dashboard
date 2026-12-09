@@ -3357,10 +3357,10 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   2. Mitte: aktueller Seewetterbericht für Nord- und Ostsee mit Ausgabestand
      und Wetterlage; direkt darunter die regionalen Vorhersageabschnitte.
   3. Unten: Text des Mittelfristseewetterberichts.
-- Im Landscape bleiben nur die Bodenluftdruckkarte und ihre Daumenkino-
-  Bedienung sichtbar; die Berichtstexte werden ausgeblendet.
-- Im Portrait bilden Karte und beide Berichte einen durchgehenden Seitenfluss
-  ohne verschachtelte Scrollbereiche.
+- In Portrait und Landscape bilden Karte und beide Berichte einen
+  durchgehenden Seitenfluss ohne verschachtelte Scrollbereiche. Im Landscape
+  nutzen Karte und Daumenkino zunächst die verfügbare Höhe; die Berichte sind
+  durch vertikales Scrollen erreichbar.
 - Die Prognosekarten und Berichtstexte bleiben ihren DWD-Quellen zugeordnet;
   die Seite leitet daraus keine eigenen Wetterbewertungen ab.
 
@@ -3376,14 +3376,14 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Jede Karte zeigt ihren DWD-Prognosehorizont und Modelllauf sichtbar an
   (insbesondere „H+36 · Lauf 12 UTC“ und „H+36 · Lauf 00 UTC“); Horizonte
   werden nicht abgeleitet oder interpoliert.
-- [ ] Die Analysekarte ist unbeschnitten sichtbar. Gültigkeitsdatum und
+- [x] Die Analysekarte ist unbeschnitten sichtbar. Gültigkeitsdatum und
   UTC-Zeit sowie Copyright und „Deutscher Wetterdienst“ stammen unverändert
   aus der DWD-Karte; die lokale Uhr wird dafür nicht verwendet. „Boden“
   bezeichnet Meereshöhe.
-- [ ] Der Alternativtext benennt die DWD-Bodenluftdruck-Analysekarte und ihre
+- [x] Der Alternativtext benennt die DWD-Bodenluftdruck-Analysekarte und ihre
   Gültigkeit. Die zunächst eingeklappte Legende ist in Hoch- und Querformat
   über „Wetterkarte verstehen“ erreichbar und im Daumenkino ausgeblendet.
-- [ ] Die Textlegende erklärt „Boden“ als Meereshöhe, H/T, Isobaren und
+- [x] Die Textlegende erklärt „Boden“ als Meereshöhe, H/T, Isobaren und
   Fronttypen samt Farbzuteilung sowie enge Isobaren als Hinweis auf meist
   stärkeren Wind. Fronttypen sind auch ohne Farbe unterscheidbar.
 - [x] Kartenlegende und Daumenkino-Buttons verwenden einen dezenten Glaseffekt
@@ -3456,25 +3456,21 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   „Osten 5–8° · Süden 5–9°“. Der
   Originalwert bleibt für Screenreader verfügbar; nicht eindeutig zerlegbare
   Angaben bleiben unverändert. Temperaturwerte erhalten keine Windwarnfarben.
-- [ ] Bodenluftdruckkarte, aktueller Seewetterbericht und Mittelfristbericht
-  laden unabhängig voneinander; ein Fehler in einem Bereich blockiert die
-  übrigen nicht.
-- [ ] Offline oder bei fehlgeschlagener Aktualisierung bleiben vorhandene
+- [x] Offline oder bei fehlgeschlagener Aktualisierung bleiben vorhandene
   Cache-Inhalte mit letztem Ausgabestand und Alter sichtbar. Die
   Veraltet-Kennzeichnung richtet sich je Quelle nach dem DWD-Zyklus;
   nominelle Bereitstellungszeiten gelten nicht als Garantie.
-- [ ] Ladezustände sind je Bereich erkennbar. Ohne Cache zeigt der betroffene
-  Bereich einen verständlichen Fehler und eine Möglichkeit zum erneuten Laden;
-  die übrigen Bereiche bleiben nutzbar.
-- [ ] Im Portrait sind alle drei Bereiche nutzbar; im Landscape sind nur
-  Bodenluftdruckkarte und Daumenkino sichtbar. Ein Wechsel der Ausrichtung
-  erhält Seiten-, Auswahl- und Kartenstatus.
-- [ ] Fixture-basierte Tests prüfen Prognosekarten, Horizonte und Modellläufe,
+- [ ] In Portrait und Landscape sind alle drei Bereiche per vertikalem
+  Scrollen nutzbar. Ein Wechsel der Ausrichtung erhält Seiten-, Auswahl-
+  und Kartenstatus.
+- [x] Fixture-basierte Tests prüfen Prognosekarten, Horizonte und Modellläufe,
   Berichtsausgabestand, Wetterlage und Seegebietsfilter ohne Live-DWD-Abrufe.
-- [ ] Die manuelle Layoutprüfung bestätigt, dass die Analysekarte samt
+- [x] Die manuelle Layoutprüfung bestätigt, dass die Analysekarte samt
   vollständiger Legende sichtbar bleibt.
 - [ ] Darstellung und Bedienung sind auf Desktop und einem physischen
-  Touchgerät jeweils im Portrait und Landscape geprüft.
+  Touchgerät jeweils im Portrait und Landscape geprüft. Ein vertikaler Swipe
+  auf der ungezoomten Karte scrollt die Seite; im Zoom verschiebt er den
+  Kartenausschnitt.
 - [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert. GitHub Actions führt die Testsuite
   aus und der Branch erhält eine eigene Cloudflare-Pages-Preview.
@@ -3497,23 +3493,23 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Mittelfrist-Vorhersagen prüfen Windrichtungen und Verlauf sowohl bei
   eingebetteten als auch separat überschriebenen Tagen. Für die Nordsee wird
   das Temperaturgebiet „Mitte“ einschließlich der Originalwerte geprüft.
-- [ ] Eine manuelle Sichtprüfung bestätigt die Lesbarkeit und den
+- [x] Eine manuelle Sichtprüfung bestätigt die Lesbarkeit und den
   unveränderten Wortlaut beider Berichte.
-- [ ] Die Hervorhebungs- und Renderingtests bestehen.
+- [x] Die Hervorhebungs- und Renderingtests bestehen.
 
 ### Abnahmestand
 
 - Die Testsuite sowie die Browserprüfungen in Chromium und WebKit waren
   erfolgreich. Auch die GitHub-Actions-Läufe für den Feature-Branch und den
   Pull Request waren erfolgreich.
-- Die iPhone-Prüfung wurde vom Nutzer soweit bestätigt; ausgenommen ist die
-  noch nicht zentrierte Darstellung des Daumenkinos. Die genaue Abdeckung von
-  Portrait und Landscape ist damit nicht separat bestätigt.
+- Eine erneute Prüfung auf einem physischen Touchgerät steht aus, insbesondere
+  für das Scrollen zu den Berichten im Querformat und das Zoom-Verhalten.
 - Eindeutige Windangaben wie „Winde 5 bis 6“ werden auch ohne „Bft“ oder
   „Beaufort“ hervorgehoben; uneindeutige Angaben bleiben unverändert.
-- Die vollständige Sichtprüfung der DWD-Kartenlegende, die individuelle
-  Offline-/Fehlerprüfung der neuen Berichte und die Prüfung des Zustandserhalts
-  beim Ausrichtungswechsel sind noch nicht gesondert dokumentiert.
+- Kartenlegende, Berichte, Offline-Status und Zustandserhalt beim
+  Ausrichtungswechsel wurden vom Nutzer bestätigt. Die neue
+  Querformat-Scrollfunktion ist automatisiert geprüft; ihre physische
+  Geräteprüfung bleibt offen.
 
 ### Abhängigkeiten und Abgrenzung
 

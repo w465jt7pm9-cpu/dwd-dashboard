@@ -53,11 +53,6 @@ assert.match(
   /\.boden-seewetter-page\.is-sea-playback-active\s+\.boden-seewetter-grid\s*\{[^}]*display:\s*grid/s
 )
 assert.match(css, /\.page\[data-page='3'\][^{]*\{[^}]*overflow-y:\s*auto/s)
-assert.match(
-  css,
-  /@media\s*\(orientation:\s*landscape\)\s*\{[\s\S]*?\.boden-seewetter-page > :is\([\s\S]*?\.boden-seewetter-report\s*\)[^{]*\{[^}]*display:\s*none/s
-)
-
 function extractFunction (name) {
   const match = source.match(
     new RegExp(`  function ${name} \\([\\s\\S]*?\\n  \\}`)
