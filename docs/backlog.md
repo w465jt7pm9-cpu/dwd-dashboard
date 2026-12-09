@@ -2758,6 +2758,9 @@ Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
 - Begriffe für Starkwind werden dezent amber markiert.
 - Sturm- und Orkanbegriffe sowie Beaufort-Werte ab 8 werden einheitlich rot
   markiert; es gibt keine zusätzliche Orkan-Farbstufe.
+- Gewitterbegriffe sind violett als eigenständige Wettergefahr hervorgehoben.
+  Sturmtief und Sturmzyklone sind rot, „starker Wind“ ist amber; daraus wird
+  keine Windstärke am eigenen Standort abgeleitet.
 - Der vollständige Wetterlagentext bleibt lesbar und unverändert verfügbar.
 
 ### Akzeptanzkriterien
@@ -3525,6 +3528,13 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 ---
 
 # 💡 IDEEN (UNSORTIERT)
+
+## 🧭 Zuletzt aktive Seite beim Neustart öffnen
+
+**Idee:** Beim Neustart die zuletzt aktive Carousel-Seite wieder anzeigen.
+Eine stabile Seiten-ID statt der Position speichern, damit Einfügen und
+Umordnen von Seiten das Ziel nicht verändern. Ist die gespeicherte Seite
+ausgeblendet, entfernt oder nicht verfügbar, auf die Startseite zurückfallen.
 
 ## 🗺️ Geografische Auswahl auf weitere Seegebiete ausweiten
 

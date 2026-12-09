@@ -3021,7 +3021,7 @@ document.addEventListener('DOMContentLoaded', () => {
       )}</p>`,
       `<details class="nordatlantik-report__situation" aria-labelledby="nordatlantikWeatherlageHeading"${isWeatherSituationOpen ? ' open' : ''}>`,
       '<summary id="nordatlantikWeatherlageHeading">Wetterlage</summary>',
-      `<p>${escapeHtml(payload.weatherSituation)}</p>`,
+      `<p>${highlightSeewetterKeywords(escapeHtml(payload.weatherSituation))}</p>`,
       '</details>',
       `<h3 class="nordatlantik-report__period">Vorhersagen von ${escapeHtml(
         payload.forecastPeriod
@@ -3970,9 +3970,11 @@ document.addEventListener('DOMContentLoaded', () => {
     'gi'
   )
   const WETTERLAGE_STRONG_WIND_REGEX =
-    /(^|[^\p{L}])(Starkwind[\p{L}-]*)/giu
+    /(^|[^\p{L}])(Starkwind[\p{L}-]*|stark(?:er|e|en|em|es)?\s+Wind(?:e|en|es)?)(?=$|[^\p{L}])/giu
   const WETTERLAGE_STORM_WIND_REGEX =
-    /(^|[^\p{L}])((?:Sturm(?:s|e|en|wind|böe|böen|boe|boeen|stärke|warnung)?|stürm[\p{L}-]*|Orkan[\p{L}-]*))(?=$|[^\p{L}])/giu
+    /(^|[^\p{L}])((?:Sturm(?:s|e|en|wind|böe|böen|boe|boeen|stärke|warnung|tief(?:s|es|en)?|zyklone(?:n)?)?|stürm[\p{L}-]*|Orkan[\p{L}-]*))(?=$|[^\p{L}])/giu
+  const WETTERLAGE_THUNDERSTORM_REGEX =
+    /(^|[^\p{L}])(Gewitter[\p{L}-]*)(?=$|[^\p{L}])/giu
   const WETTERLAGE_BEAUFORT_MENTION_REGEX =
     /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])(Wind(?:e|en)?\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu
 
@@ -3985,6 +3987,10 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(
         WETTERLAGE_STORM_WIND_REGEX,
         '$1<span class="weatherlage-wind-severity weatherlage-wind-severity--storm">$2</span>'
+      )
+      .replace(
+        WETTERLAGE_THUNDERSTORM_REGEX,
+        '$1<span class="weatherlage-thunderstorm">$2</span>'
       )
   }
 

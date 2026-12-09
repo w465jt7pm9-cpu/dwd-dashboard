@@ -685,10 +685,15 @@ async function runSeaAreaFilterCheck (
       longWeatherText
     )
   )
-  const atlanticResponse = atlanticFixture.replace(
-    '</table>',
-    atlanticRows.replace('Westlich Engl. Kanal', 'Biskaya') + '</table>'
-  )
+  const atlanticResponse = atlanticFixture
+    .replace(
+      'Ein Hoch n&ouml;rdlich der Azoren wandert ostw&auml;rts. Ein Tief zieht\n    zur Biskaya.',
+      'Am Donnerstag zieht ein Sturmtief zur Biskaya. Starker Wind und Gewitterböen, später Sturm mit 8 Bft.'
+    )
+    .replace(
+      '</table>',
+      atlanticRows.replace('Westlich Engl. Kanal', 'Biskaya') + '</table>'
+    )
   let regionalRequestCount = 0
   const context = await browser.newContext({
     viewport: { width: 375, height: 667 },
@@ -937,6 +942,25 @@ async function runSeaAreaFilterCheck (
   const atlantic = page.locator('#nordatlantikReport')
   if ((await atlantic.locator('tr.ostsee-ts-area:visible').count()) !== 2) {
     throw new Error('Nordatlantik should retain its independent area selection')
+  }
+  const atlanticSituation = atlantic.locator('.nordatlantik-report__situation')
+  await atlanticSituation.locator('summary').click()
+  if (
+    (await atlanticSituation.locator('.weatherlage-weekday').allTextContents()).join(',') !== 'Donnerstag' ||
+    (await atlanticSituation.locator('.weatherlage-wind-severity--storm').allTextContents()).join(',') !== 'Sturmtief,Sturm' ||
+    (await atlanticSituation.locator('.weatherlage-wind-severity--strong').allTextContents()).join(',') !== 'Starker Wind' ||
+    (await atlanticSituation.locator('.weatherlage-thunderstorm').allTextContents()).join(',') !== 'Gewitterböen' ||
+    (await atlanticSituation.locator('.weatherlage-bft--storm').allTextContents()).join(',') !== '8' ||
+    !(await atlanticSituation.innerText()).includes('Sturmtief zur Biskaya')
+  ) {
+    throw new Error('Nordatlantik weather situation should highlight weekdays and wind warnings without changing the text')
+  }
+  const thunderstormStyle = await atlanticSituation.locator('.weatherlage-thunderstorm').evaluate(element => {
+    const style = getComputedStyle(element)
+    return { color: style.color, background: style.backgroundColor }
+  })
+  if (thunderstormStyle.color !== 'rgb(0, 18, 29)' || thunderstormStyle.background !== 'rgb(215, 184, 255)') {
+    throw new Error(`Thunderstorm highlight has unexpected colors: ${JSON.stringify(thunderstormStyle)}`)
   }
   const atlanticStatus = atlantic.locator('.nordatlantik-report__status')
   const currentAtlanticStatus = await atlanticStatus.innerText()

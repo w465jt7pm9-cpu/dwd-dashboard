@@ -26,6 +26,9 @@ function loadSeewetterHighlightingHelpers () {
   const regionalReportMatch = source.match(
     /function renderRegionalSeaReport \(config, payload, status\) \{[\s\S]*?\n {2}\}/
   )
+  const atlanticReportMatch = source.match(
+    /function renderNordatlantikReport \(payload, status\) \{[\s\S]*?\n {2}\}/
+  )
   const bodenReportMatch = source.match(
     /function renderBodenSeewetterReport \(reportType, payload, status\) \{[\s\S]*?\n {2}\}/
   )
@@ -43,6 +46,7 @@ function loadSeewetterHighlightingHelpers () {
     !normalizeMatch ||
     !statusLabelMatch ||
     !regionalReportMatch ||
+    !atlanticReportMatch ||
     !bodenReportMatch ||
     !temperatureMatch ||
     !midtermForecastMatch
@@ -57,6 +61,7 @@ function loadSeewetterHighlightingHelpers () {
   vm.runInContext(overlayMatch[0], context)
   vm.runInContext(statusLabelMatch[0], context)
   vm.runInContext(regionalReportMatch[0], context)
+  vm.runInContext(atlanticReportMatch[0], context)
   vm.runInContext(temperatureMatch[0], context)
   vm.runInContext(midtermForecastMatch[0], context)
   vm.runInContext(bodenReportMatch[0], context)
@@ -68,6 +73,7 @@ function loadSeewetterHighlightingHelpers () {
     highlightBeaufortInWindLine: context.highlightBeaufortInWindLine,
     buildWetterlageOverlayMarkup: context.buildWetterlageOverlayMarkup,
     renderRegionalSeaReport: context.renderRegionalSeaReport,
+    renderNordatlantikReport: context.renderNordatlantikReport,
     renderBodenSeewetterReport: context.renderBodenSeewetterReport,
     context
   }
@@ -80,6 +86,7 @@ const {
   highlightBeaufortInWindLine,
   buildWetterlageOverlayMarkup,
   renderRegionalSeaReport,
+  renderNordatlantikReport,
   renderBodenSeewetterReport,
   context: regionalReportContext
 } = loadSeewetterHighlightingHelpers()
@@ -95,6 +102,39 @@ assert.strictEqual(
     'Starkwindfeld, stürmische Böen und orkanartiger Sturm; Sturmflutwarnung'
   ),
   '<span class="weatherlage-wind-severity weatherlage-wind-severity--strong">Starkwindfeld</span>, <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">stürmische</span> Böen und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">orkanartiger</span> <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span>; Sturmflutwarnung'
+)
+
+assert.strictEqual(
+  highlightSeewetterKeywords(
+    'Sturmtief, Sturmtiefs und Sturmzyklonen; Orkantief und Orkanzyklone. Sturmflutwarnung.'
+  ),
+  '<span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmtief</span>, <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmtiefs</span> und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmzyklonen</span>; <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Orkantief</span> und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Orkanzyklone</span>. Sturmflutwarnung.'
+)
+assert.strictEqual(
+  highlightSeewetterKeywords(
+    'Starker Wind, starke Winde und starken Winden; starker Regen, stärkere Strömung und Windstille.'
+  ),
+  '<span class="weatherlage-wind-severity weatherlage-wind-severity--strong">Starker Wind</span>, <span class="weatherlage-wind-severity weatherlage-wind-severity--strong">starke Winde</span> und <span class="weatherlage-wind-severity weatherlage-wind-severity--strong">starken Winden</span>; starker Regen, stärkere Strömung und Windstille.'
+)
+assert.strictEqual(
+  highlightSeewetterKeywords('Gewitter, Gewitterböen und Gewitterneigung; Wetterlage.'),
+  '<span class="weatherlage-thunderstorm">Gewitter</span>, <span class="weatherlage-thunderstorm">Gewitterböen</span> und <span class="weatherlage-thunderstorm">Gewitterneigung</span>; Wetterlage.'
+)
+assert.strictEqual(
+  highlightSeewetterKeywords('Unwetter, Sturmflut, Gewitter 8 km und Sturmtief 8 m.'),
+  'Unwetter, Sturmflut, <span class="weatherlage-thunderstorm">Gewitter</span> 8 km und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmtief</span> 8 m.'
+)
+assert.strictEqual(
+  highlightSeewetterForecast('Wind: starker Wind. Sicht/Wetter: Gewitterböen.'),
+  'Wind: <span class="weatherlage-wind-severity weatherlage-wind-severity--strong">starker Wind</span>. Sicht/Wetter: <span class="weatherlage-thunderstorm">Gewitterböen</span>.'
+)
+assert.strictEqual(
+  highlightBodenMidtermWind('Wind 5. Wetter: Gewitterneigung und Sturmtief.'),
+  'Wind 5. Wetter: <span class="weatherlage-thunderstorm">Gewitterneigung</span> und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmtief</span>.'
+)
+assert.ok(
+  buildWetterlageOverlayMarkup('Wetterlage: Sturmtief und Gewitter.')
+    .includes('<span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmtief</span> und <span class="weatherlage-thunderstorm">Gewitter</span>')
 )
 
 const regionalWeatherSituation =
@@ -220,6 +260,28 @@ assert.ok(
     `<p>${highlightedRegionalWeatherSituation}</p>`
   ),
   'The regional report renderer must use the weatherlage highlighting'
+)
+
+const atlanticReportElement = {
+  innerHTML: '',
+  querySelector: () => null,
+  closest: () => null
+}
+regionalReportContext.nordatlantikReportElement = atlanticReportElement
+regionalReportContext.getNordatlantikMapSlotMatches = () => []
+renderNordatlantikReport(
+  {
+    reportTitle: 'Streckenwetter',
+    weatherSituation: 'Am Donnerstag zieht ein Sturmtief zur Deutsche Bucht; Sturm mit 8 Bft. Seegang 8 m. <img src=x>',
+    forecastPeriod: 'Do, 03.12.2026 00'
+  },
+  'current'
+)
+assert.ok(
+  atlanticReportElement.innerHTML.includes(
+    '<p>Am <span class="weatherlage-weekday">Donnerstag</span> zieht ein <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturmtief</span> zur <span class="weatherlage-sea-area">Deutsche Bucht</span>; <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">Sturm</span> mit <span class="weatherlage-bft weatherlage-bft--storm">8</span> Bft. Seegang 8 m. &lt;img src=x&gt;</p>'
+  ),
+  'The Nordatlantik weather situation should use shared highlights and escape source text'
 )
 
 const bodenCurrentReportElement = { innerHTML: '' }

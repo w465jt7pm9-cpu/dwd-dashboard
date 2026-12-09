@@ -459,6 +459,7 @@ function createReportRenderContext (isCompactViewport) {
       matchMedia: () => ({ matches: isCompactViewport })
     },
     escapeHtml: value => String(value),
+    highlightSeewetterKeywords: value => value,
     getCompactSeaReportStatusLabel: () => 'DWD-Ausgabestand',
     captureSeaAreaView: () => ({ open: false, scrollTop: 0, scrollLeft: 0 }),
     setupSeaAreaFilter: () => {},

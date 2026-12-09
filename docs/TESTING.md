@@ -125,8 +125,12 @@ an einzelnen Quellformat-Verträgen im Testdiff eindeutig erkennbar bleiben.
 
 Der DWD-Bericht liefert den Berichtskopf mit Ausgabestand in einer Überschrift,
 die Wetterlage vor der Prognosetabelle und den Vorhersagebeginn in deren
-`summary`. Die Zeitreihentabellen ordnen die Felder je Gebiet in dieser Folge
-an:
+`summary`. Die Wetterlage verwendet die gemeinsame Hervorhebung für Wochentage,
+Seegebiete und Windwarnungen. „Sturmtief“ und „Sturmzyklone“ sind rot,
+„starker Wind“ amber und Gewitterbegriffe violett markiert; sie leiten keine
+Windstärke am eigenen Standort ab. Fixture- und Browserprüfungen kontrollieren
+Darstellung und unveränderten Text. Die Zeitreihentabellen ordnen die Felder
+je Gebiet in dieser Folge an:
 
 | DWD-Quellfeld | Dashboard-Darstellung |
 | --- | --- |
