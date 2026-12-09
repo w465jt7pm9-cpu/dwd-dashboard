@@ -599,6 +599,10 @@
   flex-wrap: nowrap;
 }
 
+.boden-seewetter-page .sea-region-playback.is-active button {
+  flex-shrink: 0;
+}
+
 .boden-seewetter-page .sea-region-playback__horizon {
   min-width: 0;
 }
