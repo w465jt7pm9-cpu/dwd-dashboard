@@ -29,7 +29,6 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
-- US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
 ## ✅ DONE
 
@@ -65,6 +64,7 @@
 - US-033 – Inline-Zoom für regionale Seegangskarten
 - US-034 – Windstärke in der Wetterlage schneller erfassbar machen
 - US-039 – Daumenkino für Nordatlantik-Karten
+- US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
 ---
 
@@ -3295,7 +3295,7 @@ kann wie auf den vier regionalen Seegangseiten.
 
 ## 🌊 US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -3460,14 +3460,14 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Cache-Inhalte mit letztem Ausgabestand und Alter sichtbar. Die
   Veraltet-Kennzeichnung richtet sich je Quelle nach dem DWD-Zyklus;
   nominelle Bereitstellungszeiten gelten nicht als Garantie.
-- [ ] In Portrait und Landscape sind alle drei Bereiche per vertikalem
+- [x] In Portrait und Landscape sind alle drei Bereiche per vertikalem
   Scrollen nutzbar. Ein Wechsel der Ausrichtung erhält Seiten-, Auswahl-
   und Kartenstatus.
 - [x] Fixture-basierte Tests prüfen Prognosekarten, Horizonte und Modellläufe,
   Berichtsausgabestand, Wetterlage und Seegebietsfilter ohne Live-DWD-Abrufe.
 - [x] Die manuelle Layoutprüfung bestätigt, dass die Analysekarte samt
   vollständiger Legende sichtbar bleibt.
-- [ ] Darstellung und Bedienung sind auf Desktop und einem physischen
+- [x] Darstellung und Bedienung sind auf Desktop und einem physischen
   Touchgerät jeweils im Portrait und Landscape geprüft. Ein vertikaler Swipe
   auf der ungezoomten Karte scrollt die Seite; im Zoom verschiebt er den
   Kartenausschnitt.
@@ -3502,14 +3502,14 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - Die Testsuite sowie die Browserprüfungen in Chromium und WebKit waren
   erfolgreich. Auch die GitHub-Actions-Läufe für den Feature-Branch und den
   Pull Request waren erfolgreich.
-- Eine erneute Prüfung auf einem physischen Touchgerät steht aus, insbesondere
-  für das Scrollen zu den Berichten im Querformat und das Zoom-Verhalten.
+- Darstellung und Bedienung auf Desktop und einem physischen Touchgerät in
+  Portrait und Landscape wurden vom Nutzer bestätigt, einschließlich Scrollen
+  und Zoom.
 - Eindeutige Windangaben wie „Winde 5 bis 6“ werden auch ohne „Bft“ oder
   „Beaufort“ hervorgehoben; uneindeutige Angaben bleiben unverändert.
-- Kartenlegende, Berichte, Offline-Status und Zustandserhalt beim
-  Ausrichtungswechsel wurden vom Nutzer bestätigt. Die neue
-  Querformat-Scrollfunktion ist automatisiert geprüft; ihre physische
-  Geräteprüfung bleibt offen.
+- Kartenlegende, Berichte, Offline-Status, Zustandserhalt beim
+  Ausrichtungswechsel und die Querformat-Scrollfunktion wurden vom Nutzer
+  bestätigt.
 
 ### Abhängigkeiten und Abgrenzung
 
