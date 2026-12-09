@@ -6593,6 +6593,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
+      if (event.target.closest?.('a, button, summary, details')) {
+        return
+      }
+
       if (event.target.closest?.(SEA_INLINE_ZOOM_CARD_SELECTOR)) {
         return
       }

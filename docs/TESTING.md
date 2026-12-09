@@ -84,7 +84,8 @@ und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende und
 den Glaseffekt der Karten-Buttons einschließlich Kontrast und deckendem
 Fallback bei reduzierter Transparenz. Bei schmalen Viewports und vergrößerter
 Schrift prüft er, dass Legende und Daumenkino-Startbutton getrennt und
-bedienbar bleiben.
+bedienbar bleiben. Touch-Prüfungen an den Bildschirmrändern stellen sicher,
+dass Daumenkino-Buttons keinen Seitenwechsel auslösen.
 Auch die Nordatlantik- und Regionalberichte verwenden diese Statuszeile.
 Fixture- und Browser-Tests prüfen dort DWD-Ausgabestand, Abrufalter sowie
 Offline-, Aktualisierungs- und Speicherwarnungen; reguläre Statuszeilen bleiben

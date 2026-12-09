@@ -185,6 +185,10 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await page.keyboard.press('ArrowLeft')
     await page.waitForFunction(() => localStorage.getItem('dwdWetterlageText')?.includes('Ein Hoch liegt'))
     await page.keyboard.press('ArrowRight')
+    await page.waitForFunction(() => {
+      const activePage = document.querySelector('.page[data-page="0"]')
+      return activePage && !activePage.inert && Math.abs(activePage.getBoundingClientRect().left) < 1
+    })
 
     const region = page.locator('.page[data-page="0"]')
     const controls = region.locator('.sea-region-playback')
@@ -646,15 +650,53 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     ) {
       throw new Error('Compact controls should retain the run and accessible labels')
     }
-    await controls.getByRole('button', { name: 'Daumenkino schließen' }).tap()
+    const previousButton = controls.locator('.sea-region-playback__previous')
+    const previousBounds = await previousButton.boundingBox()
+    if (!previousBounds || previousBounds.x > 26) {
+      throw new Error('The previous button must reach the left edge-tap zone for this test')
+    }
+    await previousButton.tap({
+      position: { x: 2, y: previousBounds.height / 2 }
+    })
+    if (await region.evaluate(element => element.inert) ||
+        (await controls.locator('.sea-region-playback__horizon-compact').innerText()).includes('H+108 · 00 UTC')) {
+      throw new Error('Tapping the previous button at the screen edge should change the map, not the page')
+    }
+    const closeButton = controls.getByRole('button', { name: 'Daumenkino schließen' })
+    const closeBounds = await closeButton.boundingBox()
+    if (!closeBounds || closeBounds.x + closeBounds.width < 294) {
+      throw new Error('The playback close button must reach the right edge-tap zone for this test')
+    }
+    await closeButton.tap({
+      position: { x: closeBounds.width - 2, y: closeBounds.height / 2 }
+    })
     if (
       await grid.evaluate(element => getComputedStyle(element).display) !== 'none' ||
       await region.locator('.boden-seewetter-analysis-card').evaluate(element =>
         getComputedStyle(element).display === 'none'
-      )
+      ) ||
+      await region.evaluate(element => element.inert)
     ) {
-      throw new Error('Closing playback should restore the analysis map and hide forecast cards')
+      throw new Error('Closing playback at the screen edge should restore the analysis map without changing pages')
     }
+    const openBounds = await openButton.boundingBox()
+    if (!openBounds || openBounds.x + openBounds.width < 294) {
+      throw new Error('The playback open button must reach the right edge-tap zone for this test')
+    }
+    await openButton.tap({
+      position: { x: openBounds.width - 2, y: openBounds.height / 2 }
+    })
+    if (await region.evaluate(element => element.inert) ||
+        !await controls.evaluate(element => element.classList.contains('is-active'))) {
+      throw new Error('Opening playback at the screen edge should not change pages')
+    }
+    const reopenedCloseBounds = await closeButton.boundingBox()
+    if (!reopenedCloseBounds) {
+      throw new Error('The playback close button should be visible after reopening')
+    }
+    await closeButton.tap({
+      position: { x: reopenedCloseBounds.width - 2, y: reopenedCloseBounds.height / 2 }
+    })
 
     await page.setViewportSize({ width: 844, height: 390 })
     await page.waitForTimeout(600)
