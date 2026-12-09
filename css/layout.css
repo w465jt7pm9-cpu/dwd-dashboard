@@ -660,6 +660,15 @@
     max-width: 100%;
   }
 
+  .boden-seewetter-front-legend summary span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .boden-seewetter-front-legend summary span[aria-hidden] {
+    flex-shrink: 0;
+  }
+
   .boden-seewetter-page .sea-region-playback:not(.is-active) {
     max-width: calc(50% - var(--safe-right) - 2 * var(--space-2));
   }

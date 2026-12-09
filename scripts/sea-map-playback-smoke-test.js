@@ -464,7 +464,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       }
     }
     const wideFontStyle = await page.addStyleTag({
-      content: '.boden-seewetter-front-legend summary, .boden-seewetter-page .sea-region-playback__open { font-size: 1.15rem; }'
+      content: '.boden-seewetter-front-legend summary, .boden-seewetter-page .sea-region-playback__open { font-size: 1.5rem; }'
     })
     try {
       for (const width of [320, 360, 375, 393, 440]) {
