@@ -63,8 +63,8 @@ Der Browser-Smoke-Test prüft in Chromium und WebKit auch US-041:
 Wiederherstellung anhand eindeutiger Seiten-IDs, Umordnung, Rückfälle,
 unverfügbaren Speicher und einen Offline-Neustart über den Service Worker.
 Bei verzögertem Laden der App bleibt das Carousel bis zur Wiederherstellung
-unsichtbar. Die Prüfung auf einem physischen Gerät und als installierte App
-bleibt offen.
+unsichtbar. Der Nutzer bestätigt zusätzlich bestandene Neustart-Tests auf
+physischen Touch- und Desktop-Geräten als installierte App.
 
 Die BSH-Referenzdateien in `tests/` sind Bestandteil der Regressionstests und
 sollen bei fachlichen Änderungen nicht stillschweigend ersetzt werden.
@@ -82,7 +82,9 @@ Für beide Berichte prüfen die US-040-Tests die kompakte Statuszeile und ihre
 Warnzustände; der Browser-Smoke-Test prüft sie bei 393 Pixeln Breite einzeilig
 und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende und
 den Glaseffekt der Karten-Buttons einschließlich Kontrast und deckendem
-Fallback bei reduzierter Transparenz.
+Fallback bei reduzierter Transparenz. Bei schmalen Viewports und vergrößerter
+Schrift prüft er, dass Legende und Daumenkino-Startbutton getrennt und
+bedienbar bleiben.
 Auch die Nordatlantik- und Regionalberichte verwenden diese Statuszeile.
 Fixture- und Browser-Tests prüfen dort DWD-Ausgabestand, Abrufalter sowie
 Offline-, Aktualisierungs- und Speicherwarnungen; reguläre Statuszeilen bleiben

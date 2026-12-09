@@ -6,8 +6,8 @@ und unterwegs auf dem Wasser.
 
 ## Letztes Release
 
-`Release-1.13` ergänzt das Daumenkino für regionale und Nordatlantik-
-Seegangskarten.
+`Release-1.14` ergänzt Bodendruck & Seewetter und öffnet beim Neustart
+die zuletzt aktive Seite.
 
 ## Live-Version
 
@@ -32,6 +32,9 @@ zusammen. Die Wetterlage liefert zusätzlichen Kontext und hebt Wochentage sowie
 Windwarnungen hervor. In der Nordsee-Zeitreihe zeigt die Gezeitenphase, ob
 gerade Spring-, Mitt- oder Nipptide herrscht.
 
+Die Seite Bodendruck & Seewetter verbindet die Bodenanalyse mit aktuellen
+und mittelfristigen Seewetterberichten für Nord- und Ostsee.
+
 ### Karten genauer ansehen
 
 Regionale Seegangskarten und Nordatlantik-Karten kannst du direkt im Kartenfeld
@@ -40,9 +43,10 @@ Doppelklick. Andere Karten öffnest du für die Detailansicht und kannst dort
 zwischen benachbarten Bildern blättern. Das Seitenverhältnis bleibt erhalten.
 
 Auf den vier regionalen Seiten und im Nordatlantik zeigt das **Daumenkino** die
-vorhandenen Seegangskarten nacheinander. Du kannst es pausieren oder selbst
-zwischen den Zeithorizonten wechseln; der aktuelle Horizont bleibt sichtbar.
-Bei aktivierter Bewegungsreduktion startet die Ansicht pausiert.
+vorhandenen Seegangskarten nacheinander, auf Bodendruck & Seewetter die
+Bodenprognosen. Du kannst es pausieren oder selbst zwischen den Zeithorizonten
+wechseln; der aktuelle Horizont bleibt sichtbar. Bei aktivierter
+Bewegungsreduktion startet die Ansicht pausiert.
 
 ### Für kleine Displays und draußen
 
@@ -52,7 +56,8 @@ Karten pro Zeile. Im Querformat sind wieder alle zehn Landseitenkarten und
 alle Höhenwetterkarten sichtbar.
 
 Zwischen Ansichten wechselst du per Wischen oder mit den Pfeiltasten. Der Dark
-Mode richtet sich automatisch nach deinem Gerät.
+Mode richtet sich automatisch nach deinem Gerät. Beim erneuten Öffnen startet
+die App auf der zuletzt aktiven Seite, auch offline.
 
 ## Daten und Aktualisierung
 
@@ -88,7 +93,8 @@ Implementierung, Dokumentation und Qualitätssicherung.
 ## Lizenz
 
 Das Projekt steht unter der MIT-Lizenz. Die Einzelheiten stehen in der
-[Lizenzdatei](LICENSE).
+[Lizenzdatei](LICENSE). Für DWD-Produkte und andere externe Referenzmaterialien
+gelten gegebenenfalls eigene Nutzungsbedingungen.
 
 ## Projekt unterstützen
 

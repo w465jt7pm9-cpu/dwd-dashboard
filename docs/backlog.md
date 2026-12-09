@@ -1,5 +1,9 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> Release-1.14 (2026-12-09): US-040 ergänzt Bodendruck & Seewetter;
+> US-041 stellt die zuletzt aktive Carousel-Seite beim Neustart wieder her.
+> Die verbleibenden Seiten sind neu geordnet.
+> Release-1.13 (2026-12-06): Daumenkino für regionale und Nordatlantik-Karten.
 > Release-1.12 (2026-12-05): US-035 ergänzt Inline-Zoom für Nordatlantik-Karten;
 > US-036 ermöglicht die Auswahl von Seegebieten in den fünf integrierten
 > Zeitreihen. Das responsive Filterpanel hebt die Überschrift hervor und zeigt
@@ -29,7 +33,6 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
-- US-041 – Zuletzt aktive Seite beim Neustart öffnen
 
 ## ✅ DONE
 
@@ -66,6 +69,7 @@
 - US-034 – Windstärke in der Wetterlage schneller erfassbar machen
 - US-039 – Daumenkino für Nordatlantik-Karten
 - US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
+- US-041 – Zuletzt aktive Seite beim Neustart öffnen
 
 ---
 
@@ -3530,7 +3534,7 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 
 ## 🧭 US-041 – Zuletzt aktive Seite beim Neustart öffnen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -3557,8 +3561,11 @@ Carousel-Seite beginnen, damit ich meine Arbeit dort fortsetzen kann.
   regulären Startseite bedienbar und die Navigation funktioniert weiterhin.
 - [x] Automatisierte Tests prüfen Wiederherstellung, Umordnung, Rückfall und
   Offline-Start sowie das Verhalten bei nicht verfügbarem Speicher.
-- [ ] Ein manueller Neustart-Test auf einem physischen Gerät bestätigt die
+- [x] Ein manueller Neustart-Test auf einem physischen Gerät bestätigt die
   Wiederherstellung auch für die installierte App.
+
+**Abnahme:** Der Nutzer bestätigt bestandene Neustart-Tests auf physischen
+Touch- und Desktop-Geräten als installierte App.
 
 ### Abgrenzung
 
@@ -3653,6 +3660,13 @@ Ostsee 17 UTC; Nordatlantik sowie beide Mittelmeerberichte 21 UTC.
   (37.00N 19.00E); Aegaeis-Nord (39.00N 25.00E); Aegaeis-Sued
   (36.00N 25.40E); Taurus-West (35.70N 30.00E); Taurus-Ost
   (35.80N 33.20E).
+
+**DWD-Gebietskarten (Stand 10/2025):**
+
+- `tests\fixtures\dwd\dwd-küstenseewettergebiete.jpg` zeigt die Gebiete des
+  Küstenwetterberichts.
+- `tests\fixtures\dwd\dwd-seewettergebiete.jpg` zeigt die Seewettergebiete.
+- Kartendaten laut Kartenbeschriftung: © Topographic WMS – by terrestris.
 
 **Zusätzliche offizielle Grenzreferenzen (SafetyNET/METAREA, 02.02.2015):**
 

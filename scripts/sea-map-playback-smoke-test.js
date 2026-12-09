@@ -463,6 +463,43 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         throw new Error(`Compact map or legend controls are incorrectly laid out: ${JSON.stringify(layout)}`)
       }
     }
+    const wideFontStyle = await page.addStyleTag({
+      content: '.boden-seewetter-front-legend summary, .boden-seewetter-page .sea-region-playback__open { font-size: 1.15rem; }'
+    })
+    try {
+      for (const width of [320, 360, 375, 393, 440]) {
+        await page.setViewportSize({ width, height: 568 })
+        const layout = await region.evaluate(element => {
+          const legend = element.querySelector('.boden-seewetter-front-legend summary')
+          const button = element.querySelector('.sea-region-playback__open')
+          const rects = [legend, button].map(control => {
+            const rect = control.getBoundingClientRect()
+            const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+            return {
+              left: rect.left,
+              right: rect.right,
+              width: rect.width,
+              height: rect.height,
+              clickable: control.contains(hit),
+              fits: control.scrollWidth <= control.clientWidth + 1
+            }
+          })
+          return { legend: rects[0], button: rects[1] }
+        })
+        if (
+          layout.legend.left < 0 ||
+          layout.button.right > width ||
+          layout.legend.right > layout.button.left ||
+          [layout.legend, layout.button].some(control =>
+            control.width < 44 || control.height < 44 || !control.clickable || !control.fits
+          )
+        ) {
+          throw new Error(`Start controls should remain separate and usable with wider fonts at ${width}px: ${JSON.stringify(layout)}`)
+        }
+      }
+    } finally {
+      await wideFontStyle.evaluate(element => element.remove())
+    }
     await page.setViewportSize({ width: 320, height: 568 })
     await legendToggle.tap()
     const portraitLegendText = await legendContent.innerText()
