@@ -595,6 +595,19 @@
   display: none;
 }
 
+.boden-seewetter-page .sea-region-playback.is-active {
+  flex-wrap: nowrap;
+}
+
+.boden-seewetter-page .sea-region-playback__horizon {
+  min-width: 0;
+}
+
+.boden-seewetter-page :is(.sea-region-playback__horizon-text, .sea-region-playback__horizon-compact) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 420px) {
   .sea-region-playback__overview-full {
     display: none;
@@ -612,19 +625,6 @@
 
   .boden-seewetter-page .sea-region-playback__overview-short {
     display: inline;
-  }
-
-  .boden-seewetter-page .sea-region-playback.is-active {
-    flex-wrap: nowrap;
-  }
-
-  .boden-seewetter-page .sea-region-playback__horizon {
-    min-width: 0;
-  }
-
-  .boden-seewetter-page :is(.sea-region-playback__horizon-text, .sea-region-playback__horizon-compact) {
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
 }
 

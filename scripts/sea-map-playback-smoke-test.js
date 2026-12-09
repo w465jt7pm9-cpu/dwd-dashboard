@@ -630,7 +630,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     }
     await checkCompactPlaybackControls(page, controls, true)
     const wideHorizonStyle = await page.addStyleTag({
-      content: '.boden-seewetter-page .sea-region-playback__horizon { font-size: 1.2rem !important; }'
+      content: '.boden-seewetter-page .sea-region-playback__horizon { font-size: 1.5rem !important; }'
     })
     try {
       await checkCompactPlaybackControls(page, controls, true)
