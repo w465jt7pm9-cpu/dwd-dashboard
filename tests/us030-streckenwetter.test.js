@@ -401,15 +401,20 @@ const pageMatches = Array.from(
     }
   }
 ).filter(Boolean)
-assert.deepStrictEqual(pageMatches.slice(2, 6), [
-  { index: 2, label: 'Höhenwetter' },
-  { index: 3, label: 'Bodendruck &amp; Seewetter' },
-  { index: 4, label: 'Seegang Nordatlantik' },
-  { index: 5, label: 'Seegang Nordsee' }
+assert.deepStrictEqual(pageMatches, [
+  { index: 0, label: 'Bodendruck &amp; Seewetter' },
+  { index: 1, label: 'Seegang Nordsee mit Zeitreihe' },
+  { index: 2, label: 'Seegang Ostsee mit Zeitreihe' },
+  { index: 3, label: 'Seegang Nordatlantik' },
+  { index: 4, label: 'Seegang Mittelmeer West mit Zeitreihe' },
+  { index: 5, label: 'Seegang Mittelmeer Ost mit Zeitreihe' },
+  { index: 6, label: 'Höhenwetter' },
+  { index: 7, label: 'Seewetter Texte' },
+  { index: 8, label: 'Land' }
 ])
 
 const northAtlanticPage = html.match(
-  /<section class="page" data-page="4" aria-label="Seegang Nordatlantik">([\s\S]*?)<section class="page" data-page="5"/
+  /<section class="page" data-page="3" aria-label="Seegang Nordatlantik">([\s\S]*?)<section\s+class="page"\s+data-page="4"/
 )
 assert.ok(northAtlanticPage, 'Nordatlantik page or report container is missing')
 assert.deepStrictEqual(
@@ -607,8 +612,8 @@ assert.ok(
     timeseriesInteractionEnd > timeseriesInteractionStart
 )
 const interactionContext = vm.createContext({
-  currentPageIndex: 4,
-  NORDATLANTIK_PAGE_INDEX: 4
+  currentPageIndex: 3,
+  NORDATLANTIK_PAGE_INDEX: 3
 })
 vm.runInContext(
   source.slice(timeseriesInteractionStart, timeseriesInteractionEnd),
@@ -655,9 +660,9 @@ assert.match(
 )
 assert.match(
   css,
-  /@media\s*\(max-width:\s*767px\)\s*and\s*\(orientation:\s*portrait\)\s*\{\s*\.page\[data-page='4'\] \.nordatlantik-grid,\s*\.sea-region-page \.sea-region-grid\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/
+  /@media\s*\(max-width:\s*767px\)\s*and\s*\(orientation:\s*portrait\)\s*\{\s*\.page\[data-page='3'\] \.nordatlantik-grid,\s*\.sea-region-page \.sea-region-grid\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/
 )
-assert.match(css, /\.page\[data-page='4'\],\s*\.sea-region-page\s*\{\s*min-width:\s*0/)
+assert.match(css, /\.page\[data-page='3'\],\s*\.sea-region-page\s*\{\s*min-width:\s*0/)
 assert.match(
   css,
   /\.nordatlantik-report__timeseries \.ostsee-ts-table,\s*\.sea-region-report__timeseries \.ostsee-ts-table\s*\{\s*min-width:\s*1320px/

@@ -8,9 +8,9 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
 const css = fs.readFileSync(path.join(root, 'css/layout.css'), 'utf8')
 const source = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8')
 
-const pageStart = html.indexOf('data-page="3"')
-const nextPageStart = html.indexOf('data-page="4"', pageStart)
-assert.ok(pageStart >= 0 && nextPageStart > pageStart, 'Bodendruck & Seewetter page should be inserted at index 3')
+const pageStart = html.indexOf('data-page="0"')
+const nextPageStart = html.indexOf('data-page="1"', pageStart)
+assert.ok(pageStart >= 0 && nextPageStart > pageStart, 'Bodendruck & Seewetter should be the start page')
 const page = html.slice(pageStart, nextPageStart)
 assert.match(page, /id="bodenSeewetterPage"/)
 assert.match(page, /data-path="bwk_bodendruck_na_ana\.png"/)
@@ -52,7 +52,7 @@ assert.match(
   css,
   /\.boden-seewetter-page\.is-sea-playback-active\s+\.boden-seewetter-grid\s*\{[^}]*display:\s*grid/s
 )
-assert.match(css, /\.page\[data-page='3'\][^{]*\{[^}]*overflow-y:\s*auto/s)
+assert.match(css, /\.page\[data-page='0'\][^{]*\{[^}]*overflow-y:\s*auto/s)
 function extractFunction (name) {
   const match = source.match(
     new RegExp(`  function ${name} \\([\\s\\S]*?\\n  \\}`)
@@ -108,8 +108,8 @@ const functions = [
 const context = vm.createContext({
   DOMParser: FixtureDomParser,
   HOUR_IN_MS: 60 * 60 * 1000,
-  BODEN_SEEWETTER_PAGE_INDEX: 3,
-  currentPageIndex: 3,
+  BODEN_SEEWETTER_PAGE_INDEX: 0,
+  currentPageIndex: 0,
   isNordatlantikReportInteraction: () => false,
   isRegionalSeaReportInteraction: () => false
 })
@@ -228,7 +228,7 @@ assert.strictEqual(
   }),
   true
 )
-context.currentPageIndex = 2
+context.currentPageIndex = 1
 assert.strictEqual(
   context.isBodenSeewetterReportInteraction({
     closest: () => ({})

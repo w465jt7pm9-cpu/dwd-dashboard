@@ -42,22 +42,6 @@ nicht unnötig beeinträchtigen.
 - `Stand:` und ein möglicher Veraltet-Hinweis werden sichtbar dargestellt
 - Textstruktur, Seegebiete, Wochentage und Windwarnungen bleiben lesbar
 
-### Seegang Nordsee
-
-- kompakte Nordsee-Zeitreihe im Lightbox-Overlay
-- Zeitachse horizontal, Seegebiete in eigenen Zeilen
-- Wind, Böen, Wellenhöhe und Wetterereignisse kompakt darstellen
-- Gezeitenphase mit Spring-, Mitt- und Nipp-Markern synchron zu den Zeitspalten
-- auf schmalen Displays Kurzbezeichner `Sp`, `Mt` und `Np` verwenden
-
-### Seegang Ostsee
-
-- kompakte Ostsee-Zeitreihe im Lightbox-Overlay
-- Zeitachse horizontal, Seegebiete in eigenen Zeilen
-- Wind, Böen, Wellenhöhe und Wetterereignisse kompakt darstellen
-- Zeitreihe initial eingeklappt und bei Bedarf aufklappbar
-- keine Gezeitenphase aus der Nordsee-Zeitreihe übernehmen
-
 ## Scroll- und Gestenregeln
 
 - Text- und Zeitreihenbereiche bleiben unabhängig scrollbar
@@ -79,10 +63,6 @@ flowchart TD
   Switch --> Controls[Pfeile / Swipe L-R / Arrow L-R]
   Zoom --> Overlay[Kontext-Overlay]
   Overlay --> Weather[Wetterlage-Text]
-  Overlay --> SeaWindow[Seegang-Zeitreihe]
-  SeaWindow --> North[Nordsee-Zeitreihe]
-  SeaWindow --> Baltic[Ostsee-Zeitreihe]
-  North --> Tide[Gezeitenphase]
   Overlay --> Scroll[Unabhängiges Scrollen]
   Pan --> Snap[Soft Snap-Back]
   Background[Hintergrund-Tap] --> Close[Schließen]

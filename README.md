@@ -47,9 +47,9 @@ Bei aktivierter Bewegungsreduktion startet die Ansicht pausiert.
 ### Für kleine Displays und draußen
 
 Das Kartenraster passt sich der Ausrichtung deines Geräts an. Im Hochformat
-zeigt die Startseite sechs Karten; auf der Seewetter- und Höhenwetter-Seite
-stehen zwei Karten pro Zeile. Im Querformat sind wieder alle zehn
-Startseitenkarten und alle Karten der beiden Vorhersageseiten sichtbar.
+zeigt die Landseite sechs Karten; auf der Höhenwetter-Seite stehen zwei
+Karten pro Zeile. Im Querformat sind wieder alle zehn Landseitenkarten und
+alle Höhenwetterkarten sichtbar.
 
 Zwischen Ansichten wechselst du per Wischen oder mit den Pfeiltasten. Der Dark
 Mode richtet sich automatisch nach deinem Gerät.

@@ -299,15 +299,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const LONG_PRESS_DURATION_MS = 600
   const INFO_OVERLAY_DURATION_MS = 4500
   const EDGE_TAP_ZONE_PX = 26
-  const BODEN_SEEWETTER_PAGE_INDEX = 3
-  const NORDATLANTIK_PAGE_INDEX = 4
-  const NORDSEE_PAGE_INDEX = 5
-  const OSTSEE_PAGE_INDEX = 6
+  const BODEN_SEEWETTER_PAGE_INDEX = 0
+  const NORDATLANTIK_PAGE_INDEX = 3
   const TEXT_PAGE_INDEX = 7
-  const NORDSEE_REPORT_PAGE_INDEX = 8
-  const OSTSEE_REPORT_PAGE_INDEX = 9
-  const WESTMED_REPORT_PAGE_INDEX = 10
-  const EASTMED_REPORT_PAGE_INDEX = 11
+  const LAND_PAGE_INDEX = 8
+  const NORDSEE_REPORT_PAGE_INDEX = 1
+  const OSTSEE_REPORT_PAGE_INDEX = 2
+  const WESTMED_REPORT_PAGE_INDEX = 4
+  const EASTMED_REPORT_PAGE_INDEX = 5
   const SEEGANG_REFRESH_WINDOW_UTC_HOURS = [7, 19]
   const SEEGANG_REFRESH_WINDOW_SPAN_MINUTES = 90
   const NORDATLANTIK_REPORT_REFRESH_TTL_MS = 5 * 60 * 1000
@@ -407,18 +406,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const LEGACY_SERVICE_WORKER_SCOPE_PATH = './js/'
 
   const PAGE_NAMES = [
-    'Land',
-    'See / Seegang',
-    'Höhenwetter',
     'Bodendruck & Seewetter',
-    'Seegang Nordatlantik',
-    'Seegang Nordsee',
-    'Seegang Ostsee',
-    'Seewetter Texte',
     'Seegang Nordsee mit Zeitreihe',
     'Seegang Ostsee mit Zeitreihe',
+    'Seegang Nordatlantik',
     'Seegang Mittelmeer West mit Zeitreihe',
-    'Seegang Mittelmeer Ost mit Zeitreihe'
+    'Seegang Mittelmeer Ost mit Zeitreihe',
+    'Höhenwetter',
+    'Seewetter Texte',
+    'Land'
   ]
   const BODEN_SEEWETTER_REPORT_CONFIGS = {
     current: {
@@ -1092,38 +1088,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getSeaTimeseriesConfigForPageIndex (pageIndex) {
-    const regionalReportConfig =
-      getRegionalSeaReportConfigForPageIndex(pageIndex)
-    if (regionalReportConfig) {
-      return regionalReportConfig
-    }
-
-    if (pageIndex === NORDSEE_PAGE_INDEX) {
-      return {
-        key: 'nordsee',
-        label: 'Nordsee',
-        pageIndex: NORDSEE_PAGE_INDEX,
-        sourceUrl: DWD_NORDSEE_3DAY_URL,
-        loadingLabel: 'Nordsee-Zeitreihe wird geladen ...',
-        offlineLabel:
-          'Offline: Keine gespeicherte Nordsee-Zeitreihe verfügbar.',
-        unavailableLabel: 'Nordsee-Zeitreihe derzeit nicht verfügbar.'
-      }
-    }
-
-    if (pageIndex === OSTSEE_PAGE_INDEX) {
-      return {
-        key: 'ostsee',
-        label: 'Ostsee',
-        pageIndex: OSTSEE_PAGE_INDEX,
-        sourceUrl: DWD_OSTSEE_3DAY_URL,
-        loadingLabel: 'Ostsee-Zeitreihe wird geladen ...',
-        offlineLabel: 'Offline: Keine gespeicherte Ostsee-Zeitreihe verfügbar.',
-        unavailableLabel: 'Ostsee-Zeitreihe derzeit nicht verfügbar.'
-      }
-    }
-
-    return null
+    return getRegionalSeaReportConfigForPageIndex(pageIndex)
   }
 
   function getRegionalSeaReportConfigForPageIndex (pageIndex) {
@@ -5484,7 +5449,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }vw)`
     }
 
-    if (currentPageIndex === 0) {
+    if (currentPageIndex === LAND_PAGE_INDEX) {
       void preloadWetterlageInBackground()
     }
     if (currentPageIndex === BODEN_SEEWETTER_PAGE_INDEX) {
@@ -6724,6 +6689,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   updateOfflineUi()
+  void preloadWetterlageInBackground()
   goToPage(0)
   void preloadRegionalSeaDataInBackground(true)
   refreshVisibleImages()

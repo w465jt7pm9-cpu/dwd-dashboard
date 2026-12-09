@@ -397,22 +397,19 @@ assert.throws(
 
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 for (const [pageIndex, region, paths] of [
-  [8, 'nordsee', ['nordsa_00.png', 'nordsa_24.png', 'nordsa_48.png', 'nordsa_72.png']],
-  [9, 'ostsee', ['ostsa_00.png', 'ostsa_24.png', 'ostsa_48.png', 'ostsa_72.png']],
-  [10, 'mittelmeer-west', ['wmitme_00.png', 'wmitme_24.png', 'wmitme_48.png', 'wmitme_72.png']],
-  [11, 'mittelmeer-ost', ['omitme_00.png', 'omitme_24.png', 'omitme_48.png', 'omitme_72.png']]
+  [1, 'nordsee', ['nordsa_00.png', 'nordsa_24.png', 'nordsa_48.png', 'nordsa_72.png']],
+  [2, 'ostsee', ['ostsa_00.png', 'ostsa_24.png', 'ostsa_48.png', 'ostsa_72.png']],
+  [4, 'mittelmeer-west', ['wmitme_00.png', 'wmitme_24.png', 'wmitme_48.png', 'wmitme_72.png']],
+  [5, 'mittelmeer-ost', ['omitme_00.png', 'omitme_24.png', 'omitme_48.png', 'omitme_72.png']]
 ]) {
   const pageStart = html.indexOf(
     `<section\n            class="page"\n            data-page="${pageIndex}"`
   )
-  const nextPageStart = html.indexOf(
-    '<section\n            class="page"',
-    pageStart + 1
-  )
+  const nextPageStart = html.indexOf('\n          </section>', pageStart)
   assert.ok(pageStart >= 0, `Missing integrated ${region} page`)
   const page = html.slice(
     pageStart,
-    nextPageStart < 0 ? html.length : nextPageStart
+    nextPageStart
   )
   assert.deepStrictEqual(
     Array.from(page.matchAll(/data-path="([^"]+)"/g), ([, imagePath]) => imagePath),
@@ -433,9 +430,9 @@ const interactionEnd = source.indexOf(
 )
 assert.ok(interactionStart >= 0 && interactionEnd > interactionStart)
 const interactionContext = vm.createContext({
-  currentPageIndex: 8,
+  currentPageIndex: 1,
   getRegionalSeaReportConfigForPageIndex: pageIndex =>
-    pageIndex === 8 ? regionalConfigs[0] : null
+    pageIndex === 1 ? regionalConfigs[0] : null
 })
 vm.runInContext(
   source.slice(interactionStart, interactionEnd),
@@ -457,7 +454,7 @@ assert.strictEqual(
   }),
   false
 )
-interactionContext.currentPageIndex = 7
+interactionContext.currentPageIndex = 4
 assert.strictEqual(
   interactionContext.isRegionalSeaReportInteraction({
     closest: () => ({})
@@ -489,7 +486,7 @@ function createRegionalPrefetchHarness ({
 } = {}) {
   const configs = regionalConfigs.map((config, index) => ({
     ...config,
-    pageIndex: index + 8,
+    pageIndex: [1, 2, 4, 5][index],
     mapForecastHours: [0, 24, 48, 72]
   }))
   const imagesByPage = new Map(

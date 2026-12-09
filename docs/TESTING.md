@@ -51,12 +51,11 @@ ohne `python3`-Alias läuft.
 | `tide-phase.test.js`                  | Gezeitenphasen-Generator gegen BSH-Referenzdaten und Mondphasen-Zeitpunkte |
 | `wetterlage-text-extraction.test.js`  | Extraktion von Wetterlage und vollständigem Vorhersageblock                |
 | `wind-weather-rendering.test.js`      | Rendering von Wind- und Wetterwerten in Zeitreihen                         |
-| `us026-portrait-grid.test.js`         | CSS-Regeln für Kartenanzahl und Anordnung der Startseite im Portrait       |
+| `us026-portrait-grid.test.js`         | CSS-Regeln für Kartenanzahl und Anordnung der Landseite im Portrait        |
 | `us027-lightbox-aspect-ratio.test.js` | Proportionale Lightbox-Darstellung und einheitliche Zoom-Skalierung        |
-| `us028-seewetter-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Seewetter-Seite im Portrait |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel sowie dynamische Wetterlage-Schrift (US-037) |
+| `us033-browser-smoke-test.js`         | Zyklische Carousel-Navigation in Chromium sowie Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel sowie dynamische Wetterlage-Schrift (US-037) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 
@@ -82,7 +81,9 @@ Fixture- und Browser-Tests prüfen dort DWD-Ausgabestand, Abrufalter sowie
 Offline-, Aktualisierungs- und Speicherwarnungen; reguläre Statuszeilen bleiben
 auf schmalen Displays einzeilig und lesbar.
 Für die Bodendruck-Seite prüfen Chromium und WebKit, dass beide Berichte auch
-im Landscape mit und ohne Daumenkino scrollbar erreichbar sind. Chromium prüft
+im Landscape mit und ohne Daumenkino scrollbar erreichbar sind. Sie prüfen
+auch den simulierten Offline-Neustart mit gespeicherten Berichten sowie das
+Wetterlage-Vorladen beim Start und beim Aufruf der Landseite. Chromium prüft
 zusätzlich Touch-Swipes auf der ungezoomten Analyse- und Prognosekarte sowie
 das Verschieben der gezoomten Analysekarte ohne Seitenscrollen. Die Prüfung
 auf einem physischen Touchgerät bleibt offen.
@@ -273,7 +274,7 @@ dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 - [ ] Pan mit elastischem Snap-Back funktioniert.
 - [ ] Peek-Nachbarbilder bleiben sichtbar.
 - [ ] Wetterlage erscheint nur bei der relevanten Bodenwetterkarte.
-- [ ] Nordsee- und Ostsee-Zeitreihen erscheinen in der richtigen Lightbox.
+- [ ] Nordsee- und Ostsee-Zeitreihen erscheinen auf der jeweiligen Regionalseite.
 - [ ] Die Gezeitenphase erscheint nur in der Nordsee-Zeitreihe.
 - [ ] Zeitreihen sind scrollbar und initial eingeklappt, wo vorgesehen.
 - [x] Bodenluftdruckkarte bleibt in Portrait und Landscape proportional; Zoom
@@ -281,7 +282,7 @@ dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 - [x] Lightbox-Navigation, Peek, Schließen und Zoom-/Pan-Gesten weiterer Karten
       wurden auf Mobilgeräten manuell geprüft.
 
-### Responsive Safe Area (US-025)
+### Responsive Safe Area (US-025, historische Lightbox-Prüfung)
 
 - [x] Nordsee-Zeitreihe auf dem iPhone 17e in beiden Landscape-Ausrichtungen
       prüfen.
@@ -293,9 +294,9 @@ dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 - [x] Offline-Karten und letzter Kartenstand bleiben nach Orientierungswechsel
       verfügbar.
 
-### Startseiten-Grid (US-026)
+### Landseiten-Grid (US-026)
 
-- [x] iPhone in Portrait zeigt die sechs vorgesehenen Startseitenkarten.
+- [x] iPhone in Portrait zeigt die sechs vorgesehenen Landseitenkarten.
 - [x] Die beiden Europa-+36h-Karten stehen im Portrait im rechten Rasterbereich
       untereinander.
 - [x] Wechsel zu Landscape und zurück aktualisiert die Darstellung ohne Reload:
@@ -309,7 +310,7 @@ dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
       erwartungsgemäß.
 - [x] Lightbox-Navigation und weitere Karten bleiben funktionsfähig.
 
-### Seewetter-Karten im Portrait (US-028)
+### Seewetter-Karten im Portrait (US-028, historische Prüfung der entfernten Seite)
 
 - [x] Auf iPads, iPhones und Android-Geräten sind in jeder Seewetter-Zeile im
       Portrait nur die ersten beiden Karten sichtbar.

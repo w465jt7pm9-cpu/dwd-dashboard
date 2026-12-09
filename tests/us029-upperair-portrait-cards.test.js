@@ -4,7 +4,7 @@ const path = require('path')
 
 const css = fs.readFileSync(path.join(__dirname, '../css/layout.css'), 'utf8')
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
-const defaultUpperRow = css.match(/\.sea-row,\s*\.upper-row\s*\{([^}]*)\}/)
+const defaultUpperRow = css.match(/^\.upper-row\s*\{([^}]*)\}/m)
 const portraitRules = [...css.matchAll(
   /@media\s*\(max-width:\s*767px\)\s*and\s*\(orientation:\s*portrait\)\s*\{([\s\S]*?)\n\}/g
 )].map(match => match[1]).join('\n')
@@ -28,12 +28,12 @@ assert.match(
 )
 assert.match(
   portraitRules,
-  /\.page\[data-page=['"]2['"]\]\s+\.upper-row\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*;/,
+  /\.page\[data-page=['"]6['"]\]\s+\.upper-row\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*;/,
   'Höhenwetter rows must use two columns in mobile portrait'
 )
 assert.match(
   portraitRules,
-  /\.page\[data-page=['"]2['"]\]\s+\.upper-row\s+\.card:nth-child\(n \+ 3\)\s*\{\s*display:\s*none\s*;/,
+  /\.page\[data-page=['"]6['"]\]\s+\.upper-row\s+\.card:nth-child\(n \+ 3\)\s*\{\s*display:\s*none\s*;/,
   'Cards after the first two must be hidden on the Höhenwetter page in portrait'
 )
 

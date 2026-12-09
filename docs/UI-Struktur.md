@@ -1,14 +1,13 @@
 ## UI-Struktur
 
-> US-030 bis US-034 sind abgeschlossen. Die Story-Historie steht im
-> [Backlog](backlog.md).
+> Die Story-Historie steht im [Backlog](backlog.md).
 
 Die Oberfläche zeigt ruhige, bildschirmfüllende Wetterkarten ohne sichtbares
 Menü mit natürlicher Navigation und automatischem Dark Mode.
 
-- Carousel mit elf Seiten: die bisherigen sieben Seiten bleiben bestehen;
-  vier integrierte Seiten ergänzen Nordsee, Ostsee sowie westliches und
-  östliches Mittelmeer.
+- Carousel mit neun Seiten, darunter Bodendruck & Seewetter, Nordatlantik
+  sowie vier integrierte Seiten für Nordsee, Ostsee und das Mittelmeer.
+  Bodendruck & Seewetter ist die Startseite; die Landseite steht am Ende.
 - Navigation per Swipe, Pfeiltasten und Edge-Tap; Aktualisierung über den
   automatischen Datenzyklus (Seegangskarten gemeinsam ~07/~19 UTC) und
   Pull-to-Refresh.
@@ -20,11 +19,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Bildnavigation.
 - Gezoomte Bodenanalyse: Wetterlage-Overlay mit scrollbarem DWD-Text und
   Stand-Hinweis.
-- Seegang-Lightboxen Nordsee und Ostsee: gemeinsames Inhaltsfenster mit
-  getrennten Zeitreihen (Wind, Böen, Welle, Wetter), initial eingeklappt und
-  unabhängig scrollbar; Safe-Area-Insets werden berücksichtigt. Die
-  Gezeitenphase (Sp/Mt/Np auf schmalen Displays) erscheint nur in der
-  Nordsee-Zeitreihe.
+- Die Gezeitenphase (Sp/Mt/Np auf schmalen Displays) erscheint in der
+  integrierten Nordsee-Zeitreihe.
 - Seite Seegang Nordatlantik: vier Seegangskarten (+00/+36/+60/+84h) und ein
   Panel mit dem Streckenwetterbericht Englischer Kanal bis Kanarische Inseln.
   Die Zeitreihe ordnet die Berichtswerte den UTC-Zeitpunkten zu, markiert
@@ -32,8 +28,7 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   einklappbar und wird bei kleinen Displays initial kompakt dargestellt.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
-  Ausgabestand und dynamischem Vorhersagebeginn. Die bisherigen Kartenbereiche
-  und ihre Lightbox-Zeitreihen bleiben unverändert.
+  Ausgabestand und dynamischem Vorhersagebeginn.
 - Nordatlantik- und regionale Seegangskarten unterstützen einen eigenen
   Inline-Zoom bis 3× mit Verschieben und Tastaturbedienung; sichtbare Zoom-
   Steuerelemente werden nicht eingeblendet. Bei 1× wird die Karte vollständig und zentriert
@@ -60,26 +55,24 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Zustand an. Berichte stehen offline nur zur Verfügung, wenn ein erfolgreicher
   Abruf lokal gespeichert wurde; andernfalls zeigt die Seite den fehlenden
   Stand an.
-- Mobiltelefon-Portrait (Viewports bis 767 px): Die Startseite zeigt sechs
+- Mobiltelefon-Portrait (Viewports bis 767 px): Die Landseite zeigt sechs
   Karten – die beiden sichtbaren Europa-+36h-Karten stehen rechts neben der
   Bodenanalyse, die drei unteren Wetterkarten in drei gleich breiten Spalten.
-  Auf der Seewetter- und Höhenwetter-Seite sind je Zeile nur die ersten beiden
-  Karten sichtbar. Im Landscape bleiben alle Karten erhalten.
+  Auf der Höhenwetter-Seite sind je Zeile nur die ersten beiden Karten
+  sichtbar. Im Landscape bleiben alle Karten erhalten.
 
 ```mermaid
 flowchart TD
   App[App Container] --> Pages[Carousel / Pages]
-  Pages --> Land[Landkarte]
-  Pages --> See[Seewetter]
-  Pages --> Hoehenwetter[Höhenwetter]
-  Pages --> Nordatlantik[Seegang Nordatlantik]
-  Pages --> Nordsee[Seegang Nordsee]
-  Pages --> Ostsee[Seegang Ostsee]
-  Pages --> Texte[Seewetter Texte]
+  Pages --> Boden[Bodendruck und Seewetter]
   Pages --> NordseeBericht[Seegang Nordsee mit Zeitreihe]
   Pages --> OstseeBericht[Seegang Ostsee mit Zeitreihe]
+  Pages --> Nordatlantik[Seegang Nordatlantik]
   Pages --> MittelmeerWest[Seegang Mittelmeer West mit Zeitreihe]
   Pages --> MittelmeerOst[Seegang Mittelmeer Ost mit Zeitreihe]
+  Pages --> Hoehenwetter[Höhenwetter]
+  Pages --> Texte[Seewetter Texte]
+  Pages --> Land[Landkarte]
   Nordatlantik --> NaKarten[Seegangskarten +00/+36/+60/+84h]
   Nordatlantik --> NaBericht[Streckenwetterbericht-Panel]
   NordseeBericht --> RegionaleZeitreihe[DWD-Zeitreihe und Kartenabgleich]
@@ -94,15 +87,9 @@ flowchart TD
   Lightbox --> Elastic[Elastic Pan + Soft Clamp]
   Lightbox --> Overlay[Hintergrund / Overlay]
   Lightbox --> Wetterlage[Wetterlage-Overlay Bodenanalyse]
-  Lightbox --> SeaWindow[Inhaltsfenster Seegang]
-  SeaWindow --> SafeArea[Responsive Safe Area]
-  SeaWindow --> NordseeWindow[Nordsee-Zeitreihe]
-  SeaWindow --> OstseeWindow[Ostsee-Zeitreihe]
-  NordseeWindow --> Meteogram[Zeitreihe links nach rechts]
-  NordseeWindow --> Areas[Seegebiete untereinander]
-  NordseeWindow --> Tide[Gezeitenphase]
-  OstseeWindow --> Meteogram
-  OstseeWindow --> Areas
+  RegionaleZeitreihe --> Tide[Gezeitenphase für Nordsee]
+  RegionaleZeitreihe --> Meteogram[Zeitreihe links nach rechts]
+  RegionaleZeitreihe --> Areas[Seegebiete untereinander]
   App --> Gestures[Gesten / Pfeiltasten]
   App --> Theme[Automatischer Dark Mode]
   App --> Refresh[Auto-Zyklus + Pull-to-Refresh]

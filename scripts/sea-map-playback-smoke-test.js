@@ -93,7 +93,7 @@ async function checkSafeArea (browser, baseUrl, viewport, insets) {
     })
 
     let currentIndex = 0
-    for (const index of [3, 4, 8, 9, 10, 11]) {
+    for (const index of [0, 1, 2, 3, 4, 5]) {
       while (currentIndex < index) {
         await page.keyboard.press('ArrowRight')
         currentIndex += 1
@@ -149,6 +149,9 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       const realNow = Date.now
       const offset = Date.parse('2026-12-06T12:36:00Z') - realNow()
       Date.now = () => realNow() + offset
+      Object.defineProperty(navigator, 'onLine', {
+        get: () => localStorage.getItem('test-boden-offline') !== '1'
+      })
     })
     await page.route('https://www.dwd.de/**', route => {
       const url = route.request().url()
@@ -166,15 +169,17 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await page.route('https://opendata.dwd.de/**', route => route.abort())
     await page.goto(baseUrl)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    for (let index = 0; index < 3; index += 1) {
-      await page.keyboard.press('ArrowRight')
-    }
     await page.waitForFunction(() => {
-      const activePage = document.querySelector('.page[data-page="3"]')
+      const activePage = document.querySelector('.page[data-page="0"]')
       return activePage && Math.abs(activePage.getBoundingClientRect().left) < 1
     })
+    await page.waitForFunction(() => localStorage.getItem('dwdWetterlageText')?.includes('Ein Hoch liegt'))
+    await page.evaluate(() => localStorage.removeItem('dwdWetterlageText'))
+    await page.keyboard.press('ArrowLeft')
+    await page.waitForFunction(() => localStorage.getItem('dwdWetterlageText')?.includes('Ein Hoch liegt'))
+    await page.keyboard.press('ArrowRight')
 
-    const region = page.locator('.page[data-page="3"]')
+    const region = page.locator('.page[data-page="0"]')
     const controls = region.locator('.sea-region-playback')
     const openButton = controls.locator('.sea-region-playback__open')
     const horizon = controls.locator('.sea-region-playback__horizon')
@@ -189,14 +194,14 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await page.waitForFunction(
       () =>
         document.querySelector(
-          '.page[data-page="3"] .sea-region-playback__horizon-text'
+          '.page[data-page="0"] .sea-region-playback__horizon-text'
         )?.textContent === 'H+36 · Lauf 00 UTC',
       null,
       { timeout: 5000 }
     )
     await page.waitForFunction(() =>
       !document.querySelector(
-        '.page[data-page="3"] .boden-seewetter-grid'
+        '.page[data-page="0"] .boden-seewetter-grid'
       )?.classList.contains('is-sea-map-transitioning')
     )
     const activeMap = grid.locator('.card:not([hidden])')
@@ -807,17 +812,29 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     await page.waitForFunction(
       () =>
         document.querySelector(
-          '.page[data-page="3"] .sea-region-playback__horizon-text'
+          '.page[data-page="0"] .sea-region-playback__horizon-text'
         )?.textContent === 'H+36 · Lauf 00 UTC',
       null,
       { timeout: 5000 }
     )
     await page.waitForFunction(() =>
       !document.querySelector(
-        '.page[data-page="3"] .boden-seewetter-grid'
+        '.page[data-page="0"] .boden-seewetter-grid'
       )?.classList.contains('is-sea-map-transitioning')
     )
     await controls.locator('.sea-region-playback__overview').click()
+    await page.evaluate(() => localStorage.setItem('test-boden-offline', '1'))
+    await page.reload()
+    await currentPanel.locator('.boden-seewetter-status').waitFor()
+    await midtermPanel.locator('.boden-seewetter-status').waitFor()
+    if (
+      !(await currentPanel.locator('.boden-seewetter-status').innerText()).startsWith('Offline · DWD: ') ||
+      !(await midtermPanel.locator('.boden-seewetter-status').innerText()).startsWith('Offline · DWD: ') ||
+      !(await currentPanel.innerText()).includes('Ein Hoch liegt über dem Nordatlantik.') ||
+      !(await midtermPanel.innerText()).includes('Ein Hoch verlagert sich zum Atlantik.')
+    ) {
+      throw new Error('The new start page must restore both cached reports offline')
+    }
     console.log(`Bodendruck & Seewetter playback checks passed (${browser.browserType().name()})`)
   } finally {
     await page.close()
@@ -872,7 +889,7 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
     })
     await page.route('https://opendata.dwd.de/**', route => route.abort())
     await page.goto(baseUrl)
-    const pageIndex = atlantic ? 4 : 8
+    const pageIndex = atlantic ? 3 : 1
     const horizons = atlantic
       ? ['+00h', '+36h', '+60h', '+84h']
       : ['+00h', '+24h', '+48h', '+72h']
@@ -1139,7 +1156,7 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
     if ((await playButton.getAttribute('aria-label')) !== 'Animation abspielen') {
       throw new Error('Leaving the page should pause playback immediately')
     }
-    for (const index of atlantic ? [] : [9, 10, 11]) {
+    for (const index of atlantic ? [] : [2, 4, 5]) {
       const nextRegion = page.locator(`.page[data-page="${index}"]`)
       const nextOpen = nextRegion.locator('.sea-region-playback__open')
       await nextOpen.click()
@@ -1151,8 +1168,11 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
       }
       await nextRegion.locator('.sea-region-playback__overview').click()
       await page.evaluate(() => document.activeElement.blur())
-      if (index < 11) {
+      if (index < 5) {
         await page.keyboard.press('ArrowRight')
+        if (index === 2) {
+          await page.keyboard.press('ArrowRight')
+        }
       }
     }
     console.log(`${atlantic ? 'Nordatlantik' : 'Regional'} playback checks passed (${browser.browserType().name()})`)

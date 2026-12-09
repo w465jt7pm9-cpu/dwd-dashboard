@@ -7,18 +7,15 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 const css = fs.readFileSync(path.join(__dirname, '../css/layout.css'), 'utf8')
 const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
 
-for (const pageIndex of [8, 9, 10, 11]) {
+for (const pageIndex of [1, 2, 4, 5]) {
   const pageStart = html.indexOf(
     `<section\n            class="page"\n            data-page="${pageIndex}"`
   )
-  const nextPageStart = html.indexOf(
-    '<section\n            class="page"',
-    pageStart + 1
-  )
+  const nextPageStart = html.indexOf('\n          </section>', pageStart)
   assert.ok(pageStart >= 0, `Missing regional sea page ${pageIndex}`)
   const page = html.slice(
     pageStart,
-    nextPageStart < 0 ? html.length : nextPageStart
+    nextPageStart
   )
   assert.strictEqual(
     (page.match(/<figure class="card">/g) || []).length,

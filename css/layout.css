@@ -140,13 +140,13 @@
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .page[data-page='4'] .nordatlantik-grid,
+  .page[data-page='3'] .nordatlantik-grid,
   .sea-region-page .sea-region-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.page[data-page='3'] {
+.page[data-page='0'] {
   min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -154,27 +154,17 @@
   touch-action: pan-y;
 }
 
-.page[data-page='4'],
+.page[data-page='3'],
 .sea-region-page {
   min-width: 0;
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .page[data-page='1'] .sea-row {
+  .page[data-page='6'] .upper-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .page[data-page='1'] .sea-row .card:nth-child(n + 3) {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) and (orientation: portrait) {
-  .page[data-page='2'] .upper-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .page[data-page='2'] .upper-row .card:nth-child(n + 3) {
+  .page[data-page='6'] .upper-row .card:nth-child(n + 3) {
     display: none;
   }
 }
@@ -183,23 +173,10 @@
    GRID SECTIONS
    ========================= */
 
-.sea-grid,
 .upperair-grid {
   height: 100%;
   display: grid;
   grid-template-rows: repeat(3, 1fr);
-}
-
-.nordsea-grid {
-  height: 100%;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-}
-
-.ostsee-grid {
-  height: 100%;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
 }
 
 .nordatlantik-page,
@@ -707,7 +684,7 @@
   padding: 0;
 }
 
-.page[data-page='4'] .nordatlantik-grid.is-sea-map-single-view,
+.page[data-page='3'] .nordatlantik-grid.is-sea-map-single-view,
 .sea-region-grid.is-sea-map-single-view,
 .boden-seewetter-grid.is-sea-map-single-view {
   grid-template-columns: minmax(0, 1fr);
@@ -1321,30 +1298,9 @@
 
 }
 
-.sea-row,
 .upper-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-}
-
-.nordsea-row {
-  display: grid;
-}
-
-.ostsee-row {
-  display: grid;
-}
-
-.nordsea-row--two {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.ostsee-row--two {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.nordsea-row--three {
-  grid-template-columns: repeat(3, 1fr);
 }
 
 /* =========================
