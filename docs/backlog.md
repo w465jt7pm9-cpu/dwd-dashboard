@@ -3663,7 +3663,7 @@ Ostsee 17 UTC; Nordatlantik sowie beide Mittelmeerberichte 21 UTC.
 
 **DWD-Gebietskarten (Stand 10/2025):**
 
-- `tests\fixtures\dwd\dwd-küstenseewettergebiete.jpg` zeigt die Gebiete des
+- `tests\fixtures\dwd\dwd-kuestenseewettergebiete.jpg` zeigt die Gebiete des
   Küstenwetterberichts.
 - `tests\fixtures\dwd\dwd-seewettergebiete.jpg` zeigt die Seewettergebiete.
 - Kartendaten laut Kartenbeschriftung: © Topographic WMS – by terrestris.
