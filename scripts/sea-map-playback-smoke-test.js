@@ -184,6 +184,61 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     const lightbox = page.locator('#lightbox')
     const currentPanel = region.locator('#bodenSeewetterCurrent')
     const midtermPanel = region.locator('#bodenSeewetterMidterm')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await openButton.click()
+    await page.waitForFunction(
+      () =>
+        document.querySelector(
+          '.page[data-page="3"] .sea-region-playback__horizon-text'
+        )?.textContent === 'H+36 · Lauf 00 UTC',
+      null,
+      { timeout: 5000 }
+    )
+    await page.waitForFunction(() =>
+      !document.querySelector(
+        '.page[data-page="3"] .boden-seewetter-grid'
+      )?.classList.contains('is-sea-map-transitioning')
+    )
+    const activeMap = grid.locator('.card:not([hidden])')
+    const activeMapBounds = await activeMap.boundingBox()
+    if (!activeMapBounds) {
+      throw new Error('The active forecast map should be visible during playback')
+    }
+    const focalPoint = {
+      x: activeMapBounds.x + activeMapBounds.width * 0.25,
+      y: activeMapBounds.y + activeMapBounds.height * 0.4
+    }
+    const horizonBeforeZoom = await horizon.innerText()
+    await page.touchscreen.tap(focalPoint.x, focalPoint.y)
+    await page.touchscreen.tap(focalPoint.x, focalPoint.y)
+    const focalZoom = await activeMap.evaluate(element => {
+      const rect = element.getBoundingClientRect()
+      const image = element.querySelector('img')
+      return {
+        scale: Number.parseFloat(image.style.width) / 100,
+        transform: image.style.transform,
+        centerX: rect.left + rect.width / 2,
+        centerY: rect.top + rect.height / 2
+      }
+    })
+    const translation = focalZoom.transform.match(
+      /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/
+    )
+    if (
+      focalZoom.scale !== 2 ||
+      !translation ||
+      Math.abs(Number(translation[1]) + (focalPoint.x - focalZoom.centerX)) > 1 ||
+      Math.abs(Number(translation[2]) + (focalPoint.y - focalZoom.centerY)) > 1 ||
+      (await controls.locator('.sea-region-playback__toggle').getAttribute('aria-label')) !==
+        'Animation abspielen' ||
+      (await horizon.innerText()) !== horizonBeforeZoom
+    ) {
+      throw new Error(`Zooming the active forecast should pause playback and stay anchored at the touch point: ${JSON.stringify({ focalPoint, focalZoom, translation, horizonBeforeZoom, horizonAfterZoom: await horizon.innerText() })}`)
+    }
+    await activeMap.focus()
+    await page.keyboard.press('Escape')
+    await controls.locator('.sea-region-playback__overview').click()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await analysisImage.click()
     if (await lightbox.getAttribute('aria-hidden') !== 'true') {
       throw new Error('The Bodendruck analysis map must not open in the lightbox')
@@ -654,6 +709,11 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         )?.textContent === 'H+36 · Lauf 00 UTC',
       null,
       { timeout: 5000 }
+    )
+    await page.waitForFunction(() =>
+      !document.querySelector(
+        '.page[data-page="3"] .boden-seewetter-grid'
+      )?.classList.contains('is-sea-map-transitioning')
     )
     await controls.locator('.sea-region-playback__overview').click()
     console.log(`Bodendruck & Seewetter playback checks passed (${browser.browserType().name()})`)

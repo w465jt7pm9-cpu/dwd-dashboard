@@ -2599,6 +2599,8 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 
 - [x] Pinch-Zoom funktioniert in der bestehenden Ansicht für die Karten der
   vier regionalen Seiten.
+- [x] Pinch-Zoom bleibt am Mittelpunkt zwischen den Fingern verankert und folgt
+  dessen Bewegung.
 - [x] Am Desktop zoomt das Mausrad die Karte unter dem Mauszeiger inline.
   Sichtbare Plus-, Minus- und Zurücksetzen-Steuerungen werden nicht eingeblendet.
 - [x] Die Zoom-Obergrenze liegt bei 3×; Mausrad und Tastatur zoomen nicht über
@@ -3374,26 +3376,26 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Jede Karte zeigt ihren DWD-Prognosehorizont und Modelllauf sichtbar an
   (insbesondere „H+36 · Lauf 12 UTC“ und „H+36 · Lauf 00 UTC“); Horizonte
   werden nicht abgeleitet oder interpoliert.
-- [ ] Die Analysekarte bleibt vollständig einschließlich Legende sichtbar.
-  „Boden“ bezeichnet Meereshöhe; Datum und UTC-Zeit stammen aus der DWD-Karte,
-  nicht aus der lokalen Uhr. Die Legendenzeile mit Copyright und „Deutscher
-  Wetterdienst“ bleibt erhalten.
-- [ ] Die Analysekarte hat einen aussagekräftigen Alternativtext mit Kartentyp
-  und Gültigkeitszeit. Eine kompakte Textlegende erklärt „Boden“ als
-  Meereshöhe, H und T, Fronttypen samt Farbzuteilung und Isobaren. Sie erläutert
-  enge Isobaren als Hinweis auf meist stärkeren Wind und ist im
-  Hoch- und Querformat über „Wetterkarte verstehen“ auf der Karte erreichbar und
-  zunächst eingeklappt; im Daumenkino ist sie ausgeblendet. Fronten sind
-  zusätzlich durch Text oder Symbolik unterscheidbar, nicht nur durch Farbe.
+- [ ] Die Analysekarte ist unbeschnitten sichtbar. Gültigkeitsdatum und
+  UTC-Zeit sowie Copyright und „Deutscher Wetterdienst“ stammen unverändert
+  aus der DWD-Karte; die lokale Uhr wird dafür nicht verwendet. „Boden“
+  bezeichnet Meereshöhe.
+- [ ] Der Alternativtext benennt die DWD-Bodenluftdruck-Analysekarte und ihre
+  Gültigkeit. Die zunächst eingeklappte Legende ist in Hoch- und Querformat
+  über „Wetterkarte verstehen“ erreichbar und im Daumenkino ausgeblendet.
+- [ ] Die Textlegende erklärt „Boden“ als Meereshöhe, H/T, Isobaren und
+  Fronttypen samt Farbzuteilung sowie enge Isobaren als Hinweis auf meist
+  stärkeren Wind. Fronttypen sind auch ohne Farbe unterscheidbar.
 - [x] Kartenlegende und Daumenkino-Buttons verwenden einen dezenten Glaseffekt
   mit ausreichendem Kontrast. Ohne unterstützte Hintergrundunschärfe sowie bei
   reduzierter Transparenz bleiben ihre Hintergründe deckend.
 - [x] Im Hochformat begrenzt eine responsive Kartenhöhe den Platzbedarf; die
   Analysekarte bleibt vollständig und proportional sichtbar. Abstände zwischen
   Karte und Bericht sind kompakt, ohne die Lesbarkeit einzuschränken.
-- [x] Die Analysekarte wird nach dem Inline-Zoom-Muster aus US-033 vergrößert
-  und verschoben; ein Klick oder Tap öffnet sie auf keinem Gerät in der
-  Lightbox.
+- [x] Analyse- und Prognosekarten zoomen am Doppelklick-/Doppeltipp-Punkt
+  bzw. am Pinch-Mittelpunkt. Pan kann den Kartenausschnitt nicht vollständig
+  aus dem sichtbaren Kartenfeld schieben; eine Lightbox öffnet sich auf keinem
+  Gerät.
 - [x] Ein Klick oder Tap auf eine Prognosekarte im Daumenkino öffnet keine
   Lightbox; die Karte bleibt per Inline-Zoom bedienbar.
 - [x] Die Analysekarte wird als DWD-Analyse zu den Hauptterminen 00 und
@@ -3419,7 +3421,7 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   „DWD: 06.12.2026 12:30 MEZ · Abruf: vor 0 Min.“; bei unbekannter Abrufzeit
   steht „Abruf: unbekannt“. Offline-, Veraltet-, Aktualisierungs- und
   Speicherwarnungen bleiben sichtbar und dürfen umbrechen.
-- [ ] Die Seewettertexte im aktuellen und im Mittelfristbericht verwenden
+- [x] Die Seewettertexte im aktuellen und im Mittelfristbericht verwenden
   dieselbe Hervorhebung wie US-018/034: Wochentage und Seegebiete sind
   hervorgehoben, Starkwind amber sowie Sturm-/Orkanbegriffe und Beaufortwerte
   ab 8 rot; Beaufortwerte 6–7 sind amber. Beaufort-Hervorhebungen greifen nicht
@@ -3454,24 +3456,25 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   „Osten 5–8° · Süden 5–9°“. Der
   Originalwert bleibt für Screenreader verfügbar; nicht eindeutig zerlegbare
   Angaben bleiben unverändert. Temperaturwerte erhalten keine Windwarnfarben.
-- [ ] Bodenluftdruckkarte, Nord-/Ostsee-Seewetterbericht und
-  Mittelfristbericht laden unabhängig voneinander. Offline verfügbare oder
-  veraltete Cache-Inhalte bleiben mit ihrem letzten Ausgabestand erkennbar;
-  Ausgabestand und Alter bleiben sichtbar. Die Veraltet-Kennzeichnung folgt
-  einer je Quelle am DWD-Aktualisierungszyklus orientierten Frischegrenze und
-  behandelt nominelle Bereitstellungszeiten nicht als Garantie. Während des
-  Ladens ist der jeweilige Zustand erkennbar. Ohne Cache erscheint im
-  betroffenen Bereich ein verständlicher Fehler mit einer Möglichkeit zum
-  erneuten Laden. Die übrigen Bereiche bleiben nutzbar.
+- [ ] Bodenluftdruckkarte, aktueller Seewetterbericht und Mittelfristbericht
+  laden unabhängig voneinander; ein Fehler in einem Bereich blockiert die
+  übrigen nicht.
+- [ ] Offline oder bei fehlgeschlagener Aktualisierung bleiben vorhandene
+  Cache-Inhalte mit letztem Ausgabestand und Alter sichtbar. Die
+  Veraltet-Kennzeichnung richtet sich je Quelle nach dem DWD-Zyklus;
+  nominelle Bereitstellungszeiten gelten nicht als Garantie.
+- [ ] Ladezustände sind je Bereich erkennbar. Ohne Cache zeigt der betroffene
+  Bereich einen verständlichen Fehler und eine Möglichkeit zum erneuten Laden;
+  die übrigen Bereiche bleiben nutzbar.
 - [ ] Im Portrait sind alle drei Bereiche nutzbar; im Landscape sind nur
-  Bodenluftdruckkarte und Daumenkino sichtbar. Wechsel zwischen den
-  Ausrichtungen verliert keinen Auswahl- oder Kartenstatus.
+  Bodenluftdruckkarte und Daumenkino sichtbar. Ein Wechsel der Ausrichtung
+  erhält Seiten-, Auswahl- und Kartenstatus.
 - [ ] Fixture-basierte Tests prüfen Prognosekarten, Horizonte und Modellläufe,
-  Berichtsausgabestand, Wetterlage und Filterung der Seegebiete ohne
-  Live-DWD-Abrufe. Die vollständige Legende der Analysekarte bleibt bei der
-  manuellen Layoutprüfung sichtbar.
-- [ ] Die Darstellung und Bedienung werden auf Desktop sowie auf einem
-  physischen Touchgerät in Portrait und Landscape geprüft.
+  Berichtsausgabestand, Wetterlage und Seegebietsfilter ohne Live-DWD-Abrufe.
+- [ ] Die manuelle Layoutprüfung bestätigt, dass die Analysekarte samt
+  vollständiger Legende sichtbar bleibt.
+- [ ] Darstellung und Bedienung sind auf Desktop und einem physischen
+  Touchgerät jeweils im Portrait und Landscape geprüft.
 - [x] Die Umsetzung erfolgt auf einem Feature-Branch ab `main`; `main` bleibt
   bis zur Prüfung und Freigabe unverändert. GitHub Actions führt die Testsuite
   aus und der Branch erhält eine eigene Cloudflare-Pages-Preview.
@@ -3494,9 +3497,9 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Mittelfrist-Vorhersagen prüfen Windrichtungen und Verlauf sowohl bei
   eingebetteten als auch separat überschriebenen Tagen. Für die Nordsee wird
   das Temperaturgebiet „Mitte“ einschließlich der Originalwerte geprüft.
-- [ ] Die Darstellung wird in beiden Berichten auf Lesbarkeit und unveränderten
-  Wortlaut geprüft; die vorhandenen Hervorhebungs- und Renderingtests bestehen
-  weiterhin.
+- [ ] Eine manuelle Sichtprüfung bestätigt die Lesbarkeit und den
+  unveränderten Wortlaut beider Berichte.
+- [ ] Die Hervorhebungs- und Renderingtests bestehen.
 
 ### Abnahmestand
 

@@ -41,6 +41,18 @@ assert.match(
 assert.match(app, /resetRegionalSeaInlineZooms/)
 assert.match(app, /ensureRegionalSeaInlineZoomCard/)
 assert.match(app, /function zoomRegionalSeaInlineAtPoint/)
+assert.match(
+  app,
+  /zoomRegionalSeaInlineAtPoint\(\s*cardElement,\s*event\.clientX,\s*event\.clientY,\s*state\.scale \+ zoomDelta/
+)
+assert.match(
+  app,
+  /pinchStartOffsetX:\s*0,[\s\S]*?pinchStartX:\s*0/
+)
+assert.match(
+  app,
+  /zoomRegionalSeaInlineAtPoint\(\s*cardElement,\s*\(firstTouch\.clientX \+ secondTouch\.clientX\) \/ 2,[\s\S]*?scale:\s*state\.pinchStartScale,[\s\S]*?clientX:\s*state\.pinchStartX/
+)
 
 assert.match(
   css,
@@ -76,6 +88,68 @@ vm.runInContext(helperMatch[0], context)
 assert.strictEqual(context.clampRegionalSeaInlineScale(0.5), 1)
 assert.strictEqual(context.clampRegionalSeaInlineScale(2), 2)
 assert.strictEqual(context.clampRegionalSeaInlineScale(4), 3)
+
+const zoomState = { scale: 1, offsetX: 0, offsetY: 0 }
+const zoomCard = {
+  getBoundingClientRect: () => ({
+    left: 100,
+    top: 50,
+    width: 200,
+    height: 100
+  })
+}
+context.getRegionalSeaInlineZoomState = () => zoomState
+context.clampRegionalSeaInlineScale = scale =>
+  Math.min(3, Math.max(1, scale))
+context.applyRegionalSeaInlineZoom = () => {}
+const zoomAtPointMatch = app.match(
+  /function zoomRegionalSeaInlineAtPoint \([\s\S]*?\n  \}/
+)
+assert.ok(zoomAtPointMatch, 'Inline zoom focal-point helper is missing')
+vm.runInContext(zoomAtPointMatch[0], context)
+
+context.zoomRegionalSeaInlineAtPoint(zoomCard, 140, 65, 2)
+assert.strictEqual(
+  (140 - 100 - 100 - zoomState.offsetX) / zoomState.scale,
+  -60,
+  'Zooming at a point must keep that image point under the pointer'
+)
+assert.strictEqual(
+  (65 - 50 - 50 - zoomState.offsetY) / zoomState.scale,
+  -35,
+  'Zooming at a point must keep that image point under the pointer'
+)
+
+const pinchOrigin = {
+  scale: 1,
+  offsetX: 0,
+  offsetY: 0,
+  clientX: 140,
+  clientY: 65
+}
+context.zoomRegionalSeaInlineAtPoint(zoomCard, 150, 80, 2.5, pinchOrigin)
+assert.strictEqual(
+  (150 - 100 - 100 - zoomState.offsetX) / zoomState.scale,
+  -60,
+  'Pinch zoom must follow the moving midpoint without shifting its image point'
+)
+assert.strictEqual(
+  (80 - 50 - 50 - zoomState.offsetY) / zoomState.scale,
+  -35,
+  'Pinch zoom must follow the moving midpoint without shifting its image point'
+)
+
+const clampMatch = app.match(
+  /function clampRegionalSeaInlinePan \([\s\S]*?\n  \}/
+)
+assert.ok(clampMatch, 'Inline zoom pan clamp is missing')
+context.clampValue = (value, min, max) => Math.min(max, Math.max(min, value))
+vm.runInContext(clampMatch[0], context)
+const panState = { scale: 2, offsetX: 1000, offsetY: -1000 }
+context.clampRegionalSeaInlinePan(zoomCard, panState)
+assert.strictEqual(panState.offsetX, 100)
+assert.strictEqual(panState.offsetY, -50)
+
 assert.match(
   app,
   /if \(cardElement\?\.matches\(SEA_INLINE_ZOOM_CARD_SELECTOR\)\) \{\s*event\.preventDefault\(\)\s*event\.stopPropagation\(\)\s*return/

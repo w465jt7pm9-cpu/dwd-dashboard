@@ -5034,6 +5034,10 @@ document.addEventListener('DOMContentLoaded', () => {
         pointers: new Map(),
         pinchStartDistance: 0,
         pinchStartScale: 1,
+        pinchStartOffsetX: 0,
+        pinchStartOffsetY: 0,
+        pinchStartX: 0,
+        pinchStartY: 0,
         panStartX: 0,
         panStartY: 0,
         panOriginOffsetX: 0,
@@ -5090,26 +5094,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setRegionalSeaInlineZoom (cardElement, scale) {
     const state = getRegionalSeaInlineZoomState(cardElement)
-    state.scale = clampRegionalSeaInlineScale(scale)
-    if (state.scale === REGIONAL_INLINE_ZOOM_MIN_SCALE) {
+    const targetScale = clampRegionalSeaInlineScale(scale)
+    if (targetScale === REGIONAL_INLINE_ZOOM_MIN_SCALE) {
+      state.scale = targetScale
       state.offsetX = 0
       state.offsetY = 0
+      applyRegionalSeaInlineZoom(cardElement)
+      return
     }
-    applyRegionalSeaInlineZoom(cardElement)
+    const rect = cardElement.getBoundingClientRect()
+    zoomRegionalSeaInlineAtPoint(
+      cardElement,
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+      targetScale
+    )
   }
 
-  function zoomRegionalSeaInlineAtPoint (cardElement, clientX, clientY) {
+  function zoomRegionalSeaInlineAtPoint (
+    cardElement,
+    clientX,
+    clientY,
+    scale = REGIONAL_INLINE_ZOOM_TAP_SCALE,
+    origin
+  ) {
     const state = getRegionalSeaInlineZoomState(cardElement)
     const rect = cardElement.getBoundingClientRect()
-    const targetScale = clampRegionalSeaInlineScale(
-      REGIONAL_INLINE_ZOOM_TAP_SCALE
-    )
-    state.offsetX +=
-      (state.scale - targetScale) *
-      (clientX - rect.left - rect.width / 2)
-    state.offsetY +=
-      (state.scale - targetScale) *
-      (clientY - rect.top - rect.height / 2)
+    const targetScale = clampRegionalSeaInlineScale(scale)
+    const startScale = origin?.scale ?? state.scale
+    const startOffsetX = origin?.offsetX ?? state.offsetX
+    const startOffsetY = origin?.offsetY ?? state.offsetY
+    const startX = origin?.clientX ?? clientX
+    const startY = origin?.clientY ?? clientY
+    const startPointX = startX - rect.left - rect.width / 2
+    const startPointY = startY - rect.top - rect.height / 2
+    const targetPointX = clientX - rect.left - rect.width / 2
+    const targetPointY = clientY - rect.top - rect.height / 2
+    state.offsetX =
+      targetPointX -
+      ((startPointX - startOffsetX) * targetScale) / startScale
+    state.offsetY =
+      targetPointY -
+      ((startPointY - startOffsetY) * targetScale) / startScale
     state.scale = targetScale
     applyRegionalSeaInlineZoom(cardElement)
   }
@@ -5160,7 +5186,12 @@ document.addEventListener('DOMContentLoaded', () => {
           event.deltaY < 0
             ? REGIONAL_INLINE_ZOOM_WHEEL_STEP
             : -REGIONAL_INLINE_ZOOM_WHEEL_STEP
-        setRegionalSeaInlineZoom(cardElement, state.scale + zoomDelta)
+        zoomRegionalSeaInlineAtPoint(
+          cardElement,
+          event.clientX,
+          event.clientY,
+          state.scale + zoomDelta
+        )
         state.didGesture = true
       },
       { passive: false }
@@ -5206,9 +5237,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (event.touches.length === 2) {
+          const firstTouch = event.touches[0]
+          const secondTouch = event.touches[1]
           state.lastTouchTapAt = 0
           state.pinchStartDistance = getTouchDistance(event.touches)
           state.pinchStartScale = state.scale
+          state.pinchStartOffsetX = state.offsetX
+          state.pinchStartOffsetY = state.offsetY
+          state.pinchStartX = (firstTouch.clientX + secondTouch.clientX) / 2
+          state.pinchStartY = (firstTouch.clientY + secondTouch.clientY) / 2
           state.didGesture = true
           event.preventDefault()
           return
@@ -5243,10 +5280,21 @@ document.addEventListener('DOMContentLoaded', () => {
           state.lastTouchTapAt = 0
           const distance = getTouchDistance(event.touches)
           if (state.pinchStartDistance > 0) {
-            setRegionalSeaInlineZoom(
+            const firstTouch = event.touches[0]
+            const secondTouch = event.touches[1]
+            zoomRegionalSeaInlineAtPoint(
               cardElement,
+              (firstTouch.clientX + secondTouch.clientX) / 2,
+              (firstTouch.clientY + secondTouch.clientY) / 2,
               state.pinchStartScale *
-                (distance / state.pinchStartDistance)
+                (distance / state.pinchStartDistance),
+              {
+                scale: state.pinchStartScale,
+                offsetX: state.pinchStartOffsetX,
+                offsetY: state.pinchStartOffsetY,
+                clientX: state.pinchStartX,
+                clientY: state.pinchStartY
+              }
             )
           }
           state.didGesture = true
