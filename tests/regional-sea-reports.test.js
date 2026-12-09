@@ -155,29 +155,29 @@ const statusLabelMatch = source.match(
   /function getSeaReportStatusLabel \(payload, status\) \{[\s\S]*?\n  \}/
 )
 assert.ok(statusLabelMatch, 'Could not find sea report status label helper')
-const statusContext = vm.createContext({
-  formatTimestamp: () => '11:00:00'
-})
+const statusContext = vm.createContext({})
+for (const name of ['formatSeaReportAge', 'getCompactSeaReportStatusLabel']) {
+  const helper = source.match(new RegExp(`function ${name} \\([\\s\\S]*?\\n  \\}`))
+  assert.ok(helper, `Could not find ${name}`)
+  vm.runInContext(helper[0], statusContext)
+}
 vm.runInContext(statusLabelMatch[0], statusContext)
 const statusPayload = {
   issuedAt: '29.11.2026, 11.00 UTC',
-  updatedAt: Date.UTC(2026, 10, 29, 11)
+  updatedAt: Date.now()
 }
 const currentStatusLabel = statusContext.getSeaReportStatusLabel(
   statusPayload,
   'current'
 )
+assert.strictEqual(currentStatusLabel, 'DWD: 29.11.2026 11:00 UTC · Abruf: vor 0 Min.')
+assert.strictEqual(statusContext.getSeaReportStatusLabel(statusPayload, 'cached'), currentStatusLabel)
+assert.strictEqual(statusContext.getSeaReportStatusLabel(statusPayload, 'offline'), `Offline · ${currentStatusLabel}`)
+assert.strictEqual(statusContext.getSeaReportStatusLabel(statusPayload, 'stale'), `Aktualisierung nicht möglich · ${currentStatusLabel}`)
+assert.strictEqual(statusContext.getSeaReportStatusLabel(statusPayload, 'storageWarning'), `Offline-Speicherung nicht verfügbar · ${currentStatusLabel}`)
 assert.strictEqual(
-  statusContext.getSeaReportStatusLabel(statusPayload, 'cached'),
-  currentStatusLabel
-)
-assert.ok(!currentStatusLabel.includes('Gespeicherter Stand'))
-assert.ok(
-  statusContext.getSeaReportStatusLabel(statusPayload, 'offline').includes('Offline')
-)
-assert.ok(
-  statusContext.getSeaReportStatusLabel(statusPayload, 'stale')
-    .includes('Aktualisierung nicht möglich')
+  statusContext.getSeaReportStatusLabel({ ...statusPayload, updatedAt: null }, 'offline'),
+  'Offline · DWD: 29.11.2026 11:00 UTC · Abruf: unbekannt'
 )
 
 const context = vm.createContext({

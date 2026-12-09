@@ -415,11 +415,6 @@
   font-size: clamp(1.05rem, 2vw, 1.4rem);
 }
 
-.boden-seewetter-status {
-  font-size: 0.82rem;
-  opacity: 0.88;
-}
-
 .boden-seewetter__forecast-heading {
   display: grid;
   gap: var(--space-2);
@@ -1079,9 +1074,10 @@
 }
 
 .nordatlantik-report__status,
-.sea-region-report__status {
+.sea-region-report__status,
+.boden-seewetter-status {
   font-size: 0.82rem;
-  opacity: 0.82;
+  opacity: 0.88;
 }
 
 .nordatlantik-report__situation,
@@ -1307,11 +1303,6 @@
   .sea-region-report__header h2 {
     font-size: 0.85rem;
     line-height: 1.15;
-  }
-
-  .nordatlantik-report__status,
-  .sea-region-report__status {
-    font-size: 0.7rem;
   }
 
   .nordatlantik-report__situation,

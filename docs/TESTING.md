@@ -77,6 +77,10 @@ Warnzustände; der Browser-Smoke-Test prüft sie bei 393 Pixeln Breite einzeilig
 und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende und
 den Glaseffekt der Karten-Buttons einschließlich Kontrast und deckendem
 Fallback bei reduzierter Transparenz.
+Auch die Nordatlantik- und Regionalberichte verwenden diese Statuszeile.
+Fixture- und Browser-Tests prüfen dort DWD-Ausgabestand, Abrufalter sowie
+Offline-, Aktualisierungs- und Speicherwarnungen; reguläre Statuszeilen bleiben
+auf schmalen Displays einzeilig und lesbar.
 Für die Bodendruck-Seite prüfen Chromium und WebKit, dass beide Berichte auch
 im Landscape mit und ohne Daumenkino scrollbar erreichbar sind. Chromium prüft
 zusätzlich Touch-Swipes auf der ungezoomten Analyse- und Prognosekarte sowie

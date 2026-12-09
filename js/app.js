@@ -2968,16 +2968,7 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   function getSeaReportStatusLabel (payload, status) {
-    const onlineLabel =
-      `DWD-Ausgabestand: ${payload.issuedAt} · zuletzt abgerufen ${formatTimestamp(payload.updatedAt)}`
-    const statusLabels = {
-      current: onlineLabel,
-      cached: onlineLabel,
-      offline: `Offline · zuletzt verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      stale: `Aktualisierung nicht möglich · letzter verfügbarer Stand · DWD-Ausgabestand: ${payload.issuedAt} · abgerufen ${formatTimestamp(payload.updatedAt)}`,
-      storageWarning: `${onlineLabel} · Offline-Speicherung nicht verfügbar`
-    }
-    return statusLabels[status] || onlineLabel
+    return getCompactSeaReportStatusLabel(payload, status)
   }
 
   function renderNordatlantikReport (payload, status) {
@@ -3202,7 +3193,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return issuedAt === null || now - issuedAt > staleAfterMs
   }
 
-  function formatBodenReportAge (updatedAt) {
+  function formatSeaReportAge (updatedAt) {
     const timestamp = Number(updatedAt)
     if (updatedAt == null || !Number.isFinite(timestamp) || timestamp <= 0) {
       return 'unbekannt'
@@ -3220,17 +3211,25 @@ document.addEventListener('DOMContentLoaded', () => {
     return `vor ${Math.floor(elapsedHours / 24)} Tagen`
   }
 
-  function getBodenReportStatusLabel (payload, status, config) {
+  function getCompactSeaReportStatusLabel (payload, status, isStale = false) {
     const prefix = {
       offline: 'Offline · ',
       stale: 'Aktualisierung nicht möglich · ',
       storageWarning: 'Offline-Speicherung nicht verfügbar · '
     }[status] || ''
-    const stalePrefix = isBodenReportStale(payload, config.staleAfterMs)
-      ? 'VERALTET · '
-      : ''
-    const issuedAt = payload.issuedAt.replace(/,\s*/, ' ')
-    return `${prefix}${stalePrefix}DWD: ${issuedAt} · Abruf: ${formatBodenReportAge(payload.updatedAt)}`
+    const stalePrefix = isStale ? 'VERALTET · ' : ''
+    const issuedAt = payload.issuedAt
+      .replace(/,\s*/, ' ')
+      .replace(/(\b\d{2})\.(\d{2})(?=\s+(?:UTC|GZ|MEZ|MESZ)\b)/i, '$1:$2')
+    return `${prefix}${stalePrefix}DWD: ${issuedAt} · Abruf: ${formatSeaReportAge(payload.updatedAt)}`
+  }
+
+  function getBodenReportStatusLabel (payload, status, config) {
+    return getCompactSeaReportStatusLabel(
+      payload,
+      status,
+      isBodenReportStale(payload, config.staleAfterMs)
+    )
   }
 
   function getCachedBodenSeewetterReport (reportType) {

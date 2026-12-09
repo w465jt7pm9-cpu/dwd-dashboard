@@ -762,8 +762,20 @@ async function runSeaAreaFilterCheck (
     const status = page.locator(`#regionalSeaReport-${key} .sea-region-report__status`)
     await status.waitFor({ state: 'visible' })
     const label = await status.innerText()
-    if (label.includes('Gespeicherter Stand') || !label.includes('zuletzt abgerufen')) {
+    if (!/^DWD: \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} UTC · Abruf: vor \d+ Min\.$/.test(label)) {
       throw new Error(`Unexpected online data status for ${key}: ${label}`)
+    }
+    const statusLayout = await status.evaluate(element => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return {
+        lines: new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size,
+        fits: element.scrollWidth <= element.clientWidth,
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize)
+      }
+    })
+    if (statusLayout.lines !== 1 || !statusLayout.fits || statusLayout.fontSize < 12) {
+      throw new Error(`Compact status should fit on one readable line for ${key}: ${JSON.stringify(statusLayout)}`)
     }
     const report = page.locator(`#regionalSeaReport-${key}`)
     const cardHorizons = await page.locator(
@@ -806,8 +818,7 @@ async function runSeaAreaFilterCheck (
     const label = await page.locator(
       `#regionalSeaReport-${key} .sea-region-report__status`
     ).innerText()
-    if (label.includes('Gespeicherter Stand') ||
-        !label.includes('zuletzt abgerufen')) {
+    if (!label.startsWith('DWD: ') || !label.includes(' · Abruf: ')) {
       throw new Error(`Unexpected online data status after reload for ${key}: ${label}`)
     }
   }
@@ -819,7 +830,7 @@ async function runSeaAreaFilterCheck (
       ?.textContent.includes('Aktualisierung nicht möglich')
   )
   const staleStatus = await report.locator('.sea-region-report__status').innerText()
-  if (!staleStatus.includes('letzter verfügbarer Stand')) {
+  if (!staleStatus.includes('DWD: ') || !staleStatus.includes(' · Abruf: ')) {
     throw new Error(`Failed refresh should retain and identify stale data: ${staleStatus}`)
   }
   await page.unroute('**/seevorhersageostsee/**', failOstseeRequests)
@@ -884,8 +895,8 @@ async function runSeaAreaFilterCheck (
     throw new Error('Regional filter selection did not survive an offline restart')
   }
   const offlineStatus = await report.locator('.sea-region-report__status').innerText()
-  if (!offlineStatus.includes('Offline') ||
-      !offlineStatus.includes('zuletzt verfügbarer Stand')) {
+  if (!offlineStatus.startsWith('Offline · DWD: ') ||
+      !offlineStatus.includes(' · Abruf: ')) {
     throw new Error(`Offline report should identify its last available data: ${offlineStatus}`)
   }
   await page.evaluate(() => {
@@ -929,8 +940,8 @@ async function runSeaAreaFilterCheck (
   }
   const atlanticStatus = atlantic.locator('.nordatlantik-report__status')
   const currentAtlanticStatus = await atlanticStatus.innerText()
-  if (currentAtlanticStatus.includes('Gespeicherter Stand') ||
-      !currentAtlanticStatus.includes('zuletzt abgerufen')) {
+  if (!currentAtlanticStatus.startsWith('DWD: ') ||
+      !currentAtlanticStatus.includes(' · Abruf: ')) {
     throw new Error(`Unexpected Nordatlantik data status: ${currentAtlanticStatus}`)
   }
   const atlanticTimeseries = atlantic.locator(
@@ -944,8 +955,8 @@ async function runSeaAreaFilterCheck (
   await atlanticScrollHint.waitFor({ state: 'hidden' })
   await navigateToRegionalPage(page, 4)
   const cachedAtlanticStatus = await atlanticStatus.innerText()
-  if (cachedAtlanticStatus.includes('Gespeicherter Stand') ||
-      !cachedAtlanticStatus.includes('zuletzt abgerufen')) {
+  if (!cachedAtlanticStatus.startsWith('DWD: ') ||
+      !cachedAtlanticStatus.includes(' · Abruf: ')) {
     throw new Error(`Unexpected online Nordatlantik status after reload: ${cachedAtlanticStatus}`)
   }
   const atlanticFilter = atlantic.locator('.sea-area-filter')

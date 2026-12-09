@@ -459,7 +459,7 @@ function createReportRenderContext (isCompactViewport) {
       matchMedia: () => ({ matches: isCompactViewport })
     },
     escapeHtml: value => String(value),
-    formatTimestamp: () => '07.11.2026 09:00',
+    getCompactSeaReportStatusLabel: () => 'DWD-Ausgabestand',
     captureSeaAreaView: () => ({ open: false, scrollTop: 0, scrollLeft: 0 }),
     setupSeaAreaFilter: () => {},
     setupSeaTimeseriesScrollHint: () => {},
