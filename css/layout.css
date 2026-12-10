@@ -268,6 +268,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
+  white-space: nowrap;
   width: fit-content;
   padding: var(--space-2) var(--space-3);
   border: 1px solid #71849a;
@@ -645,12 +646,13 @@
   }
 
   .boden-seewetter-front-legend summary {
+    gap: var(--space-1);
     max-width: 100%;
+    padding-inline: var(--space-2);
   }
 
   .boden-seewetter-front-legend summary span:first-child {
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
   .boden-seewetter-front-legend summary span[aria-hidden] {

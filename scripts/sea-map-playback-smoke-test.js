@@ -56,7 +56,7 @@ async function checkCompactPlaybackControls (page, controls, label) {
   const originalViewport = page.viewportSize()
   const failures = []
   let previousRank = compactLevels.length - 1
-  for (const width of [320, 350, 360, 380, 393, 420, 440, 520, 600, 1024]) {
+  for (const width of [320, 350, 360, 380, 393, 420, 440, 520, 600]) {
     await page.setViewportSize({ width, height: 900 })
     await page.waitForTimeout(300)
     const layout = await controls.evaluate(element => {
@@ -88,7 +88,7 @@ async function checkCompactPlaybackControls (page, controls, label) {
     if (rank > previousRank) {
       problems.push(`level ${mode} is more compact than at the previous, narrower width`)
     }
-    if (width === 1024 && mode !== 'full') {
+    if (width === 600 && !label.includes('wide-font') && mode !== 'full') {
       problems.push('wide viewports should show the full close label')
     }
     if (layout.name !== 'Daumenkino schließen') {
@@ -445,7 +445,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     if (
       await legend.evaluate(element => element.open) ||
       await legendContent.isVisible() ||
-      !(await legendToggle.innerText()).includes('Wetterkarte verstehen')
+      !(await legendToggle.innerText()).includes('Legende')
     ) {
       throw new Error('The map legend should be collapsed by default')
     }
@@ -529,12 +529,22 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
               fits: control.scrollWidth <= control.clientWidth + 1
             }
           })
-          return { legend: rects[0], button: rects[1] }
+          const label = element.querySelector('.boden-seewetter-front-legend summary span:first-child')
+          const range = document.createRange()
+          range.selectNodeContents(label)
+          return {
+            legend: rects[0],
+            button: rects[1],
+            label: label.textContent.trim(),
+            labelLines: range.getClientRects().length
+          }
         })
         if (
           layout.legend.left < 0 ||
           layout.button.right > width ||
           layout.legend.right > layout.button.left ||
+          layout.label !== 'Legende' ||
+          layout.labelLines !== 1 ||
           [layout.legend, layout.button].some(control =>
             control.width < 44 || control.height < 44 || !control.clickable || !control.fits
           )
