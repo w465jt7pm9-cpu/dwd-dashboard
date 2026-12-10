@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         )?.textContent.trim()
       )
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const compactLevels = ['full', 'short', 'icon', 'tight']
       const playbackState = { active: false, weatherWasOpen: null, stopPlayback }
       seaMapPlaybackStates.set(pageElement, playbackState)
       let activeIndex = 0
@@ -114,6 +115,46 @@ document.addEventListener('DOMContentLoaded', () => {
             'is-sea-map-fade-out'
           )
         })
+      }
+
+      function controlsFitOneRow () {
+        const style = window.getComputedStyle(controls)
+        const items = Array.from(controls.children).filter(
+          item => window.getComputedStyle(item).display !== 'none'
+        )
+        const requiredWidth =
+          items.reduce((width, item) => width + item.getBoundingClientRect().width, 0) +
+          (Number.parseFloat(style.columnGap) || 0) * Math.max(items.length - 1, 0) +
+          Number.parseFloat(style.paddingLeft) +
+          Number.parseFloat(style.paddingRight)
+        return requiredWidth <= controls.clientWidth + 0.5
+      }
+
+      // Font metrics differ by platform and text settings, so measure instead of using breakpoints.
+      function updateCompactLevel () {
+        if (!controls.classList.contains('is-active')) {
+          return
+        }
+        const currentText = horizonText.textContent
+        const currentCompact = horizonCompact.textContent
+        let selectedLevel = compactLevels[compactLevels.length - 1]
+        controls.classList.add('is-measuring')
+        for (const level of compactLevels) {
+          controls.dataset.compact = level
+          const fits = horizonLabels.every(label => {
+            horizonText.textContent = label ?? ''
+            horizonCompact.textContent = label?.replace(' · Lauf ', ' · ') ?? ''
+            return controlsFitOneRow()
+          })
+          if (fits) {
+            selectedLevel = level
+            break
+          }
+        }
+        horizonText.textContent = currentText
+        horizonCompact.textContent = currentCompact
+        controls.classList.remove('is-measuring')
+        controls.dataset.compact = selectedLevel
       }
 
       function setActiveIndex (index, animate = false) {
@@ -206,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         cards.forEach(clearCardZoom)
         setActiveIndex(0)
+        updateCompactLevel()
         if (!reducedMotion.matches) {
           startPlayback()
         }
@@ -280,6 +322,8 @@ document.addEventListener('DOMContentLoaded', () => {
           stopPlayback()
         }
       })
+      window.addEventListener('resize', updateCompactLevel)
+      document.fonts?.addEventListener?.('loadingdone', updateCompactLevel)
 
     })
   }
@@ -3942,7 +3986,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WETTERLAGE_THUNDERSTORM_REGEX =
     /(^|[^\p{L}])(Gewitter[\p{L}-]*)(?=$|[^\p{L}])/giu
   const WETTERLAGE_BEAUFORT_MENTION_REGEX =
-    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])(Wind(?:e|en)?\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu
+    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])((?:Wind(?:e|en)?|Böen?)\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu
 
   function highlightWindSeverityTerms (escapedLine) {
     return escapedLine
@@ -3979,7 +4023,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (
           /^[.,]\d/.test(remaining) ||
           /^\s*(?:bis|[-–])\s*\d/i.test(remaining) ||
-          !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s*$)/i.test(remaining)
+          !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s+(?:und|sowie)\b|\s*$)/i.test(remaining)
         ) {
           return match
         }
@@ -4016,13 +4060,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const windText = boundary < 0 ? escapedText : escapedText.slice(0, boundary)
     const remaining = boundary < 0 ? '' : escapedText.slice(boundary)
     const highlightedWind = windText.replace(
-      /(?<![\p{L}\p{N}_])(?:Richtungen|Wind(?:e|en)?|(?:nord|süd)(?:ost|west)?(?:drehend)?|(?:ost|west)(?:drehend)?|zunehmend|abnehmend|strichweise)(?:\s+um)?\s+(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu,
+      /(?<![\p{L}\p{N}_])(?:Richtungen|Wind(?:e|en)?|Böen?|(?:nord|süd)(?:ost|west)?(?:drehend)?|(?:ost|west)(?:drehend)?|zunehmend|abnehmend|strichweise)(?:\s+um)?\s+(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu,
       (match, firstValue, lastValue, offset, text) => {
         const tail = text.slice(offset + match.length)
         if (
           /^[.,:]\d/.test(tail) ||
           /^\s*(?:bis|[-–])\s*\d/i.test(tail) ||
-          !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s*$)/i.test(tail)
+          !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s+(?:und|sowie)\b|\s*$)/i.test(tail)
         ) {
           return match
         }
@@ -4046,7 +4090,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (
             /^[.,:]\d/.test(remaining) ||
             /^\s*(?:bis|[-–])\s*\d/i.test(remaining) ||
-            !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s*$)/i.test(remaining)
+            !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s+(?:und|sowie)\b|\s*$)/i.test(remaining)
           ) {
             return match
           }

@@ -154,9 +154,12 @@ assert.strictEqual(
 const strong6 = '<span class="weatherlage-bft weatherlage-bft--strong">6</span>'
 const strong7 = '<span class="weatherlage-bft weatherlage-bft--strong">7</span>'
 const storm8 = '<span class="weatherlage-bft weatherlage-bft--storm">8</span>'
+const storm11 = '<span class="weatherlage-bft weatherlage-bft--storm">11</span>'
 for (const [input, expected] of [
   ['Westliche Winde 5 bis 6.', `Westliche Winde 5 bis ${strong6}.`],
   ['Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.', `Winde ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.`],
+  ['Strichweise Böen 11.', `Strichweise Böen ${storm11}.`],
+  ['Böen 11 Bft.', `Böen ${storm11} Bft.`],
   ['Winde 7 bis 12.', 'Winde <span class="weatherlage-bft weatherlage-bft--strong">7</span> bis <span class="weatherlage-bft weatherlage-bft--storm">12</span>.'],
   ['Wind von 8.', `Wind von ${storm8}.`],
   ['Winde 6 bis 8 Bft.', `Winde ${strong6} bis ${storm8} Bft.`],
@@ -202,6 +205,10 @@ for (const [input, expected] of [
   [
     'Südteil zeitweise wechselnde Richtungen 5 bis 7, sonst Nordwest bis Nord um 6, später strichweise 8.',
     `Südteil zeitweise wechselnde Richtungen 5 bis ${strong7}, sonst Nordwest bis Nord um ${strong6}, später strichweise ${storm8}.`
+  ],
+  [
+    'Südliche Winde um 5, Nordteil zunehmend 7 bis 8 und strichweise Böen 11.',
+    `Südliche Winde um 5, Nordteil zunehmend ${strong7} bis ${storm8} und strichweise Böen ${storm11}.`
   ],
   ['Nordwest bis Nord um 7, abnehmend 4 bis 5.', `Nordwest bis Nord um ${strong7}, abnehmend 4 bis 5.`],
   ['Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise 6.', `Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise ${strong6}.`],
@@ -471,6 +478,20 @@ assert.ok(bodenMidtermReportElement.innerHTML.includes(
   `<p>Nordwest bis Nord um ${strong7}, später strichweise ${storm8}.</p>`
 ))
 assert.ok(bodenMidtermReportElement.innerHTML.includes('<p>Nord um 6.</p>'))
+
+renderBodenSeewetterReport(
+  'midterm',
+  {
+    sections: [
+      { heading: 'Vorhersagen für die Nordsee:', text: '' },
+      { heading: 'Montag:', text: 'Südliche Winde um 5, Nordteil zunehmend 7 bis 8 und strichweise Böen 11.' }
+    ]
+  },
+  'cached'
+)
+assert.ok(bodenMidtermReportElement.innerHTML.includes(
+  `<p>Südliche Winde um 5, Nordteil zunehmend ${strong7} bis ${storm8} und strichweise Böen ${storm11}.</p>`
+))
 
 // 6-7 is Starkwind, 8+ is Sturmwarnung (US-018 AK).
 assert.strictEqual(

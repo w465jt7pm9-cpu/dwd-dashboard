@@ -22,8 +22,21 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
       - name: Install Chromium and WebKit
+        id: browsers
         run: npx playwright install --with-deps chromium webkit
       - name: Run test suite
         run: bash scripts/run-tests.sh
-      - name: Run Chromium and WebKit browser smoke tests
-        run: npm run test:us033
+      - name: Run browser smoke tests
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node scripts/us033-browser-smoke-test.js
+      - name: Run playback and layout browser tests
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node scripts/sea-map-playback-smoke-test.js
+      - name: Upload failure screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-screenshots
+          path: test-results/playwright/
+          if-no-files-found: ignore
+          retention-days: 7

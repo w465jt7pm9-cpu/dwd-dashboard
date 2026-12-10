@@ -37,9 +37,26 @@ function createServer () {
   })
 }
 
-async function checkCompactPlaybackControls (page, controls, boden) {
+const artifactDir = path.join(root, 'test-results', 'playwright')
+const compactLevels = ['full', 'short', 'icon', 'tight']
+
+async function saveFailureScreenshot (page, name) {
+  try {
+    fs.mkdirSync(artifactDir, { recursive: true })
+    const browserName = page.context().browser()?.browserType().name() || 'browser'
+    const file = path.join(artifactDir, `${name}-${browserName}.png`)
+    await page.screenshot({ path: file })
+    return file
+  } catch (error) {
+    return `screenshot failed: ${error.message}`
+  }
+}
+
+async function checkCompactPlaybackControls (page, controls, label) {
   const originalViewport = page.viewportSize()
-  for (const width of [320, 350, 360, 393, 420, 440, 520, 600]) {
+  const failures = []
+  let previousRank = compactLevels.length - 1
+  for (const width of [320, 350, 360, 380, 393, 420, 440, 520, 600, 1024]) {
     await page.setViewportSize({ width, height: 900 })
     await page.waitForTimeout(300)
     const layout = await controls.evaluate(element => {
@@ -55,21 +72,29 @@ async function checkCompactPlaybackControls (page, controls, boden) {
         }
       })
       const close = element.querySelector('.sea-region-playback__overview')
+      const shown = selector => getComputedStyle(element.querySelector(selector)).display !== 'none'
       return {
         bounds: { left: bounds.left, right: bounds.right },
         rectangles,
-        full: getComputedStyle(close.querySelector('.sea-region-playback__overview-full')).display !== 'none',
-        short: getComputedStyle(close.querySelector('.sea-region-playback__overview-short')).display !== 'none',
+        full: shown('.sea-region-playback__overview-full'),
+        short: shown('.sea-region-playback__overview-short'),
+        horizonText: shown('.sea-region-playback__horizon-text'),
         name: close.getAttribute('aria-label')
       }
     })
-    const expectedMode = boden
-      ? (width <= 440 ? 'icon' : width <= 520 ? 'short' : 'full')
-      : (width <= 350 ? 'icon' : width <= 420 ? 'short' : 'full')
-    const actualMode = layout.full ? 'full' : layout.short ? 'short' : 'icon'
+    const mode = layout.full ? 'full' : layout.short ? 'short' : layout.horizonText ? 'icon' : 'tight'
+    const rank = compactLevels.indexOf(mode)
+    const problems = []
+    if (rank > previousRank) {
+      problems.push(`level ${mode} is more compact than at the previous, narrower width`)
+    }
+    if (width === 1024 && mode !== 'full') {
+      problems.push('wide viewports should show the full close label')
+    }
+    if (layout.name !== 'Daumenkino schließen') {
+      problems.push('accessible close name changed')
+    }
     if (
-      actualMode !== expectedMode ||
-      layout.name !== 'Daumenkino schließen' ||
       layout.rectangles.length !== 5 ||
       layout.rectangles.some(rect =>
         Math.abs(
@@ -82,11 +107,19 @@ async function checkCompactPlaybackControls (page, controls, boden) {
         rect.width < 44 || rect.height < 44 || !rect.fits
       )
     ) {
-      throw new Error(`Playback controls should fit on one accessible row at ${width}px: ${JSON.stringify(layout)}`)
+      problems.push('controls do not fit on one accessible row')
+    }
+    previousRank = rank
+    if (problems.length > 0) {
+      const screenshot = await saveFailureScreenshot(page, `playback-${label}-${width}px`)
+      failures.push(`${width}px (${mode}): ${problems.join('; ')}; screenshot ${screenshot}; ${JSON.stringify(layout)}`)
     }
   }
   await page.setViewportSize(originalViewport)
   await page.waitForTimeout(300)
+  if (failures.length > 0) {
+    throw new Error(`Playback controls (${label}) failed at ${failures.length} width(s):\n${failures.join('\n')}`)
+  }
 }
 
 async function checkSafeArea (browser, baseUrl, viewport, insets) {
@@ -478,6 +511,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       content: '.boden-seewetter-front-legend summary, .boden-seewetter-page .sea-region-playback__open { font-size: 1.5rem; }'
     })
     try {
+      const failures = []
       for (const width of [320, 360, 375, 393, 440]) {
         await page.setViewportSize({ width, height: 568 })
         const layout = await region.evaluate(element => {
@@ -505,8 +539,12 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
             control.width < 44 || control.height < 44 || !control.clickable || !control.fits
           )
         ) {
-          throw new Error(`Start controls should remain separate and usable with wider fonts at ${width}px: ${JSON.stringify(layout)}`)
+          const screenshot = await saveFailureScreenshot(page, `start-controls-wide-font-${width}px`)
+          failures.push(`${width}px: screenshot ${screenshot}; ${JSON.stringify(layout)}`)
         }
+      }
+      if (failures.length > 0) {
+        throw new Error(`Start controls should remain separate and usable with wider fonts:\n${failures.join('\n')}`)
       }
     } finally {
       await wideFontStyle.evaluate(element => element.remove())
@@ -632,12 +670,12 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     for (let index = 0; index < 3; index += 1) {
       await controls.locator('.sea-region-playback__next').click()
     }
-    await checkCompactPlaybackControls(page, controls, true)
+    await checkCompactPlaybackControls(page, controls, 'boden')
     const wideHorizonStyle = await page.addStyleTag({
       content: '.boden-seewetter-page .sea-region-playback__horizon { font-size: 1.5rem !important; } .boden-seewetter-page .sea-region-playback.is-active button { font-size: 1.15rem !important; }'
     })
     try {
-      await checkCompactPlaybackControls(page, controls, true)
+      await checkCompactPlaybackControls(page, controls, 'boden-wide-font')
     } finally {
       await wideHorizonStyle.evaluate(element => element.remove())
     }
@@ -1069,7 +1107,17 @@ async function checkPlayback (browser, baseUrl, viewport, atlantic = false) {
       throw new Error('Automatic crossfade should finish')
     }
     await playButton.click()
-    await checkCompactPlaybackControls(page, controls, false)
+    const playbackLabel = atlantic ? 'nordatlantik' : 'regional'
+    await checkCompactPlaybackControls(page, controls, playbackLabel)
+    // Simulates wider platform fonts, such as the Linux CI fallback for system-ui.
+    const wideFontStyle = await page.addStyleTag({
+      content: '.sea-region-playback.is-active button { font-size: 1.15rem !important; } .sea-region-playback__horizon { font-size: 1.5rem !important; }'
+    })
+    try {
+      await checkCompactPlaybackControls(page, controls, `${playbackLabel}-wide-font`)
+    } finally {
+      await wideFontStyle.evaluate(element => element.remove())
+    }
     if (await situation.evaluate(element => element.open)) {
       throw new Error('Opening playback should collapse the weather situation')
     }
@@ -1280,18 +1328,28 @@ async function run () {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const baseUrl = `http://127.0.0.1:${server.address().port}/`
   const bodenSeewetterOnly = process.argv.includes('--boden-seewetter-only')
+  const failures = []
+  const attempt = async (name, check) => {
+    try {
+      await check()
+    } catch (error) {
+      failures.push(name)
+      console.error(`FAILED ${name}\n${error.stack || error}`)
+    }
+  }
   try {
     for (const browserType of [chromium, webkit]) {
       const browser = await browserType.launch({ headless: true })
+      const name = browserType.name()
       try {
         if (bodenSeewetterOnly) {
-          await checkBodenSeewetterPlayback(browser, baseUrl)
+          await attempt(`${name} Bodendruck & Seewetter`, () => checkBodenSeewetterPlayback(browser, baseUrl))
         } else {
-          await checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 })
-          await checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 })
-          await checkBodenSeewetterPlayback(browser, baseUrl)
-          await checkPlayback(browser, baseUrl, { width: 375, height: 667 })
-          await checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true)
+          await attempt(`${name} safe area portrait`, () => checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 }))
+          await attempt(`${name} safe area landscape`, () => checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 }))
+          await attempt(`${name} Bodendruck & Seewetter`, () => checkBodenSeewetterPlayback(browser, baseUrl))
+          await attempt(`${name} regional playback`, () => checkPlayback(browser, baseUrl, { width: 375, height: 667 }))
+          await attempt(`${name} Nordatlantik playback`, () => checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true))
         }
       } finally {
         await browser.close()
@@ -1299,6 +1357,9 @@ async function run () {
     }
   } finally {
     await new Promise(resolve => server.close(resolve))
+  }
+  if (failures.length > 0) {
+    throw new Error(`${failures.length} playback check(s) failed: ${failures.join(', ')}`)
   }
 }
 

@@ -25,6 +25,9 @@ coverage/
 # Cache allgemein
 .cache/
 
+# Playwright-Fehlerscreenshots
+test-results/
+
 # System
 *.swo
 *.swp

@@ -47,7 +47,7 @@ ohne `python3`-Alias läuft.
 | `us030-streckenwetter.test.js`        | Streckenwetter-Parsing, Quellverträge, Karten und responsive Seite         |
 | `regional-sea-reports.test.js`        | Regionale DWD-Berichte, Statuslabels, Kartenhorizonte, Seiten, Hintergrundvorladung und Gebietsfilter-Kopfzeile |
 | `sea-timeseries-parsing.test.js`      | Parsing und Struktur der DWD-Seewetter-Zeitreihen                          |
-| `seewetter-highlighting.test.js`      | Strukturierung, Windwarnungen und Hervorhebungen im Seewettertext          |
+| `seewetter-highlighting.test.js`      | Strukturierung und Windwarnungen, einschließlich Böenstärke 11 mit und ohne Einheit |
 | `tide-phase.test.js`                  | Gezeitenphasen-Generator gegen BSH-Referenzdaten und Mondphasen-Zeitpunkte |
 | `wetterlage-text-extraction.test.js`  | Extraktion von Wetterlage und vollständigem Vorhersageblock                |
 | `wind-weather-rendering.test.js`      | Rendering von Wind- und Wetterwerten in Zeitreihen                         |

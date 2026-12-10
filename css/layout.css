@@ -490,9 +490,10 @@
   position: relative;
   top: auto;
   right: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   width: 100%;
+  min-width: 0;
   max-width: 100%;
   padding: var(--space-2);
 }
@@ -579,6 +580,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid rgba(193, 225, 255, 0.48);
@@ -595,80 +597,49 @@
   display: none;
 }
 
-.boden-seewetter-page .sea-region-playback.is-active {
-  flex-wrap: nowrap;
-}
-
-.boden-seewetter-page .sea-region-playback.is-active button {
+.sea-region-playback.is-active button {
   flex-shrink: 0;
 }
 
-.boden-seewetter-page .sea-region-playback__horizon {
-  min-width: 0;
-}
-
-.boden-seewetter-page :is(.sea-region-playback__horizon-text, .sea-region-playback__horizon-compact) {
+:is(.sea-region-playback__horizon-text, .sea-region-playback__horizon-compact) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 420px) {
-  .sea-region-playback__overview-full {
-    display: none;
-  }
-
-  .sea-region-playback__overview-short {
-    display: inline;
-  }
+/* js/app.js measures the row and selects the most detailed level that fits. */
+.sea-region-playback.is-measuring > * {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-@media (max-width: 520px) {
-  .boden-seewetter-page .sea-region-playback__overview-full {
-    display: none;
-  }
-
-  .boden-seewetter-page .sea-region-playback__overview-short {
-    display: inline;
-  }
+.sea-region-playback:is([data-compact='short'], [data-compact='icon'], [data-compact='tight']) .sea-region-playback__overview-full {
+  display: none;
 }
 
-@media (max-width: 350px) {
-  .sea-region-playback.is-active {
-    gap: var(--space-1);
-    padding-inline: var(--space-1);
-  }
-
-  .sea-region-playback__overview-short {
-    display: none;
-  }
+.sea-region-playback[data-compact='short'] .sea-region-playback__overview-short {
+  display: inline;
 }
 
-@media (max-width: 380px) {
-  .boden-seewetter-page .sea-region-playback.is-active {
-    gap: var(--space-1);
-    padding-inline: var(--space-1);
-  }
+.sea-region-playback.is-active[data-compact='tight'] {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
 
-  .boden-seewetter-page .sea-region-playback__horizon {
-    gap: var(--space-1);
-    padding-inline: var(--space-1);
-    font-size: 0.7rem;
-  }
+.sea-region-playback[data-compact='tight'] .sea-region-playback__horizon {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+  font-size: 0.7rem;
+}
 
-  .boden-seewetter-page .sea-region-playback__horizon-text {
-    display: none;
-  }
+.sea-region-playback[data-compact='tight'] .sea-region-playback__horizon-text {
+  display: none;
+}
 
-  .boden-seewetter-page .sea-region-playback__horizon-compact {
-    display: inline;
-  }
+.sea-region-playback[data-compact='tight'] .sea-region-playback__horizon-compact {
+  display: inline;
 }
 
 @media (max-width: 440px) {
-  .boden-seewetter-page .sea-region-playback__overview-short {
-    display: none;
-  }
-
   .boden-seewetter-front-legend {
     max-width: calc(50% - var(--safe-left) - 2 * var(--space-2));
   }

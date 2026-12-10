@@ -1493,22 +1493,31 @@ async function runLargeSeaAreaFilterCheck (browser) {
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
 
   const browsers = []
+  const failures = []
+  const attempt = async (name, check) => {
+    try {
+      await check()
+    } catch (error) {
+      failures.push(name)
+      console.error(`FAILED ${name}\n${error.stack || error}`)
+    }
+  }
   try {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
-    await runCarouselNavigationCheck(browser)
-    await runLastCarouselPageCheck(browser)
-    await runDesktopCheck(browser)
-    await runMobileCheck(browser)
-    await runNorthAtlanticMobileCheck(browser)
-    await runSeaAreaFilterCheck(browser)
-    await runLargeSeaAreaFilterCheck(browser)
+    await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
+    await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
+    await attempt('chromium desktop', () => runDesktopCheck(browser))
+    await attempt('chromium mobile', () => runMobileCheck(browser))
+    await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
+    await attempt('chromium sea-area filter', () => runSeaAreaFilterCheck(browser))
+    await attempt('chromium large sea-area filter', () => runLargeSeaAreaFilterCheck(browser))
 
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
-    await runLastCarouselPageCheck(webkitBrowser)
+    await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
     const iphone = devices['iPhone 13']
-    await runSeaAreaFilterCheck(
+    await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
       webkitBrowser,
       {
         userAgent: iphone.userAgent,
@@ -1519,10 +1528,13 @@ async function runLargeSeaAreaFilterCheck (browser) {
         hasTouch: iphone.hasTouch
       },
       'WebKit iPhone-profile'
-    )
+    ))
   } finally {
     await Promise.all(browsers.map(browser => browser.close()))
     await new Promise(resolve => server.close(resolve))
+  }
+  if (failures.length > 0) {
+    throw new Error(`${failures.length} browser check(s) failed: ${failures.join(', ')}`)
   }
 })().catch(error => {
   console.error(error)
