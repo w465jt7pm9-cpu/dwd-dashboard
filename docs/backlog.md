@@ -1,7 +1,8 @@
 # 📊 DWD Dashboard – Mini Backlog
 
-> Release-1.14 (2026-12-09): US-040 ergänzt Bodendruck & Seewetter;
-> US-041 stellt die zuletzt aktive Carousel-Seite beim Neustart wieder her.
+> Release-1.14 (2026-12-10): US-040 ergänzt Bodendruck & Seewetter;
+> US-041 stellt die zuletzt aktive Carousel-Seite beim Neustart wieder her;
+> US-042 ergänzt sechs Sammelgruppen für die Nordatlantik-Gebietsauswahl.
 > Die verbleibenden Seiten sind neu geordnet.
 > Release-1.13 (2026-12-06): Daumenkino für regionale und Nordatlantik-Karten.
 > Release-1.12 (2026-12-05): US-035 ergänzt Inline-Zoom für Nordatlantik-Karten;

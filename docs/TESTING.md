@@ -1,5 +1,11 @@
 # Tests und Qualitätssicherung
 
+> Release-1.14: Projekttests und Browserprüfungen in Chromium und WebKit
+> sichern Seitenwiederherstellung, responsive Daumenkino-Steuerung,
+> Windhervorhebungen und die Nordatlantik-Gruppenauswahl ab.
+> Die manuelle Abnahme von US-042 auf Desktop und iPhone wurde am
+> 2026-12-10 bestätigt.
+>
 > Release-1.13: Die Daumenkino-Prüfungen umfassen die regionalen Seiten und
 > Nordatlantik in Chromium und WebKit, einschließlich simulierter Safe Areas.
 > Die Safe-Area-Korrektur wurde auf einem iPhone 17e erfolgreich geprüft.

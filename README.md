@@ -6,8 +6,9 @@ und unterwegs auf dem Wasser.
 
 ## Letztes Release
 
-`Release-1.14` ergänzt Bodendruck & Seewetter und öffnet beim Neustart
-die zuletzt aktive Seite.
+`Release-1.14` ergänzt Bodendruck & Seewetter, öffnet beim Neustart die zuletzt
+aktive Seite und vereinfacht die Nordatlantik-Gebietsauswahl mit sechs
+Sammelgruppen. Daumenkino-Steuerung und Windwarnungen sind robuster dargestellt.
 
 ## Live-Version
 
@@ -26,6 +27,8 @@ erscheinen; deine Auswahl bleibt pro Seite im Browser gespeichert.
 
 Für den Nordatlantik findest du vier Seegangskarten und den
 Streckenwetterbericht vom Englischen Kanal bis zu den Kanarischen Inseln.
+Sechs redaktionelle Sammelgruppen erleichtern die Gebietsauswahl; einzelne
+Gebiete bleiben unabhängig auswählbar.
 
 Für Nord- und Ostsee fassen Zeitreihen Wind, Böen, Welle und Wetterentwicklung
 zusammen. Die Wetterlage liefert zusätzlichen Kontext und hebt Wochentage sowie
