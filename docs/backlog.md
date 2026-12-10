@@ -33,7 +33,6 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
-- US-042 – Nordatlantik-Gebiete gruppenweise auswählen
 
 ## ✅ DONE
 
@@ -71,6 +70,7 @@
 - US-039 – Daumenkino für Nordatlantik-Karten
 - US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 - US-041 – Zuletzt aktive Seite beim Neustart öffnen
+- US-042 – Nordatlantik-Gebiete gruppenweise auswählen
 
 ---
 
@@ -3582,7 +3582,7 @@ Touch- und Desktop-Geräten als installierte App.
 
 ## 🌊 US-042 – Nordatlantik-Gebiete gruppenweise auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Ergänzt die Einzelauswahl aus US-036 auf der Nordatlantik-Seite.
 
@@ -3639,12 +3639,16 @@ DWD-Gebietsgrenzen oder Routenempfehlungen. Die DWD-Gebietsnamen bleiben erhalte
   bleiben erhalten.
 - [x] Tabellenreihenfolge, Karten, Wetterlage und übrige Seegebietsfilter
   bleiben unverändert. Automatisierte Tests sichern die neuen Bedienfälle ab.
-- [ ] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
+- [x] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
 
 **Prüfstand:** Projekttests (`bash scripts/run-tests.sh`) und Browserprüfungen
 (`npm run test:us033`) bestanden, einschließlich Gruppenauswahl in Chromium
-und WebKit bei 1200 und 320 px. Die physische Geräteabnahme bleibt offen;
-deshalb bleibt US-042 in DOING.
+und WebKit bei 1200 und 320 px. Auch die
+[Linux-CI für den Implementierungscommit](https://github.com/w465jt7pm9-cpu/dwd-dashboard/actions/runs/48535620611)
+ist vollständig grün.
+
+**Abnahme (2026-12-10):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
+Desktop und iPhone.
 
 ### Abgrenzung
 
