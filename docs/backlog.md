@@ -30,6 +30,10 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-038 – Mittelmeer Ost geografisch auswählen
+- US-043 – Ostsee-Gebiete gruppenweise auswählen
+- US-044 – Nordsee-Gebiete gruppenweise auswählen
+- US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
+- US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
 
 ## 🟨 DOING
 
@@ -3656,6 +3660,317 @@ Desktop und iPhone.
 Keine neue Kartenauswahl und keine Änderung der DWD-Daten oder ihrer
 fachlichen Gebietseinteilung. Die Gruppen sind eine Sammelauswahl im
 vorhandenen Filter, keine zusätzliche gespeicherte Filterebene.
+
+---
+
+## 🌊 US-043 – Ostsee-Gebiete gruppenweise auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Ergänzt die Einzelauswahl aus US-036 um die Sammelauswahl aus US-042.
+
+### Beschreibung
+
+Als Nutzer möchte ich die Gebiete der Ostsee-Zeitreihe nach geografischen
+Regionen gesammelt auswählen können, damit ich mehrere zusammengehörige
+Gebiete mit einer Aktion ein- oder ausblenden kann.
+
+### Sammelgruppen
+
+Die Gruppen sind redaktionelle Orientierungshilfen und keine offiziellen
+DWD-Gebietsgrenzen. Die DWD-Gebietsnamen bleiben unverändert.
+
+| Gruppe | Zugeordnete DWD-Gebiete |
+| --- | --- |
+| Skagerrak & Kattegat | Skagerrak; Kattegat |
+| Belte, Sund & westliche Ostsee | Belte/Sund; Kieler_Bucht; Meckl.Bucht; Westl.Ostsee-Nordost |
+| Rügen & Boddengewässer | Westl.Ruegen; Boddengew.Ost |
+| Südliche & südöstliche Ostsee | Suedl.Ostsee-Sued; Suedl.Ostsee-West; Suedl.Ostsee-Nordost; Suedoestl.Ostsee |
+| Zentrale & nördliche Ostsee | Zentrale_Ostsee; Noerdl.Ostsee |
+| Rigaischer Meerbusen | Rigaisch.Meerb. |
+
+### Akzeptanzkriterien
+
+- [ ] Nur im Ostsee-Auswahlmenü erscheinen die sechs Sammelgruppen in obiger
+  Reihenfolge, jeweils mit Checkbox und Anzahl der aktuell verfügbaren
+  Gebiete. Leere Gruppen entfallen; innerhalb einer Gruppe gilt die
+  Berichtsreihenfolge.
+- [ ] Klick, Tap oder Leertaste wählt alle Gebiete einer nicht vollständig
+  ausgewählten Gruppe aus. Eine vollständig ausgewählte Gruppe lässt sich
+  gemeinsam abwählen; andere Gruppen bleiben unverändert.
+- [ ] Gruppen-Checkboxen zeigen „alle“, „teilweise“ (`indeterminate`) oder
+  „keine“ Auswahl an. Einzelauswahl, „Nur dieses“ und „Alle anzeigen“
+  aktualisieren den Gruppenstatus sofort.
+- [ ] Mindestens ein Gebiet bleibt ausgewählt. Würde das Abwählen einer
+  Gruppe die Auswahl leeren, ist ihre Checkbox deaktiviert und ein
+  verständlicher Hinweis erklärt, dass zuerst ein anderes Gebiet ausgewählt
+  werden muss.
+- [ ] Nicht zugeordnete oder neu hinzukommende DWD-Gebiete bleiben unter
+  „Weitere Seegebiete“ verfügbar und sind standardmäßig ausgewählt. Die
+  Zuordnung erfolgt anhand exakter Gebietsnamen, nicht durch vermutete
+  Zuordnung anhand von Teilnamen.
+- [ ] Die bestehende Speicherung der Ostsee-Einzelauswahl wird weiterverwendet.
+  Auswahl und abgeleitete Gruppen-Zustände bleiben nach Seitenwechsel,
+  Neuladen und Offline-Start erhalten; Aktualisierungen berechnen die Gruppen
+  anhand der verfügbaren Gebiete neu.
+- [ ] Sind nach einer Berichtsaktualisierung keine zuvor ausgewählten Gebiete
+  mehr verfügbar, werden alle aktuell verfügbaren Gebiete eingeblendet und
+  dieser Rückfall mit einem sichtbaren Hinweis kenntlich gemacht.
+- [ ] Kann die Gebietsauswahl nicht dauerhaft gespeichert werden, bleibt sie
+  in der laufenden Sitzung wirksam; ein sichtbarer Hinweis meldet den
+  Speicherfehler.
+- [ ] Skagerrak-Auswahlen bleiben zwischen Ostsee- und Nordsee-Zeitreihe
+  unabhängig: Eine Änderung im Ostsee-Filter verändert weder die Auswahl noch
+  die angezeigten Gebiete im Nordsee-Filter.
+- [ ] Menüöffnung, Fokus sowie Menü- und Tabellen-Scrollposition bleiben bei
+  der Berichtsaktualisierung erhalten, soweit das fokussierte Gebiet weiterhin
+  vorhanden ist. Gruppenbedienung löst keine Carousel-Navigation aus; Escape
+  schließt das Menü wie bisher.
+- [ ] Die Gruppen sind mit Tastatur, Maus und Touch auf Desktop und schmalen
+  Viewports bedienbar. Checkboxen behalten ihre native Semantik; die
+  Gruppenbeschriftungen sind gut antippbar und laufen nicht horizontal aus dem
+  Filterpanel.
+- [ ] Tabellenreihenfolge, Karten, Wetterlage und Gebietsauswahl der übrigen
+  Berichte bleiben unverändert. Automatisierte Tests decken Gruppenaktionen,
+  Teil-Auswahl, Schutz der letzten Auswahl, neue Gebiete, gespeicherte
+  Auswahl, den Reset bei verschwundenen Gebieten, Speicherfehler und die
+  unabhängige Skagerrak-Auswahl ab.
+- [ ] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
+
+### Abgrenzung
+
+Keine Änderung der DWD-Daten oder fachlichen Gebietseinteilung. Die Gruppen
+fassen nur die vorhandenen Gebiete im Ostsee-Filter zusammen und speichern
+keinen separaten Gruppenstatus.
+
+---
+
+## 🌊 US-044 – Nordsee-Gebiete gruppenweise auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Nordsee-Zeitreihe aus US-031; Einzelauswahl wie in US-036,
+Sammelauswahl wie in US-042.
+
+### Beschreibung
+
+Als Nutzer möchte ich im Nordsee-Bericht etwa die Deutsche Bucht und ihre
+Küstengebiete mit einem Klick auswählen, statt fünf Gebiete einzeln zu ändern.
+
+### Sammelgruppen
+
+| Gruppe | Zugeordnete DWD-Gebiete |
+| --- | --- |
+| Deutsche Bucht & deutsche Nordseeküste | Dt.Bucht-Nord; Dt.Bucht-West; Ostfr.Kueste; Elbe_1; Nordfr.Kueste |
+| IJsselmeer | IJsselmeer |
+| Südwestliche Nordsee | Humber; Themse |
+| Ärmelkanal | Engl-Kan.E; Engl-Kan.W |
+| Mittlere Nordsee | Dogger; Fischer; Forties |
+| Nördliche Nordsee | Utsira-Sued; Utsira-Nord; Viking |
+| Skagerrak | Skagerrak |
+
+Die Überschriften dienen der Auswahl, nicht der Festlegung von DWD-Grenzen.
+Das IJsselmeer bleibt als Binnengewässer separat, das Skagerrak als Übergang
+zum Kattegat. Beide gehören zum Bericht; die DWD-Namen bleiben unverändert.
+
+### Akzeptanzkriterien
+
+- [ ] Der Nordsee-Filter zeigt nichtleere Gruppen in obiger Reihenfolge, jede
+  mit Checkbox und Anzahl der verfügbaren Gebiete. Jeder der 17 bekannten
+  Namen steht genau einmal in seiner Gruppe; darin gilt die Berichtsreihenfolge.
+- [ ] Klick, Tap oder Leertaste wählt eine leere oder teilweise ausgewählte
+  Gruppe vollständig aus bzw. wählt eine vollständig ausgewählte Gruppe ab.
+  Andere Gruppen bleiben unverändert. Einzelauswahl, „Nur dieses“ und „Alle
+  anzeigen“ aktualisieren Tabelle, Zähler und Checkbox-Zustände (alle,
+  teilweise, keine) sofort.
+- [ ] Mindestens ein Gebiet bleibt ausgewählt. Würde eine Einzel- oder
+  Gruppenabwahl die Auswahl leeren, ist die betreffende Checkbox deaktiviert;
+  ein Hinweis erklärt die Einschränkung. Das gilt auch für Einergruppen.
+- [ ] Nach einem Berichtsupdate sind neue Gebiete zunächst ausgewählt.
+  Bekannte Namen erscheinen in ihrer Gruppe, unbekannte unter „Weitere
+  Seegebiete“. Ist keines der zuvor ausgewählten Gebiete mehr verfügbar,
+  werden alle verfügbaren Gebiete angezeigt; ein sichtbarer Hinweis erklärt
+  den Wechsel.
+- [ ] Gespeichert bleibt die bestehende Nordsee-Einzelauswahl, kein eigener
+  Gruppenstatus. Nach Seitenwechsel, Neuladen und Offline-Start mit gecachtem
+  Bericht stimmt der Gruppenstatus mit der Auswahl überein. Bei Speicherfehlern
+  bleibt die Auswahl für die Sitzung wirksam und ein sichtbarer Hinweis erscheint.
+- [ ] Die Skagerrak-Auswahl gilt je Bericht: Abwählen in der Nordsee ändert
+  weder Auswahl noch Zeitreihe der Ostsee und umgekehrt. Nordsee-Gezeitenphase,
+  Zeitspalten, Tabellenreihenfolge, Karten und Wetterlage bleiben unverändert.
+- [ ] Das Menü bleibt beim Auswählen offen. Bei Berichtsaktualisierung bleiben
+  Fokus auf weiterhin verfügbaren Bedienelementen und Menü- sowie
+  Tabellen-Scrollpositionen erhalten. Auch beim Auswählen springt die Liste
+  nicht an den Anfang. Escape schließt das Menü und setzt den Fokus auf den
+  Auslöser zurück. Bedienung löst keinen Carousel-Wechsel aus.
+- [ ] Gruppenkontrollen verwenden native Checkbox-Semantik; ihre zugänglichen
+  Namen enthalten Gruppenüberschrift und Anzahl. Gruppen- und Gebietsnamen
+  bleiben mit ihren Checkboxen verknüpft, und die bestehende
+  Feldset-Beschriftung des Filters bleibt für Screenreader erhalten.
+  Gruppenbeschriftungen sind auf schmalen Viewports mindestens 44 px hoch und
+  passen in die Panelbreite.
+- [ ] Automatisierte Tests prüfen die 17 Zuordnungen, Gruppenaktionen und
+  Teil-Auswahl, Schutz der letzten Auswahl, Berichtswechsel, Offline-Neustart,
+  Speicherfehler, getrennte Skagerrak-Auswahl, Scroll-/Fokus-Erhalt und
+  zugängliche Checkbox-Beschriftungen.
+- [ ] Die Gruppenauswahl ist auf Desktop und physischem Touchgerät manuell
+  abgenommen.
+
+---
+
+## 🌊 US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Zeitreihe „Mittelmeer West“ aus US-031; Einzelauswahl wie in US-036,
+Sammelauswahl wie in US-042. Keine Kartenauswahl wie in US-038.
+
+### Beschreibung
+
+Als Nutzer möchte ich im westlichen Mittelmeer ein Revier mit einem Klick
+auswählen, etwa die Balearen, ohne Ibiza und beide Mallorca-Gebiete einzeln
+umschalten zu müssen.
+
+### Sammelgruppen
+
+| Gruppe | Zugeordnete DWD-Gebiete |
+| --- | --- |
+| Alborán & Kap Palos | Alboran; Palos |
+| Balearen | Ibiza-W; Mallorca-SE; Mallorca-N |
+| Golfe du Lion & Ligurisches Meer | Golfe du Lion; Ligurisches Meer |
+| Westlich von Korsika und Sardinien | Westlich Korsika/Sardinien |
+| Tyrrhenisches Meer | Tyrrhenisches Meer-Nord; Liparische Inseln-N |
+
+Die Überschriften dienen der Auswahl, nicht der Festlegung von DWD-Grenzen.
+Das Gebiet westlich von Korsika und Sardinien bleibt separat: Eine Auswahl
+des Tyrrhenischen Meeres östlich der Inseln soll es nicht mit einschließen.
+
+### Akzeptanzkriterien
+
+- [ ] Nur der Filter der Zeitreihe „Mittelmeer West“ zeigt die Gruppen in der
+  Reihenfolge der Tabelle, mit der Anzahl aktuell verfügbarer Gebiete. Jeder
+  der zehn DWD-Namen ist genau einer
+  Gruppe zugeordnet und bleibt unverändert. Leere Gruppen entfallen;
+  innerhalb einer Gruppe gilt die Berichtsreihenfolge.
+- [ ] Klick, Tap oder Leertaste wählt alle Gebiete einer nicht oder teilweise
+  ausgewählten Gruppe aus. Erneutes Betätigen wählt die vollständige Gruppe
+  ab, ohne andere Gruppen zu ändern. Einzelauswahl, „Nur dieses“ und „Alle
+  anzeigen“ aktualisieren Zeitreihe, Gebietszähler und Gruppenstatus sofort.
+- [ ] Mindestens ein Gebiet bleibt ausgewählt. Würde eine Einzel- oder
+  Gruppenabwahl die Auswahl leeren, ist die Checkbox deaktiviert; ein
+  sichtbarer Hinweis erklärt, dass zuerst ein anderes Gebiet zu wählen ist.
+- [ ] Neue Berichtsgebiete sind zunächst sichtbar. Für bekannte Namen gilt
+  die Zuordnung der Tabelle, alle übrigen erscheinen unter „Weitere
+  Seegebiete“. Entfallen alle zuvor ausgewählten Gebiete, zeigt der Filter
+  alle verfügbaren Gebiete an und weist auf diesen Wechsel hin.
+- [ ] Die bestehende West-Einzelauswahl bleibt nach Seitenwechsel, Neuladen
+  und Offline-Start mit gecachtem Bericht erhalten. Gruppenstatus wird daraus
+  abgeleitet, nicht separat gespeichert. Bei Speicherfehlern bleibt die
+  Auswahl in der Sitzung wirksam; ein sichtbarer Hinweis meldet den Fehler.
+- [ ] Änderungen im West-Filter verändern weder Auswahl noch Zeitreihe von
+  „Mittelmeer Ost“ oder anderen Berichten. Karten, Wetterlage, Zeitspalten
+  und Reihenfolge der sichtbaren Tabellenzeilen bleiben unverändert.
+- [ ] Native Gruppen-Checkboxen haben einen zugänglichen Namen aus Überschrift
+  und Gebietsanzahl und zeigen auch Teil-Auswahl an (`indeterminate`). Das
+  Fieldset behält seine Beschriftung. Die antippbaren Gruppenbeschriftungen
+  sind bei 320 px Viewportbreite mindestens 44 px hoch und passen ins Panel.
+- [ ] Auswahlaktionen schließen das Menü nicht und lassen weder die Liste
+  zum Anfang springen noch die Tabellenposition ändern. Bei
+  Berichtsaktualisierung bleiben Menü- und Tabellen-Scrollposition sowie Fokus
+  auf weiterhin verfügbaren Bedienelementen erhalten. Escape schließt das
+  Menü und fokussiert den Auslöser; die Bedienung wechselt nicht die
+  Carousel-Seite.
+- [ ] Automatisierte Tests prüfen die zehn Zuordnungen, Gruppen- und
+  Teil-Auswahl, Schutz der letzten Auswahl, Berichtswechsel, Offline-Neustart,
+  Speicherfehler, getrennte West-/Ost-Auswahl, Scroll-Erhalt bei Auswahl und
+  Aktualisierung, Fokus, zugängliche Gruppennamen/-anzahlen sowie das
+  320-px-Layout ohne horizontalen Überlauf.
+- [ ] Die Gruppenauswahl ist auf Desktop und physischem Touchgerät manuell
+  abgenommen.
+
+---
+
+## 🌊 US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Zeitreihe „Mittelmeer Ost“ aus US-031; Einzelauswahl wie in US-036,
+Sammelauswahl wie in US-042. Die geografische Kartenauswahl aus US-038 bleibt
+eine ergänzende, separate Auswahlansicht.
+
+### Beschreibung
+
+Als Nutzer möchte ich im östlichen Mittelmeer zusammengehörige Seegebiete
+gruppenweise auswählen, damit ich etwa die gesamte Adria mit einem Klick
+einblenden kann.
+
+### Sammelgruppen
+
+| Gruppe | Zugeordnete DWD-Gebiete |
+| --- | --- |
+| Adria | Adria-Nord; Adria-Mitte; Adria-Sued |
+| Ionisches Meer | Ionisches MEER-Nord; Ionisches Meer-Sued |
+| Ägäisches Meer | Aegaeis-Nord; Aegaeis-Sued |
+| Taurus-Küste | Taurus-West; Taurus-Ost |
+
+Die Überschriften sind redaktionelle Sammelgruppen, keine offiziellen
+DWD-Gebietsgrenzen. Die DWD-Gebietsnamen bleiben unverändert. Insbesondere
+bleiben die drei Adria-Gebiete separat auswählbar und werden nicht zu einem
+Gebiet oder einer METAREA-Fläche zusammengefasst.
+
+### Akzeptanzkriterien
+
+- [ ] Nur der Filter der Zeitreihe „Mittelmeer Ost“ zeigt die vier Gruppen in
+  obiger Reihenfolge, jeweils mit der Anzahl aktuell verfügbarer Gebiete.
+  Jeder der neun DWD-Namen ist genau einer Gruppe zugeordnet; leere Gruppen
+  entfallen und die Gebiete jeder Gruppe behalten die Berichtsreihenfolge.
+- [ ] Klick, Tap oder Leertaste wählt alle Gebiete einer nicht oder teilweise
+  ausgewählten Gruppe aus. Erneutes Betätigen wählt die vollständig
+  ausgewählte Gruppe ab, ohne andere Gruppen zu ändern. Einzelwahl,
+  „Nur dieses“ und „Alle anzeigen“ halten Zeitreihe, Gebietsanzahl und
+  Gruppenstatus (alle, teilweise, keine) synchron.
+- [ ] Die drei Adria-Einträge bleiben als getrennte DWD-Gebiete einzeln
+  auswählbar; die Gruppenauswahl „Adria“ fasst nur ihre Sichtbarkeit in der
+  Zeitreihe zusammen. Sie ändert keine DWD-Berichtsdaten oder Geografie.
+- [ ] Mindestens ein Gebiet bleibt ausgewählt. Würde eine Einzel- oder
+  Gruppenabwahl die Auswahl leeren, ist die betreffende Checkbox deaktiviert;
+  ein sichtbarer Hinweis erklärt, dass zuerst ein anderes Gebiet zu wählen ist.
+- [ ] Neue Gebiete sind nach Berichtsaktualisierungen zunächst sichtbar.
+  Bekannte Namen erscheinen in ihrer Gruppe, nicht zugeordnete unter „Weitere
+  Seegebiete“. Sind keine zuvor ausgewählten Gebiete mehr verfügbar, werden
+  alle aktuellen Gebiete eingeblendet und dieser Rückfall sichtbar gemeldet.
+- [ ] Die bestehende Ost-Einzelauswahl wird weiterverwendet; Gruppenstatus
+  wird daraus abgeleitet und nicht separat gespeichert. Sie bleibt nach
+  Seitenwechsel, Neuladen und Offline-Start mit gecachtem Bericht erhalten.
+  Bei Speicherfehlern bleibt die Auswahl in der Sitzung wirksam und ein
+  sichtbarer Hinweis meldet den Fehler.
+- [ ] Änderungen in der Gruppen- oder Einzelauswahl aktualisieren dieselbe
+  Gebietsauswahl wie die Listenansicht aus US-036. Wenn die Karte aus US-038
+  verfügbar ist, bleiben Gruppen, Gebietsliste, Kartenpunkte und Zähler
+  synchron. Mittelmeer West und andere Berichte bleiben unabhängig.
+- [ ] Ein Gebiet ohne gültige DWD-Referenzkoordinaten bleibt über seine
+  Gruppe und die Gebietsliste auswählbar. Es erhält keinen Kartenpunkt; der
+  in US-038 festgelegte verständliche Hinweis bleibt sichtbar. Das Fehlen des
+  Kartenpunkts verändert weder Gruppenanzahl noch Zeitreihenauswahl.
+- [ ] Karten, Wetterlage, Zeitspalten, Tabellenreihenfolge und sonstige
+  Berichtsdaten bleiben unverändert. Die Auswahl behauptet weder DWD-Grenzen
+  noch eine Routen- oder Wetterempfehlung.
+- [ ] Native Gruppen-Checkboxen haben zugängliche Namen mit Gruppenüberschrift
+  und Gebietsanzahl und zeigen Teil-Auswahl (`indeterminate`) an. Gebietsnamen
+  bleiben den Einzel-Checkboxen zugeordnet, die Feldset-Beschriftung bleibt
+  erhalten. Gruppenbeschriftungen sind bei 320 px Viewportbreite mindestens
+  44 px hoch und laufen nicht horizontal aus dem Panel.
+- [ ] Auswahlaktionen schließen das Menü nicht und verändern weder Listen-
+  noch Tabellen-Scrollposition. Bei Berichtsaktualisierungen bleiben Menü-
+  und Tabellen-Scrollposition sowie Fokus auf verfügbaren Bedienelementen
+  erhalten. Escape schließt das Menü und fokussiert den Auslöser; die Bedienung
+  löst keinen Carousel-Wechsel aus.
+- [ ] Automatisierte Tests prüfen die neun Zuordnungen, Gruppen- und
+  Teil-Auswahl, Schutz der letzten Auswahl, neue/verschwundene Gebiete,
+  Persistenz und Offline-Neustart, Speicherfehler, Synchronisierung der
+  Listen- und Kartenauswahl einschließlich eines Gebiets ohne gültige
+  Koordinaten, Fokus/Scroll sowie das schmale Layout.
+- [ ] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
 
 ---
 
