@@ -268,7 +268,26 @@ Der Test öffnet außerdem eine lange regionale Wetterlage im Portrait und prüf
 dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
 32 px der Zeitreihe sichtbar lässt.
 
+Die Nordatlantik-Gruppenauswahl (US-042) wird in beiden Browsern bei 1200 und
+320 px geprüft: alle sechs Zuordnungen, Sammelaktionen per Tastatur/Touch,
+Teil-Auswahl, Schutz der letzten Auswahl, Einzelauswahl, „Nur dieses“,
+„Alle anzeigen“, Fokus und Scrollposition bei Berichtsaktualisierung,
+fehlende/neue Gebiete sowie Speicherung, Seitenwechsel und Offline-Neustart.
+Ein fokussierter Lauf ist mit
+`node scripts/us033-browser-smoke-test.js --groups-only` möglich.
+Der Offline-Fall nutzt den Berichtscache mit simuliertem `navigator.onLine`;
+Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
+
 ## Manuelle UI-Prüfung
+
+### Nordatlantik-Gruppenauswahl (US-042)
+
+- [ ] Auf Desktop und physischem Touchgerät lassen sich Sammelgruppen und
+  Einzelgebiete gezielt auswählen, ohne die Carousel-Seite zu wechseln.
+- [ ] Teil-Auswahl, deaktivierte letzte Gruppe und Hinweis sind verständlich;
+  die langen Gruppennamen bleiben auf schmalen Displays lesbar.
+- [ ] Nach Schließen und erneutem Öffnen der installierten App bleibt die
+  Auswahl auch offline erhalten.
 
 ### Navigation
 

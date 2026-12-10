@@ -29,6 +29,13 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Die Zeitreihe ordnet die Berichtswerte den UTC-Zeitpunkten zu, markiert
   Kartenhorizonte und den aktuellen Zeitpunkt; die variable Wetterlage ist
   einklappbar und wird bei kleinen Displays initial kompakt dargestellt.
+- Die Nordatlantik-Gebietsauswahl bietet sechs redaktionelle Sammelgruppen
+  mit Checkboxen und Gebietsanzahl (US-042). Teil-Auswahlen erscheinen als
+  gemischter Checkbox-Zustand; nicht zugeordnete Namen stehen unter „Weitere
+  Seegebiete“. Einzelauswahl, „Nur dieses“ und „Alle anzeigen“ bleiben
+  erhalten. Die letzte ausgewählte Gruppe kann erst nach Auswahl eines
+  anderen Gebiets abgewählt werden; gespeichert werden weiterhin nur
+  Einzelgebiete. Die Zuordnungen stehen im Backlog.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn.

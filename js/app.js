@@ -409,6 +409,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const BODEN_MIDTERM_REPORT_CACHE_KEY = 'dwdBodenMidtermSeewetterReport'
   const REGIONAL_SEA_REPORT_CACHE_KEY_PREFIX = 'dwdRegionalSeaReport:'
   const SEA_AREA_FILTER_STORAGE_KEY_PREFIX = 'dwdSeaAreaFilter:'
+  const NORDATLANTIK_AREA_GROUPS = [
+    {
+      label: 'Ärmelkanal',
+      names: ['Str. v. Dover', 'Engl. Kanal-Ost', 'Engl. Kanal-West']
+    },
+    {
+      label: 'Irland, Irische See & Keltische See',
+      names: ['Irland-NW', 'Isle of Man-S', 'Irland-SW', 'Irland-S', 'Great Sole Bank']
+    },
+    {
+      label: 'Biskaya & Galicien',
+      names: ['FitzRoy', 'Biskaya', 'Finisterre']
+    },
+    {
+      label: 'Portugal & Madeira',
+      names: ['Portugal-W', 'Kap Sao Vicente', 'zwischen Portugal und Madeira', 'Madeira-N']
+    },
+    {
+      label: 'Gibraltar & Marokko',
+      names: ['Westl. Gibraltar', 'Gibraltar', 'Casablanca-NW', 'Agadir-SW']
+    },
+    {
+      label: 'Kanarische Inseln',
+      names: ['Kanaren-NE', 'Teneriffa-NE', 'La Palma-N', 'Fuerteventura-S']
+    }
+  ]
   const REGIONAL_SEA_REPORT_REFRESH_TTL_MS = 5 * 60 * 1000
   const REGIONAL_SEA_MAP_PREFETCH_WINDOW_KEY =
     'dwdRegionalSeaMapPrefetchWindow'
@@ -2777,7 +2803,11 @@ document.addEventListener('DOMContentLoaded', () => {
       scrollTop: wrap?.scrollTop || 0,
       scrollLeft: wrap?.scrollLeft || 0,
       panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
-      focus: active?.matches('input') ? { type: 'input', value: active.value }
+      focus: active?.matches('input')
+        ? {
+            type: active.matches('.sea-area-filter__group-toggle') ? 'group' : 'input',
+            value: active.value
+          }
         : active?.matches('.sea-area-filter__toggle') ? { type: 'toggle' }
           : active?.matches('.sea-area-filter__only') ? { type: 'only', value: active.dataset.area }
             : active?.matches('.sea-area-filter__all') ? { type: 'all' } : null
@@ -2823,14 +2853,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     toggle.textContent =
       `Gebiete auswählen · ${selectedCount} von ${state.known.length}`
-    reportElement.querySelector('.sea-area-filter__help').textContent =
-      selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.' : ''
     reportElement.querySelector('.sea-area-filter__reset-notice').hidden = !state.resetNotice
     reportElement.querySelector('.sea-area-filter__storage-warning').hidden = !state.storageWarning
-    reportElement.querySelectorAll('.sea-area-filter input').forEach(input => {
+    reportElement.querySelectorAll('.sea-area-filter__option input').forEach(input => {
       input.checked = !state.excluded.includes(input.value)
       input.disabled = input.checked && selectedCount === 1
     })
+    let lastGroupSelected = false
+    reportElement.querySelectorAll('.sea-area-filter__group-toggle').forEach(input => {
+      const names = getSeaAreaGroupNames(input)
+      const selected = names.filter(name => !state.excluded.includes(name)).length
+      input.checked = selected === names.length
+      input.indeterminate = selected > 0 && selected < names.length
+      input.disabled = input.checked && selected === selectedCount
+      lastGroupSelected ||= input.disabled
+    })
+    reportElement.querySelector('.sea-area-filter__help').textContent =
+      selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.'
+        : lastGroupSelected
+          ? 'Vor dem Abwählen der letzten Gruppe zuerst ein anderes Gebiet auswählen.'
+          : ''
     if (applyFilter) {
       applyFilter(reportElement, state, areas)
     } else {
@@ -2847,12 +2889,19 @@ document.addEventListener('DOMContentLoaded', () => {
     positionSeaAreaFilter(reportElement)
   }
 
+  function getSeaAreaGroupNames (input) {
+    return Array.from(
+      input.closest('.sea-area-filter__group').querySelectorAll('.sea-area-filter__option input'),
+      areaInput => areaInput.value
+    )
+  }
+
   function setupSeaAreaFilter (
     reportElement,
     key,
     payload,
     previousView,
-    { groupBy = null, applyFilter = null } = {}
+    { groupBy = null, groups = null, applyFilter = null } = {}
   ) {
     const state = getSeaAreaFilterState(key, payload.areas)
     const header = reportElement.querySelector(
@@ -2863,18 +2912,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const areasByName = new Map(
       payload.areas.map(area => [area.areaName, area])
     )
-    const options = groupBy
-      ? ['Nordsee', 'Ostsee', 'Weitere Seegebiete']
-        .map(group => {
-          const names = state.known.filter(
-            name => areasByName.get(name)?.[groupBy] === group
-          )
-          return names.length
-            ? `<section class="sea-area-filter__group"><h4>${escapeHtml(group)}</h4>${names.map(renderOption).join('')}</section>`
-            : ''
-        })
-        .join('')
-      : state.known.map(renderOption).join('')
+    const groupedNames = new Set(groups?.flatMap(group => group.names))
+    const selectableGroups = groups
+      ? [...groups, {
+          label: 'Weitere Seegebiete',
+          names: state.known.filter(name => !groupedNames.has(name))
+        }]
+      : []
+    const options = groups
+      ? selectableGroups.map(group => {
+        const names = state.known.filter(name => group.names.includes(name))
+        return names.length
+          ? `<section class="sea-area-filter__group"><h4><label class="sea-area-filter__group-label"><input type="checkbox" class="sea-area-filter__group-toggle" value="${escapeHtml(group.label)}"><span>${escapeHtml(group.label)} · ${names.length}</span></label></h4>${names.map(renderOption).join('')}</section>`
+          : ''
+      }).join('')
+      : groupBy
+        ? ['Nordsee', 'Ostsee', 'Weitere Seegebiete']
+          .map(group => {
+            const names = state.known.filter(
+              name => areasByName.get(name)?.[groupBy] === group
+            )
+            return names.length
+              ? `<section class="sea-area-filter__group"><h4>${escapeHtml(group)}</h4>${names.map(renderOption).join('')}</section>`
+              : ''
+          })
+          .join('')
+        : state.known.map(renderOption).join('')
 
     if (!header) {
       throw new Error('Seegebietsauswahl benötigt einen Berichtskopf')
@@ -2886,6 +2949,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '</button>',
       `<div class="sea-area-filter__panel" id="sea-area-filter-panel-${key}"${previousView.open ? '' : ' hidden'}>`,
       '<div class="sea-area-filter__heading"><h3>Sichtbare Seegebiete</h3><button type="button" class="sea-area-filter__all">Alle anzeigen</button></div>',
+      groups ? '<p class="sea-area-filter__group-note">Sammelgruppen zur Auswahl, keine offiziellen DWD-Gebietsgrenzen.</p>' : '',
       `<fieldset><legend class="sea-area-filter__legend">Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
       '</div></div>',
       '<p class="sea-area-filter__reset-notice" role="status" hidden>Ausgewählte Gebiete nicht mehr verfügbar: Alle Gebiete werden angezeigt.</p>',
@@ -2923,9 +2987,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') {
         return
       }
-      state.excluded = input.checked
-        ? state.excluded.filter(name => name !== input.value)
-        : [...state.excluded, input.value]
+      const names = input.matches('.sea-area-filter__group-toggle')
+        ? getSeaAreaGroupNames(input)
+        : [input.value]
+      const excluded = input.checked
+        ? state.excluded.filter(name => !names.includes(name))
+        : state.known.filter(name => state.excluded.includes(name) || names.includes(name))
+      if (excluded.length === state.known.length) {
+        updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
+        return
+      }
+      state.excluded = excluded
       state.resetNotice = false
       saveSeaAreaFilterState(key, state)
       updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
@@ -2954,7 +3026,9 @@ document.addEventListener('DOMContentLoaded', () => {
           : previousView.focus.type === 'only'
             ? Array.from(filter.querySelectorAll('.sea-area-filter__only'))
                 .find(button => button.dataset.area === previousView.focus.value)
-            : Array.from(filter.querySelectorAll('input'))
+            : Array.from(filter.querySelectorAll(previousView.focus.type === 'group'
+              ? '.sea-area-filter__group-toggle'
+              : '.sea-area-filter__option input'))
                 .find(input => input.value === previousView.focus.value && !input.disabled)
       focusedElement?.focus({ preventScroll: true })
     }
@@ -3039,7 +3113,9 @@ document.addEventListener('DOMContentLoaded', () => {
       '</header>',
       `<section class="nordatlantik-report__timeseries" aria-label="Streckenwetter-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint nordatlantik-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
-    setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView)
+    setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView, {
+      groups: NORDATLANTIK_AREA_GROUPS
+    })
     setupSeaTimeseriesScrollHint(nordatlantikReportElement)
   }
 

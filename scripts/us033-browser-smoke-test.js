@@ -1,6 +1,7 @@
 const http = require('http')
 const fs = require('fs')
 const path = require('path')
+const assert = require('assert/strict')
 const { chromium, devices, webkit } = require('playwright')
 
 const root = path.resolve(__dirname, '..')
@@ -1488,12 +1489,199 @@ async function runLargeSeaAreaFilterCheck (browser) {
   console.log('US-036 large sea-area filter smoke checks passed')
 }
 
+async function runNordatlantikAreaGroupsCheck (browser) {
+  const groups = [
+    ['Ärmelkanal', ['Str. v. Dover', 'Engl. Kanal-Ost', 'Engl. Kanal-West']],
+    ['Irland, Irische See & Keltische See', ['Irland-NW', 'Isle of Man-S', 'Irland-SW', 'Irland-S', 'Great Sole Bank']],
+    ['Biskaya & Galicien', ['FitzRoy', 'Biskaya', 'Finisterre']],
+    ['Portugal & Madeira', ['Portugal-W', 'Kap Sao Vicente', 'zwischen Portugal und Madeira', 'Madeira-N']],
+    ['Gibraltar & Marokko', ['Westl. Gibraltar', 'Gibraltar', 'Casablanca-NW', 'Agadir-SW']],
+    ['Kanarische Inseln', ['Kanaren-NE', 'Teneriffa-NE', 'La Palma-N', 'Fuerteventura-S']]
+  ]
+  const fixture = fs.readFileSync(
+    path.join(root, 'tests', 'fixtures', 'dwd', 'streckenwetterbericht.html'),
+    'utf8'
+  )
+  const rows = fixture.match(
+    /<tr>\s*<td colspan="7">Westlich Engl\. Kanal[\s\S]*?(?=<\/table>)/
+  )[0]
+  for (const viewport of [{ width: 1200, height: 800 }, { width: 320, height: 667 }]) {
+    let names = groups.flatMap(([, members]) => members).reverse()
+    const isMobile = viewport.width === 320
+    const context = await browser.newContext({
+      viewport, isMobile, hasTouch: isMobile, serviceWorkers: 'block'
+    })
+    try {
+      const page = await context.newPage()
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'onLine', {
+          get: () => localStorage.getItem('test-offline') !== '1'
+        })
+      })
+      await page.route('https://www.dwd.de/**', route =>
+        route.request().url().includes('streckenseewetterbericht')
+          ? route.fulfill({
+              contentType: 'text/html',
+              body: fixture.replace(rows, names.map(name =>
+                rows.replace('Westlich Engl. Kanal', name)).join(''))
+            })
+          : route.abort()
+      )
+      await page.route('https://opendata.dwd.de/**', route => route.abort())
+      await navigateToRegionalPage(page, 3)
+      const report = page.locator('#nordatlantikReport')
+      const filter = report.locator('.sea-area-filter')
+      const panel = filter.locator('.sea-area-filter__panel')
+      const toggle = filter.getByRole('button', { name: /Gebiete auswählen/ })
+      const areaInputs = filter.locator('.sea-area-filter__option input')
+      const groupInputs = filter.locator('.sea-area-filter__group-toggle')
+      const groupInput = label => filter.getByRole('checkbox', {
+        name: new RegExp(`^${label} · \\d+$`)
+      })
+      const assertSelection = async expected => {
+        assert.deepEqual(await areaInputs.evaluateAll(inputs =>
+          inputs.filter(input => input.checked).map(input => input.value)
+        ), groups.flatMap(([, members]) =>
+          names.filter(name => members.includes(name) && expected.includes(name)))
+          .concat(expected.filter(name => !groups.some(([, members]) => members.includes(name)))))
+        assert.deepEqual(await report.locator('tr.ostsee-ts-area:visible th').evaluateAll(cells =>
+          cells.map(cell => cell.firstChild.textContent.trim())
+        ), expected, 'Filtering must retain the report order')
+      }
+      const groupStates = () => groupInputs.evaluateAll(inputs => inputs.map(input => ({
+        name: input.value, checked: input.checked,
+        mixed: input.indeterminate, disabled: input.disabled
+      })))
+      const activateGroup = async label => {
+        const input = groupInput(label)
+        if (isMobile) {
+          await input.locator('..').tap()
+        } else {
+          await input.focus()
+          await page.keyboard.press('Space')
+        }
+      }
+      await toggle.click()
+      assert.deepEqual(await filter.locator('.sea-area-filter__group-label').allTextContents(),
+        groups.map(([label, members]) => `${label} · ${members.length}`))
+      const weatherBefore = await report.locator('.nordatlantik-report__situation').innerHTML()
+      const mapsBefore = await page.locator('.nordatlantik-grid').innerHTML()
+      const carouselBefore = await page.locator('.carousel').evaluate(element => element.style.transform)
+      await assertSelection(names)
+      for (const [label, members] of groups) {
+        await activateGroup(label)
+        await assertSelection(names.filter(name => !members.includes(name)))
+        assert.equal(await groupInput(label).evaluate(input => input.indeterminate), false)
+        await activateGroup(label)
+        await assertSelection(names)
+        assert.equal(await page.locator('.carousel').evaluate(element => element.style.transform), carouselBefore)
+      }
+      await filter.getByRole('checkbox', { name: 'Str. v. Dover', exact: true }).uncheck()
+      assert.equal(await groupInput('Ärmelkanal').evaluate(input => input.indeterminate), true)
+      await activateGroup('Ärmelkanal')
+      await assertSelection(names)
+      await groupInput('Ärmelkanal').focus()
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(100)
+      assert.equal(await page.locator('.carousel').evaluate(element => element.style.transform), carouselBefore)
+      await filter.getByRole('button', { name: 'Nur Biskaya anzeigen', exact: true }).click()
+      await assertSelection(['Biskaya'])
+      assert.equal(await groupInput('Biskaya & Galicien').evaluate(input => input.indeterminate), true)
+      assert.equal(await filter.getByRole('checkbox', { name: 'Biskaya', exact: true }).isDisabled(), true)
+      await activateGroup('Biskaya & Galicien')
+      const biskayaNames = names.filter(name => groups[2][1].includes(name))
+      await assertSelection(biskayaNames)
+      assert.equal(await groupInput('Biskaya & Galicien').isDisabled(), true)
+      assert.match(await filter.locator('.sea-area-filter__help').innerText(), /zuerst ein anderes Gebiet/)
+      await groupInput('Biskaya & Galicien').evaluate(input => {
+        input.checked = false
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+      await assertSelection(biskayaNames)
+      assert.equal(await groupInput('Biskaya & Galicien').isChecked(), true)
+      await filter.getByRole('checkbox', { name: 'Str. v. Dover', exact: true }).check()
+      await activateGroup('Biskaya & Galicien')
+      await assertSelection(['Str. v. Dover'])
+      await filter.getByRole('button', { name: 'Alle anzeigen', exact: true }).click()
+      assert.equal((await groupStates()).every(group => group.checked && !group.mixed), true)
+      assert.equal(await report.locator('.nordatlantik-report__situation').innerHTML(), weatherBefore)
+      assert.equal(await page.locator('.nordatlantik-grid').innerHTML(), mapsBefore)
+      const layout = await panel.evaluate(element => {
+        const bounds = element.getBoundingClientRect()
+        return {
+          fits: element.scrollWidth <= element.clientWidth,
+          labels: [...element.querySelectorAll('.sea-area-filter__group-label')].every(label => {
+            const rect = label.getBoundingClientRect()
+            return rect.height >= 44 && rect.left >= bounds.left && rect.right <= bounds.right
+          })
+        }
+      })
+      assert.deepEqual(layout, { fits: true, labels: true })
+
+      await filter.getByRole('checkbox', { name: 'Engl. Kanal-Ost', exact: true }).uncheck()
+      await groupInput('Ärmelkanal').focus()
+      await panel.evaluate(element => { element.scrollTop = 40 })
+      const timeseries = report.locator('.ostsee-ts-wrap')
+      await timeseries.evaluate(element => {
+        element.scrollTop = 60
+        element.scrollLeft = 80
+      })
+      const viewBefore = await timeseries.evaluate(element => [element.scrollTop, element.scrollLeft])
+      const panelScrollBefore = await panel.evaluate(element => element.scrollTop)
+      names = names.filter(name => name !== 'FitzRoy' && !groups[5][1].includes(name))
+        .concat('Neues Testgebiet')
+      await page.evaluate(() => window.dispatchEvent(new Event('online')))
+      await filter.locator('.sea-area-filter__option input[value="Neues Testgebiet"]').waitFor({ state: 'attached' })
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+      assert.equal(await groupInput('Ärmelkanal').evaluate(input => input === document.activeElement), true)
+      assert.equal(await panel.evaluate(element => element.scrollTop), panelScrollBefore)
+      assert.deepEqual(await timeseries.evaluate(element => [element.scrollTop, element.scrollLeft]), viewBefore)
+      assert.equal(await groupInput('Kanarische Inseln').count(), 0)
+      assert.equal(await filter.getByRole('checkbox', { name: 'Biskaya & Galicien · 2', exact: true }).count(), 1)
+      assert.equal(await groupInput('Weitere Seegebiete').isChecked(), true)
+      const selected = names.filter(name => name !== 'Engl. Kanal-Ost')
+      await assertSelection(selected)
+      await activateGroup('Weitere Seegebiete')
+      await assertSelection(selected.filter(name => name !== 'Neues Testgebiet'))
+      await activateGroup('Weitere Seegebiete')
+      await assertSelection(selected)
+      const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('dwdSeaAreaFilter:nordatlantik')))
+      assert.deepEqual(stored.excluded, ['Engl. Kanal-Ost'])
+      assert.deepEqual(stored.known, names, 'Only individual area names may be stored')
+      const savedGroupStates = await groupStates()
+      await page.keyboard.press('Escape')
+      assert.equal(await panel.evaluate(element => element.hidden), true)
+      assert.equal(await toggle.evaluate(element => element === document.activeElement), true)
+      await page.evaluate(() => document.activeElement.blur())
+      await page.keyboard.press('ArrowLeft')
+      await page.waitForTimeout(100)
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(100)
+      await assertSelection(selected)
+      await navigateToRegionalPage(page, 3)
+      await toggle.click()
+      await assertSelection(selected)
+      assert.deepEqual(await groupStates(), savedGroupStates)
+      await page.evaluate(() => localStorage.setItem('test-offline', '1'))
+      await navigateToRegionalPage(page, 3)
+      await toggle.click()
+      await assertSelection(selected)
+      assert.deepEqual(await groupStates(), savedGroupStates)
+      assert.match(await report.locator('.nordatlantik-report__status').innerText(), /^Offline · DWD:/)
+    } finally {
+      await context.close()
+    }
+  }
+  console.log('US-042 Nordatlantik group selection checks passed (desktop and touch)')
+}
+
 ;(async () => {
   const server = createServer()
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
 
   const browsers = []
   const failures = []
+  const groupsOnly = process.argv.includes('--groups-only')
   const attempt = async (name, check) => {
     try {
       await check()
@@ -1505,30 +1693,36 @@ async function runLargeSeaAreaFilterCheck (browser) {
   try {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
-    await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
-    await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
-    await attempt('chromium desktop', () => runDesktopCheck(browser))
-    await attempt('chromium mobile', () => runMobileCheck(browser))
-    await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
-    await attempt('chromium sea-area filter', () => runSeaAreaFilterCheck(browser))
-    await attempt('chromium large sea-area filter', () => runLargeSeaAreaFilterCheck(browser))
+    await attempt('chromium Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(browser))
+    if (!groupsOnly) {
+      await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
+      await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
+      await attempt('chromium desktop', () => runDesktopCheck(browser))
+      await attempt('chromium mobile', () => runMobileCheck(browser))
+      await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
+      await attempt('chromium sea-area filter', () => runSeaAreaFilterCheck(browser))
+      await attempt('chromium large sea-area filter', () => runLargeSeaAreaFilterCheck(browser))
+    }
 
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
-    await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
-    const iphone = devices['iPhone 13']
-    await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
-      webkitBrowser,
-      {
-        userAgent: iphone.userAgent,
-        viewport: iphone.viewport,
-        screen: iphone.screen,
-        deviceScaleFactor: iphone.deviceScaleFactor,
-        isMobile: iphone.isMobile,
-        hasTouch: iphone.hasTouch
-      },
-      'WebKit iPhone-profile'
-    ))
+    await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
+    if (!groupsOnly) {
+      await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
+      const iphone = devices['iPhone 13']
+      await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
+        webkitBrowser,
+        {
+          userAgent: iphone.userAgent,
+          viewport: iphone.viewport,
+          screen: iphone.screen,
+          deviceScaleFactor: iphone.deviceScaleFactor,
+          isMobile: iphone.isMobile,
+          hasTouch: iphone.hasTouch
+        },
+        'WebKit iPhone-profile'
+      ))
+    }
   } finally {
     await Promise.all(browsers.map(browser => browser.close()))
     await new Promise(resolve => server.close(resolve))

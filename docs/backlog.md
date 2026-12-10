@@ -33,6 +33,7 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+- US-042 – Nordatlantik-Gebiete gruppenweise auswählen
 
 ## ✅ DONE
 
@@ -3390,7 +3391,7 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   bezeichnet Meereshöhe.
 - [x] Der Alternativtext benennt die DWD-Bodenluftdruck-Analysekarte und ihre
   Gültigkeit. Die zunächst eingeklappte Legende ist in Hoch- und Querformat
-  über „Wetterkarte verstehen“ erreichbar und im Daumenkino ausgeblendet.
+  über „Legende“ erreichbar und im Daumenkino ausgeblendet.
 - [x] Die Textlegende erklärt „Boden“ als Meereshöhe, H/T, Isobaren und
   Fronttypen samt Farbzuteilung sowie enge Isobaren als Hinweis auf meist
   stärkeren Wind. Fronttypen sind auch ohne Farbe unterscheidbar.
@@ -3576,6 +3577,80 @@ Touch- und Desktop-Geräten als installierte App.
 - Die Auswahl gilt pro Browser bzw. App-Speicher und wird nicht zwischen
   Geräten synchronisiert. Seitenverwaltung und Ausblenden sind nicht Teil
   dieser Story.
+
+---
+
+## 🌊 US-042 – Nordatlantik-Gebiete gruppenweise auswählen
+
+**Status:** DOING
+**Priorität:** Mittel
+**Bezug:** Ergänzt die Einzelauswahl aus US-036 auf der Nordatlantik-Seite.
+
+### Beschreibung
+
+Als Nutzer möchte ich zusammengehörige Gebiete des Nordatlantik-
+Streckenwetterberichts mit einer Aktion auswählen, damit ich nicht jedes
+Gebiet einzeln umschalten muss.
+
+### Sammelgruppen
+
+Die Gruppen sind redaktionelle Orientierungshilfen, keine offiziellen
+DWD-Gebietsgrenzen oder Routenempfehlungen. Die DWD-Gebietsnamen bleiben erhalten.
+
+| Gruppe | Zugeordnete DWD-Gebiete |
+| --- | --- |
+| Ärmelkanal | Str. v. Dover; Engl. Kanal-Ost; Engl. Kanal-West |
+| Irland, Irische See & Keltische See | Irland-NW; Isle of Man-S; Irland-SW; Irland-S; Great Sole Bank |
+| Biskaya & Galicien | FitzRoy; Biskaya; Finisterre |
+| Portugal & Madeira | Portugal-W; Kap Sao Vicente; zwischen Portugal und Madeira; Madeira-N |
+| Gibraltar & Marokko | Westl. Gibraltar; Gibraltar; Casablanca-NW; Agadir-SW |
+| Kanarische Inseln | Kanaren-NE; Teneriffa-NE; La Palma-N; Fuerteventura-S |
+
+### Akzeptanzkriterien
+
+- [x] Nur im Nordatlantik-Auswahlmenü erscheinen die sechs Sammelgruppen in
+  obiger Reihenfolge, jeweils mit Checkbox und Anzahl der aktuell verfügbaren
+  Gebiete. Leere Gruppen entfallen; innerhalb jeder Gruppe gilt die
+  Berichtsreihenfolge.
+- [x] Ein Klick, Tap oder Leertaste wählt alle verfügbaren Gebiete einer
+  nicht vollständig ausgewählten Gruppe aus. Bei vollständig ausgewählter
+  Gruppe werden sie abgewählt. Andere Gruppen bleiben unverändert.
+- [x] Gruppen-Checkboxen zeigen vollständig, teilweise (`indeterminate`)
+  oder nicht ausgewählt an. Einzelauswahl, „Nur dieses“ und „Alle anzeigen“
+  aktualisieren diese Zustände sofort.
+- [x] Mindestens ein Gebiet bleibt ausgewählt. Würde eine Gruppen-Abwahl
+  die Auswahl leeren, ist die Gruppen-Checkbox deaktiviert und ein Hinweis
+  erklärt, dass zuerst ein anderes Gebiet gewählt werden muss.
+- [x] Nicht zugeordnete oder neue DWD-Namen bleiben unter „Weitere
+  Seegebiete“ auswählbar; neue Gebiete sind wie in US-036 zunächst ausgewählt.
+  Es gibt keine spekulative Zuordnung anhand von Teilnamen.
+- [x] Die bestehende Speicherung der Einzelauswahl wird weiterverwendet:
+  Auswahl und Gruppen-Zustände bleiben nach Seitenwechsel, Neuladen und
+  Offline-Start erhalten. Berichtsaktualisierungen berechnen die Gruppen neu;
+  Speicherfehler bleiben sichtbar.
+- [x] Auswahlaktionen schließen das Filtermenü nicht. Bei
+  Berichtsaktualisierungen bleiben offenes Menü, Fokus auf weiterhin
+  verfügbaren Bedienelementen sowie Menü- und Tabellen-Scrollposition
+  erhalten. Gruppenbedienung löst keine Carousel-Navigation aus; Escape
+  schließt wie bisher.
+- [x] Die Gruppen sind auf Desktop und schmalen Touch-Viewports bedienbar;
+  Gruppenbeschriftungen bieten mindestens 44 px Höhe und laufen nicht
+  horizontal aus dem Panel. Tastaturbedienung und native Checkbox-Semantik
+  bleiben erhalten.
+- [x] Tabellenreihenfolge, Karten, Wetterlage und übrige Seegebietsfilter
+  bleiben unverändert. Automatisierte Tests sichern die neuen Bedienfälle ab.
+- [ ] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
+
+**Prüfstand:** Projekttests (`bash scripts/run-tests.sh`) und Browserprüfungen
+(`npm run test:us033`) bestanden, einschließlich Gruppenauswahl in Chromium
+und WebKit bei 1200 und 320 px. Die physische Geräteabnahme bleibt offen;
+deshalb bleibt US-042 in DOING.
+
+### Abgrenzung
+
+Keine neue Kartenauswahl und keine Änderung der DWD-Daten oder ihrer
+fachlichen Gebietseinteilung. Die Gruppen sind eine Sammelauswahl im
+vorhandenen Filter, keine zusätzliche gespeicherte Filterebene.
 
 ---
 

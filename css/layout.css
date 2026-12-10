@@ -1042,6 +1042,17 @@
   padding: var(--space-2) 0;
 }
 
+.sea-area-filter__panel .sea-area-filter__group-label {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  border-bottom: 1px solid #71849a;
+}
+
+.sea-area-filter__group-toggle {
+  flex: 0 0 auto;
+}
+
 .sea-area-filter__option .sea-area-filter__only {
   flex: 0 0 auto;
 }
@@ -1061,6 +1072,7 @@
 }
 
 .sea-area-filter__help,
+.sea-area-filter__group-note,
 .sea-area-filter__reset-notice,
 .sea-area-filter__storage-warning {
   font-size: 0.8rem;

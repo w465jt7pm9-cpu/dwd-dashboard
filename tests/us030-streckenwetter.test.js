@@ -459,6 +459,7 @@ function createReportRenderContext (isCompactViewport) {
   }
   const renderContext = vm.createContext({
     nordatlantikReportElement: reportElement,
+    NORDATLANTIK_AREA_GROUPS: [],
     seaMapPlaybackStates: new WeakMap(),
     window: {
       matchMedia: () => ({ matches: isCompactViewport })
