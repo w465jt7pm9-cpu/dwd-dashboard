@@ -3986,7 +3986,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WETTERLAGE_THUNDERSTORM_REGEX =
     /(^|[^\p{L}])(Gewitter[\p{L}-]*)(?=$|[^\p{L}])/giu
   const WETTERLAGE_BEAUFORT_MENTION_REGEX =
-    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])((?:Wind(?:e|en)?|Böen?)\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu
+    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])((?:Wind(?:e|en)?|Böen?)\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?|(?<![\p{L}\p{N}_])(?:Bft|Beaufort)\s+(1[0-2]|[0-9])(?!\d)/giu
 
   function highlightWindSeverityTerms (escapedLine) {
     return escapedLine
@@ -4014,9 +4014,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function highlightBeaufortMentions (escapedText) {
     return escapedText.replace(
       WETTERLAGE_BEAUFORT_MENTION_REGEX,
-      (match, explicitValue, windPrefix, firstValue, separator, lastValue, offset, text) => {
+      (match, explicitValue, windPrefix, firstValue, separator, lastValue, unitBeforeValue, offset, text) => {
         if (explicitValue !== undefined) {
           return highlightBeaufortValue(Number(explicitValue))
+        }
+        if (unitBeforeValue !== undefined) {
+          return match.replace(
+            /\b(?:1[0-2]|[0-9])\b/g,
+            value => highlightBeaufortValue(Number(value))
+          )
         }
 
         const remaining = text.slice(offset + match.length)

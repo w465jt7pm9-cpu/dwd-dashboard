@@ -3444,8 +3444,9 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   „Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7“ werden erkannt.
   In Mittelfrist-Vorhersagen gilt dies auch für Richtungs- und Verlaufstexte
   wie „wechselnde Richtungen 5 bis 7“, „Nord um 6“ und „zunehmend 7 bis 8“.
-  Explizite Angaben wie „Böen 11 Bft“ und eindeutige böenbezogene Werte ohne
-  Einheit wie „strichweise Böen 11“ werden ebenfalls erkannt; 11 ist rot.
+  Explizite Angaben wie „Böen 11 Bft“ und „Böen (Bft 11)“ sowie eindeutige
+  böenbezogene Werte ohne Einheit wie „strichweise Böen 11“ werden erkannt;
+  11 ist rot.
   Bestehende Hervorhebungen und der Originaltext bleiben erhalten.
 - [x] Eine Gebietsauswahl verwendet das Bedienmuster aus US-036. Standardmäßig
   sind alle verfügbaren Seegebiete sichtbar. Ein gemeinsamer, beschrifteter

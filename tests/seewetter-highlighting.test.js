@@ -154,7 +154,12 @@ assert.strictEqual(
 const strong6 = '<span class="weatherlage-bft weatherlage-bft--strong">6</span>'
 const strong7 = '<span class="weatherlage-bft weatherlage-bft--strong">7</span>'
 const storm8 = '<span class="weatherlage-bft weatherlage-bft--storm">8</span>'
+const storm9 = '<span class="weatherlage-bft weatherlage-bft--storm">9</span>'
 const storm11 = '<span class="weatherlage-bft weatherlage-bft--storm">11</span>'
+assert.strictEqual(
+  highlightSeewetterKeywords('Mittelwinde bis 9 Bft und orkanartigen Böen (Bft 11) erwartet.'),
+  `Mittelwinde bis ${storm9} Bft und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">orkanartigen</span> Böen (Bft ${storm11}) erwartet.`
+)
 for (const [input, expected] of [
   ['Westliche Winde 5 bis 6.', `Westliche Winde 5 bis ${strong6}.`],
   ['Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.', `Winde ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.`],
