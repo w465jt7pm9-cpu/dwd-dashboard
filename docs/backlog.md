@@ -4081,70 +4081,118 @@ Seite aus US-041.
 Als Nutzer möchte ich eine andere Dashboard-Seite direkt auswählen können,
 damit ich nicht über mehrere Zwischen-Seiten wischen oder klicken muss. Die
 Schnellauswahl soll nur bei Bedarf erscheinen und sonst keinen Karten- oder
-Berichtsplatz beanspruchen. Wie beim Fensterwechsel mit Alt/Cmd+Tab, aber
-nur innerhalb der App, erkenne ich die Seiten an kleinen Vorschaubildern.
+Berichtsplatz im Layout beanspruchen. Wie bei einer Browser-Tabübersicht
+erkenne ich die Seiten an kleinen Vorschaubildern. Ein kleiner Rasterbutton
+bleibt als Einstieg sichtbar; nur die Übersicht selbst verschwindet wieder.
+
+### UX-Entwurf
+
+Nach Start oder Seitenwechsel erscheint für drei Sekunden
+„[Raster] Seiten · 2/9“, danach bleibt nur „[Raster]“ stehen. Vorgeschlagene
+Position: unten rechts innerhalb der Safe Area, ohne andere Bedienelemente
+zu überlagern. Der Button liegt über dem Inhalt, reserviert keinen
+Layoutplatz und belegt dauerhaft nur seine eigene kleine Fläche.
+
+Ein Tipp öffnet einen zentrierten Dialog über dem abgedunkelten Dashboard:
+
+```text
++--------------------------------------------------+
+| Seiten · 2/9                         [Schließen] |
+|                                                  |
+| [Kartenbild]    [Kartenbild] *    [Kartenbild]   |
+| Boden          Nordsee          Ostsee           |
+|                                                  |
+| [Kartenbild]    [Kartenbild]      [Kartenbild]   |
+| Nordatlantik    Mittelmeer W.     Mittelmeer O.  |
+|                                                  |
+| [Kartenbild]    [Textsymbol]      [Kartenbild]   |
+| Höhenwetter     Seewetter         Land           |
++--------------------------------------------------+
+```
+
+`*` steht für den sichtbaren Auswahlrahmen der aktuellen Seite, nicht für
+ein zusätzliches Textlabel. Fehlende Kartenbilder werden durch Symbole
+ersetzt. Beispiel: Ein Tipp auf „Mittelmeer O.“ schließt den Dialog und
+öffnet direkt diese Seite; kurz erscheint „[Raster] Seiten · 6/9“.
+Die Kacheln behalten immer dieselbe Position.
 
 ### Akzeptanzkriterien
 
-- [ ] Eine kompakte Anzeige „Seiten · n/9“ dient als direkter Auslöser und
-  erscheint kurz nach dem App-Start sowie nach einem Seitenwechsel. Sie
-  blendet sich anschließend aus, beansprucht keinen dauerhaften Platz und
-  verändert das Seitenlayout nicht. Tastaturfokus hält sie sichtbar.
-- [ ] Die Auswahl lässt sich zusätzlich durch Gedrückthalten am rechten
-  Navigationsrand öffnen. Kurzer Rand-Tipp und Wisch behalten die bestehende
-  Navigation bei; das Gedrückthalten löst weder Seitenwechsel noch Kartenzoom
-  oder Lightbox aus. Zeit- und Bewegungsschwellen unterscheiden langes Halten
-  zuverlässig von Tipp und Wisch.
-- [ ] Die überlagernde Seitenauswahl zeigt alle neun Dashboard-Seiten in
-  Carousel-Reihenfolge als kompaktes Raster. Auf schmalen Viewports ist es
-  ein 3×3-Raster. Die aktuelle Seite ist deutlich markiert und nicht erneut
-  anwählbar.
-- [ ] Jede Kachel zeigt ein Vorschaubild und ein kurzes, lesbares Label.
-  VoiceOver erhält den vollständigen Seitennamen; das Vorschaubild ist
-  dekorativ und wird nicht zusätzlich vorgelesen.
-- [ ] Bei Kartenseiten ist das Vorschaubild ein verkleinerter Ausschnitt der
-  ersten Karte, sofern dieses Bild bereits geladen oder im Cache verfügbar
-  ist. Die Vorschau löst keine zusätzlichen Netzwerkanfragen aus und nutzt
-  weder DOM-Screenshots noch zusätzliche Bibliotheken. Wird die Karte neu
-  geladen, übernimmt die Vorschau das neue Bild. Ohne Zeitangabe dient sie
-  nur der Wiedererkennung und wird nicht als aktuelle Wetterinformation
-  ausgewiesen.
-- [ ] Ist kein Kartenbild verfügbar (noch nicht geladen, offline ohne Cache,
-  Ladefehler) oder zeigt die Seite überwiegend Seewettertexte, erscheint
-  stattdessen ein schematisches Symbol. Seegebiete erhalten vereinfachte,
-  unterscheidbare Küstenkonturen; westliches und östliches Mittelmeer nutzen
-  dieselbe Silhouette mit hervorgehobener westlicher beziehungsweise
-  östlicher Hälfte. Die übrigen Symbole vermitteln den Seiteninhalt
-  (Bodendruck, Höhenwetter, Seewettertexte, Land). Konturen sind
-  schematische Symbole, keine DWD-Karten oder Gebietsgrenzen. Der Wechsel
-  zwischen Symbol und Vorschaubild verändert die Kachelgröße nicht.
-- [ ] Auswahl einer anderen Seite führt direkt dorthin, ohne Zwischen-Seiten
-  anzufahren. Die Auswahl schließt sich; die Seitennummer, zuletzt aktive
-  Seite und übriger Navigationszustand werden korrekt aktualisiert.
-- [ ] Escape und Klick oder Tipp außerhalb schließen die Auswahl ohne
-  Seitenwechsel. Der Außentipp wird nicht an eine darunterliegende Karte,
-  Steuerung oder Carousel-Randnavigation weitergegeben. Der Auslöser erhält
-  den Fokus zurück.
-- [ ] Tastatur und Screenreader können die Auswahl ohne Zeitdruck öffnen und
-  bedienen. Fokus, zugänglicher Name der aktuellen Seite, sichtbarer Fokus
-  und Escape-Verhalten sind nachvollziehbar. Reduzierte Bewegung wird
-  respektiert; bei ausgeblendeter Anzeige bleibt ein zugänglicher Auslöser
-  verfügbar.
-- [ ] Öffnen und Schließen reservieren keinen dauerhaften Platz und verdecken
-  im geschlossenen Zustand keine Karten, Zeitreihen oder Wetterberichte.
-  Dark Mode, schmale Displays und Safe Areas bleiben unterstützt.
-- [ ] Automatisierte Tests prüfen alle neun Ziele und Beschriftungen,
-  Direktnavigation, aktuelle Seite, Fokus-/Escape- und Außentipp-Verhalten,
-  Erkennung von Tipp, Wisch und Gedrückthalten sowie unveränderte Karten-,
-  Carousel- und Zoom-Interaktionen. Außerdem prüfen sie Vorschaubilder aus
-  vorhandenen Kartenbildern ohne zusätzliche Netzwerkanfrage und den
-  Symbol-Fallback ohne Kartenbild.
-- [ ] Auf einem physischen iPhone SE werden Kartenausschnitt und reine
-  Küstenkontur, jeweils mit Label, verglichen. Die besser unterscheidbare
-  Variante wird beibehalten und die Entscheidung in dieser Story notiert.
-- [ ] Die Erkennbarkeit der Vorschaubilder und Symbole sowie die
-  Unterscheidung von Rand-Tipp, Wisch und Gedrückthalten sind auf Desktop
-  sowie auf einem physischen iPhone SE manuell abgenommen.
+- [ ] **Erreichbarer Einstieg:** Nach App-Start und Seitenwechsel zeigt der
+  Rasterbutton drei Sekunden lang „Seiten · n/9“, danach nur das Rastericon.
+  Er bleibt sichtbar und bedienbar, ohne Layoutverschiebung. Bei Tastaturfokus
+  bleibt die Beschriftung sichtbar. Sein zugänglicher Name nennt immer
+  „Seitenübersicht öffnen“, aktuelle Seite und Position.
+- [ ] **Übersicht:** Klick, Tipp, Enter oder Leertaste am Auslöser öffnen einen
+  modalen Dialog „Seiten“ mit Schließen-Button. Er zeigt alle neun Seiten in
+  einem festen 3×3-Raster in Carousel-Reihenfolge, auch bislang unbesuchte
+  Seiten. Keine Sortierung nach Nutzung und kein Verschieben oder Löschen.
+- [ ] **Erkennung:** Kacheln verwenden die Kurzlabels aus der Skizze und
+  erhalten für Screenreader die vollständigen Seitennamen. Labels dürfen
+  bis zu zwei Zeilen beanspruchen und werden nicht abgeschnitten. Die
+  Vorschau ist dekorativ. Die aktuelle Kachel erhält einen kontrastreichen
+  Rahmen sowie `aria-current="page"`; sie bleibt fokussierbar, ist mit
+  `aria-disabled="true"` aber nicht erneut auswählbar.
+- [ ] **Kartenvorschau:** Kartenseiten nutzen einen verkleinerten Ausschnitt
+  ihrer ersten Karte aus bereits geladenen oder ausschließlich aus dem Cache
+  lesbaren Bilddaten. Öffnen der Übersicht verursacht keine zusätzlichen
+  Netzabrufe, keine DOM-Screenshots und benötigt keine neue Bibliothek.
+  Vorschauen zeigen weder laufendes Daumenkino noch den aktuellen Zoom.
+  Sie bleiben während einer Öffnung stabil und übernehmen beim nächsten
+  Öffnen neu verfügbare Bilder; sie dienen der Orientierung, nicht als
+  Anzeige eines aktuellen Wetterstands.
+- [ ] **Fallback:** Ohne nutzbares Bild, auch offline oder bei Ladefehlern,
+  erscheint sofort ein Symbol in derselben Kachelgröße. Seegebiete erhalten
+  schematische Küstenkonturen, Mittelmeer West/Ost dieselbe Silhouette mit
+  hervorgehobener Hälfte. Bodendruck, Höhenwetter und Land erhalten passende
+  Inhaltssymbole; „Seewetter“ immer ein Textsymbol. Konturen behaupten keine
+  DWD-Gebietsgrenzen. Fehlende Bilder verhindern weder Öffnen noch Navigation.
+- [ ] **Direktsprung:** Eine andere Kachel schließt den Dialog und öffnet
+  sofort die zugehörige Seite, ohne Zwischen-Seiten anzufahren. Seitennummer
+  und gespeicherte aktive Seite werden wie bei normaler Navigation
+  aktualisiert; deren Regeln für Scrollen, Zoom und Daumenkino gelten auch
+  hier. Gebietsauswahlen bleiben erhalten. Anschließend liegt der Fokus auf
+  dem globalen Rasterbutton mit aktualisiertem zugänglichem Namen.
+- [ ] **Abbrechen:** Schließen-Button, Escape und Außentipp schließen den
+  Dialog ohne Seitenwechsel; der Fokus kehrt zum Auslöser zurück. Ein
+  Außentipp wird nicht an darunterliegende Karten oder Steuerungen
+  weitergegeben. Bloßes Öffnen/Abbrechen verändert weder Scrollposition
+  noch Gebietsauswahl oder Zoom.
+- [ ] **Tastatur und VoiceOver:** Der Fokus beginnt auf der aktuellen Kachel.
+  Tab/Shift+Tab bleiben im Dialog; Enter/Leertaste aktivieren auswählbare
+  Kacheln. Hintergrund und Carousel sind währenddessen weder bedienbar noch
+  per Screenreader erreichbar; Pfeiltasten wechseln keine Hintergrundseite.
+  Öffnen und Auswahl haben kein Zeitlimit.
+- [ ] **Zusätzliche Haltegeste:** Halten am freien rechten Navigationsrand
+  öffnet dieselbe Übersicht nach 500 ms bei höchstens 10 CSS-px Bewegung.
+  Größere Bewegung, ein zweiter Finger oder Abbruch des Zeigerkontakts
+  verwerfen die Geste. Loslassen nach dem Öffnen wählt keine Kachel und
+  wechselt keine Seite. Auf Bedienelementen, bei aktivem Kartenzoom oder
+  geöffnetem Overlay greift sie nicht. Kurzer Rand-Tipp, Scrollen und Wischen
+  behalten außerhalb der Übersicht ihr bisheriges Verhalten.
+- [ ] **Andere Overlays:** Bei offener Lightbox ist der Rasterbutton nicht
+  aktiv und nicht fokussierbar. Ein Außentipp auf den Rasterbutton bei
+  geöffnetem Gebietsfilter schließt zunächst nur diesen Filter; erst ein
+  weiterer Tipp öffnet die Seitenübersicht. Dialoge werden nicht gestapelt.
+- [ ] **Platz und Darstellung:** Auf 320×568 CSS-px im Portrait sind bei
+  Standardschrift alle neun Kacheln und Schließen ohne Scrollen erreichbar.
+  Auf kurzen Landscape-Displays oder bei vergrößerter Schrift darf nur der
+  Dialoginhalt vertikal scrollen, nie horizontal. Alle Tippflächen sind
+  mindestens 44×44 CSS-px groß. Dark Mode, Safe Areas und reduzierte Bewegung
+  werden berücksichtigt. Bei geschlossenem Dialog bleibt nur der Auslöser
+  über dem Inhalt; er überlagert keine anderen Bedienelemente.
+- [ ] **Automatisierte Absicherung:** Browserprüfungen decken alle neun
+  Ziele/Labels, Auslöserzustände, aktuelle Kachel, Direktnavigation und
+  Wiederherstellung, Fokus, Escape/Außentipp, Gestenschwellen und
+  Overlay-Konflikte ab. Sie prüfen außerdem Vorschauen ohne zusätzliche
+  Netzabrufe, Offline-/Fehler-Fallbacks, 320-px-Layout und unveränderte
+  Karten-, Carousel- und Zoom-Interaktionen.
+- [ ] **Manuelle Abnahme:** Auf Desktop und physischem iPhone SE werden
+  Auffindbarkeit des Rasterbuttons, Erkennbarkeit und Gestentrennung in
+  Portrait/Landscape sowie Tastatur und VoiceOver geprüft. Kartenausschnitt
+  und reine Küstenkontur werden jeweils mit Label verglichen; die gewählte
+  Darstellung wird vor Abschluss dieser Story hier festgehalten. Ein
+  zusätzlicher Darstellungs-Umschalter gehört nicht zum Umfang.
 
 ---
 
