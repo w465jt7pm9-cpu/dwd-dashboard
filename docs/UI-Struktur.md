@@ -34,8 +34,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   westlichen und vier im östlichen Mittelmeer (US-042 bis US-046). Jede
   Gruppen-Checkbox nennt die Anzahl verfügbarer Gebiete. Teil-Auswahlen erscheinen als
   gemischter Checkbox-Zustand; nicht zugeordnete Namen stehen unter „Weitere
-  Seegebiete“. Einzelauswahl, „Nur dieses“ und „Alle anzeigen“ bleiben
-  erhalten. Die letzte ausgewählte Gruppe kann erst nach Auswahl eines
+  Seegebiete“. Beim Auswählen bleibt das Menü offen. Der erste Klick oder
+  Tipp außerhalb schließt nur das Menü: Die Auswahl bleibt erhalten und
+  das angetippte Ziel reagiert erst beim nächsten Klick oder Tipp.
+  Die letzte ausgewählte Gruppe kann erst nach Auswahl eines
   anderen Gebiets abgewählt werden; gespeichert werden weiterhin nur
   Einzelgebiete pro Bericht. Im östlichen Mittelmeer bleiben Gebiete ohne
   gültige DWD-Referenzposition mit einem Hinweis einzeln und über ihre Gruppe

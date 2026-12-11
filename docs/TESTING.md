@@ -398,6 +398,9 @@ Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
 - [ ] Der Button „Gebiete auswählen“ ist vom Wetterlage-Disclosure
       unterscheidbar; Escape schließt das Auswahlpanel und stellt den Fokus
       auf den Button zurück.
+- [ ] Bei geöffnetem Gebietsfilter auf „Daumenkino“ oder an den Seitenrand
+      tippen: Der erste Tipp schließt nur den Filter. Die Auswahl bleibt
+      erhalten; erst ein weiterer Tipp bedient das Ziel.
 - [ ] Im Gebietsfilter stehen Überschrift und „Alle anzeigen“ in einer
       Kopfzeile; der Button ist auf Desktop und Touch rechtsbündig. Bei
       schmalen Viewports bleiben Überschrift und Button ohne Überlappung lesbar.

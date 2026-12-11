@@ -30,6 +30,7 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-038 – Mittelmeer Ost geografisch auswählen
+- US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
 ## 🟨 DOING
 
@@ -3761,7 +3762,7 @@ Küstengebiete mit einem Klick auswählen, statt fünf Gebiete einzeln zu änder
 
 | Gruppe | Zugeordnete DWD-Gebiete |
 | --- | --- |
-| Deutsche Bucht & deutsche Nordseeküste | Dt.Bucht-Nord; Dt.Bucht-West; Ostfr.Kueste; Elbe_1; Nordfr.Kueste |
+| Deutsche Bucht & Küste | Dt.Bucht-Nord; Dt.Bucht-West; Ostfr.Kueste; Elbe_1; Nordfr.Kueste |
 | IJsselmeer | IJsselmeer |
 | Südwestliche Nordsee | Humber; Themse |
 | Ärmelkanal | Engl-Kan.E; Engl-Kan.W |
@@ -3803,12 +3804,16 @@ zum Kattegat. Beide gehören zum Bericht; die DWD-Namen bleiben unverändert.
   Tabellen-Scrollpositionen erhalten. Auch beim Auswählen springt die Liste
   nicht an den Anfang. Escape schließt das Menü und setzt den Fokus auf den
   Auslöser zurück. Bedienung löst keinen Carousel-Wechsel aus.
+- [x] Der erste Klick oder Tipp außerhalb des geöffneten Gebietsfilters
+  schließt nur das Menü und erhält die Auswahl. Er bedient weder eine
+  darunterliegende Steuerung noch die Seitennavigation am Bildschirmrand.
 - [x] Gruppenkontrollen verwenden native Checkbox-Semantik; ihre zugänglichen
   Namen enthalten Gruppenüberschrift und Anzahl. Gruppen- und Gebietsnamen
   bleiben mit ihren Checkboxen verknüpft, und die bestehende
   Feldset-Beschriftung des Filters bleibt für Screenreader erhalten.
   Gruppenbeschriftungen sind auf schmalen Viewports mindestens 44 px hoch und
-  passen in die Panelbreite.
+  passen in die Panelbreite. „Deutsche Bucht & Küste · 5“ bleibt bei
+  Standardschriftgröße auch bei 320 und 375 px einzeilig.
 - [x] Automatisierte Tests prüfen die 17 Zuordnungen, Gruppenaktionen und
   Teil-Auswahl, Schutz der letzten Auswahl, Berichtswechsel, Offline-Neustart,
   Speicherfehler, getrennte Skagerrak-Auswahl, Scroll-/Fokus-Erhalt und
@@ -3976,6 +3981,61 @@ Gebiet oder einer METAREA-Fläche zusammengefasst.
 sind in Chromium und WebKit geprüft. Die drei Kriterien mit Kartenbezug
 bleiben bis zum Integrationstest mit der separaten Auswahlkarte aus US-038
 offen. Die manuelle Geräteabnahme steht ebenfalls aus.
+
+---
+
+## 🌊 US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Aktueller Bericht auf „Bodendruck & Seewetter“ (US-040);
+Einzelauswahl aus US-036, Gruppenbedienung wie in US-042.
+
+### Beschreibung
+
+Als Nutzer möchte ich im aktuellen Seewetterbericht die vorhandenen Gruppen
+„Nordsee“ und „Ostsee“ mit einem Klick oder Tipp ein- und ausblenden, damit
+ich die Vorhersagen für mein Revier nicht einzeln auswählen muss.
+
+### Akzeptanzkriterien
+
+- [ ] Die bisherigen Gruppenüberschriften werden zu Checkboxen mit der Anzahl
+  der **verfügbaren** Gebiete, etwa „Nordsee · 3“. Es gilt die bestehende
+  Zuordnung des Textberichts, nicht die der regionalen Zeitreihen. Jedes
+  Gebiet erscheint genau einmal: unter „Nordsee“, „Ostsee“ oder, falls nicht
+  zugeordnet, unter „Weitere Seegebiete“. Leere Gruppen entfallen; DWD-Namen
+  und Reihenfolge innerhalb der Gruppen bleiben erhalten.
+- [ ] Eine nicht oder teilweise ausgewählte Gruppe wird vollständig
+  ausgewählt, eine vollständig ausgewählte abgewählt. Beispiel: Sind nur
+  „Südwestliche Nordsee“ und „Deutsche Bucht“ von drei Nordseegebieten
+  sichtbar, fügt ein Tipp auf „Nordsee · 3“ nur „Fischer“ hinzu. Die
+  Ostsee-Auswahl bleibt unverändert.
+- [ ] Einzelwahl, „Nur dieses“ und „Alle anzeigen“ halten die sichtbaren
+  Vorhersageabschnitte, den Gesamtzähler „n von x“ und die drei
+  Checkbox-Zustände (alle, teilweise, keine) sofort synchron. Die letzte
+  Auswahl ist auch bei einer Einergruppe geschützt: Die betreffende Abwahl
+  ist deaktiviert, ein sichtbarer Hinweis erklärt den Grund.
+- [ ] Gefiltert werden nur die Gebietsvorhersagen des **aktuellen** Berichts.
+  Wetterlage, Ausgabestand, Mittelfristbericht, Karten und die Auswahl der
+  separaten Nordsee- und Ostsee-Zeitreihen bleiben unverändert.
+- [ ] Der bestehende Einzelfilter dieser Seite bleibt die einzige gespeicherte
+  Auswahl; Gruppenstatus wird daraus abgeleitet. Seitenwechsel, Neuladen und
+  Offline-Start mit gecachtem Bericht erhalten die Auswahl. Neue Gebiete
+  sind zunächst sichtbar. Entfallen alle ausgewählten Gebiete, erscheinen
+  alle verfügbaren mit Hinweis. Bei Speicherfehlern bleibt die Auswahl für
+  die Sitzung wirksam und der Fehler wird angezeigt.
+- [ ] Native Checkboxen sind per Maus, Touch und Leertaste bedienbar; ihr
+  zugänglicher Name enthält Gruppe und Anzahl, Teil-Auswahl ist erkennbar.
+  Bei 320 px laufen die Gruppenbeschriftungen nicht über und bieten
+  mindestens 44 px hohe Tippflächen.
+- [ ] Beim Auswählen bleibt das Panel offen; ein Berichtsupdate erhält Fokus
+  und Scrollposition, soweit das Bedienelement weiter vorhanden ist. Escape
+  schließt das Panel und fokussiert den Auslöser. Der erste Klick oder Tipp
+  außerhalb schließt nur das Panel, ohne Auswahl, Karte oder Seite zu wechseln.
+- [ ] Fixture-basierte Browserprüfungen decken den Beispielablauf, Schutz der
+  letzten Auswahl, unbekannte/wegfallende Gebiete, gespeicherte Auswahl und
+  die Trennung von Mittelfristbericht und regionalen Zeitreihen ab.
+- [ ] Manuelle Abnahme auf Desktop und physischem iPhone SE ist bestätigt.
 
 ---
 

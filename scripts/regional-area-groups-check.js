@@ -4,7 +4,7 @@ const path = require('node:path')
 
 const regions = [
   ['nordsee', 1, 'seevorhersagenordsee', [
-    ['Deutsche Bucht & deutsche Nordseeküste', ['Dt.Bucht-Nord', 'Dt.Bucht-West', 'Ostfr.Kueste', 'Elbe_1', 'Nordfr.Kueste']],
+    ['Deutsche Bucht & Küste', ['Dt.Bucht-Nord', 'Dt.Bucht-West', 'Ostfr.Kueste', 'Elbe_1', 'Nordfr.Kueste']],
     ['IJsselmeer', ['IJsselmeer']],
     ['Südwestliche Nordsee', ['Humber', 'Themse']],
     ['Ärmelkanal', ['Engl-Kan.E', 'Engl-Kan.W']],
@@ -82,6 +82,19 @@ async function runRegionalAreaGroupsCheck (browser, navigateToRegionalPage, isMo
       ])), groups.map(([title, areas]) => [`${title} · ${areas.length}`, names.filter(name => areas.includes(name))]))
       assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth &&
         [...el.querySelectorAll('h4 label')].every(label => label.getBoundingClientRect().height >= 44)), true)
+      if (key === 'nordsee' && isMobile) {
+        for (const width of [375, 320]) {
+          await page.setViewportSize({ width, height: 667 })
+          const fits = await group.evaluate(input => {
+            const label = input.closest('label')
+            const text = document.createRange()
+            text.selectNodeContents(label.querySelector('span'))
+            const lines = [...text.getClientRects()]
+            return lines.length === 1 && lines[0].right <= label.getBoundingClientRect().right
+          })
+          assert.ok(fits, `North Sea coastal group name and count should fit on one line at ${width}px`)
+        }
+      }
       if (key === 'mittelmeer-ost') {
         assert.deepEqual(await report.locator('.ostsee-ts-meta').filter({ hasText: 'Keine gültige DWD-Referenzposition' })
           .evaluateAll(cells => cells.map(cell => cell.parentElement.firstChild.textContent.trim())),
@@ -122,6 +135,32 @@ async function runRegionalAreaGroupsCheck (browser, navigateToRegionalPage, isMo
       assert.deepEqual(await pairedVisible(), otherBefore)
       await panel.getByRole('button', { name: 'Alle anzeigen' }).click()
       await checkbox(lone).uncheck()
+      if (key === 'nordsee') {
+        const selected = await visibleNames()
+        const press = (x, y) => isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+        const bounds = await toggle.boundingBox()
+        await press(1, bounds.y + bounds.height / 2)
+        assert.equal(await panel.isHidden(), true)
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+        assert.equal(await toggle.evaluate(el => el === document.activeElement && !el.closest('.page').inert), true)
+        assert.deepEqual(await visibleNames(), selected)
+        if (isMobile) {
+          await press(1, bounds.y + bounds.height / 2)
+          assert.equal(await report.evaluate(el => el.closest('.page').inert), true)
+          await navigateToRegionalPage(page, pageIndex)
+        } else {
+          await toggle.click()
+          const playback = page.locator('.page:not([inert]) .sea-region-playback')
+          const open = playback.locator('.sea-region-playback__open')
+          await open.click()
+          assert.equal(await panel.isHidden(), true)
+          assert.equal(await open.isVisible(), true, 'Dismissing the filter must not start playback')
+          await open.click()
+          await playback.getByRole('button', { name: 'Daumenkino schließen' }).click()
+        }
+        await toggle.click()
+        assert.deepEqual(await visibleNames(), selected)
+      }
       if (key === 'mittelmeer-ost') {
         const hint = await checkbox(lone).getAttribute('aria-describedby')
         assert.ok(hint)

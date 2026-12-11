@@ -310,7 +310,8 @@ document.addEventListener('DOMContentLoaded', () => {
         grid.addEventListener(
           type,
           () => {
-            if (timerId !== null) {
+            if (timerId !== null &&
+                !((type === 'pointerdown' || type === 'touchstart') && getOpenSeaAreaFilterToggle())) {
               stopPlayback()
             }
           },
@@ -512,7 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
       key: 'nordsee',
       pageIndex: NORDSEE_REPORT_PAGE_INDEX,
       areaGroups: [
-        { label: 'Deutsche Bucht & deutsche Nordseeküste', names: ['Dt.Bucht-Nord', 'Dt.Bucht-West', 'Ostfr.Kueste', 'Elbe_1', 'Nordfr.Kueste'] },
+        { label: 'Deutsche Bucht & Küste', names: ['Dt.Bucht-Nord', 'Dt.Bucht-West', 'Ostfr.Kueste', 'Elbe_1', 'Nordfr.Kueste'] },
         { label: 'IJsselmeer', names: ['IJsselmeer'] },
         { label: 'Südwestliche Nordsee', names: ['Humber', 'Themse'] },
         { label: 'Ärmelkanal', names: ['Engl-Kan.E', 'Engl-Kan.W'] },
@@ -2932,6 +2933,18 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
+  function getOpenSeaAreaFilterToggle () {
+    return document.querySelector(
+      `.page[data-page="${currentPageIndex}"] .sea-area-filter__toggle[aria-expanded="true"]`
+    )
+  }
+
+  function closeSeaAreaFilter (toggle) {
+    toggle.setAttribute('aria-expanded', 'false')
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = true
+    toggle.focus({ preventScroll: true })
+  }
+
   function setupSeaAreaFilter (
     reportElement,
     key,
@@ -3001,12 +3014,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggle = filter.querySelector('.sea-area-filter__toggle')
     const panel = filter.querySelector('.sea-area-filter__panel')
     toggle.addEventListener('click', () => {
-      const isOpen = toggle.getAttribute('aria-expanded') === 'true'
-      toggle.setAttribute('aria-expanded', String(!isOpen))
-      panel.hidden = isOpen
-      if (!isOpen) {
-        positionSeaAreaFilter(reportElement)
+      if (!panel.hidden) {
+        closeSeaAreaFilter(toggle)
+        return
       }
+      toggle.setAttribute('aria-expanded', 'true')
+      panel.hidden = false
+      positionSeaAreaFilter(reportElement)
     })
     if (!seaReportWeatherFitListeners.has(reportElement)) {
       reportElement.addEventListener('toggle', event => {
@@ -5338,7 +5352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cardElement.addEventListener(
       'touchstart',
       event => {
-        if (event.touches.length === 1) {
+        if (event.touches.length === 1 && !getOpenSeaAreaFilterToggle()) {
           const touch = event.touches[0]
           const now = Date.now()
           const distanceX = touch.clientX - state.lastTouchTapX
@@ -6772,7 +6786,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return
       }
 
-      if (event.pointerType === 'touch') {
+      if (event.pointerType === 'touch' && !getOpenSeaAreaFilterToggle()) {
         handleEdgeTap(event.clientX)
       }
     },
@@ -6807,6 +6821,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return event.key === 'ArrowRight' || event.code === 'ArrowRight'
   }
 
+  // Capture before cards, playback controls and the carousel handle the same click.
+  document.addEventListener('click', event => {
+    if (isLightboxOpen || event.detail === 0) return
+    const toggle = getOpenSeaAreaFilterToggle()
+    if (!toggle || toggle.closest('.sea-area-filter').contains(event.target)) return
+    event.preventDefault()
+    event.stopPropagation()
+    closeSeaAreaFilter(toggle)
+  }, true)
+
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && isLightboxOpen) {
       closeLightbox()
@@ -6830,15 +6854,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (event.key === 'Escape') {
-      const toggle = document.querySelector(
-        `.page[data-page="${currentPageIndex}"] .sea-area-filter__toggle[aria-expanded="true"]`
-      )
+      const toggle = getOpenSeaAreaFilterToggle()
       if (toggle) {
         event.preventDefault()
-        toggle.setAttribute('aria-expanded', 'false')
-        toggle.closest('.sea-area-filter')
-          .querySelector('.sea-area-filter__panel').hidden = true
-        toggle.focus({ preventScroll: true })
+        closeSeaAreaFilter(toggle)
         return
       }
     }
