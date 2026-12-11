@@ -35,11 +35,6 @@
 ## 🟨 DOING
 
 - US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
-- US-043 – Ostsee-Gebiete gruppenweise auswählen
-- US-044 – Nordsee-Gebiete gruppenweise auswählen
-- US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
-- US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
-- US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
 ## ✅ DONE
 
@@ -78,6 +73,11 @@
 - US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 - US-041 – Zuletzt aktive Seite beim Neustart öffnen
 - US-042 – Nordatlantik-Gebiete gruppenweise auswählen
+- US-043 – Ostsee-Gebiete gruppenweise auswählen
+- US-044 – Nordsee-Gebiete gruppenweise auswählen
+- US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
+- US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
+- US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
 ---
 
@@ -3208,6 +3208,11 @@ Vorhersagen anhand ihrer Lage im Seegebiet finde.
 - [ ] Die Auswahl eines Kartenpunkts schaltet dasselbe Gebiet wie die
   entsprechende Checkbox in der Liste um. Auswahlzustand, Tabellenfilter und
   Zähler bleiben zwischen beiden Ansichten synchron.
+- [ ] Auch die Gruppen-Checkboxen aus US-046 bleiben mit Kartenpunkten,
+  Gebietsliste und Zähler synchron: Eine Gruppenaktion aktualisiert die
+  Kartenpunkte, eine Kartenauswahl den Gruppenstatus einschließlich
+  Teil-Auswahl. Ein Gebiet ohne Kartenpunkt verändert weder Gruppenanzahl
+  noch Zeitreihenauswahl.
 - [ ] Ausgewählte und nicht ausgewählte Punkte sind visuell unterscheidbar;
   die Karte benennt verständlich, dass Punkte DWD-Referenzpositionen und
   keine Gebietsgrenzen darstellen.
@@ -3221,7 +3226,8 @@ Vorhersagen anhand ihrer Lage im Seegebiet finde.
   Karten, Bericht, Cache und Verhalten der übrigen Seiten bleiben unverändert.
 - [ ] Fixture-basierte Tests prüfen die Zuordnung aller neun Kartenpunkte
   zu ihren DWD-Gebieten, einschließlich der drei Adria-Gebiete und eines
-  fehlenden Koordinatenfalls. Desktop- und Touchdarstellung werden geprüft.
+  fehlenden Koordinatenfalls, sowie die Synchronisierung von Karte, Liste und
+  Gruppen-Checkboxen. Desktop- und Touchdarstellung werden geprüft.
 
 ### Datenquellen
 
@@ -3451,7 +3457,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
   Auch die Werte in „Wind: West um 4, später zunehmend 5 bis 6“ und
   „Wind: West bis Südwest 5 bis 6, Nordteil strichweise 7“ werden erkannt.
   In Mittelfrist-Vorhersagen gilt dies auch für Richtungs- und Verlaufstexte
-  wie „wechselnde Richtungen 5 bis 7“, „Nord um 6“ und „zunehmend 7 bis 8“.
+  wie „wechselnde Richtungen 5 bis 7“, „Nord um 6“ und „zunehmend 7 bis 8“
+  sowie für Zusätze wie „zeitweise 6“ und „Ostteil anfangs 5 bis 6“.
   Explizite Angaben wie „Böen 11 Bft“ und „Böen (Bft 11)“ sowie eindeutige
   böenbezogene Werte ohne Einheit wie „strichweise Böen 11“ werden erkannt;
   11 ist rot.
@@ -3529,6 +3536,11 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - Kartenlegende, Berichte, Offline-Status, Zustandserhalt beim
   Ausrichtungswechsel und die Querformat-Scrollfunktion wurden vom Nutzer
   bestätigt.
+- Nachbesserung 2026-12-11: Im Mittelfristbericht blieben Windwerte nach
+  Zusätzen wie „zeitweise“ oder „anfangs“ ungefärbt (z. B. „Südliche Winde 4
+  bis 5, zeitweise 6“ in der Ostsee). Der Windabschnitt bewertet jetzt wie im
+  aktuellen Bericht jede eindeutige Beaufortzahl; Datums-, Zeit- und
+  Einheitenangaben bleiben ausgenommen. Regressionstests sind ergänzt.
 
 ### Abhängigkeiten und Abgrenzung
 
@@ -3667,7 +3679,7 @@ vorhandenen Filter, keine zusätzliche gespeicherte Filterebene.
 
 ## 🌊 US-043 – Ostsee-Gebiete gruppenweise auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Ergänzt die Einzelauswahl aus US-036 um die Sammelauswahl aus US-042.
 
@@ -3737,7 +3749,10 @@ DWD-Gebietsgrenzen. Die DWD-Gebietsnamen bleiben unverändert.
   Teil-Auswahl, Schutz der letzten Auswahl, neue Gebiete, gespeicherte
   Auswahl, den Reset bei verschwundenen Gebieten, Speicherfehler und die
   unabhängige Skagerrak-Auswahl ab.
-- [ ] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
+- [x] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
+
+**Abnahme (2026-12-11):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
+Desktop und physischem iPhone SE.
 
 ### Abgrenzung
 
@@ -3749,7 +3764,7 @@ keinen separaten Gruppenstatus.
 
 ## 🌊 US-044 – Nordsee-Gebiete gruppenweise auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Nordsee-Zeitreihe aus US-031; Einzelauswahl wie in US-036,
 Sammelauswahl wie in US-042.
@@ -3819,14 +3834,17 @@ zum Kattegat. Beide gehören zum Bericht; die DWD-Namen bleiben unverändert.
   Teil-Auswahl, Schutz der letzten Auswahl, Berichtswechsel, Offline-Neustart,
   Speicherfehler, getrennte Skagerrak-Auswahl, Scroll-/Fokus-Erhalt und
   zugängliche Checkbox-Beschriftungen.
-- [ ] Die Gruppenauswahl ist auf Desktop und physischem Touchgerät manuell
+- [x] Die Gruppenauswahl ist auf Desktop und physischem Touchgerät manuell
   abgenommen.
+
+**Abnahme (2026-12-11):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
+Desktop und physischem iPhone SE.
 
 ---
 
 ## 🌊 US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Zeitreihe „Mittelmeer West“ aus US-031; Einzelauswahl wie in US-036,
 Sammelauswahl wie in US-042. Keine Kartenauswahl wie in US-038.
@@ -3891,14 +3909,17 @@ des Tyrrhenischen Meeres östlich der Inseln soll es nicht mit einschließen.
   Speicherfehler, getrennte West-/Ost-Auswahl, Scroll-Erhalt bei Auswahl und
   Aktualisierung, Fokus, zugängliche Gruppennamen/-anzahlen sowie das
   320-px-Layout ohne horizontalen Überlauf.
-- [ ] Die Gruppenauswahl ist auf Desktop und physischem Touchgerät manuell
+- [x] Die Gruppenauswahl ist auf Desktop und physischem Touchgerät manuell
   abgenommen.
+
+**Abnahme (2026-12-11):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
+Desktop und physischem iPhone SE.
 
 ---
 
 ## 🌊 US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Zeitreihe „Mittelmeer Ost“ aus US-031; Einzelauswahl wie in US-036,
 Sammelauswahl wie in US-042. Die geografische Kartenauswahl aus US-038 bleibt
@@ -3950,14 +3971,13 @@ Gebiet oder einer METAREA-Fläche zusammengefasst.
   Seitenwechsel, Neuladen und Offline-Start mit gecachtem Bericht erhalten.
   Bei Speicherfehlern bleibt die Auswahl in der Sitzung wirksam und ein
   sichtbarer Hinweis meldet den Fehler.
-- [ ] Änderungen in der Gruppen- oder Einzelauswahl aktualisieren dieselbe
-  Gebietsauswahl wie die Listenansicht aus US-036. Wenn die Karte aus US-038
-  verfügbar ist, bleiben Gruppen, Gebietsliste, Kartenpunkte und Zähler
-  synchron. Mittelmeer West und andere Berichte bleiben unabhängig.
-- [ ] Ein Gebiet ohne gültige DWD-Referenzkoordinaten bleibt über seine
-  Gruppe und die Gebietsliste auswählbar. Es erhält keinen Kartenpunkt; der
-  in US-038 festgelegte verständliche Hinweis bleibt sichtbar. Das Fehlen des
-  Kartenpunkts verändert weder Gruppenanzahl noch Zeitreihenauswahl.
+- [x] Änderungen in der Gruppen- oder Einzelauswahl aktualisieren dieselbe
+  Gebietsauswahl wie die Listenansicht aus US-036. Mittelmeer West und andere
+  Berichte bleiben unabhängig. *Synchronisierung mit Kartenpunkten → US-038.*
+- [x] Ein Gebiet ohne gültige DWD-Referenzkoordinaten bleibt über seine
+  Gruppe und die Gebietsliste auswählbar und zeigt einen verständlichen
+  Hinweis; Gruppenanzahl und Zeitreihenauswahl bleiben vollständig.
+  *Fehlender Kartenpunkt → US-038.*
 - [x] Karten, Wetterlage, Zeitspalten, Tabellenreihenfolge und sonstige
   Berichtsdaten bleiben unverändert. Die Auswahl behauptet weder DWD-Grenzen
   noch eine Routen- oder Wetterempfehlung.
@@ -3971,23 +3991,26 @@ Gebiet oder einer METAREA-Fläche zusammengefasst.
   und Tabellen-Scrollposition sowie Fokus auf verfügbaren Bedienelementen
   erhalten. Escape schließt das Menü und fokussiert den Auslöser; die Bedienung
   löst keinen Carousel-Wechsel aus.
-- [ ] Automatisierte Tests prüfen die neun Zuordnungen, Gruppen- und
+- [x] Automatisierte Tests prüfen die neun Zuordnungen, Gruppen- und
   Teil-Auswahl, Schutz der letzten Auswahl, neue/verschwundene Gebiete,
-  Persistenz und Offline-Neustart, Speicherfehler, Synchronisierung der
-  Listen- und Kartenauswahl einschließlich eines Gebiets ohne gültige
-  Koordinaten, Fokus/Scroll sowie das schmale Layout.
-- [ ] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
+  Persistenz und Offline-Neustart, Speicherfehler, Gebiete ohne gültige
+  Koordinaten, Fokus/Scroll sowie das schmale Layout. *Tests der Listen- und
+  Kartensynchronisierung → US-038.*
+- [x] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
 
 **Prüfstand:** Listen- und Gruppenauswahl, Zähler und Koordinatenhinweise
-sind in Chromium und WebKit geprüft. Die drei Kriterien mit Kartenbezug
-bleiben bis zum Integrationstest mit der separaten Auswahlkarte aus US-038
-offen. Die manuelle Geräteabnahme steht ebenfalls aus.
+sind in Chromium und WebKit geprüft. Die ursprünglich hier geführten
+Kartenanteile wurden am 2026-12-11 nach US-038 übertragen, weil die
+Auswahlkarte dort entsteht.
+
+**Abnahme (2026-12-11):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
+Desktop und physischem iPhone SE.
 
 ---
 
 ## 🌊 US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Aktueller Bericht auf „Bodendruck & Seewetter“ (US-040);
 Einzelauswahl aus US-036, Gruppenbedienung wie in US-042.
@@ -4036,7 +4059,10 @@ ich die Vorhersagen für mein Revier nicht einzeln auswählen muss.
 - [x] Fixture-basierte Browserprüfungen decken den Beispielablauf, Schutz der
   letzten Auswahl, unbekannte/wegfallende Gebiete, gespeicherte Auswahl und
   die Trennung von Mittelfristbericht und regionalen Zeitreihen ab.
-- [ ] Manuelle Abnahme auf Desktop und physischem iPhone SE ist bestätigt.
+- [x] Manuelle Abnahme auf Desktop und physischem iPhone SE ist bestätigt.
+
+**Abnahme (2026-12-11):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
+Desktop und physischem iPhone SE.
 
 ---
 

@@ -4192,7 +4192,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const windText = boundary < 0 ? escapedText : escapedText.slice(0, boundary)
     const remaining = boundary < 0 ? '' : escapedText.slice(boundary)
     const highlightedWind = windText.replace(
-      /(?<![\p{L}\p{N}_])(?:Richtungen|Wind(?:e|en)?|Böen?|(?:nord|süd)(?:ost|west)?(?:drehend)?|(?:ost|west)(?:drehend)?|zunehmend|abnehmend|strichweise)(?:\s+um)?\s+(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/giu,
+      /(?<![\p{L}\p{N}_.,:])(?<!\bam\s+)(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/gu,
       (match, firstValue, lastValue, offset, text) => {
         const tail = text.slice(offset + match.length)
         if (
