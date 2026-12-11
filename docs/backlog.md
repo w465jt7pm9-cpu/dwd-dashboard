@@ -1,5 +1,8 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> Release-1.15 (2026-12-11): US-043 bis US-047 ergänzen regionale Gruppen-
+> auswahl und Gruppenfilter im aktuellen Bodendruck-Seewetterbericht.
+> Windstärke 6 wird auch nach Zusätzen im Mittelfristbericht hervorgehoben.
 > Release-1.14 (2026-12-10): US-040 ergänzt Bodendruck & Seewetter;
 > US-041 stellt die zuletzt aktive Carousel-Seite beim Neustart wieder her;
 > US-042 ergänzt sechs Sammelgruppen für die Nordatlantik-Gebietsauswahl.

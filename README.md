@@ -6,9 +6,9 @@ und unterwegs auf dem Wasser.
 
 ## Letztes Release
 
-`Release-1.14` ergänzt Bodendruck & Seewetter, öffnet beim Neustart die zuletzt
-aktive Seite und vereinfacht die Nordatlantik-Gebietsauswahl mit sechs
-Sammelgruppen. Daumenkino-Steuerung und Windwarnungen sind robuster dargestellt.
+`Release-1.15` ergänzt Gruppenfilter für regionale Seegebiete und den aktuellen
+Seewetterbericht auf der Bodendruckseite. Windstärke 6 wird nun auch nach
+Zusätzen wie „zeitweise“ im Mittelfristbericht hervorgehoben.
 
 ## Live-Version
 

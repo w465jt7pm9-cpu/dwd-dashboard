@@ -1,5 +1,10 @@
 # Tests und Qualitätssicherung
 
+> Release-1.15: Projekttests und Browserprüfungen in Chromium und WebKit
+> sichern die regionalen Gruppenfilter, den Bodendruck-Berichtsfilter und
+> Windhervorhebungen nach Zusätzen im Mittelfristbericht ab. US-043 bis
+> US-047 wurden am 2026-12-11 auf Desktop und iPhone SE abgenommen.
+>
 > Release-1.14: Projekttests und Browserprüfungen in Chromium und WebKit
 > sichern Seitenwiederherstellung, responsive Daumenkino-Steuerung,
 > Windhervorhebungen und die Nordatlantik-Gruppenauswahl ab.
