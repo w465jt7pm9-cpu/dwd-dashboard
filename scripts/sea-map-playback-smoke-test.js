@@ -638,7 +638,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       .evaluateAll(areas => areas.some(area => area.hidden))
     if (
       (await areaFilter.locator('.sea-area-filter__group h4').allTextContents())
-        .join('|') !== 'Nordsee|Ostsee' ||
+        .join('|') !== 'Nordsee · 2|Ostsee · 1' ||
       await currentPanel.locator('[data-sea-area]').count() !== 3 ||
       initiallyHiddenAreas
     ) {

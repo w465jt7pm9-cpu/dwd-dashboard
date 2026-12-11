@@ -286,14 +286,19 @@ weggefallener Auswahl, Speicherfehler und Offline-Neustart. Die Tests laufen
 auf Chromium bei 1200 px und auf WebKit mit Touch bei 320 px. Für das
 Ostmittelmeer enthalten die Testberichte auch fehlende und ungültige
 Referenzpositionen. Die geografische Auswahlkarte aus US-038 ist nicht
-Bestandteil dieser Prüfung. Ein fokussierter Lauf ist mit
+Bestandteil dieser Prüfung. Für den aktuellen Bericht auf Bodendruck &
+Seewetter (US-047) prüft derselbe Lauf die Gruppen „Nordsee“, „Ostsee“ und
+„Weitere Seegebiete“, das Beispiel mit Teil-Auswahl, Schutz der letzten
+Auswahl bei einer Einergruppe, unveränderten Mittelfristbericht, Karten und
+Zeitreihen-Auswahlen sowie Außentipp, Escape, Speicherung, Offline-Neustart,
+neue und weggefallene Gebiete und Speicherfehler. Ein fokussierter Lauf ist mit
 `node scripts/us033-browser-smoke-test.js --groups-only` möglich.
 Der Offline-Fall nutzt den Berichtscache mit simuliertem `navigator.onLine`;
 Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
 
 ## Manuelle UI-Prüfung
 
-### Gruppenauswahl in den Seewetterberichten (US-042 bis US-046)
+### Gruppenauswahl in den Seewetterberichten (US-042 bis US-047)
 
 - [ ] Auf Desktop und physischem Touchgerät lassen sich Sammelgruppen und
   Einzelgebiete gezielt auswählen, ohne die Carousel-Seite zu wechseln.
@@ -304,6 +309,9 @@ Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
 - [ ] Skagerrak nur in der Ostsee ausblenden: In der Nordsee bleibt es
   sichtbar. Im westlichen Mittelmeer die Balearen und im östlichen Mittelmeer
   die Adria unabhängig auswählen.
+- [ ] Auf Bodendruck & Seewetter „Nordsee“ oder „Ostsee“ im aktuellen
+  Bericht umschalten: Mittelfristbericht, Karten und die Auswahl der
+  regionalen Zeitreihen bleiben unverändert.
 
 ### Navigation
 

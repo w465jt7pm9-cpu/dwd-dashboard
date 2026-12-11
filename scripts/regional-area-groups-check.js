@@ -223,4 +223,155 @@ async function runRegionalAreaGroupsCheck (browser, navigateToRegionalPage, isMo
   console.log(`US-043–046 regional group selection checks passed (${browser.browserType().name()})`)
 }
 
-module.exports = { runRegionalAreaGroupsCheck }
+async function runBodenAreaGroupsCheck (browser, navigateToRegionalPage, isMobile) {
+  const reportFor = areas => `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über dem Nordatlantik.<br><b>Vorhersage für Montag bis Dienstag</b><br>${areas.map(name => `<b>${name}</b><br><b>Montag</b><br>Südliche Winde 3 bis 4.`).join('<br>')}</pre>`
+  const midterm = '<pre><b>Mittelfrist-Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 23.06 UTC.<br><b>Wetterlage und -entwicklung:</b><br>Ein Hoch verlagert sich zum Atlantik.<br><b>Vorhersagen für die Nordsee:</b><br>Donnerstag: Nordwest um 6.<br><b>Meeresoberflächentemperaturen:</b><br>Norden 8 bis 10 Grad.<br><b>Vorhersagen für die Ostsee einschl. Skagerrak und Kattegat:</b><br>Freitag: Ost um 5.<br><b>Meeresoberflächentemperaturen:</b><br>Osten 5 bis 8 Grad.</pre>'
+  let names = ['Südwestliche Nordsee', 'Deutsche Bucht', 'Skagerrak', 'Fischer']
+  const context = await browser.newContext({
+    viewport: isMobile ? { width: 320, height: 568 } : { width: 1200, height: 800 },
+    isMobile, hasTouch: isMobile, serviceWorkers: 'block'
+  })
+  try {
+    const page = await context.newPage()
+    await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', {
+      get: () => !localStorage.getItem('test-offline')
+    }))
+    await page.route('https://opendata.dwd.de/**', route => route.abort())
+    await page.route('https://www.dwd.de/**', route => {
+      const url = route.request().url()
+      if (url.includes('seewetternordostsee')) {
+        return route.fulfill({ contentType: 'text/html', body: reportFor(names) })
+      }
+      if (url.includes('mittelfristseewetterbericht')) {
+        return route.fulfill({ contentType: 'text/html', body: midterm })
+      }
+      return route.abort()
+    })
+    await navigateToRegionalPage(page, 0)
+    const report = page.locator('#bodenSeewetterCurrent')
+    const midtermPanel = page.locator('#bodenSeewetterMidterm')
+    const toggle = report.getByRole('button', { name: /Gebiete auswählen/ })
+    const panel = report.locator('.sea-area-filter__panel')
+    const checkbox = name => panel.getByRole('checkbox', { name, exact: true })
+    const north = checkbox('Nordsee · 3')
+    const baltic = checkbox('Ostsee · 1')
+    const visibleNames = () => report.locator('[data-sea-area]:not([hidden])')
+      .evaluateAll(areas => areas.map(area => area.dataset.seaArea))
+    const activate = async input => {
+      if (isMobile) {
+        await input.locator('..').tap()
+      } else {
+        await input.focus()
+        await page.keyboard.press('Space')
+      }
+    }
+    await midtermPanel.locator('h2').waitFor()
+    const midtermBefore = await midtermPanel.innerText()
+    const mapState = () => page.locator('#bodenSeewetterPage .card').evaluateAll(cards => cards.map(card => [
+      card.querySelector('img').dataset.path, card.hidden, getComputedStyle(card).display
+    ]))
+    const mapsBefore = await mapState()
+    assert.equal(mapsBefore.length, 6)
+    await toggle.click()
+    assert.deepEqual(await panel.locator('.sea-area-filter__group').evaluateAll(elements => elements.map(el => [
+      el.querySelector('h4').textContent,
+      [...el.querySelectorAll('.sea-area-filter__option input')].map(input => input.value)
+    ])), [
+      ['Nordsee · 3', ['Südwestliche Nordsee', 'Deutsche Bucht', 'Fischer']],
+      ['Ostsee · 1', ['Skagerrak']]
+    ])
+    assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth &&
+      [...el.querySelectorAll('h4 label')].every(label => label.getBoundingClientRect().height >= 44)), true)
+
+    await checkbox('Fischer').uncheck()
+    assert.equal(await north.evaluate(el => el.indeterminate), true)
+    await activate(north)
+    assert.deepEqual(await visibleNames(), names)
+    assert.equal(await north.evaluate(el => el.checked && !el.indeterminate), true)
+    assert.equal(await baltic.isChecked(), true)
+    assert.equal(await toggle.innerText(), 'Gebiete auswählen · 4 von 4')
+    await activate(north)
+    assert.deepEqual(await visibleNames(), ['Skagerrak'])
+    assert.equal(await baltic.isDisabled(), true)
+    assert.equal(await checkbox('Skagerrak').isDisabled(), true)
+    assert.match(await panel.locator('.sea-area-filter__help').innerText(), /zuerst ein anderes Gebiet/)
+    assert.match(await report.locator('.boden-seewetter__situation').innerText(), /Ein Hoch liegt/)
+    assert.equal(await midtermPanel.innerText(), midtermBefore)
+    assert.deepEqual(await mapState(), mapsBefore)
+    assert.equal(await page.evaluate(() => localStorage.getItem('dwdSeaAreaFilter:nordsee') ??
+      localStorage.getItem('dwdSeaAreaFilter:ostsee')), null)
+    await panel.getByRole('button', { name: 'Nur Deutsche Bucht anzeigen' }).click()
+    assert.deepEqual(await visibleNames(), ['Deutsche Bucht'])
+    assert.equal(await north.evaluate(el => el.indeterminate), true)
+    assert.equal(await baltic.evaluate(el => !el.checked && !el.indeterminate), true)
+    await panel.getByRole('button', { name: 'Alle anzeigen' }).click()
+    assert.equal(await north.evaluate(el => el.checked && !el.indeterminate), true)
+
+    const bounds = await toggle.boundingBox()
+    if (isMobile) {
+      await page.touchscreen.tap(1, bounds.y + bounds.height / 2)
+    } else {
+      await page.mouse.click(1, bounds.y + bounds.height / 2)
+    }
+    assert.equal(await panel.isHidden(), true)
+    assert.equal(await toggle.evaluate(el => el === document.activeElement && !el.closest('.page').inert), true)
+    assert.deepEqual(await visibleNames(), names)
+    assert.equal(await page.locator('#lightbox').getAttribute('aria-hidden'), 'true')
+    await toggle.click()
+    await checkbox('Fischer').uncheck()
+    await page.keyboard.press('Escape')
+    assert.equal(await panel.isHidden(), true)
+    assert.equal(await toggle.evaluate(el => el === document.activeElement), true)
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('dwdSeaAreaFilter:boden-seewetter')))
+    assert.deepEqual(stored, { known: names, excluded: ['Fischer'] })
+
+    const selected = names.filter(name => name !== 'Fischer')
+    await navigateToRegionalPage(page, 0)
+    await toggle.click()
+    assert.deepEqual(await visibleNames(), selected)
+    assert.equal(await north.evaluate(el => el.indeterminate), true)
+    await page.evaluate(() => localStorage.setItem('test-offline', '1'))
+    await navigateToRegionalPage(page, 0)
+    await toggle.click()
+    assert.match(await report.locator('.boden-seewetter-status').innerText(), /^Offline/)
+    assert.deepEqual(await visibleNames(), selected)
+    assert.equal(await north.evaluate(el => el.indeterminate), true)
+
+    await north.focus()
+    await panel.evaluate(el => { el.scrollTop = 30 })
+    const panelScroll = await panel.evaluate(el => el.scrollTop)
+    assert.ok(!isMobile || panelScroll > 0, 'The narrow area menu should scroll')
+    names = names.concat('Testgebiet')
+    await page.evaluate(() => {
+      localStorage.removeItem('test-offline')
+      window.dispatchEvent(new Event('online'))
+    })
+    await checkbox('Weitere Seegebiete · 1').waitFor()
+    assert.equal(await checkbox('Testgebiet').isChecked(), true)
+    assert.equal(await north.evaluate(el => el === document.activeElement && el.indeterminate), true)
+    assert.equal(await panel.evaluate(el => el.scrollTop), panelScroll)
+
+    await page.evaluate(() => {
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'dwdSeaAreaFilter:boden-seewetter') {
+          throw new DOMException('Storage unavailable', 'QuotaExceededError')
+        }
+        return setItem.call(this, key, value)
+      }
+    })
+    await panel.getByRole('button', { name: 'Nur Skagerrak anzeigen' }).click()
+    assert.equal(await report.locator('.sea-area-filter__storage-warning').isVisible(), true)
+    assert.deepEqual(await visibleNames(), ['Skagerrak'])
+    names = ['Südwestliche Nordsee', 'Deutsche Bucht']
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await report.locator('.sea-area-filter__reset-notice').waitFor()
+    assert.deepEqual(await visibleNames(), names)
+    assert.equal(await panel.locator('.sea-area-filter__group-toggle').count(), 1)
+  } finally {
+    await context.close()
+  }
+  console.log(`US-047 Bodendruck group selection checks passed (${browser.browserType().name()})`)
+}
+
+module.exports = { runBodenAreaGroupsCheck, runRegionalAreaGroupsCheck }

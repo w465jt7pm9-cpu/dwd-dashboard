@@ -41,7 +41,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   anderen Gebiets abgewählt werden; gespeichert werden weiterhin nur
   Einzelgebiete pro Bericht. Im östlichen Mittelmeer bleiben Gebiete ohne
   gültige DWD-Referenzposition mit einem Hinweis einzeln und über ihre Gruppe
-  auswählbar. Die Zuordnungen stehen im Backlog.
+  auswählbar. Die Zuordnungen stehen im Backlog. Im aktuellen
+  Seewetterbericht auf Bodendruck & Seewetter sind die Überschriften
+  „Nordsee“ und „Ostsee“ ebenfalls Gruppen-Checkboxen (US-047); sie folgen
+  der Zuordnung des Textberichts und filtern nur dessen Gebietsvorhersagen.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn.

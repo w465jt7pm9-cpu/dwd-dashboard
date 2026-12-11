@@ -38,7 +38,9 @@ Windwarnungen hervor. In der Nordsee-Zeitreihe zeigt die Gezeitenphase, ob
 gerade Spring-, Mitt- oder Nipptide herrscht.
 
 Die Seite Bodendruck & Seewetter verbindet die Bodenanalyse mit aktuellen
-und mittelfristigen Seewetterberichten für Nord- und Ostsee.
+und mittelfristigen Seewetterberichten für Nord- und Ostsee. Im aktuellen
+Bericht blendest du alle Nordsee- oder Ostseegebiete mit einem Tipp ein oder
+aus.
 
 ### Karten genauer ansehen
 

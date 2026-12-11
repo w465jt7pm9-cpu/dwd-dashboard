@@ -30,7 +30,7 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-038 – Mittelmeer Ost geografisch auswählen
-- US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
+- US-048 – Carousel-Seiten über eine kompakte Seitenübersicht direkt öffnen
 
 ## 🟨 DOING
 
@@ -39,6 +39,7 @@
 - US-044 – Nordsee-Gebiete gruppenweise auswählen
 - US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
 - US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
+- US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
 ## ✅ DONE
 
@@ -3986,7 +3987,7 @@ offen. Die manuelle Geräteabnahme steht ebenfalls aus.
 
 ## 🌊 US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
-**Status:** TODO
+**Status:** DOING
 **Priorität:** Mittel
 **Bezug:** Aktueller Bericht auf „Bodendruck & Seewetter“ (US-040);
 Einzelauswahl aus US-036, Gruppenbedienung wie in US-042.
@@ -3999,43 +4000,122 @@ ich die Vorhersagen für mein Revier nicht einzeln auswählen muss.
 
 ### Akzeptanzkriterien
 
-- [ ] Die bisherigen Gruppenüberschriften werden zu Checkboxen mit der Anzahl
+- [x] Die bisherigen Gruppenüberschriften werden zu Checkboxen mit der Anzahl
   der **verfügbaren** Gebiete, etwa „Nordsee · 3“. Es gilt die bestehende
   Zuordnung des Textberichts, nicht die der regionalen Zeitreihen. Jedes
   Gebiet erscheint genau einmal: unter „Nordsee“, „Ostsee“ oder, falls nicht
   zugeordnet, unter „Weitere Seegebiete“. Leere Gruppen entfallen; DWD-Namen
   und Reihenfolge innerhalb der Gruppen bleiben erhalten.
-- [ ] Eine nicht oder teilweise ausgewählte Gruppe wird vollständig
+- [x] Eine nicht oder teilweise ausgewählte Gruppe wird vollständig
   ausgewählt, eine vollständig ausgewählte abgewählt. Beispiel: Sind nur
   „Südwestliche Nordsee“ und „Deutsche Bucht“ von drei Nordseegebieten
   sichtbar, fügt ein Tipp auf „Nordsee · 3“ nur „Fischer“ hinzu. Die
   Ostsee-Auswahl bleibt unverändert.
-- [ ] Einzelwahl, „Nur dieses“ und „Alle anzeigen“ halten die sichtbaren
+- [x] Einzelwahl, „Nur dieses“ und „Alle anzeigen“ halten die sichtbaren
   Vorhersageabschnitte, den Gesamtzähler „n von x“ und die drei
   Checkbox-Zustände (alle, teilweise, keine) sofort synchron. Die letzte
   Auswahl ist auch bei einer Einergruppe geschützt: Die betreffende Abwahl
   ist deaktiviert, ein sichtbarer Hinweis erklärt den Grund.
-- [ ] Gefiltert werden nur die Gebietsvorhersagen des **aktuellen** Berichts.
+- [x] Gefiltert werden nur die Gebietsvorhersagen des **aktuellen** Berichts.
   Wetterlage, Ausgabestand, Mittelfristbericht, Karten und die Auswahl der
   separaten Nordsee- und Ostsee-Zeitreihen bleiben unverändert.
-- [ ] Der bestehende Einzelfilter dieser Seite bleibt die einzige gespeicherte
+- [x] Der bestehende Einzelfilter dieser Seite bleibt die einzige gespeicherte
   Auswahl; Gruppenstatus wird daraus abgeleitet. Seitenwechsel, Neuladen und
   Offline-Start mit gecachtem Bericht erhalten die Auswahl. Neue Gebiete
   sind zunächst sichtbar. Entfallen alle ausgewählten Gebiete, erscheinen
   alle verfügbaren mit Hinweis. Bei Speicherfehlern bleibt die Auswahl für
   die Sitzung wirksam und der Fehler wird angezeigt.
-- [ ] Native Checkboxen sind per Maus, Touch und Leertaste bedienbar; ihr
+- [x] Native Checkboxen sind per Maus, Touch und Leertaste bedienbar; ihr
   zugänglicher Name enthält Gruppe und Anzahl, Teil-Auswahl ist erkennbar.
   Bei 320 px laufen die Gruppenbeschriftungen nicht über und bieten
   mindestens 44 px hohe Tippflächen.
-- [ ] Beim Auswählen bleibt das Panel offen; ein Berichtsupdate erhält Fokus
+- [x] Beim Auswählen bleibt das Panel offen; ein Berichtsupdate erhält Fokus
   und Scrollposition, soweit das Bedienelement weiter vorhanden ist. Escape
   schließt das Panel und fokussiert den Auslöser. Der erste Klick oder Tipp
   außerhalb schließt nur das Panel, ohne Auswahl, Karte oder Seite zu wechseln.
-- [ ] Fixture-basierte Browserprüfungen decken den Beispielablauf, Schutz der
+- [x] Fixture-basierte Browserprüfungen decken den Beispielablauf, Schutz der
   letzten Auswahl, unbekannte/wegfallende Gebiete, gespeicherte Auswahl und
   die Trennung von Mittelfristbericht und regionalen Zeitreihen ab.
 - [ ] Manuelle Abnahme auf Desktop und physischem iPhone SE ist bestätigt.
+
+---
+
+## 🧭 US-048 – Carousel-Seiten über eine kompakte Seitenübersicht direkt öffnen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Carousel-Navigation aus US-002 und Wiederherstellung der aktiven
+Seite aus US-041.
+
+### Beschreibung
+
+Als Nutzer möchte ich eine andere Dashboard-Seite direkt auswählen können,
+damit ich nicht über mehrere Zwischen-Seiten wischen oder klicken muss. Die
+Schnellauswahl soll nur bei Bedarf erscheinen und sonst keinen Karten- oder
+Berichtsplatz beanspruchen. Wie beim Fensterwechsel mit Alt/Cmd+Tab, aber
+nur innerhalb der App, erkenne ich die Seiten an kleinen Vorschaubildern.
+
+### Akzeptanzkriterien
+
+- [ ] Eine kompakte Anzeige „Seiten · n/9“ dient als direkter Auslöser und
+  erscheint kurz nach dem App-Start sowie nach einem Seitenwechsel. Sie
+  blendet sich anschließend aus, beansprucht keinen dauerhaften Platz und
+  verändert das Seitenlayout nicht. Tastaturfokus hält sie sichtbar.
+- [ ] Die Auswahl lässt sich zusätzlich durch Gedrückthalten am rechten
+  Navigationsrand öffnen. Kurzer Rand-Tipp und Wisch behalten die bestehende
+  Navigation bei; das Gedrückthalten löst weder Seitenwechsel noch Kartenzoom
+  oder Lightbox aus. Zeit- und Bewegungsschwellen unterscheiden langes Halten
+  zuverlässig von Tipp und Wisch.
+- [ ] Die überlagernde Seitenauswahl zeigt alle neun Dashboard-Seiten in
+  Carousel-Reihenfolge als kompaktes Raster. Auf schmalen Viewports ist es
+  ein 3×3-Raster. Die aktuelle Seite ist deutlich markiert und nicht erneut
+  anwählbar.
+- [ ] Jede Kachel zeigt ein Vorschaubild und ein kurzes, lesbares Label.
+  VoiceOver erhält den vollständigen Seitennamen; das Vorschaubild ist
+  dekorativ und wird nicht zusätzlich vorgelesen.
+- [ ] Bei Kartenseiten ist das Vorschaubild ein verkleinerter Ausschnitt der
+  ersten Karte, sofern dieses Bild bereits geladen oder im Cache verfügbar
+  ist. Die Vorschau löst keine zusätzlichen Netzwerkanfragen aus und nutzt
+  weder DOM-Screenshots noch zusätzliche Bibliotheken. Wird die Karte neu
+  geladen, übernimmt die Vorschau das neue Bild. Ohne Zeitangabe dient sie
+  nur der Wiedererkennung und wird nicht als aktuelle Wetterinformation
+  ausgewiesen.
+- [ ] Ist kein Kartenbild verfügbar (noch nicht geladen, offline ohne Cache,
+  Ladefehler) oder zeigt die Seite überwiegend Seewettertexte, erscheint
+  stattdessen ein schematisches Symbol. Seegebiete erhalten vereinfachte,
+  unterscheidbare Küstenkonturen; westliches und östliches Mittelmeer nutzen
+  dieselbe Silhouette mit hervorgehobener westlicher beziehungsweise
+  östlicher Hälfte. Die übrigen Symbole vermitteln den Seiteninhalt
+  (Bodendruck, Höhenwetter, Seewettertexte, Land). Konturen sind
+  schematische Symbole, keine DWD-Karten oder Gebietsgrenzen. Der Wechsel
+  zwischen Symbol und Vorschaubild verändert die Kachelgröße nicht.
+- [ ] Auswahl einer anderen Seite führt direkt dorthin, ohne Zwischen-Seiten
+  anzufahren. Die Auswahl schließt sich; die Seitennummer, zuletzt aktive
+  Seite und übriger Navigationszustand werden korrekt aktualisiert.
+- [ ] Escape und Klick oder Tipp außerhalb schließen die Auswahl ohne
+  Seitenwechsel. Der Außentipp wird nicht an eine darunterliegende Karte,
+  Steuerung oder Carousel-Randnavigation weitergegeben. Der Auslöser erhält
+  den Fokus zurück.
+- [ ] Tastatur und Screenreader können die Auswahl ohne Zeitdruck öffnen und
+  bedienen. Fokus, zugänglicher Name der aktuellen Seite, sichtbarer Fokus
+  und Escape-Verhalten sind nachvollziehbar. Reduzierte Bewegung wird
+  respektiert; bei ausgeblendeter Anzeige bleibt ein zugänglicher Auslöser
+  verfügbar.
+- [ ] Öffnen und Schließen reservieren keinen dauerhaften Platz und verdecken
+  im geschlossenen Zustand keine Karten, Zeitreihen oder Wetterberichte.
+  Dark Mode, schmale Displays und Safe Areas bleiben unterstützt.
+- [ ] Automatisierte Tests prüfen alle neun Ziele und Beschriftungen,
+  Direktnavigation, aktuelle Seite, Fokus-/Escape- und Außentipp-Verhalten,
+  Erkennung von Tipp, Wisch und Gedrückthalten sowie unveränderte Karten-,
+  Carousel- und Zoom-Interaktionen. Außerdem prüfen sie Vorschaubilder aus
+  vorhandenen Kartenbildern ohne zusätzliche Netzwerkanfrage und den
+  Symbol-Fallback ohne Kartenbild.
+- [ ] Auf einem physischen iPhone SE werden Kartenausschnitt und reine
+  Küstenkontur, jeweils mit Label, verglichen. Die besser unterscheidbare
+  Variante wird beibehalten und die Entscheidung in dieser Story notiert.
+- [ ] Die Erkennbarkeit der Vorschaubilder und Symbole sowie die
+  Unterscheidung von Rand-Tipp, Wisch und Gedrückthalten sind auf Desktop
+  sowie auf einem physischen iPhone SE manuell abgenommen.
 
 ---
 

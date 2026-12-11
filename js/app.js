@@ -2973,23 +2973,18 @@ document.addEventListener('DOMContentLoaded', () => {
           names: state.known.filter(name => !groupedNames.has(name))
         }]
       : []
+    const renderGroup = (label, names) => names.length
+      ? `<section class="sea-area-filter__group"><h4><label class="sea-area-filter__group-label"><input type="checkbox" class="sea-area-filter__group-toggle" value="${escapeHtml(label)}"><span>${escapeHtml(label)} · ${names.length}</span></label></h4>${names.map(renderOption).join('')}</section>`
+      : ''
     const options = groups
-      ? selectableGroups.map(group => {
-        const names = state.known.filter(name => group.names.includes(name))
-        return names.length
-          ? `<section class="sea-area-filter__group"><h4><label class="sea-area-filter__group-label"><input type="checkbox" class="sea-area-filter__group-toggle" value="${escapeHtml(group.label)}"><span>${escapeHtml(group.label)} · ${names.length}</span></label></h4>${names.map(renderOption).join('')}</section>`
-          : ''
-      }).join('')
+      ? selectableGroups.map(group =>
+        renderGroup(group.label, state.known.filter(name => group.names.includes(name)))
+      ).join('')
       : groupBy
         ? ['Nordsee', 'Ostsee', 'Weitere Seegebiete']
-          .map(group => {
-            const names = state.known.filter(
-              name => areasByName.get(name)?.[groupBy] === group
-            )
-            return names.length
-              ? `<section class="sea-area-filter__group"><h4>${escapeHtml(group)}</h4>${names.map(renderOption).join('')}</section>`
-              : ''
-          })
+          .map(group => renderGroup(group, state.known.filter(
+            name => areasByName.get(name)?.[groupBy] === group
+          )))
           .join('')
         : state.known.map(renderOption).join('')
 

@@ -3,7 +3,7 @@ const fs = require('fs')
 const path = require('path')
 const assert = require('assert/strict')
 const { chromium, devices, webkit } = require('playwright')
-const { runRegionalAreaGroupsCheck } = require('./regional-area-groups-check')
+const { runBodenAreaGroupsCheck, runRegionalAreaGroupsCheck } = require('./regional-area-groups-check')
 
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US033_TEST_PORT || 4173)
@@ -1696,6 +1696,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
     await attempt('chromium regional groups', () => runRegionalAreaGroupsCheck(browser, navigateToRegionalPage, false))
+    await attempt('chromium Bodendruck groups', () => runBodenAreaGroupsCheck(browser, navigateToRegionalPage, false))
     await attempt('chromium Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(browser))
     if (!groupsOnly) {
       await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
@@ -1710,6 +1711,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
     await attempt('webkit regional groups', () => runRegionalAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
+    await attempt('webkit Bodendruck groups', () => runBodenAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
     await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
     if (!groupsOnly) {
       await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
