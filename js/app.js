@@ -511,6 +511,15 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       key: 'nordsee',
       pageIndex: NORDSEE_REPORT_PAGE_INDEX,
+      areaGroups: [
+        { label: 'Deutsche Bucht & deutsche Nordseeküste', names: ['Dt.Bucht-Nord', 'Dt.Bucht-West', 'Ostfr.Kueste', 'Elbe_1', 'Nordfr.Kueste'] },
+        { label: 'IJsselmeer', names: ['IJsselmeer'] },
+        { label: 'Südwestliche Nordsee', names: ['Humber', 'Themse'] },
+        { label: 'Ärmelkanal', names: ['Engl-Kan.E', 'Engl-Kan.W'] },
+        { label: 'Mittlere Nordsee', names: ['Dogger', 'Fischer', 'Forties'] },
+        { label: 'Nördliche Nordsee', names: ['Utsira-Sued', 'Utsira-Nord', 'Viking'] },
+        { label: 'Skagerrak', names: ['Skagerrak'] }
+      ],
       label: 'Nordsee',
       reportTitle: 'Seewettervorhersagen Nordsee',
       sourceUrl: DWD_NORDSEE_3DAY_URL,
@@ -522,6 +531,14 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       key: 'ostsee',
       pageIndex: OSTSEE_REPORT_PAGE_INDEX,
+      areaGroups: [
+        { label: 'Skagerrak & Kattegat', names: ['Skagerrak', 'Kattegat'] },
+        { label: 'Belte, Sund & westliche Ostsee', names: ['Belte/Sund', 'Kieler_Bucht', 'Meckl.Bucht', 'Westl.Ostsee-Nordost'] },
+        { label: 'Rügen & Boddengewässer', names: ['Westl.Ruegen', 'Boddengew.Ost'] },
+        { label: 'Südliche & südöstliche Ostsee', names: ['Suedl.Ostsee-Sued', 'Suedl.Ostsee-West', 'Suedl.Ostsee-Nordost', 'Suedoestl.Ostsee'] },
+        { label: 'Zentrale & nördliche Ostsee', names: ['Zentrale_Ostsee', 'Noerdl.Ostsee'] },
+        { label: 'Rigaischer Meerbusen', names: ['Rigaisch.Meerb.'] }
+      ],
       label: 'Ostsee',
       reportTitle: 'Seewettervorhersagen Ostsee',
       sourceUrl: DWD_OSTSEE_3DAY_URL,
@@ -533,6 +550,13 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       key: 'mittelmeer-west',
       pageIndex: WESTMED_REPORT_PAGE_INDEX,
+      areaGroups: [
+        { label: 'Alborán & Kap Palos', names: ['Alboran', 'Palos'] },
+        { label: 'Balearen', names: ['Ibiza-W', 'Mallorca-SE', 'Mallorca-N'] },
+        { label: 'Golfe du Lion & Ligurisches Meer', names: ['Golfe du Lion', 'Ligurisches Meer'] },
+        { label: 'Westlich von Korsika und Sardinien', names: ['Westlich Korsika/Sardinien'] },
+        { label: 'Tyrrhenisches Meer', names: ['Tyrrhenisches Meer-Nord', 'Liparische Inseln-N'] }
+      ],
       label: 'Westliches Mittelmeer',
       reportTitle: 'Seewettervorhersagen Mittelmeer Westteil',
       sourceUrl: DWD_WESTMED_FORECAST_URL,
@@ -546,6 +570,12 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       key: 'mittelmeer-ost',
       pageIndex: EASTMED_REPORT_PAGE_INDEX,
+      areaGroups: [
+        { label: 'Adria', names: ['Adria-Nord', 'Adria-Mitte', 'Adria-Sued'] },
+        { label: 'Ionisches Meer', names: ['Ionisches MEER-Nord', 'Ionisches Meer-Sued'] },
+        { label: 'Ägäisches Meer', names: ['Aegaeis-Nord', 'Aegaeis-Sued'] },
+        { label: 'Taurus-Küste', names: ['Taurus-West', 'Taurus-Ost'] }
+      ],
       label: 'Östliches Mittelmeer',
       reportTitle: 'Seewettervorhersagen Mittelmeer Ostteil',
       sourceUrl: DWD_EASTMED_FORECAST_URL,
@@ -1209,12 +1239,12 @@ document.addEventListener('DOMContentLoaded', () => {
       .trim()
   }
 
-  function extractSeaTimeseriesAreaHeader (headerText) {
+  function extractSeaTimeseriesAreaHeader (headerText, allowMissingPosition = false) {
     const normalizedHeader = normalizeInlineText(headerText)
     const headerMatch = normalizedHeader.match(
-      /^(.*?)\s*\(([^)]+)\)\s*WT:\s*([^\s]+\s*[CF]?)/i
+      /^(.*?)\s*(?:\(([^()]*)\)\s*)?\bWT:\s*([^\s]+\s*[CF]?)/i
     )
-    if (!headerMatch) {
+    if (!headerMatch || (!headerMatch[2] && !allowMissingPosition)) {
       return null
     }
 
@@ -1225,7 +1255,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function parseSeaTimeseriesFromHtml (rawHtml, regionLabel = 'Ostsee') {
+  function parseSeaTimeseriesFromHtml (rawHtml, regionLabel = 'Ostsee', allowMissingPosition = false) {
     if (!rawHtml) {
       throw new Error(`Leere ${regionLabel}-Zeitreihenquelle`)
     }
@@ -1257,7 +1287,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cellElements.length === 1) {
           const areaHeader = extractSeaTimeseriesAreaHeader(
-            cellElements[0].textContent
+            cellElements[0].textContent, allowMissingPosition
           )
           if (areaHeader?.areaName) {
             flushCurrentArea()
@@ -1766,7 +1796,7 @@ document.addEventListener('DOMContentLoaded', () => {
       )
     }
 
-    const timeseries = parseSeaTimeseriesFromHtml(rawHtml, config.label)
+    const timeseries = parseSeaTimeseriesFromHtml(rawHtml, config.label, config.key === 'mittelmeer-ost')
     return {
       reportTitle: config.reportTitle,
       issuedAt: `${issueMatch[1]}, ${issueMatch[2]} UTC`,
@@ -2516,6 +2546,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<tr class="ostsee-ts-tide-row"><th scope="row" class="ostsee-ts-tide-label" aria-label="AdG-Zeile"></th>${tideCellsMarkup}</tr>`
   }
 
+  function getSeaReferencePositionWarning (regionKey, position) {
+    if (regionKey !== 'mittelmeer-ost') return ''
+    const match = /^(\d+(?:\.\d+)?)°?\s*[NS]\s+(\d+(?:\.\d+)?)°?\s*[EW]$/i.exec(position)
+    return match && Number(match[1]) <= 90 && Number(match[2]) <= 180
+      ? '' : 'Keine gültige DWD-Referenzposition'
+  }
+
   function buildSeaTimeseriesOverlayMarkup (
     payload,
     {
@@ -2647,9 +2684,10 @@ document.addEventListener('DOMContentLoaded', () => {
           })
           .join('')
 
-        const areaMeta = area.waterTemp
-          ? `${area.position} · WT ${area.waterTemp}`
+        const position = regionKey === 'mittelmeer-ost'
+          ? getSeaReferencePositionWarning(regionKey, area.position) || area.position
           : area.position
+        const areaMeta = area.waterTemp ? `${position} · WT ${area.waterTemp}` : position
 
         const forecastRows = separateGustRow
           ? [
@@ -2869,10 +2907,8 @@ document.addEventListener('DOMContentLoaded', () => {
       lastGroupSelected ||= input.disabled
     })
     reportElement.querySelector('.sea-area-filter__help').textContent =
-      selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.'
-        : lastGroupSelected
-          ? 'Vor dem Abwählen der letzten Gruppe zuerst ein anderes Gebiet auswählen.'
-          : ''
+      lastGroupSelected ? 'Vor dem Abwählen der letzten Gruppe zuerst ein anderes Gebiet auswählen.'
+        : selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.' : ''
     if (applyFilter) {
       applyFilter(reportElement, state, areas)
     } else {
@@ -2907,11 +2943,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = reportElement.querySelector(
       '.nordatlantik-report__header, .sea-region-report__header, .boden-seewetter__forecast-heading'
     )
-    const renderOption = name =>
-      `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>`
     const areasByName = new Map(
       payload.areas.map(area => [area.areaName, area])
     )
+    const renderOption = name => {
+      const warning = getSeaReferencePositionWarning(key, areasByName.get(name).position)
+      const hintId = `position-${key}-${state.known.indexOf(name)}`
+      const description = warning ? ` aria-describedby="${hintId}"` : ''
+      return `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"${description}> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>` +
+        (warning ? `<small id="${hintId}">${escapeHtml(warning)}</small>` : '')
+    }
     const groupedNames = new Set(groups?.flatMap(group => group.names))
     const selectableGroups = groups
       ? [...groups, {
@@ -3736,7 +3777,7 @@ document.addEventListener('DOMContentLoaded', () => {
         config.label
       )}-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint sea-region-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
-    setupSeaAreaFilter(reportElement, config.key, payload, previousView)
+    setupSeaAreaFilter(reportElement, config.key, payload, previousView, { groups: config.areaGroups })
     setupSeaTimeseriesScrollHint(reportElement)
   }
 

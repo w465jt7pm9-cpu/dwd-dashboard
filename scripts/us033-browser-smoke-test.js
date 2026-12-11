@@ -3,6 +3,7 @@ const fs = require('fs')
 const path = require('path')
 const assert = require('assert/strict')
 const { chromium, devices, webkit } = require('playwright')
+const { runRegionalAreaGroupsCheck } = require('./regional-area-groups-check')
 
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US033_TEST_PORT || 4173)
@@ -966,7 +967,7 @@ async function runSeaAreaFilterCheck (
   for (const key of ['nordsee', 'ostsee', 'mittelmeer-west', 'mittelmeer-ost']) {
     const regionFilter = page.locator(`#regionalSeaReport-${key} .sea-area-filter`)
     await regionFilter.waitFor({ state: 'attached' })
-    if ((await regionFilter.locator('input').count()) !== 3) {
+    if ((await regionFilter.locator('.sea-area-filter__option input').count()) !== 3) {
       throw new Error(`Missing fixture sea areas for ${key}`)
     }
   }
@@ -1114,8 +1115,9 @@ async function runSeaAreaFilterCheck (
     throw new Error('The one-area restriction should be explained when it applies')
   }
   await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).check()
-  if ((await filter.locator('.sea-area-filter__help').innerText()) !== '') {
-    throw new Error('The one-area hint should disappear when multiple areas are selected')
+  if (!(await filter.getByRole('checkbox', { name: 'Weitere Seegebiete · 2' }).isDisabled()) ||
+      !(await filter.locator('.sea-area-filter__help').innerText()).includes('zuerst ein anderes Gebiet')) {
+    throw new Error('The remaining fully selected group must be protected')
   }
   await filter.getByRole('checkbox', { name: 'Kieler Bucht', exact: true }).uncheck()
   const panelBounds = await filter.locator('.sea-area-filter__panel').boundingBox()
@@ -1324,7 +1326,7 @@ async function runLargeSeaAreaFilterCheck (browser) {
     const filterToggle = filter.getByRole('button', { name: /Gebiete auswählen/ })
     const panel = filter.locator('.sea-area-filter__panel')
     await filterToggle.click()
-    if ((await filter.getByRole('checkbox').count()) !== 23) {
+    if ((await filter.locator('.sea-area-filter__option').getByRole('checkbox').count()) !== 23) {
       throw new Error('Large filter fixture must contain 23 sea areas')
     }
     const carouselTransform = await page.locator('.carousel').evaluate(element => element.style.transform)
@@ -1693,6 +1695,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
   try {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
+    await attempt('chromium regional groups', () => runRegionalAreaGroupsCheck(browser, navigateToRegionalPage, false))
     await attempt('chromium Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(browser))
     if (!groupsOnly) {
       await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
@@ -1706,6 +1709,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
 
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
+    await attempt('webkit regional groups', () => runRegionalAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
     await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
     if (!groupsOnly) {
       await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))

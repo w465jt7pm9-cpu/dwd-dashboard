@@ -22,8 +22,10 @@ Hier findest du DWD-Wetterkarten vom Boden bis in die Höhe, Seewetterberichte
 und Seegangsvorhersagen für Nord- und Ostsee sowie das westliche und östliche
 Mittelmeer. Die vier regionalen Seiten zeigen Karten für +00h, +24h, +48h und
 +72h zusammen mit einer Zeitreihe. Darin sind Kartenhorizonte und der aktuelle
-Zeitpunkt markiert. Mit dem Gebietsfilter wählst du aus, welche Seegebiete
-erscheinen; deine Auswahl bleibt pro Seite im Browser gespeichert.
+Zeitpunkt markiert. Über „Gebiete auswählen“ kannst du einzelne Seegebiete
+oder ganze Gruppen wie die Deutsche Bucht, die Balearen oder die Adria
+einblenden. Die Auswahl bleibt je Bericht gespeichert – auch für Skagerrak
+sind Nord- und Ostsee unabhängig.
 
 Für den Nordatlantik findest du vier Seegangskarten und den
 Streckenwetterbericht vom Englischen Kanal bis zu den Kanarischen Inseln.

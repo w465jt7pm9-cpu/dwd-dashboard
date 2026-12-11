@@ -279,14 +279,21 @@ Die Nordatlantik-Gruppenauswahl (US-042) wird in beiden Browsern bei 1200 und
 Teil-Auswahl, Schutz der letzten Auswahl, Einzelauswahl, „Nur dieses“,
 „Alle anzeigen“, Fokus und Scrollposition bei Berichtsaktualisierung,
 fehlende/neue Gebiete sowie Speicherung, Seitenwechsel und Offline-Neustart.
-Ein fokussierter Lauf ist mit
+Für die vier regionalen Berichte (US-043 bis US-046) prüft derselbe Lauf
+alle 22 Gruppenzuordnungen mit 51 Berichtseinträgen, getrennte Auswahlen
+(auch bei Skagerrak), Aktualisierung bei geöffnetem Menü, Rückfall bei
+weggefallener Auswahl, Speicherfehler und Offline-Neustart. Die Tests laufen
+auf Chromium bei 1200 px und auf WebKit mit Touch bei 320 px. Für das
+Ostmittelmeer enthalten die Testberichte auch fehlende und ungültige
+Referenzpositionen. Die geografische Auswahlkarte aus US-038 ist nicht
+Bestandteil dieser Prüfung. Ein fokussierter Lauf ist mit
 `node scripts/us033-browser-smoke-test.js --groups-only` möglich.
 Der Offline-Fall nutzt den Berichtscache mit simuliertem `navigator.onLine`;
 Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
 
 ## Manuelle UI-Prüfung
 
-### Nordatlantik-Gruppenauswahl (US-042)
+### Gruppenauswahl in den Seewetterberichten (US-042 bis US-046)
 
 - [ ] Auf Desktop und physischem Touchgerät lassen sich Sammelgruppen und
   Einzelgebiete gezielt auswählen, ohne die Carousel-Seite zu wechseln.
@@ -294,6 +301,9 @@ Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
   die langen Gruppennamen bleiben auf schmalen Displays lesbar.
 - [ ] Nach Schließen und erneutem Öffnen der installierten App bleibt die
   Auswahl auch offline erhalten.
+- [ ] Skagerrak nur in der Ostsee ausblenden: In der Nordsee bleibt es
+  sichtbar. Im westlichen Mittelmeer die Balearen und im östlichen Mittelmeer
+  die Adria unabhängig auswählen.
 
 ### Navigation
 

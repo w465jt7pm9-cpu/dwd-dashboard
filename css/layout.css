@@ -933,6 +933,10 @@
   z-index: 3;
 }
 
+.sea-region-report__header:has(.sea-area-filter__toggle[aria-expanded='true']) {
+  z-index: 13; /* Geöffnetes Filterpanel vor der Daumenkino-Steuerung. */
+}
+
 .sea-area-filter {
   position: relative;
   width: fit-content;

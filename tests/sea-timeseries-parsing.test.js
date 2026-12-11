@@ -62,7 +62,7 @@ function loadSeaTimeseriesParsingHelpers () {
   const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8')
 
   const match = source.match(
-    /function normalizeInlineText \([\s\S]*?function parseSeaTimeseriesFromHtml \(rawHtml, regionLabel = 'Ostsee'\) \{[\s\S]*?\n {2}\}/
+    /function normalizeInlineText \([\s\S]*?function parseSeaTimeseriesFromHtml \([^\n]*\) \{[\s\S]*?\n {2}\}/
   )
 
   if (!match) {
