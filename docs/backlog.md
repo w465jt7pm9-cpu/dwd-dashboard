@@ -33,11 +33,10 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
-- US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 
 ## 🟨 DOING
 
-- US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+Keine Stories in Arbeit.
 
 ## ✅ DONE
 
@@ -67,11 +66,16 @@
 - US-026 – Startseiten-Grid im Mobiltelefon-Portrait anpassen
 - US-027 – Bodenluftdruckkarte im Mobiltelefon-Portrait unverzerrt zoomen
 - US-028 – Seewetter-Karten im Mobiltelefon-Portrait reduzieren
+- US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
 - US-030 – Seegangskarten und Streckenwetterbericht Nordatlantik integrieren
 - US-031 – Regionale Seegangskarten und Zeitreihen integrieren
 - US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
 - US-033 – Inline-Zoom für regionale Seegangskarten
+- US-033.1 – Animierte Zeithorizontansicht
 - US-034 – Windstärke in der Wetterlage schneller erfassbar machen
+- US-035 – Nordatlantik-Kartenansicht an regionale Seegangskarten angleichen
+- US-036 – Seegebiete in Seewetter-Zeitreihen auswählen
+- US-037 – UX/UI der regionalen Seegangseiten elegant prüfen
 - US-039 – Daumenkino für Nordatlantik-Karten
 - US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 - US-041 – Zuletzt aktive Seite beim Neustart öffnen
@@ -81,16 +85,18 @@
 - US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
 - US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
 - US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
+- US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
+- US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 
 ---
 
 # 📦 BACKLOG DETAILS
 
-Alle Stories in numerischer Reihenfolge (TODO und DONE gemeinsam, siehe Status-Feld je Story).
+Alle Stories in numerischer Reihenfolge, unabhängig vom Status.
 
 ---
 
-## 🔴 US-001 – Menü vollständig entfernen
+## 🌊 US-001 – Menü vollständig entfernen
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -107,7 +113,7 @@ Als Nutzer möchte ich kein oberes Menü sehen, damit die Anzeige auf die Inhalt
 
 ---
 
-## 🔴 US-002 – Navigation über Gesten/Tasten
+## 🌊 US-002 – Navigation über Gesten/Tasten
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -125,7 +131,7 @@ Als Nutzer möchte ich per Pfeiltasten (Desktop) und Swipe (Mobile) navigieren.
 
 ---
 
-## 🟡 US-003 – Aktualisierung per Pull-to-Refresh
+## 🌊 US-003 – Aktualisierung per Pull-to-Refresh
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -144,7 +150,7 @@ Als Nutzer möchte ich durch Herunterziehen aktualisieren statt eines Buttons.
 
 ---
 
-## 🟡 US-004 – Dark Mode automatisch übernehmen
+## 🌊 US-004 – Dark Mode automatisch übernehmen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -162,7 +168,7 @@ Als Nutzer möchte ich keinen Night-Mode-Schalter, sondern eine automatische Anp
 
 ---
 
-## 🟢 US-005 – Metadaten entfernen
+## 🌊 US-005 – Metadaten entfernen
 
 **Status:** DONE
 **Priorität:** Niedrig
@@ -262,7 +268,7 @@ Besonders kritisch:
 
 ---
 
-## 🎨 US-007 – Visuelle Qualität und ruhige Darstellung optimieren
+## 🌊 US-007 – Visuelle Qualität und ruhige Darstellung optimieren
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -354,7 +360,7 @@ damit ich die Inhalte schnell erfassen kann, ohne durch UI-Elemente oder harte �
 
 ---
 
-## 🔄 US-008 – Cache-Strategie & Refresh-Zyklus (Datenzyklus-Optimierung)
+## 🌊 US-008 – Cache-Strategie & Refresh-Zyklus (Datenzyklus-Optimierung)
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -455,7 +461,7 @@ Keine unnötigen Refactorings durchführen.
 
 ---
 
-## 🔍 US-009 – Zoom- und Navigationsverhalten im Bildmodus verbessern
+## 🌊 US-009 – Zoom- und Navigationsverhalten im Bildmodus verbessern
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -540,7 +546,7 @@ damit ich Inhalte besser erkennen kann und stets die räumliche Orientierung inn
 
 ---
 
-## 🧭 US-010 – Pan- und Zoom-Verhalten im Bildmodus verbessern (Elastic UX)
+## 🌊 US-010 – Pan- und Zoom-Verhalten im Bildmodus verbessern (Elastic UX)
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -840,7 +846,7 @@ damit ich eine vollständige Übersicht über die Wellen- und Seegangsituation i
 
 ---
 
-## 🔄 US-013 – Einheitlichen Aktualisierungszyklus für alle Seegangskarten anwenden
+## 🌊 US-013 – Einheitlichen Aktualisierungszyklus für alle Seegangskarten anwenden
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -1036,7 +1042,7 @@ Technisch:
 
 ---
 
-## 🔄 US-015 – Datenzyklus für Bodenwetter-Analyse- und Prognosekarten korrekt abbilden
+## 🌊 US-015 – Datenzyklus für Bodenwetter-Analyse- und Prognosekarten korrekt abbilden
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -1157,7 +1163,7 @@ Die Bodenwetterkarten des Deutschen Wetterdienstes folgen einem festen meteorolo
 
 ---
 
-## 🧭 US-016 – Wetterlage-Overlay mit Offline-Unterstützung integrieren
+## 🌊 US-016 – Wetterlage-Overlay mit Offline-Unterstützung integrieren
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -1337,7 +1343,7 @@ Vor Implementierung wird eine Option verbindlich festgelegt:
 
 ---
 
-## 🧭 US-018 – Seewetter-Overlay lesbarer strukturieren
+## 🌊 US-018 – Seewetter-Overlay lesbarer strukturieren
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1427,7 +1433,7 @@ Nachteile:
 
 ---
 
-## 🧭 US-019 – Seewettertext vorab online cachen
+## 🌊 US-019 – Seewettertext vorab online cachen
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -1667,7 +1673,7 @@ die Einordnung der tabellarischen Einzelwerte.
 
 ---
 
-## 🧭 US-021 – Kompaktes Inhaltsfenster in der gezoomten Seegang-Ostsee-Lightbox
+## 🌊 US-021 – Kompaktes Inhaltsfenster in der gezoomten Seegang-Ostsee-Lightbox
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1706,7 +1712,7 @@ damit ich Zeitbezug, Kontext und die kompakte Ostsee-Zeitreihen-Übersicht direk
 
 ---
 
-## 🧭 US-022 – Kompakte Nordsee-Zeitreihe in der Seegang-Nordsee-Lightbox
+## 🌊 US-022 – Kompakte Nordsee-Zeitreihe in der Seegang-Nordsee-Lightbox
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1858,7 +1864,7 @@ Die Gezeitenphasen-Klassifikation verwendet technisch einen generischen AdG-Gene
 
 ---
 
-## 🧪 US-024 – DWD-Quellformat-Verträge und Parser-Regressionstests
+## 🌊 US-024 – DWD-Quellformat-Verträge und Parser-Regressionstests
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -1917,7 +1923,7 @@ bevor Wetterlage oder Zeitreihen unvollständig angezeigt werden.
 
 ---
 
-## 📱 US-025 – Responsive Safe Area für die Nordsee-Zeitreihe
+## 🌊 US-025 – Responsive Safe Area für die Nordsee-Zeitreihe
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2015,7 +2021,7 @@ künftigen iPhone-Formaten ohne gerätespezifische Anpassungen lesbar bleibt.
 
 ---
 
-## 📱 US-026 – Startseiten-Grid im Mobiltelefon-Portrait anpassen
+## 🌊 US-026 – Startseiten-Grid im Mobiltelefon-Portrait anpassen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2063,7 +2069,7 @@ Im Landscape-Modus möchte ich dagegen wieder alle verfügbaren Wetterkarten auf
 
 ---
 
-## 🔍 US-027 – Bodenluftdruckkarte im Mobiltelefon-Portrait unverzerrt zoomen
+## 🌊 US-027 – Bodenluftdruckkarte im Mobiltelefon-Portrait unverzerrt zoomen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2146,7 +2152,7 @@ damit Kartenformen und Beschriftungen zuverlässig erkennbar bleiben.
 
 ---
 
-## 🔍 US-028 – Seewetter-Karten im Mobiltelefon-Portrait reduzieren
+## 🌊 US-028 – Seewetter-Karten im Mobiltelefon-Portrait reduzieren
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2213,9 +2219,9 @@ damit die Karten auf dem schmalen Bildschirm größer und leichter bedienbar sin
 
 ---
 
-## 🔍 US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+## 🌊 US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 
 ### Beschreibung
@@ -2519,7 +2525,7 @@ vergleichbar bleiben.
 
 ---
 
-## 🛠️ US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
+## 🌊 US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -2660,7 +2666,7 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 - Keine Änderung an Kartenquellen, Kartenreihenfolge, Zeitreihen oder
   Aktualisierungs- und Cacheverhalten aus US-031.
 
-## Folge-US zu US-033: Animierte Zeithorizontansicht
+## 🌊 US-033.1 – Animierte Zeithorizontansicht
 
 **Status:** DONE
 
@@ -2758,7 +2764,7 @@ der Vorhersage leichter vergleichen kann.
 
 ---
 
-## 🌦️ US-034 – Windstärke in der Wetterlage schneller erfassbar machen
+## 🌊 US-034 – Windstärke in der Wetterlage schneller erfassbar machen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2997,9 +3003,9 @@ Segelgebiet konzentrieren kann.
 
 ---
 
-## 🎨 US-037 – UX/UI der regionalen Seegangseiten elegant prüfen
+## 🌊 US-037 – UX/UI der regionalen Seegangseiten elegant prüfen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Hoch
 
 ### Beschreibung
@@ -3159,6 +3165,7 @@ Region abweichen.
   Zeitreihe sichtbar. Beim Schließen der Wetterlage oder beim Wechsel aus dem
   Portrait werden die Standardwerte wiederhergestellt. Der automatisierte
   WebKit-Test ersetzt keine Prüfung auf einem physischen iPhone.
+  US-050 hat diese Schriftverkleinerung durch eine lesbare Vorschau ersetzt.
 
 ### Abgrenzung
 
@@ -3172,79 +3179,12 @@ Region abweichen.
 
 ---
 
-## 🗺️ US-038 – Mittelmeer Ost geografisch auswählen
+## US-038 – Mittelmeer Ost geografisch auswählen
 
-**Status:** TODO
-**Priorität:** Mittel
+**Status:** ENTFALLEN
 
-### Beschreibung
-
-Als Nutzer möchte ich die Gebiete der Zeitreihe für das östliche Mittelmeer
-zusätzlich auf einer geografischen Karte auswählen können, damit ich die
-Vorhersagen anhand ihrer Lage im Seegebiet finde.
-
-### MVP-Umfang
-
-- Die Kartenwahl gilt ausschließlich für die Seite „Seewettervorhersagen
-  Mittelmeer Ost“ aus US-031 und deren neun aktuell dargestellte DWD-Gebiete.
-- Die bestehende Gebietsliste bleibt verfügbar. Die Karte wird als zusätzliche
-  Auswahlansicht im vorhandenen Gebiete-Panel angeboten.
-- Als Kartenhintergrund dient die METAREA-III(E)-Gebietskarte. Die neun DWD-
-  Referenzkoordinaten werden als beschriftete, auswählbare Punkte dargestellt;
-  sie sind keine behaupteten Gebietsgrenzen.
-- Adria-Nord, Adria-Mitte und Adria-Sued bleiben drei separat auswählbare
-  DWD-Gebiete und werden den METAREA-III(E)-Gebieten 18, 19 und 20
-  zugeordnet.
-- Die Karte dient der Gebietsauswahl, nicht der Routenermittlung oder einer
-  Wetterempfehlung.
-
-### Akzeptanzkriterien
-
-- [ ] Auf der Ostmittelmeer-Seite kann innerhalb des bestehenden Gebiete-
-  Panels zwischen Liste und Karte gewechselt werden.
-- [ ] Die Karte zeigt alle neun DWD-Gebiete mit ihrem aktuellen Namen und
-  ihrer DWD-Referenzposition: Adria-Nord, Adria-Mitte, Adria-Sued,
-  Ionisches MEER-Nord, Ionisches Meer-Sued, Aegaeis-Nord, Aegaeis-Sued,
-  Taurus-West und Taurus-Ost.
-- [ ] Die drei Adria-Punkte sind einzeln auswählbar und stimmen räumlich mit
-  den METAREA-III(E)-Flächen 18–20 überein.
-- [ ] Die Auswahl eines Kartenpunkts schaltet dasselbe Gebiet wie die
-  entsprechende Checkbox in der Liste um. Auswahlzustand, Tabellenfilter und
-  Zähler bleiben zwischen beiden Ansichten synchron.
-- [ ] Auch die Gruppen-Checkboxen aus US-046 bleiben mit Kartenpunkten,
-  Gebietsliste und Zähler synchron: Eine Gruppenaktion aktualisiert die
-  Kartenpunkte, eine Kartenauswahl den Gruppenstatus einschließlich
-  Teil-Auswahl. Ein Gebiet ohne Kartenpunkt verändert weder Gruppenanzahl
-  noch Zeitreihenauswahl.
-- [ ] Ausgewählte und nicht ausgewählte Punkte sind visuell unterscheidbar;
-  die Karte benennt verständlich, dass Punkte DWD-Referenzpositionen und
-  keine Gebietsgrenzen darstellen.
-- [ ] Kartenpunkte sind per Touch und Tastatur bedienbar und haben
-  zugängliche Namen mit Gebiet und Koordinaten.
-- [ ] Fehlende oder nicht lesbare Referenzkoordinaten entfernen ein Gebiet
-  nicht aus der Liste; es wird ohne Kartenpunkt mit verständlichem Hinweis
-  weiter angeboten.
-- [ ] Die Auswahl verwendet denselben gespeicherten Zustand wie die
-  Gebietsliste und bleibt auf das östliche Mittelmeer begrenzt. DWD-Daten,
-  Karten, Bericht, Cache und Verhalten der übrigen Seiten bleiben unverändert.
-- [ ] Fixture-basierte Tests prüfen die Zuordnung aller neun Kartenpunkte
-  zu ihren DWD-Gebieten, einschließlich der drei Adria-Gebiete und eines
-  fehlenden Koordinatenfalls, sowie die Synchronisierung von Karte, Liste und
-  Gruppen-Checkboxen. Desktop- und Touchdarstellung werden geprüft.
-
-### Datenquellen
-
-- Östlicher Mittelmeerbericht aus US-031 mit DWD-Referenzkoordinaten
-- `tests/fixtures/dwd/Metarea_3E.pdf` als geografische Referenzkarte
-
-### Abgrenzung
-
-- Keine Auswahl beliebiger METAREA-III(E)-Polygone und keine Behauptung, dass
-  DWD-Referenzpunkte vollständige DWD-Gebietsflächen definieren.
-- Keine geografische Auswahl auf Nordatlantik, Nordsee, Ostsee oder
-  westlichem Mittelmeer; eine Ausweitung bleibt eine separate Entscheidung.
-- Keine Änderungen an DWD-Quellen, Berichtsdaten, Zeitreihenlogik oder
-  Kartenhorizonten.
+Die zusätzliche Kartenauswahl wird nicht umgesetzt. Einzel- und
+Gruppenauswahl in der Gebietsliste (US-036 und US-046) bleiben unverändert.
 
 ---
 
@@ -3560,7 +3500,7 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 
 ---
 
-## 🧭 US-041 – Zuletzt aktive Seite beim Neustart öffnen
+## 🌊 US-041 – Zuletzt aktive Seite beim Neustart öffnen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3852,7 +3792,7 @@ Desktop und physischem iPhone SE.
 **Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Zeitreihe „Mittelmeer West“ aus US-031; Einzelauswahl wie in US-036,
-Sammelauswahl wie in US-042. Keine Kartenauswahl wie in US-038.
+Sammelauswahl wie in US-042.
 
 ### Beschreibung
 
@@ -3927,8 +3867,7 @@ Desktop und physischem iPhone SE.
 **Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Zeitreihe „Mittelmeer Ost“ aus US-031; Einzelauswahl wie in US-036,
-Sammelauswahl wie in US-042. Die geografische Kartenauswahl aus US-038 bleibt
-eine ergänzende, separate Auswahlansicht.
+Sammelauswahl wie in US-042.
 
 ### Beschreibung
 
@@ -3978,11 +3917,10 @@ Gebiet oder einer METAREA-Fläche zusammengefasst.
   sichtbarer Hinweis meldet den Fehler.
 - [x] Änderungen in der Gruppen- oder Einzelauswahl aktualisieren dieselbe
   Gebietsauswahl wie die Listenansicht aus US-036. Mittelmeer West und andere
-  Berichte bleiben unabhängig. *Synchronisierung mit Kartenpunkten → US-038.*
+  Berichte bleiben unabhängig.
 - [x] Ein Gebiet ohne gültige DWD-Referenzkoordinaten bleibt über seine
   Gruppe und die Gebietsliste auswählbar und zeigt einen verständlichen
   Hinweis; Gruppenanzahl und Zeitreihenauswahl bleiben vollständig.
-  *Fehlender Kartenpunkt → US-038.*
 - [x] Karten, Wetterlage, Zeitspalten, Tabellenreihenfolge und sonstige
   Berichtsdaten bleiben unverändert. Die Auswahl behauptet weder DWD-Grenzen
   noch eine Routen- oder Wetterempfehlung.
@@ -3999,14 +3937,11 @@ Gebiet oder einer METAREA-Fläche zusammengefasst.
 - [x] Automatisierte Tests prüfen die neun Zuordnungen, Gruppen- und
   Teil-Auswahl, Schutz der letzten Auswahl, neue/verschwundene Gebiete,
   Persistenz und Offline-Neustart, Speicherfehler, Gebiete ohne gültige
-  Koordinaten, Fokus/Scroll sowie das schmale Layout. *Tests der Listen- und
-  Kartensynchronisierung → US-038.*
+  Koordinaten, Fokus/Scroll sowie das schmale Layout.
 - [x] Manuelle Abnahme auf Desktop und physischem Touchgerät ist bestätigt.
 
 **Prüfstand:** Listen- und Gruppenauswahl, Zähler und Koordinatenhinweise
-sind in Chromium und WebKit geprüft. Die ursprünglich hier geführten
-Kartenanteile wurden am 2026-12-11 nach US-038 übertragen, weil die
-Auswahlkarte dort entsteht.
+sind in Chromium und WebKit geprüft.
 
 **Abnahme (2026-12-11):** Der Nutzer bestätigt die erfolgreiche Prüfung auf
 Desktop und physischem iPhone SE.
@@ -4071,7 +4006,7 @@ Desktop und physischem iPhone SE.
 
 ---
 
-## 🧭 US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
+## 🌊 US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -4185,10 +4120,11 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
   Anzeige eines aktuellen Wetterstands.
 - [x] **Fallback:** Ohne nutzbares Bild, auch offline oder bei Ladefehlern,
   erscheint sofort ein Symbol in derselben Thumbnail-Größe. Seegebiete erhalten
-  schematische Küstenkonturen, Mittelmeer West/Ost dieselbe Silhouette mit
-  hervorgehobener Hälfte. Wetterlage, Höhenwetter und Land erhalten passende
-  Inhaltssymbole; „Seewetter“ immer ein Textsymbol. Konturen behaupten keine
-  DWD-Gebietsgrenzen. Fehlende Bilder verhindern weder Öffnen noch Navigation.
+  schematische Küstenkonturen; Mittelmeer West und Ost sind anhand
+  unterschiedlicher Grafiken erkennbar. Wetterlage, Höhenwetter und Land
+  erhalten passende Inhaltssymbole; „Seewetter“ immer ein Textsymbol. Konturen
+  behaupten keine DWD-Gebietsgrenzen. Fehlende Bilder verhindern weder Öffnen
+  noch Navigation.
 - [x] **Direktsprung:** Ein anderes Thumbnail öffnet sofort die zugehörige
   Seite, ohne Zwischen-Seiten anzufahren, und schließt die Leiste. Seitennummer
   und gespeicherte aktive Seite werden wie bei normaler Navigation
@@ -4235,8 +4171,8 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
 iPhone 17 in Hoch- und Querformat, einschließlich Maus/Touch, Tastatur und
 VoiceOver. „Weitere Zeiten →“ bleibt frei; Seiten-Button und Gebietsfilter
 haben die erwartete Ebenenreihenfolge. Kartenvorschauen passen zu ihren Labels;
-Mittelmeer West/Ost verwenden dieselbe schematische Küstenkontur mit jeweils
-passend hervorgehobener Hälfte.
+die separat korrigierten Fallback-Grafiken für Mittelmeer West und Ost wurden
+als gut unterscheidbar abgenommen.
 
 ### Abgrenzung
 
@@ -4316,7 +4252,7 @@ Thumbnail-Leiste zurück; Änderungen aktualisieren diese unmittelbar.
 
 ---
 
-## 📖 US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
+## 🌊 US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -4330,9 +4266,9 @@ auswählen“ und die Zeitreihe aus dem sichtbaren Bereich verdrängt werden.
 
 ### Ausgangslage
 
-Im mobilen Portrait verkleinert `fitSeaRegionWeatherText()` die geöffnete
-Wetterlage bis 10 px und setzt den Zeilenabstand auf 1,2. Auf einem
-393×852-Viewport ergibt das bei Mittelmeer West 13,5 px Schrift mit 16,2 px
+Im mobilen Portrait verkleinerte `fitSeaRegionWeatherText()` die geöffnete
+Wetterlage bis 10 px und setzte den Zeilenabstand auf 1,2. Auf einem
+393×852-Viewport ergab das bei Mittelmeer West 13,5 px Schrift mit 16,2 px
 Zeilenhöhe statt 16/24 px. Farbige Markierungen (Windstärken, „Sturmböen“,
 „Gewitter“) stoßen dabei fast an benachbarte Zeilen; der Text wirkt gestaucht.
 
@@ -4376,14 +4312,10 @@ lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappe
 
 # 💡 IDEEN (UNSORTIERT)
 
-## 🗺️ Geografische Auswahl auf weitere Seegebiete ausweiten
+## 🗺️ Geografische Auswahl für Seegebiete
 
-**Idee:** Nach dem MVP aus US-038 die geografische Auswahl auf Nordatlantik,
-Nordsee, Ostsee und das westliche Mittelmeer ausweiten.
-
-US-036 filtert die dargestellten Gebiete über eine Liste. US-038 ergänzt
-zunächst eine geografische Auswahlansicht für das östliche Mittelmeer; die
-Gebietsauswahl der übrigen Berichte bleibt eine spätere Erweiterung.
+**Unverplante Idee:** Eine geografische Auswahl könnte die bestehende
+Gebietsliste aus US-036 ergänzen. Eine Umsetzung ist nicht eingeplant.
 
 **Zuordnungsprinzip:**
 
