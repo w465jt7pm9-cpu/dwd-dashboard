@@ -66,7 +66,8 @@ ohne `python3`-Alias läuft.
 | `us027-lightbox-aspect-ratio.test.js` | Proportionale Lightbox-Darstellung und einheitliche Zoom-Skalierung        |
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
-| `us033-browser-smoke-test.js`         | Zyklische Carousel-Navigation in Chromium sowie Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel sowie dynamische Wetterlage-Schrift (US-037) |
+| `us033-browser-smoke-test.js`         | Zyklische Carousel-Navigation in Chromium sowie Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel und lesbare Wetterlage-Vorschau (US-050) |
+| `us048-page-overview-smoke-test.js`   | Seitenübersicht, Direktnavigation und eindeutige Mittelmeer-Fallbacks in Chromium und WebKit (`npm run test:us048`) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 
@@ -295,8 +296,7 @@ alle 22 Gruppenzuordnungen mit 51 Berichtseinträgen, getrennte Auswahlen
 weggefallener Auswahl, Speicherfehler und Offline-Neustart. Die Tests laufen
 auf Chromium bei 1200 px und auf WebKit mit Touch bei 320 px. Für das
 Ostmittelmeer enthalten die Testberichte auch fehlende und ungültige
-Referenzpositionen. Die geografische Auswahlkarte aus US-038 ist nicht
-Bestandteil dieser Prüfung. Für den aktuellen Bericht auf Wetterlage &
+Referenzpositionen. Für den aktuellen Bericht auf Wetterlage &
 Seewetter (US-047) prüft derselbe Lauf die Gruppen „Nordsee“, „Ostsee“ und
 „Weitere Seegebiete“, das Beispiel mit Teil-Auswahl, Schutz der letzten
 Auswahl bei einer Einergruppe, unveränderten Mittelfristbericht, Karten und
