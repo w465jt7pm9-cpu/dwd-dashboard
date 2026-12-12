@@ -1301,10 +1301,20 @@ async function runSeaAreaFilterCheck (
     await weatherMoreButton.getAttribute('aria-controls'),
     await weatherText.getAttribute('id')
   )
+  const collapsedChevron = await weatherMoreButton.evaluate(element =>
+    getComputedStyle(element, '::after').transform
+  )
   await weatherMoreButton.focus()
   await page.keyboard.press('Enter')
   assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'true')
   assert.equal(await weatherMoreButton.innerText(), 'Weniger anzeigen')
+  assert.notEqual(
+    await weatherMoreButton.evaluate(element =>
+      getComputedStyle(element, '::after').transform
+    ),
+    collapsedChevron,
+    'Chevron should point up when the weather text is expanded'
+  )
   assert.equal(
     await weatherText.evaluate(element => element.clientHeight > element.scrollHeight - 1),
     true,

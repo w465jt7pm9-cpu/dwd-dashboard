@@ -1131,24 +1131,31 @@
 }
 
 .sea-region-report__more {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-self: start;
+  gap: 0.35rem;
   min-height: 44px;
   padding: 0;
   color: inherit;
   background: none;
   border: 0;
   cursor: pointer;
+  touch-action: pan-x;
 }
 
-.sea-region-report__more[aria-expanded='false']::before {
+.sea-region-report__more::after {
   content: '';
-  width: 1.25rem;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: currentColor;
-  opacity: 0.65;
+  flex: 0 0 0.45rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-0.1rem);
+}
+
+.sea-region-report__more[aria-expanded='true']::after {
+  transform: rotate(225deg) translateY(-0.1rem);
 }
 
 .sea-region-report__more:hover,
