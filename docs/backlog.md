@@ -4318,7 +4318,7 @@ Thumbnail-Leiste zurück; Änderungen aktualisieren diese unmittelbar.
 
 ## 📖 US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 
-**Status:** TODO
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Ersetzt die dynamische Schriftverkleinerung aus US-037.
 
@@ -4343,33 +4343,34 @@ lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappe
 
 ### Akzeptanzkriterien
 
-- [ ] Die Wetterlage aller regionalen Seiten nutzt dieselbe Schriftgröße und
+- [x] Die Wetterlage aller regionalen Seiten nutzt dieselbe Schriftgröße und
   denselben Zeilenabstand wie Nordsee; es gibt keine dynamische
   Schriftverkleinerung mehr.
-- [ ] Im mobilen Portrait wird ein langer Text auf bis zu acht Zeilen gekürzt
+- [x] Im mobilen Portrait wird ein langer Text auf bis zu acht Zeilen gekürzt
   und am Ende sichtbar ausgeblendet; bei Bedarf wird die Vorschau verkürzt,
   damit „Gebiete auswählen“ und ein Teil der Zeitreihe erreichbar bleiben. Kurze
   Texte, die hineinpassen, zeigen keine Aufklappzeile.
-- [ ] „Weiterlesen“ zeigt den vollständigen Text, „Weniger anzeigen“ kürzt ihn
+- [x] „Weiterlesen“ zeigt den vollständigen Text, „Weniger anzeigen“ kürzt ihn
   wieder. Die Textzeile ist per Tippen und Tastatur bedienbar, mindestens 44 px
   hoch und kommuniziert ihren Zustand zugänglich (`aria-expanded`).
-- [ ] Ein Chevron am Zeilenende zeigt die Öffnungsrichtung an und wechselt beim
+- [x] Ein Chevron am Zeilenende zeigt die Öffnungsrichtung an und wechselt beim
   Aufklappen sichtbar von unten nach oben.
-- [ ] Die „Weiterlesen“-Zeile lässt sich zusätzlich nach oben wischen, um den
+- [x] Die „Weiterlesen“-Zeile lässt sich zusätzlich nach oben wischen, um den
   Volltext zu öffnen. Wischen auf dem Text oder den Karten und seitliches
   Wischen behalten ihre bisherige Funktion.
-- [ ] Im gekürzten Zustand bleiben „Gebiete auswählen“ und ein Teil der
+- [x] Im gekürzten Zustand bleiben „Gebiete auswählen“ und ein Teil der
   Zeitreihe ohne Scrollen sichtbar, sofern das Layout aus US-037 dies bisher
   ermöglicht hat.
-- [ ] Markierungen werden nicht abgeschnitten oder überlagert; der
+- [x] Markierungen werden nicht abgeschnitten oder überlagert; der
   Zeilenabstand bleibt auch bei markierten Begriffen ausreichend.
-- [ ] Berichtsaktualisierungen, Seitenwechsel und Wechsel der Ausrichtung
+- [x] Berichtsaktualisierungen, Seitenwechsel und Wechsel der Ausrichtung
   behalten einen bewusst geöffneten Text nicht ungewollt bei bzw. setzen ihn
   nachvollziehbar zurück; Landscape und Desktop bleiben unverändert.
-- [ ] Die bestehende Browserprüfung zur Schriftverkleinerung (siehe
+- [x] Die bestehende Browserprüfung zur Schriftverkleinerung (siehe
   Testleitfaden) wird durch Prüfungen für Kürzung, „Weiterlesen“, kurze Texte
   und Erreichbarkeit der Gebietsauswahl ersetzt.
-- [ ] Manuelle Abnahme auf Windows-Desktop und physischem iPhone 17.
+- [x] Manuelle Abnahme am 2026-12-12 auf Windows-Desktop und physischem
+  iPhone 17 bestätigt.
 
 ---
 
