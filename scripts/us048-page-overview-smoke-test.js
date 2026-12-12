@@ -148,6 +148,11 @@ async function runBrowserChecks (browserType) {
       true,
       'A page without a loaded or cached image should show its fallback immediately'
     )
+    assert.notEqual(
+      await items.nth(4).locator('.page-overview__preview svg').innerHTML(),
+      await items.nth(5).locator('.page-overview__preview svg').innerHTML(),
+      'Mediterranean West and East should have distinct fallback previews'
+    )
 
     await page.keyboard.press('ArrowRight')
     assert.equal(await items.nth(1).evaluate(item => item === document.activeElement), true)
