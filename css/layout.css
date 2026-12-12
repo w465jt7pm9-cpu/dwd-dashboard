@@ -960,7 +960,7 @@
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 5;
+  z-index: 15;
   width: min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)));
   max-height: 80vh;
   overflow: auto;

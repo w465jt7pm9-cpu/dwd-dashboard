@@ -188,6 +188,46 @@ async function runBrowserChecks (browserType) {
       320 - headerButtonBounds.x - headerButtonBounds.width >= 26,
       `Header button entered edge zone: ${JSON.stringify({ headerButtonBounds, scrollX: await page.evaluate(() => window.scrollX), pageWidth: await page.evaluate(() => document.documentElement.scrollWidth) })}`
     )
+
+    await activePage.evaluate(pageElement => {
+      const header = pageElement.querySelector('.sea-region-report__header')
+      const button = document.getElementById('pageSwitcherToggle')
+      const headerBounds = header.getBoundingClientRect()
+      const buttonBounds = button.getBoundingClientRect()
+      const filter = document.createElement('div')
+      filter.className = 'sea-area-filter'
+      filter.style.position = 'absolute'
+      filter.style.left = `${buttonBounds.left - headerBounds.left}px`
+      filter.style.top = `${buttonBounds.top - headerBounds.top}px`
+      filter.innerHTML = [
+        '<button class="sea-area-filter__toggle" type="button" aria-expanded="true" aria-controls="test-area-panel">Gebiete auswählen</button>',
+        '<div class="sea-area-filter__panel" id="test-area-panel"><button type="button">Filteroption</button></div>'
+      ].join('')
+      const panel = filter.querySelector('.sea-area-filter__panel')
+      panel.hidden = false
+      panel.style.top = '0'
+      panel.style.left = '0'
+      header.append(filter)
+    })
+    const filterPanel = activePage.locator('#test-area-panel')
+    const coveredButton = await toggle.boundingBox()
+    const buttonHitTarget = await page.evaluate(({ x, y }) =>
+      document.elementFromPoint(x, y)?.closest('.sea-area-filter__panel') !== null,
+    {
+      x: coveredButton.x + coveredButton.width / 2,
+      y: coveredButton.y + coveredButton.height / 2
+    })
+    assert.equal(buttonHitTarget, true, 'An open area filter must cover the page button')
+    assert.equal(await overview.isHidden(), true)
+    assert.equal(await filterPanel.isVisible(), true)
+    await page.keyboard.press('Escape')
+    assert.equal(await filterPanel.isHidden(), true)
+    assert.equal(
+      await activePage.locator('.sea-area-filter__toggle')
+        .evaluate(element => element === document.activeElement),
+      true
+    )
+
     await toggle.click()
     await overview.waitFor({ state: 'visible' })
     await page.keyboard.press('Escape')
