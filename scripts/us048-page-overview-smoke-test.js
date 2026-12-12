@@ -280,6 +280,29 @@ async function runBrowserChecks (browserType) {
     assert.equal(await items.nth(0).locator('.page-overview__preview svg').isVisible(), false)
     await page.keyboard.press('Escape')
 
+    await page.route('https://www.dwd.de/**/streckenseewetterbericht/**', route =>
+      route.fulfill({
+        contentType: 'text/html',
+        path: path.join(root, 'tests', 'fixtures', 'dwd', 'streckenwetterbericht.html')
+      })
+    )
+    await page.setViewportSize({ width: 427, height: 952 })
+    await toggle.click()
+    await items.nth(3).click()
+    const scrollHint = page.locator('#nordatlantikReport .sea-report__scroll-hint')
+    await scrollHint.waitFor({ state: 'visible' })
+    await toggle.click()
+    await overview.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    ))
+    const barBounds = await overview.boundingBox()
+    const hintBounds = await scrollHint.boundingBox()
+    assert.ok(
+      barBounds.y + barBounds.height <= hintBounds.y,
+      'The open page overview must leave the Nordatlantik time-series scroll hint visible'
+    )
+    await page.keyboard.press('Escape')
+
     await page.setViewportSize({ width: 844, height: 390 })
     await toggle.click()
     await overview.waitFor({ state: 'visible' })
