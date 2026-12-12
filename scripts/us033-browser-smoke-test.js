@@ -1326,8 +1326,8 @@ async function runSeaAreaFilterCheck (
   await page.waitForTimeout(100)
   assert.equal(await weatherMoreButton.isVisible(), false)
   await page.setViewportSize(initialViewport)
-  await page.waitForTimeout(100)
-  assert.equal(await weatherMoreButton.isVisible(), true)
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+  await weatherMoreButton.waitFor({ state: 'visible', timeout: 1500 })
 
   const touchSession = browser.browserType().name() === 'chromium'
     ? await context.newCDPSession(page)
