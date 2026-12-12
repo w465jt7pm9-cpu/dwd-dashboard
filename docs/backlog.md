@@ -4202,10 +4202,11 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
   zurück. Bloßes Öffnen/Schließen verändert weder Scrollposition noch
   Gebietsauswahl oder Zoom. Öffnen und Auswahl haben kein Zeitlimit.
 - [ ] **Andere Overlays:** Bei offener Lightbox ist der Seiten-Button nicht
-  aktiv und nicht fokussierbar. Ein Außentipp auf den Seiten-Button bei
-  geöffnetem Gebietsfilter schließt zunächst nur diesen Filter; erst ein
-  weiterer Tipp öffnet die Leiste. Andere modale Dialoge werden nicht
-  gestapelt.
+  aktiv und nicht fokussierbar. Das geöffnete Gebiets-Panel liegt vor dem
+  Seiten-Button und kann ihn überdecken. Ein Tipp auf eine sichtbare Stelle
+  außerhalb des Panels oder Escape schließt zunächst nur den Filter; danach
+  öffnet ein separater Tipp auf den unverändert positionierten Seiten-Button
+  die Leiste. Andere modale Dialoge werden nicht gestapelt.
 - [ ] **Platz und Darstellung:** Auf 320×568 CSS-px im Portrait sind bei
   Standardschrift die Leiste und ihre Bedienelemente gut erreichbar. Auf
   kurzen Landscape-Displays oder bei vergrößerter Schrift darf die Leiste
