@@ -4316,6 +4316,58 @@ Thumbnail-Leiste zurück; Änderungen aktualisieren diese unmittelbar.
 
 ---
 
+## 📖 US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Ersetzt die dynamische Schriftverkleinerung aus US-037.
+
+### Beschreibung
+
+Als Nutzer möchte ich auch lange Wetterlagen (z. B. Mittelmeer West/Ost) in
+normaler Schrift und mit normalem Zeilenabstand lesen, ohne dass „Gebiete
+auswählen“ und die Zeitreihe aus dem sichtbaren Bereich verdrängt werden.
+
+### Ausgangslage
+
+Im mobilen Portrait verkleinert `fitSeaRegionWeatherText()` die geöffnete
+Wetterlage bis 10 px und setzt den Zeilenabstand auf 1,2. Auf einem
+393×852-Viewport ergibt das bei Mittelmeer West 13,5 px Schrift mit 16,2 px
+Zeilenhöhe statt 16/24 px. Farbige Markierungen (Windstärken, „Sturmböen“,
+„Gewitter“) stoßen dabei fast an benachbarte Zeilen; der Text wirkt gestaucht.
+
+### Entscheidung (2026-12-12)
+
+Variante C: normale Schrift und Zeilenhöhe, lange Texte werden eingekürzt und
+lassen sich per „Mehr lesen“ vollständig aufklappen.
+
+### Akzeptanzkriterien
+
+- [ ] Die Wetterlage aller regionalen Seiten nutzt dieselbe Schriftgröße und
+  denselben Zeilenabstand wie Nordsee; es gibt keine dynamische
+  Schriftverkleinerung mehr.
+- [ ] Im mobilen Portrait wird ein langer Text auf bis zu acht Zeilen gekürzt
+  und am Ende sichtbar ausgeblendet; bei Bedarf wird die Vorschau verkürzt,
+  damit „Gebiete auswählen“ und ein Teil der Zeitreihe erreichbar bleiben. Kurze
+  Texte, die hineinpassen, zeigen keinen „Mehr lesen“-Button.
+- [ ] „Mehr lesen“ zeigt den vollständigen Text, „Weniger anzeigen“ kürzt ihn
+  wieder. Der Button ist per Touch und Tastatur bedienbar, mindestens 44 px
+  hoch und kommuniziert seinen Zustand zugänglich (`aria-expanded`).
+- [ ] Im gekürzten Zustand bleiben „Gebiete auswählen“ und ein Teil der
+  Zeitreihe ohne Scrollen sichtbar, sofern das Layout aus US-037 dies bisher
+  ermöglicht hat.
+- [ ] Markierungen werden nicht abgeschnitten oder überlagert; der
+  Zeilenabstand bleibt auch bei markierten Begriffen ausreichend.
+- [ ] Berichtsaktualisierungen, Seitenwechsel und Wechsel der Ausrichtung
+  behalten einen bewusst geöffneten Text nicht ungewollt bei bzw. setzen ihn
+  nachvollziehbar zurück; Landscape und Desktop bleiben unverändert.
+- [ ] Die bestehende Browserprüfung zur Schriftverkleinerung (siehe
+  Testleitfaden) wird durch Prüfungen für Kürzung, „Mehr lesen“, kurze Texte
+  und Erreichbarkeit der Gebietsauswahl ersetzt.
+- [ ] Manuelle Abnahme auf Windows-Desktop und physischem iPhone 17.
+
+---
+
 # 💡 IDEEN (UNSORTIERT)
 
 ## 🗺️ Geografische Auswahl auf weitere Seegebiete ausweiten
