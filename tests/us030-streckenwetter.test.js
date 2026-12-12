@@ -470,6 +470,7 @@ function createReportRenderContext (isCompactViewport) {
     captureSeaAreaView: () => ({ open: false, scrollTop: 0, scrollLeft: 0 }),
     setupSeaAreaFilter: () => {},
     setupSeaTimeseriesScrollHint: () => {},
+    updatePageSwitcherLocation: () => {},
     buildSeaTimeseriesOverlayMarkup: () => '<table></table>',
     getCurrentStreckenwetterSlotIndex: () => 0,
     getNordatlantikMapSlotMatches: () => []
