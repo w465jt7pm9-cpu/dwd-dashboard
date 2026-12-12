@@ -134,9 +134,8 @@
   padding: 10px;
   border: 1px solid rgba(193, 225, 255, 0.46);
   border-radius: 16px;
-  background: rgba(8, 16, 28, 0.94);
+  background: #08101c;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
@@ -155,7 +154,7 @@
   padding: 5px;
   border: 2px solid transparent;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #1c232e;
   color: #fff;
   font: inherit;
   text-align: center;
@@ -163,9 +162,11 @@
   touch-action: pan-x;
 }
 
+/* Gleiche Markierung wie die Zeitreihen-Spalte „JETZT“; Gelb bleibt dem Fokus vorbehalten. */
 .page-overview__item[aria-current='page'] {
-  border-color: #ffd45a;
-  box-shadow: 0 0 0 1px rgba(255, 212, 90, 0.55);
+  border-color: rgb(132, 196, 255);
+  background: #173452;
+  box-shadow: 0 0 0 1px rgba(132, 196, 255, 0.45);
   cursor: default;
 }
 
