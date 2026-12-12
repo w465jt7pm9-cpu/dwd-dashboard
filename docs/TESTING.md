@@ -277,10 +277,12 @@ synthetisch ausgelöst und prüft den App-Code, nicht iOS-Safari-Überscrollen o
 andere native iOS-Funktionen; diese bleiben am physischen Gerät zu prüfen.
 Der Test öffnet außerdem eine lange regionale Wetterlage im Portrait und prüft,
 dass sie bei normaler Schriftgröße auf maximal acht Zeilen (bei Bedarf weniger)
-gekürzt wird, sich per Tastatur aufklappen lässt und Gebiete-Button sowie
-mindestens 32 px der Zeitreihe sichtbar bleiben. Kurze Texte zeigen keinen
-Aufklapp-Button; Landscape und ein Seitenwechsel setzen den Zustand
-nachvollziehbar zurück.
+gekürzt wird und Gebiete-Button sowie mindestens 32 px der Zeitreihe sichtbar
+bleiben. Die Zeile „Weiterlesen“ reagiert auf Tippen, Tastatur und Hochwischen;
+Wischen über dem Text oder quer auf der Zeile klappt nichts auf. Die Geste
+wird in Chromium als Browser-Touch und in WebKit synthetisch geprüft.
+Kurze Texte zeigen keine Aufklappzeile; Landscape und ein Seitenwechsel
+setzen den Zustand zurück.
 
 Die Nordatlantik-Gruppenauswahl (US-042) wird in beiden Browsern bei 1200 und
 320 px geprüft: alle sechs Zuordnungen, Sammelaktionen per Tastatur/Touch,

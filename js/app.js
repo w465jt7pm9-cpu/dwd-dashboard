@@ -4178,7 +4178,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `${highlightSeewetterKeywords(
         escapeHtml(payload.weatherSituation)
       )}</p>`,
-      `<button class="sea-region-report__more" type="button" aria-expanded="false" aria-controls="${weatherTextId}" hidden>Mehr lesen</button>`,
+      `<button class="sea-region-report__more" type="button" aria-expanded="false" aria-controls="${weatherTextId}" hidden>Weiterlesen</button>`,
       '</details>',
       `<h3 class="sea-region-report__period">Vorhersagen von ${escapeHtml(
         payload.forecastPeriod
@@ -4246,10 +4246,65 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => {
       const expanded = button.getAttribute('aria-expanded') === 'true'
       button.setAttribute('aria-expanded', String(!expanded))
-      button.textContent = expanded ? 'Mehr lesen' : 'Weniger anzeigen'
+      button.textContent = expanded ? 'Weiterlesen' : 'Weniger anzeigen'
       updateSeaRegionWeatherText(reportElement)
+      positionSeaAreaFilter(reportElement)
     })
+    setupSeaRegionWeatherSwipe(button)
     updateSeaRegionWeatherText(reportElement)
+  }
+
+  function setupSeaRegionWeatherSwipe (button) {
+    const dragStartDistance = 6
+    const swipeDistance = 36
+    let startTouch = null
+    const movement = touch => ({
+      up: startTouch.clientY - touch.clientY,
+      across: Math.abs(touch.clientX - startTouch.clientX)
+    })
+
+    button.addEventListener('touchstart', event => {
+      startTouch = event.touches.length === 1 &&
+        button.getAttribute('aria-expanded') === 'false'
+        ? event.touches[0]
+        : null
+    }, { passive: true })
+
+    button.addEventListener('touchmove', event => {
+      if (!startTouch) return
+      if (event.touches.length !== 1 || !event.cancelable) {
+        startTouch = null
+        return
+      }
+      const { up, across } = movement(event.touches[0])
+      if (Math.max(Math.abs(up), across) < dragStartDistance) return
+      if (up <= across) {
+        startTouch = null
+        return
+      }
+      event.preventDefault()
+    }, { passive: false })
+
+    button.addEventListener('touchend', event => {
+      if (!startTouch) return
+      const { up, across } = movement(event.changedTouches[0])
+      startTouch = null
+      if (
+        event.touches.length === 0 &&
+        event.cancelable &&
+        up >= swipeDistance &&
+        up > across &&
+        !button.hidden &&
+        button.getAttribute('aria-expanded') === 'false'
+      ) {
+        event.preventDefault()
+        button.click()
+      }
+    }, { passive: false })
+
+    button.addEventListener('touchcancel', () => {
+      startTouch = null
+    }, { passive: true })
   }
 
   function updateSeaRegionWeatherText (reportElement) {
@@ -4268,7 +4323,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const expanded = button.getAttribute('aria-expanded') === 'true'
     if (!portraitMobile || !situation.open) {
       button.setAttribute('aria-expanded', 'false')
-      button.textContent = 'Mehr lesen'
+      button.textContent = 'Weiterlesen'
       button.hidden = true
       text.classList.remove('is-collapsed')
       text.style.removeProperty('--sea-region-weather-preview-height')
@@ -4285,7 +4340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     button.hidden = !needsExpansion
     if (!needsExpansion) {
       button.setAttribute('aria-expanded', 'false')
-      button.textContent = 'Mehr lesen'
+      button.textContent = 'Weiterlesen'
       return
     }
     if (expanded) {
@@ -4326,7 +4381,7 @@ document.addEventListener('DOMContentLoaded', () => {
     text.classList.remove('is-collapsed')
     text.style.removeProperty('--sea-region-weather-preview-height')
     button.setAttribute('aria-expanded', 'false')
-    button.textContent = 'Mehr lesen'
+    button.textContent = 'Weiterlesen'
     updateSeaRegionWeatherText(reportElement)
   }
 
@@ -6681,11 +6736,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const config = getRegionalSeaReportConfigForPageIndex(currentPageIndex)
     if (config) {
+      const reportElement = document.getElementById(
+        `regionalSeaReport-${config.key}`
+      )
       return (
-        document
-          .getElementById(`regionalSeaReport-${config.key}`)
-          ?.querySelector('.sea-region-report__timeseries .ostsee-ts-wrap')
-          ?.scrollTop || 0
+        reportElement?.querySelector('.sea-region-report__timeseries .ostsee-ts-wrap')
+          ?.scrollTop ||
+        reportElement?.parentElement?.scrollTop ||
+        0
       )
     }
 

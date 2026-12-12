@@ -1263,6 +1263,7 @@ async function runSeaAreaFilterCheck (
   await navigateToRegionalPage(page, 5)
   const eastMedReport = page.locator('#regionalSeaReport-mittelmeer-ost')
   const eastMedWeather = eastMedReport.locator('.sea-region-report__situation')
+  const weatherText = eastMedWeather.locator('.sea-region-report__situation-text')
   const weatherMoreButton = eastMedWeather.locator('.sea-region-report__more')
   await eastMedWeather.locator('summary').click()
   await page.waitForTimeout(100)
@@ -1290,7 +1291,7 @@ async function runSeaAreaFilterCheck (
       weatherPreview.timeseriesHeight < 32 ||
       !(await weatherMoreButton.isVisible()) ||
       (await weatherMoreButton.getAttribute('aria-expanded')) !== 'false' ||
-      (await weatherMoreButton.innerText()) !== 'Mehr lesen' ||
+      (await weatherMoreButton.innerText()) !== 'Weiterlesen' ||
       (await weatherMoreButton.evaluate(element => element.getBoundingClientRect().height)) < 44) {
     throw new Error(
       `Long portrait weather text should be clipped at readable size with an accessible toggle: ${JSON.stringify(weatherPreview)}`
@@ -1298,15 +1299,14 @@ async function runSeaAreaFilterCheck (
   }
   assert.equal(
     await weatherMoreButton.getAttribute('aria-controls'),
-    await eastMedWeather.locator('.sea-region-report__situation-text').getAttribute('id')
+    await weatherText.getAttribute('id')
   )
   await weatherMoreButton.focus()
   await page.keyboard.press('Enter')
   assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'true')
   assert.equal(await weatherMoreButton.innerText(), 'Weniger anzeigen')
   assert.equal(
-    await eastMedWeather.locator('.sea-region-report__situation-text')
-      .evaluate(element => element.clientHeight > element.scrollHeight - 1),
+    await weatherText.evaluate(element => element.clientHeight > element.scrollHeight - 1),
     true,
     'Expanded weather text should be fully visible'
   )
@@ -1318,7 +1318,60 @@ async function runSeaAreaFilterCheck (
   await page.setViewportSize(initialViewport)
   await page.waitForTimeout(100)
   assert.equal(await weatherMoreButton.isVisible(), true)
-  await weatherMoreButton.click()
+
+  const touchSession = browser.browserType().name() === 'chromium'
+    ? await context.newCDPSession(page)
+    : null
+  const swipe = async (target, dx, dy) => {
+    const box = await target.boundingBox()
+    const start = { id: 1, x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const points = [0.25, 0.5, 0.75, 1].map(step => ({
+      id: start.id,
+      x: start.x + dx * step,
+      y: start.y + dy * step
+    }))
+    if (touchSession) {
+      await dispatchTouch(touchSession, 'touchStart', [start])
+      for (const point of points) {
+        await dispatchTouch(touchSession, 'touchMove', [point])
+      }
+      await dispatchTouch(touchSession, 'touchEnd', [])
+      return
+    }
+    await target.evaluate((element, { start, points }) => {
+      const sendTouch = (type, point) => {
+        const touch = { clientX: point.x, clientY: point.y }
+        const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+          touches: type === 'touchend' ? [] : [touch],
+          changedTouches: [touch]
+        })
+        element.dispatchEvent(event)
+      }
+      sendTouch('touchstart', start)
+      points.forEach(point => sendTouch('touchmove', point))
+      sendTouch('touchend', points.at(-1))
+    }, { start, points })
+  }
+  await swipe(weatherText, 0, -64)
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'false',
+    'Swiping the paragraph must not expand the preview')
+  await swipe(weatherMoreButton, -64, 0)
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'false',
+    'A horizontal swipe must not expand the preview')
+  await swipe(weatherMoreButton, 0, -64)
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'true',
+    'An upward swipe on Weiterlesen must expand the preview exactly once')
+  assert.equal(await weatherMoreButton.evaluate(element => {
+    const container = element.closest('.sea-region-page')
+    const scrollable = ['auto', 'scroll'].includes(getComputedStyle(container).overflowY)
+    return scrollable &&
+      element.getBoundingClientRect().bottom <= container.getBoundingClientRect().bottom +
+        container.scrollHeight - container.clientHeight + 1
+  }), true, 'The expanded text and its collapse action must be reachable by scrolling')
+  await weatherMoreButton.tap()
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'false')
+  await weatherMoreButton.tap()
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'true')
   await page.evaluate(() => document.activeElement.blur())
   await page.keyboard.press('ArrowRight')
   await page.waitForTimeout(100)

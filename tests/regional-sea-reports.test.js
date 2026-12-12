@@ -120,7 +120,7 @@ const weatherText = {
 const weatherButtonAttributes = new Map([['aria-expanded', 'false']])
 const weatherButton = {
   hidden: true,
-  textContent: 'Mehr lesen',
+  textContent: 'Weiterlesen',
   getAttribute: name => weatherButtonAttributes.get(name),
   setAttribute: (name, value) => weatherButtonAttributes.set(name, value)
 }
