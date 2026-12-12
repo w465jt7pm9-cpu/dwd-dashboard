@@ -119,6 +119,18 @@ async function runBrowserChecks (browserType) {
       expectedLabels
     )
     assert.equal(await items.nth(0).getAttribute('aria-current'), 'page')
+    assert.equal(
+      await items.evaluateAll(elements => elements.every(item => {
+        const style = getComputedStyle(item)
+        const inset = parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft)
+        const itemBounds = item.getBoundingClientRect()
+        const preview = item.querySelector('.page-overview__preview').getBoundingClientRect()
+        return Math.abs((preview.left - itemBounds.left) - (itemBounds.right - preview.right)) <= 0.5 &&
+          Math.abs(preview.left - itemBounds.left - inset) <= 0.5
+      })),
+      true,
+      'Previews must be centred inside their thumbnail frame'
+    )
     assert.equal(await items.nth(0).getAttribute('aria-disabled'), 'true')
     assert.equal(
       await items.nth(0).evaluate(item => item === document.activeElement),

@@ -172,7 +172,7 @@
 
 .page-overview__preview {
   display: grid;
-  min-height: 52px;
+  min-width: 0;
   aspect-ratio: 16 / 9;
   place-items: center;
   overflow: hidden;
@@ -213,10 +213,6 @@
     flex-basis: 92px;
     min-width: 88px;
     padding: 4px;
-  }
-
-  .page-overview__preview {
-    min-height: 48px;
   }
 }
 
