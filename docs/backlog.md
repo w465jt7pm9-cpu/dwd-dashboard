@@ -4353,9 +4353,11 @@ lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappe
 - [ ] „Weiterlesen“ zeigt den vollständigen Text, „Weniger anzeigen“ kürzt ihn
   wieder. Die Textzeile ist per Tippen und Tastatur bedienbar, mindestens 44 px
   hoch und kommuniziert ihren Zustand zugänglich (`aria-expanded`).
-- [ ] Der Ziehgriff an „Weiterlesen“ weist darauf hin, dass ein Hochwischen
-  auf dieser Zeile den Volltext ebenfalls öffnet. Wischen auf dem Text oder
-  den Karten und seitliches Wischen behalten ihre bisherige Funktion.
+- [ ] Ein Chevron am Zeilenende zeigt die Öffnungsrichtung an und wechselt beim
+  Aufklappen sichtbar von unten nach oben.
+- [ ] Die „Weiterlesen“-Zeile lässt sich zusätzlich nach oben wischen, um den
+  Volltext zu öffnen. Wischen auf dem Text oder den Karten und seitliches
+  Wischen behalten ihre bisherige Funktion.
 - [ ] Im gekürzten Zustand bleiben „Gebiete auswählen“ und ein Teil der
   Zeitreihe ohne Scrollen sichtbar, sofern das Layout aus US-037 dies bisher
   ermöglicht hat.
