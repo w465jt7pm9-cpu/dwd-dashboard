@@ -1263,29 +1263,83 @@ async function runSeaAreaFilterCheck (
   await navigateToRegionalPage(page, 5)
   const eastMedReport = page.locator('#regionalSeaReport-mittelmeer-ost')
   const eastMedWeather = eastMedReport.locator('.sea-region-report__situation')
+  const weatherMoreButton = eastMedWeather.locator('.sea-region-report__more')
   await eastMedWeather.locator('summary').click()
   await page.waitForTimeout(100)
-  const weatherFit = await eastMedReport.evaluate(element => {
+  const weatherPreview = await eastMedReport.evaluate(element => {
     const button = element.querySelector('.sea-area-filter__toggle')
-    const text = element.querySelector('.sea-region-report__situation p')
+    const text = element.querySelector('.sea-region-report__situation-text')
     const timeseries = element.querySelector('.sea-region-report__timeseries')
+    const style = getComputedStyle(text)
     return {
       buttonBottom: button.getBoundingClientRect().bottom,
-      fontSize: Number.parseFloat(getComputedStyle(text).fontSize),
+      clientHeight: text.clientHeight,
+      fontSize: Number.parseFloat(style.fontSize),
+      lineHeight: Number.parseFloat(style.lineHeight),
       viewportHeight: window.innerHeight,
       textLength: text.textContent.length,
+      scrollHeight: text.scrollHeight,
       timeseriesHeight: timeseries.getBoundingClientRect().height
     }
   })
-  if (weatherFit.textLength < 600 ||
-      weatherFit.fontSize < 10 ||
-      weatherFit.fontSize >= 16 ||
-      weatherFit.buttonBottom > weatherFit.viewportHeight ||
-      weatherFit.timeseriesHeight < 32) {
+  if (weatherPreview.textLength < 600 ||
+      weatherPreview.fontSize < 16 ||
+      weatherPreview.clientHeight > weatherPreview.lineHeight * 8 + 1 ||
+      weatherPreview.scrollHeight <= weatherPreview.clientHeight ||
+      weatherPreview.buttonBottom > weatherPreview.viewportHeight ||
+      weatherPreview.timeseriesHeight < 32 ||
+      !(await weatherMoreButton.isVisible()) ||
+      (await weatherMoreButton.getAttribute('aria-expanded')) !== 'false' ||
+      (await weatherMoreButton.innerText()) !== 'Mehr lesen' ||
+      (await weatherMoreButton.evaluate(element => element.getBoundingClientRect().height)) < 44) {
     throw new Error(
-      `Long portrait weather text should shrink enough to keep the area button and timeseries visible: ${JSON.stringify(weatherFit)}`
+      `Long portrait weather text should be clipped at readable size with an accessible toggle: ${JSON.stringify(weatherPreview)}`
     )
   }
+  assert.equal(
+    await weatherMoreButton.getAttribute('aria-controls'),
+    await eastMedWeather.locator('.sea-region-report__situation-text').getAttribute('id')
+  )
+  await weatherMoreButton.focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'true')
+  assert.equal(await weatherMoreButton.innerText(), 'Weniger anzeigen')
+  assert.equal(
+    await eastMedWeather.locator('.sea-region-report__situation-text')
+      .evaluate(element => element.clientHeight > element.scrollHeight - 1),
+    true,
+    'Expanded weather text should be fully visible'
+  )
+  await page.keyboard.press('Enter')
+  assert.equal(await weatherMoreButton.getAttribute('aria-expanded'), 'false')
+  await page.setViewportSize({ width: 667, height: 375 })
+  await page.waitForTimeout(100)
+  assert.equal(await weatherMoreButton.isVisible(), false)
+  await page.setViewportSize(initialViewport)
+  await page.waitForTimeout(100)
+  assert.equal(await weatherMoreButton.isVisible(), true)
+  await weatherMoreButton.click()
+  await page.evaluate(() => document.activeElement.blur())
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(100)
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForTimeout(100)
+  assert.equal(
+    await weatherMoreButton.getAttribute('aria-expanded'),
+    'false',
+    'Changing carousel pages should reset the expanded weather text'
+  )
+  await navigateToRegionalPage(page, 1)
+  const shortWeather = page.locator(
+    '#regionalSeaReport-nordsee .sea-region-report__situation'
+  )
+  await shortWeather.locator('summary').click()
+  await page.waitForTimeout(100)
+  assert.equal(
+    await shortWeather.locator('.sea-region-report__more').isVisible(),
+    false,
+    'Short weather text should not show a read-more button'
+  )
   await context.close()
   console.log(`${browserLabel} regional filter, offline, and long-weather portrait checks passed`)
 }

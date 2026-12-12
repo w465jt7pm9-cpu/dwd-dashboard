@@ -100,51 +100,77 @@ filterContext.saveSeaAreaFilterState('ostsee', selection)
 assert.strictEqual(selection.storageWarning, true)
 assert.deepStrictEqual(Array.from(selection.excluded), ['A'])
 
-const fitWeatherTextMatch = source.match(
-  /function fitSeaRegionWeatherText \(reportElement\) \{[\s\S]*?\n  \}/
+const updateWeatherTextMatch = source.match(
+  /function updateSeaRegionWeatherText \(reportElement\) \{[\s\S]*?\n  \}/
 )
-assert.ok(fitWeatherTextMatch, 'Missing mobile weather-text fit helper')
-const weatherTextStyle = {
-  fontSize: '',
-  lineHeight: '',
-  removeProperty (property) {
-    this[property === 'font-size' ? 'fontSize' : 'lineHeight'] = ''
+assert.ok(updateWeatherTextMatch, 'Missing mobile weather-text preview helper')
+const weatherTextClasses = new Set()
+const weatherTextStyle = new Map()
+const weatherText = {
+  scrollHeight: 384,
+  style: {
+    removeProperty: property => weatherTextStyle.delete(property),
+    setProperty: (property, value) => weatherTextStyle.set(property, value)
+  },
+  classList: {
+    add: name => weatherTextClasses.add(name),
+    remove: name => weatherTextClasses.delete(name)
   }
 }
-const weatherText = { style: weatherTextStyle }
+const weatherButtonAttributes = new Map([['aria-expanded', 'false']])
+const weatherButton = {
+  hidden: true,
+  textContent: 'Mehr lesen',
+  getAttribute: name => weatherButtonAttributes.get(name),
+  setAttribute: (name, value) => weatherButtonAttributes.set(name, value)
+}
 const weatherSituation = {
   open: true,
-  querySelector: () => weatherText
+  querySelector: selector => ({
+    '.sea-region-report__situation-text': weatherText,
+    '.sea-region-report__more': weatherButton
+  })[selector]
 }
-const areaToggle = { getBoundingClientRect: () => ({ bottom: 647 }) }
 const timeseries = {
   getBoundingClientRect: () => ({
-    height: 3.56 + (12 - Number.parseFloat(weatherTextStyle.fontSize || '12')) * 15
+    height: Number.parseFloat(
+      weatherTextStyle.get('--sea-region-weather-preview-height') || '0'
+    ) <= 144 ? 32 : 0
   })
 }
 const weatherReport = {
   querySelector: selector => ({
     '.sea-region-report__situation': weatherSituation,
-    '.sea-area-filter__toggle': areaToggle,
     '.sea-region-report__timeseries': timeseries
   })[selector]
 }
-const weatherFitContext = vm.createContext({
+const weatherTextContext = vm.createContext({
   window: {
-    innerHeight: 667,
     matchMedia: () => ({ matches: true }),
-    getComputedStyle: () => ({
-      fontSize: weatherTextStyle.fontSize || '12px'
-    })
+    getComputedStyle: () => ({ lineHeight: '24px' })
   }
 })
-vm.runInContext(fitWeatherTextMatch[0], weatherFitContext)
-weatherFitContext.fitSeaRegionWeatherText(weatherReport)
+vm.runInContext(updateWeatherTextMatch[0], weatherTextContext)
+weatherTextContext.updateSeaRegionWeatherText(weatherReport)
+assert.strictEqual(weatherButton.hidden, false)
+assert.strictEqual(weatherTextClasses.has('is-collapsed'), true)
 assert.strictEqual(
-  weatherTextStyle.fontSize,
-  '10px',
-  'Weather text should shrink if the area button fits but the timeseries is obscured'
+  weatherTextStyle.get('--sea-region-weather-preview-height'),
+  '144px',
+  'Weather preview should adapt to preserve visible timeseries space'
 )
+weatherButtonAttributes.set('aria-expanded', 'true')
+weatherTextContext.updateSeaRegionWeatherText(weatherReport)
+assert.strictEqual(weatherTextClasses.has('is-collapsed'), false)
+assert.strictEqual(
+  weatherTextStyle.has('--sea-region-weather-preview-height'),
+  false,
+  'Expanded weather text should not keep the preview height limit'
+)
+weatherText.scrollHeight = 100
+weatherButtonAttributes.set('aria-expanded', 'false')
+weatherTextContext.updateSeaRegionWeatherText(weatherReport)
+assert.strictEqual(weatherButton.hidden, true, 'Short weather text should not show a toggle')
 
 const helpersMatch = source.match(
   /function normalizeInlineText \([\s\S]*?function fetchSeaTimeseriesPayload \([\s\S]*?\n {2}\}/

@@ -658,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const regionalSeaReportRequests = new Map()
   const regionalSeaReportPayloads = new Map()
   const seaAreaFilterStates = new Map()
-  const seaReportWeatherFitListeners = new WeakSet()
+  const seaReportWeatherListeners = new WeakSet()
   let lightboxImageList = []
   let currentLightboxImageIndex = -1
   let isLightboxOpen = false
@@ -3405,7 +3405,7 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.hidden = false
       positionSeaAreaFilter(reportElement)
     })
-    if (!seaReportWeatherFitListeners.has(reportElement)) {
+    if (!seaReportWeatherListeners.has(reportElement)) {
       reportElement.addEventListener('toggle', event => {
         if (
           !(event.target instanceof HTMLDetailsElement) ||
@@ -3415,10 +3415,10 @@ document.addEventListener('DOMContentLoaded', () => {
         ) {
           return
         }
-        fitSeaRegionWeatherText(reportElement)
+        updateSeaRegionWeatherText(reportElement)
         positionSeaAreaFilter(reportElement)
       }, true)
-      seaReportWeatherFitListeners.add(reportElement)
+      seaReportWeatherListeners.add(reportElement)
     }
     filter.addEventListener('change', event => {
       const input = event.target
@@ -3475,12 +3475,12 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.scrollTop = previousView.scrollTop
       wrap.scrollLeft = previousView.scrollLeft
     }
-    fitSeaRegionWeatherText(reportElement)
+    updateSeaRegionWeatherText(reportElement)
   }
 
   window.addEventListener('resize', () => {
     document.querySelectorAll('.sea-region-report')
-      .forEach(fitSeaRegionWeatherText)
+      .forEach(updateSeaRegionWeatherText)
     document.querySelectorAll(
       '.nordatlantik-report, .sea-region-report, .boden-seewetter-current'
     )
@@ -4162,6 +4162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         config.mapForecastHours
       )
     })
+    const weatherTextId = `seaRegionWeatherText-${escapeHtml(config.key)}`
 
     reportElement.innerHTML = [
       '<header class="sea-region-report__header">',
@@ -4173,9 +4174,11 @@ document.addEventListener('DOMContentLoaded', () => {
       )}</p>`,
       `<details class="sea-region-report__situation" aria-label="Wetterlage"${isWeatherSituationOpen ? ' open' : ''}>`,
       '<summary>Wetterlage</summary>',
-      `<p>${highlightSeewetterKeywords(
+      `<p id="${weatherTextId}" class="sea-region-report__situation-text">`,
+      `${highlightSeewetterKeywords(
         escapeHtml(payload.weatherSituation)
       )}</p>`,
+      `<button class="sea-region-report__more" type="button" aria-expanded="false" aria-controls="${weatherTextId}" hidden>Mehr lesen</button>`,
       '</details>',
       `<h3 class="sea-region-report__period">Vorhersagen von ${escapeHtml(
         payload.forecastPeriod
@@ -4187,6 +4190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join('')
     updatePageSwitcherLocation()
     setupSeaAreaFilter(reportElement, config.key, payload, previousView, { groups: config.areaGroups })
+    setupSeaRegionWeatherText(reportElement)
     setupSeaTimeseriesScrollHint(reportElement)
   }
 
@@ -4229,52 +4233,101 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSeaTimeseriesScrollHint(reportElement)
   }
 
-  function fitSeaRegionWeatherText (reportElement) {
+  function setupSeaRegionWeatherText (reportElement) {
     const situation = reportElement.querySelector(
       '.sea-region-report__situation'
     )
-    const text = situation?.querySelector('p')
-    const toggle = reportElement.querySelector('.sea-area-filter__toggle')
+    const text = situation?.querySelector('.sea-region-report__situation-text')
+    const button = situation?.querySelector('.sea-region-report__more')
+    if (!situation || !text || !button) {
+      return
+    }
+
+    button.addEventListener('click', () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true'
+      button.setAttribute('aria-expanded', String(!expanded))
+      button.textContent = expanded ? 'Mehr lesen' : 'Weniger anzeigen'
+      updateSeaRegionWeatherText(reportElement)
+    })
+    updateSeaRegionWeatherText(reportElement)
+  }
+
+  function updateSeaRegionWeatherText (reportElement) {
+    const situation = reportElement.querySelector(
+      '.sea-region-report__situation'
+    )
+    const text = situation?.querySelector('.sea-region-report__situation-text')
+    const button = situation?.querySelector('.sea-region-report__more')
+    if (!situation || !text || !button) {
+      return
+    }
+
+    const portraitMobile = window.matchMedia(
+      '(max-width: 767px) and (orientation: portrait)'
+    ).matches
+    const expanded = button.getAttribute('aria-expanded') === 'true'
+    if (!portraitMobile || !situation.open) {
+      button.setAttribute('aria-expanded', 'false')
+      button.textContent = 'Mehr lesen'
+      button.hidden = true
+      text.classList.remove('is-collapsed')
+      text.style.removeProperty('--sea-region-weather-preview-height')
+      return
+    }
+
+    text.classList.remove('is-collapsed')
+    text.style.removeProperty('--sea-region-weather-preview-height')
+    const lineHeight = Number.parseFloat(
+      window.getComputedStyle(text).lineHeight
+    )
+    const maxHeight = lineHeight * 8
+    const needsExpansion = text.scrollHeight > maxHeight + 1
+    button.hidden = !needsExpansion
+    if (!needsExpansion) {
+      button.setAttribute('aria-expanded', 'false')
+      button.textContent = 'Mehr lesen'
+      return
+    }
+    if (expanded) {
+      return
+    }
+
+    text.classList.add('is-collapsed')
+    let previewLines = 8
+    text.style.setProperty(
+      '--sea-region-weather-preview-height',
+      `${lineHeight * previewLines}px`
+    )
     const timeseries = reportElement.querySelector(
       '.sea-region-report__timeseries'
     )
-    if (!text || !toggle || !timeseries) {
-      return
-    }
-
-    text.style.removeProperty('font-size')
-    text.style.removeProperty('line-height')
-    if (
-      !situation.open ||
-      !window.matchMedia(
-        '(max-width: 767px) and (orientation: portrait)'
-      ).matches
-    ) {
-      return
-    }
-    if (
-      toggle.getBoundingClientRect().bottom <= window.innerHeight &&
-      timeseries.getBoundingClientRect().height >= 32
-    ) {
-      return
-    }
-
-    const minimumFontSize = Math.min(
-      10,
-      Number.parseFloat(window.getComputedStyle(text).fontSize)
-    )
-    let fontSize = Number.parseFloat(window.getComputedStyle(text).fontSize)
-    text.style.lineHeight = '1.2'
     while (
-      (
-        toggle.getBoundingClientRect().bottom > window.innerHeight ||
-        timeseries.getBoundingClientRect().height < 32
-      ) &&
-      fontSize > minimumFontSize
+      timeseries &&
+      previewLines > 4 &&
+      timeseries.getBoundingClientRect().height < 32
     ) {
-      fontSize = Math.max(minimumFontSize, fontSize - 0.5)
-      text.style.fontSize = `${fontSize}px`
+      previewLines -= 1
+      text.style.setProperty(
+        '--sea-region-weather-preview-height',
+        `${lineHeight * previewLines}px`
+      )
     }
+  }
+
+  function resetSeaRegionWeatherText (reportElement) {
+    const text = reportElement.querySelector(
+      '.sea-region-report__situation-text'
+    )
+    const button = reportElement.querySelector('.sea-region-report__more')
+    if (!text || !button) {
+      return
+    }
+
+    text.classList.remove('is-collapsed')
+    text.style.removeProperty('--sea-region-weather-preview-height')
+    button.setAttribute('aria-expanded', 'false')
+    button.textContent = 'Mehr lesen'
+    updateSeaRegionWeatherText(reportElement)
   }
 
   function updateRegionalSeaReportCurrentTimeColumn (config) {
@@ -6045,6 +6098,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const previousPageElement = document.querySelector(
         `.page[data-page="${previousPageIndex}"]`
       )
+      const previousSeaReport = previousPageElement?.querySelector(
+        '.sea-region-report'
+      )
+      if (previousSeaReport) {
+        resetSeaRegionWeatherText(previousSeaReport)
+      }
       const previousMapPage = previousPageElement?.querySelector(
         '.sea-region-page, .nordatlantik-page, .boden-seewetter-page'
       )

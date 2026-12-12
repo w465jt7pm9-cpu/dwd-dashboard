@@ -276,8 +276,11 @@ veraltetem Fallback und Offline-Neustart. Die Pull-Geste wird als Touch-Event
 synthetisch ausgelöst und prüft den App-Code, nicht iOS-Safari-Überscrollen oder
 andere native iOS-Funktionen; diese bleiben am physischen Gerät zu prüfen.
 Der Test öffnet außerdem eine lange regionale Wetterlage im Portrait und prüft,
-dass Schriftverkleinerung bis minimal 10 px den Gebiete-Button sowie mindestens
-32 px der Zeitreihe sichtbar lässt.
+dass sie bei normaler Schriftgröße auf maximal acht Zeilen (bei Bedarf weniger)
+gekürzt wird, sich per Tastatur aufklappen lässt und Gebiete-Button sowie
+mindestens 32 px der Zeitreihe sichtbar bleiben. Kurze Texte zeigen keinen
+Aufklapp-Button; Landscape und ein Seitenwechsel setzen den Zustand
+nachvollziehbar zurück.
 
 Die Nordatlantik-Gruppenauswahl (US-042) wird in beiden Browsern bei 1200 und
 320 px geprüft: alle sechs Zuordnungen, Sammelaktionen per Tastatur/Touch,

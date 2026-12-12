@@ -252,6 +252,7 @@ regionalReportContext.getCompactSeaReportStatusLabel = () => 'DWD-Ausgabestand'
 regionalReportContext.captureSeaAreaView = () => ({ open: false, scrollTop: 0, scrollLeft: 0 })
 regionalReportContext.NORDATLANTIK_AREA_GROUPS = []
 regionalReportContext.setupSeaAreaFilter = () => {}
+regionalReportContext.setupSeaRegionWeatherText = () => {}
 regionalReportContext.setupSeaTimeseriesScrollHint = () => {}
 regionalReportContext.updatePageSwitcherLocation = () => {}
 regionalReportContext.buildSeaTimeseriesOverlayMarkup = () => '<table></table>'
@@ -274,7 +275,7 @@ renderRegionalSeaReport(
 )
 assert.ok(
   regionalReportElement.innerHTML.includes(
-    `<p>${highlightedRegionalWeatherSituation}</p>`
+    `<p id="seaRegionWeatherText-mittelmeer-ost" class="sea-region-report__situation-text">${highlightedRegionalWeatherSituation}</p>`
   ),
   'The regional report renderer must use the weatherlage highlighting'
 )

@@ -1123,6 +1123,33 @@
   white-space: pre-wrap;
 }
 
+.sea-region-report__situation-text.is-collapsed {
+  max-height: var(--sea-region-weather-preview-height, 12em);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+
+.sea-region-report__more {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  color: #fff;
+  background: #243d57;
+  border: 1px solid #71849a;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.sea-region-report__more[hidden] {
+  display: none;
+}
+
+.sea-region-report__more:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .nordatlantik-report__timeseries .ostsee-ts-wrap,
 .sea-region-report__timeseries .ostsee-ts-wrap {
   width: 100%;
