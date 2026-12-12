@@ -4223,10 +4223,11 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
   ab. Sie prüfen außerdem Vorschauen ohne zusätzliche Netzabrufe,
   Offline-/Fehler-Fallbacks, 320-px-Layout und unveränderte Karten-,
   Carousel- und Zoom-Interaktionen.
-- [ ] **Manuelle Abnahme:** Auf Desktop und physischem iPhone SE werden
-  Auffindbarkeit und Beschriftung des Seiten-Buttons in Berichtskopf und
-  Ersatzplatz, Erkennbarkeit und Scrollbarkeit in Portrait/Landscape sowie
-  Tastatur und VoiceOver geprüft. Dabei wird besonders bestätigt, dass
+- [ ] **Manuelle Abnahme:** Auf einem Windows-Desktop und einem physischen
+  iPhone 17 werden Auffindbarkeit und Beschriftung des Seiten-Buttons im
+  Berichtskopf und am Ersatzplatz, Erkennbarkeit und Scrollbarkeit in
+  Hoch- und Querformat sowie Tastatur und VoiceOver geprüft. Dabei wird
+  besonders bestätigt, dass
   „Weitere Zeiten →“ rechts unten frei bleibt. Kartenausschnitt und reine
   Küstenkontur werden jeweils mit Label verglichen; die gewählte Darstellung
   wird vor Abschluss dieser Story hier festgehalten.

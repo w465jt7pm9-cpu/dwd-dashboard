@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearCardZoom(previousCard)
         controls.classList.add('is-active')
         pageElement.classList.add('is-sea-playback-active')
+        updatePageSwitcherLocation()
         grid.classList.add('is-sea-map-single-view')
 
         const isAnimatedChange =
@@ -263,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         controls.classList.remove('is-active')
         pageElement.classList.remove('is-sea-playback-active')
+        updatePageSwitcherLocation()
         grid.classList.remove('is-sea-map-single-view')
         const situation = pageElement.querySelector(
           '.sea-region-report__situation, .nordatlantik-report__situation'
@@ -488,6 +490,40 @@ document.addEventListener('DOMContentLoaded', () => {
     'Seewetter Texte',
     'Land'
   ]
+  const PAGE_SHORT_NAMES = [
+    'Wetterlage',
+    'Nordsee',
+    'Ostsee',
+    'Nordatlantik',
+    'Mittelmeer West',
+    'Mittelmeer Ost',
+    'Höhenwetter',
+    'Seewetter',
+    'Land'
+  ]
+  const PAGE_OVERVIEW_CACHE_NAME = 'dwd-dashboard-map-images'
+  const PAGE_OVERVIEW_POSITION_MS = 3000
+  const pageSwitcherHome = document.getElementById('pageSwitcherHome')
+  const pageSwitcherToggle = document.getElementById('pageSwitcherToggle')
+  const pageSwitcherPosition = document.getElementById('pageSwitcherPosition')
+  const pageOverviewElement = document.getElementById('pageOverview')
+  let pageOverviewPositionTimerId = null
+  let pageOverviewPositionFrameId = null
+  let pageOverviewPositionVisibleUntil = 0
+  let pageOverviewPreviewGeneration = 0
+  let pageOverviewIsOpen = false
+  const pageOverviewPreviewElements = new Map()
+  const PAGE_OVERVIEW_FALLBACK_SVGS = [
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M5 45h150M80 5v80" stroke="#90a5bb" stroke-width="1"/><path d="M15 68c14-10 10-29 28-37s25 9 40 1 31-20 62-12" fill="none" stroke="#f4f6f8" stroke-width="2"/><path d="M20 53c15-12 28-10 43-16s29 6 50-8 26-9 33-10" fill="none" stroke="#f4f6f8" stroke-width="2"/><text x="15" y="24" fill="#fff" font-size="12">H</text><text x="126" y="72" fill="#fff" font-size="12">T</text></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 10c26 14 31 25 48 22s20-11 38-5 25 20 42 17 20-16 32-16v62H0Z" fill="#7faac0"/><path d="M0 10c26 14 31 25 48 22s20-11 38-5 25 20 42 17 20-16 32-16" fill="none" stroke="#e6d9aa" stroke-width="3"/><path d="M15 68c27-18 50 14 76-5s34-15 58-3" fill="none" stroke="#d7efff" stroke-width="2"/></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 8c25 15 34 8 50 22s19 18 37 15 24-19 41-13 22 17 32 12v46H0Z" fill="#7faac0"/><path d="M0 8c25 15 34 8 50 22s19 18 37 15 24-19 41-13 22 17 32 12" fill="none" stroke="#e6d9aa" stroke-width="3"/><path d="M8 67c24-13 42 11 67-4s43-13 73-3" fill="none" stroke="#d7efff" stroke-width="2"/></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 64c18-7 31-19 48-15 19 5 26-20 43-21 19-1 27 15 42 11 10-3 17-11 27-9v60H0Z" fill="#7faac0"/><path d="M0 64c18-7 31-19 48-15 19 5 26-20 43-21 19-1 27 15 42 11 10-3 17-11 27-9" fill="none" stroke="#e6d9aa" stroke-width="3"/><path d="M9 73h142" stroke="#d7efff" stroke-width="2"/></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 8c26 4 25 22 43 23s20-14 37-8 18 22 38 18 24-19 42-16v65H0Z" fill="#7faac0"/><path d="M0 8c26 4 25 22 43 23s20-14 37-8 18 22 38 18 24-19 42-16" fill="none" stroke="#e6d9aa" stroke-width="3"/><path d="M80 0v90" stroke="#ffd45a" stroke-width="3"/></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 8c26 4 25 22 43 23s20-14 37-8 18 22 38 18 24-19 42-16v65H0Z" fill="#7faac0"/><path d="M0 8c26 4 25 22 43 23s20-14 37-8 18 22 38 18 24-19 42-16" fill="none" stroke="#e6d9aa" stroke-width="3"/><path d="M80 0v90" stroke="#ffd45a" stroke-width="3"/></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M80 13 87 30l18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z" fill="#ffd45a"/><path d="M28 73h104M43 63l12-18 12 18 13-27 14 27 11-16 12 16" fill="none" stroke="#d7efff" stroke-width="3" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="16" width="132" height="58" rx="8" fill="#263e59" stroke="#9bb7d1" stroke-width="2"/><text x="80" y="53" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">Seewetter</text></svg>',
+    '<svg viewBox="0 0 160 90" aria-hidden="true"><path d="M12 71h136M26 70V43l20-15 20 15v27M45 70V53h12v17M82 70V25h35v45M82 40h35M126 70V47l11-8 11 8v23" fill="none" stroke="#d7efff" stroke-width="4" stroke-linejoin="round"/></svg>'
+  ]
   const BODEN_SEEWETTER_REPORT_CONFIGS = {
     current: {
       elementId: 'bodenSeewetterCurrent',
@@ -667,6 +703,374 @@ document.addEventListener('DOMContentLoaded', () => {
   let longPressTimerId = null
   let didTriggerLongPress = false
   let lastImageStatesBeforeOffline = new Map()
+
+  function getPageOverviewItems () {
+    return Array.from(
+      pageOverviewElement?.querySelectorAll('.page-overview__item') || []
+    )
+  }
+
+  function updatePageOverviewPosition () {
+    if (!pageSwitcherPosition || !pageSwitcherToggle) {
+      return
+    }
+
+    const shouldShow =
+      Date.now() < pageOverviewPositionVisibleUntil ||
+      document.activeElement === pageSwitcherToggle ||
+      pageOverviewIsOpen
+    pageSwitcherPosition.classList.toggle('is-collapsed', !shouldShow)
+  }
+
+  function updatePageSwitcherName () {
+    const pageName = PAGE_NAMES[currentPageIndex]
+    const position = `Seite ${currentPageIndex + 1} von ${PAGE_NAMES.length}`
+    const action = pageOverviewIsOpen
+      ? 'Seitenübersicht schließen'
+      : 'Seitenübersicht öffnen'
+    pageSwitcherToggle?.setAttribute(
+      'aria-label',
+      `${action}, ${pageName}, ${position}`
+    )
+    pageSwitcherToggle?.setAttribute(
+      'aria-expanded',
+      String(pageOverviewIsOpen)
+    )
+    if (pageSwitcherPosition) {
+      pageSwitcherPosition.textContent = `· ${currentPageIndex + 1}/${PAGE_NAMES.length}`
+    }
+    updatePageOverviewPosition()
+  }
+
+  function updatePageOverviewSelection () {
+    getPageOverviewItems().forEach((item, index) => {
+      const current = index === currentPageIndex
+      if (current) {
+        item.setAttribute('aria-current', 'page')
+      } else {
+        item.removeAttribute('aria-current')
+      }
+      item.setAttribute('aria-disabled', String(current))
+      item.setAttribute(
+        'aria-label',
+        `${PAGE_NAMES[index]}, Seite ${index + 1} von ${PAGE_NAMES.length}${current ? ', aktuell' : ''}`
+      )
+    })
+  }
+
+  function focusPageOverviewItem (item) {
+    item.focus({ preventScroll: true })
+    const itemBounds = item.getBoundingClientRect()
+    const overviewBounds = pageOverviewElement.getBoundingClientRect()
+    if (itemBounds.left < overviewBounds.left) {
+      pageOverviewElement.scrollLeft -= overviewBounds.left - itemBounds.left
+    } else if (itemBounds.right > overviewBounds.right) {
+      pageOverviewElement.scrollLeft += itemBounds.right - overviewBounds.right
+    }
+  }
+
+  function createPageOverview () {
+    if (!pageOverviewElement || pageOverviewElement.childElementCount) {
+      return
+    }
+
+    PAGE_NAMES.forEach((_, index) => {
+      const item = document.createElement('button')
+      item.className = 'page-overview__item'
+      item.type = 'button'
+
+      const preview = document.createElement('span')
+      preview.className = 'page-overview__preview'
+      preview.innerHTML = PAGE_OVERVIEW_FALLBACK_SVGS[index]
+      const fallback = preview.firstElementChild
+      const canvas = document.createElement('canvas')
+      canvas.width = 320
+      canvas.height = 180
+      canvas.hidden = true
+      preview.append(canvas)
+
+      const label = document.createElement('span')
+      label.className = 'page-overview__label'
+      label.textContent = PAGE_SHORT_NAMES[index]
+
+      item.append(preview, label)
+      item.addEventListener('click', () => {
+        if (index === currentPageIndex) {
+          return
+        }
+        closePageOverview({ restoreFocus: false })
+        goToPage(index)
+        pageSwitcherToggle?.focus({ preventScroll: true })
+      })
+      pageOverviewElement.append(item)
+      pageOverviewPreviewElements.set(index, { canvas, fallback })
+    })
+    updatePageOverviewSelection()
+  }
+
+  function updatePageSwitcherLocation () {
+    if (!pageSwitcherToggle || !pageSwitcherHome) {
+      return
+    }
+    const shouldRestoreFocus = document.activeElement === pageSwitcherToggle
+
+    const activePage = document.querySelector(
+      `.page[data-page="${currentPageIndex}"]`
+    )
+    const playbackPage = activePage?.querySelector(
+      '.sea-region-page, .nordatlantik-page, .boden-seewetter-page'
+    )
+    const playbackState = seaMapPlaybackStates.get(playbackPage)
+    const useHeader =
+      activePage &&
+      !(playbackState?.active && window.matchMedia('(orientation: landscape)').matches)
+
+    let heading = null
+    if (useHeader) {
+      const reportHeader = activePage.querySelector(
+        '.boden-seewetter-current .boden-seewetter__report-header, ' +
+          '.nordatlantik-report__header, .sea-region-report__header'
+      )
+      const title = reportHeader?.querySelector('h2')
+      if (title) {
+        heading = reportHeader.querySelector('.page-switcher-heading')
+        if (!heading) {
+          heading = document.createElement('div')
+          heading.className = 'page-switcher-heading'
+          title.before(heading)
+          heading.append(title)
+        }
+      }
+    }
+
+    if (heading) {
+      if (pageSwitcherToggle.parentElement !== heading) {
+        heading.append(pageSwitcherToggle)
+      }
+      pageSwitcherToggle.classList.add('page-switcher__toggle--heading')
+    } else {
+      if (pageSwitcherToggle.parentElement !== pageSwitcherHome) {
+        pageSwitcherHome.append(pageSwitcherToggle)
+      }
+      pageSwitcherToggle.classList.remove('page-switcher__toggle--heading')
+    }
+    pageSwitcherToggle.hidden = isLightboxOpen
+    if (shouldRestoreFocus && !isLightboxOpen) {
+      window.requestAnimationFrame(() => {
+        pageSwitcherToggle.focus({ preventScroll: true })
+      })
+    }
+  }
+
+  function drawPageOverviewImage (canvas, source) {
+    const width = source.naturalWidth || source.width
+    const height = source.naturalHeight || source.height
+    if (!width || !height) {
+      return false
+    }
+
+    const context = canvas.getContext('2d')
+    if (!context) {
+      return false
+    }
+    const scale = Math.max(canvas.width / width, canvas.height / height)
+    const cropWidth = canvas.width / scale
+    const cropHeight = canvas.height / scale
+    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(
+      source,
+      (width - cropWidth) / 2,
+      (height - cropHeight) / 2,
+      cropWidth,
+      cropHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    )
+    return true
+  }
+
+  async function drawPageOverviewPreview (index, generation) {
+    const target = pageOverviewPreviewElements.get(index)
+    const page = document.querySelector(`.page[data-page="${index}"]`)
+    const image = page?.querySelector('img[data-base][data-path]')
+    if (!target || !image || !pageOverviewIsOpen) {
+      return
+    }
+
+    if (image.complete && image.naturalWidth > 0) {
+      if (drawPageOverviewImage(target.canvas, image)) {
+        target.fallback.setAttribute('hidden', '')
+        target.canvas.hidden = false
+      }
+      return
+    }
+
+    if (!window.caches) {
+      return
+    }
+
+    try {
+      const currentUrl =
+        image.currentSrc || image.src || buildImageUrl(image, Date.now())
+      if (!currentUrl) {
+        return
+      }
+      const cacheUrl = new URL(currentUrl)
+      cacheUrl.searchParams.delete('t')
+      const cache = await window.caches.open(PAGE_OVERVIEW_CACHE_NAME)
+      const response = await cache.match(cacheUrl.href)
+      if (!response || generation !== pageOverviewPreviewGeneration || !pageOverviewIsOpen) {
+        return
+      }
+      const blob = await response.blob()
+      let source
+      let objectUrl = null
+      if (window.createImageBitmap) {
+        source = await window.createImageBitmap(blob)
+      } else {
+        source = new Image()
+        objectUrl = URL.createObjectURL(blob)
+        source.src = objectUrl
+        await source.decode()
+      }
+      if (generation === pageOverviewPreviewGeneration && pageOverviewIsOpen) {
+        if (drawPageOverviewImage(target.canvas, source)) {
+          target.fallback.setAttribute('hidden', '')
+          target.canvas.hidden = false
+        }
+      }
+      source.close?.()
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    } catch (error) {
+      console.warn('Kartenvorschau konnte nicht aus dem Cache gelesen werden:', error)
+    }
+  }
+
+  function openPageOverview () {
+    if (!pageOverviewElement || isLightboxOpen) {
+      return
+    }
+    createPageOverview()
+    pageOverviewIsOpen = true
+    pageOverviewElement.hidden = false
+    updatePageSwitcherName()
+    updatePageOverviewSelection()
+    pageOverviewPreviewGeneration += 1
+    const generation = pageOverviewPreviewGeneration
+    PAGE_NAMES.forEach((_, index) => {
+      void drawPageOverviewPreview(index, generation)
+    })
+    const currentItem = pageOverviewElement.querySelector(
+      '.page-overview__item[aria-current="page"]'
+    )
+    if (currentItem) {
+      focusPageOverviewItem(currentItem)
+    }
+    schedulePageOverviewPositionAdjustment()
+  }
+
+  function closePageOverview ({ restoreFocus = true } = {}) {
+    if (!pageOverviewElement || !pageOverviewIsOpen) {
+      return
+    }
+    pageOverviewIsOpen = false
+    pageOverviewPreviewGeneration += 1
+    pageOverviewElement.hidden = true
+    pageOverviewElement.style.removeProperty('bottom')
+    updatePageSwitcherName()
+    if (restoreFocus && !isLightboxOpen) {
+      pageSwitcherToggle?.focus({ preventScroll: true })
+    }
+  }
+
+  function refreshPageSwitcher () {
+    updatePageSwitcherLocation()
+    updatePageSwitcherName()
+    updatePageOverviewSelection()
+    pageOverviewPositionVisibleUntil = Date.now() + PAGE_OVERVIEW_POSITION_MS
+    updatePageOverviewPosition()
+    window.clearTimeout(pageOverviewPositionTimerId)
+    pageOverviewPositionTimerId = window.setTimeout(
+      updatePageOverviewPosition,
+      PAGE_OVERVIEW_POSITION_MS
+    )
+  }
+
+  function adjustPageOverviewPosition () {
+    if (!pageOverviewIsOpen || pageSwitcherToggle.hidden) {
+      return
+    }
+
+    pageOverviewElement.style.removeProperty('bottom')
+    const toggleBounds = pageSwitcherToggle.getBoundingClientRect()
+    const overviewBounds = pageOverviewElement.getBoundingClientRect()
+    const overlaps =
+      toggleBounds.left < overviewBounds.right &&
+      toggleBounds.right > overviewBounds.left &&
+      toggleBounds.top < overviewBounds.bottom &&
+      toggleBounds.bottom > overviewBounds.top
+    if (!overlaps) {
+      return
+    }
+
+    const defaultBottom = Number.parseFloat(
+      window.getComputedStyle(pageOverviewElement).bottom
+    ) || 8
+    const safeTop = 8
+    const desiredBottom = window.innerHeight - toggleBounds.top + 8
+    const maximumBottom = window.innerHeight - overviewBounds.height - safeTop
+    pageOverviewElement.style.bottom = `${Math.max(
+      defaultBottom,
+      Math.min(desiredBottom, maximumBottom)
+    )}px`
+  }
+
+  function schedulePageOverviewPositionAdjustment () {
+    if (pageOverviewPositionFrameId !== null) {
+      return
+    }
+    pageOverviewPositionFrameId = window.requestAnimationFrame(() => {
+      pageOverviewPositionFrameId = null
+      adjustPageOverviewPosition()
+    })
+  }
+
+  pageSwitcherToggle?.addEventListener('click', () => {
+    if (pageOverviewIsOpen) {
+      closePageOverview()
+    } else {
+      openPageOverview()
+    }
+  })
+
+  pageSwitcherToggle?.addEventListener('focus', updatePageOverviewPosition)
+  pageSwitcherToggle?.addEventListener('blur', updatePageOverviewPosition)
+
+  document.addEventListener(
+    'click',
+    event => {
+      if (
+        pageOverviewIsOpen &&
+        !pageOverviewElement?.contains(event.target) &&
+        !pageSwitcherToggle?.contains(event.target)
+      ) {
+        closePageOverview({ restoreFocus: false })
+      }
+    },
+    true
+  )
+
+  window.addEventListener('resize', updatePageSwitcherLocation)
+  window.addEventListener('resize', schedulePageOverviewPositionAdjustment)
+  window.addEventListener('orientationchange', () => {
+    updatePageSwitcherLocation()
+    schedulePageOverviewPositionAdjustment()
+  })
+  window.addEventListener('scroll', schedulePageOverviewPositionAdjustment, true)
 
   function getCurrentTimeLabel () {
     return new Date().toLocaleTimeString(undefined, {
@@ -3149,7 +3553,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     nordatlantikReportElement.innerHTML = [
       '<header class="nordatlantik-report__header">',
+      '<div class="page-switcher-heading">',
       `<h2>${escapeHtml(payload.reportTitle)}</h2>`,
+      '</div>',
       `<p class="nordatlantik-report__status" aria-live="polite">${escapeHtml(
         statusLabel
       )}</p>`,
@@ -3163,6 +3569,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '</header>',
       `<section class="nordatlantik-report__timeseries" aria-label="Streckenwetter-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint nordatlantik-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
+    updatePageSwitcherLocation()
     setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView, {
       groups: NORDATLANTIK_AREA_GROUPS
     })
@@ -3518,7 +3925,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       reportElement.innerHTML = [
         '<header class="boden-seewetter__report-header">',
+        '<div class="page-switcher-heading">',
         '<h2>Seewetterbericht Nord- und Ostsee</h2>',
+        '</div>',
         statusMarkup,
         retryMarkup,
         '</header>',
@@ -3533,6 +3942,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `<div class="boden-seewetter__area-list">${areasMarkup}</div>`,
         '</section>'
       ].join('')
+      updatePageSwitcherLocation()
 
       setupSeaAreaFilter(
         reportElement,
@@ -3574,12 +3984,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('')
     reportElement.innerHTML = [
       '<header class="boden-seewetter__report-header">',
+      '<div class="page-switcher-heading">',
       '<h2>Mittelfrist-Seewetterbericht Nord- und Ostsee</h2>',
+      '</div>',
       statusMarkup,
       retryMarkup,
       '</header>',
       `<div class="boden-seewetter__midterm-content">${sectionsMarkup}</div>`
     ].join('')
+    updatePageSwitcherLocation()
   }
 
   function ensureBodenSeewetterReportContent (reportType, force = false) {
@@ -3768,7 +4181,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     reportElement.innerHTML = [
       '<header class="sea-region-report__header">',
+      '<div class="page-switcher-heading">',
       `<h2>${escapeHtml(payload.reportTitle)}</h2>`,
+      '</div>',
       `<p class="sea-region-report__status" aria-live="polite">${escapeHtml(
         getSeaReportStatusLabel(payload, status)
       )}</p>`,
@@ -3786,6 +4201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         config.label
       )}-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint sea-region-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
+    updatePageSwitcherLocation()
     setupSeaAreaFilter(reportElement, config.key, payload, previousView, { groups: config.areaGroups })
     setupSeaTimeseriesScrollHint(reportElement)
   }
@@ -5676,6 +6092,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     refreshVisibleImages()
+    refreshPageSwitcher()
   }
 
   function getGalleryImagesForPage (imageElement) {
@@ -5979,6 +6396,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxElement.classList.add('open', 'lb-show')
     lightboxElement.setAttribute('aria-hidden', 'false')
     isLightboxOpen = true
+    updatePageSwitcherLocation()
     updateLightboxPeekImages()
     showLightboxNavigationTemporarily()
     updateWetterlageOverlayForCurrentLightboxImage()
@@ -5992,6 +6410,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxImageList = []
     currentLightboxImageIndex = -1
     isLightboxOpen = false
+    updatePageSwitcherLocation()
     clearTimeout(lightboxHideTimerId)
     clearTimeout(lightboxAnimationTimerId)
     clearLightboxSnapbackState()
@@ -6846,6 +7265,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       return
+    }
+
+    if (pageOverviewIsOpen) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closePageOverview()
+        return
+      }
+
+      const currentItem = event.target.closest('.page-overview__item')
+      if (currentItem && (isArrowLeft(event) || isArrowRight(event))) {
+        const items = getPageOverviewItems()
+        const currentIndex = items.indexOf(currentItem)
+        const nextIndex = Math.max(
+          0,
+          Math.min(items.length - 1, currentIndex + (isArrowRight(event) ? 1 : -1))
+        )
+        if (nextIndex !== currentIndex) {
+          event.preventDefault()
+          focusPageOverviewItem(items[nextIndex])
+        }
+        return
+      }
     }
 
     if (event.key === 'Escape') {

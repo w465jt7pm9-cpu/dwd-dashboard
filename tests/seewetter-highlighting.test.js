@@ -253,6 +253,7 @@ regionalReportContext.captureSeaAreaView = () => ({ open: false, scrollTop: 0, s
 regionalReportContext.NORDATLANTIK_AREA_GROUPS = []
 regionalReportContext.setupSeaAreaFilter = () => {}
 regionalReportContext.setupSeaTimeseriesScrollHint = () => {}
+regionalReportContext.updatePageSwitcherLocation = () => {}
 regionalReportContext.buildSeaTimeseriesOverlayMarkup = () => '<table></table>'
 regionalReportContext.getCurrentStreckenwetterSlotIndex = () => -1
 regionalReportContext.getSeaReportMapSlotMatches = () => []

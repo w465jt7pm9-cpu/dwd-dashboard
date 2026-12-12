@@ -1,0 +1,366 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const http = require('node:http')
+const path = require('node:path')
+const { chromium, webkit } = require('playwright')
+
+const root = path.resolve(__dirname, '..')
+const port = Number(process.env.US048_TEST_PORT || 4175)
+const expectedLabels = [
+  'Wetterlage',
+  'Nordsee',
+  'Ostsee',
+  'Nordatlantik',
+  'Mittelmeer West',
+  'Mittelmeer Ost',
+  'Höhenwetter',
+  'Seewetter',
+  'Land'
+]
+
+const mimeTypes = {
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml'
+}
+
+function createServer () {
+  return http.createServer((request, response) => {
+    const pathname = decodeURIComponent(
+      new URL(request.url, `http://${request.headers.host}`).pathname
+    )
+    const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1)
+    const filePath = path.resolve(root, relativePath)
+
+    if (!filePath.startsWith(root + path.sep)) {
+      response.writeHead(403).end()
+      return
+    }
+
+    fs.readFile(filePath, (error, content) => {
+      if (error) {
+        response.writeHead(404).end()
+        return
+      }
+      response.writeHead(200, {
+        'Content-Type':
+          mimeTypes[path.extname(filePath)] || 'application/octet-stream'
+      })
+      response.end(content)
+    })
+  })
+}
+
+async function runBrowserChecks (browserType) {
+  const browser = await browserType.launch({ headless: true })
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: 'block'
+  })
+  const page = await context.newPage()
+  const dwdRequests = []
+  page.on('request', request => {
+    if (request.url().startsWith('https://www.dwd.de/')) {
+      dwdRequests.push(request.url())
+    }
+  })
+
+  try {
+    await page.route('**/*', route => {
+      if (new URL(route.request().url()).origin === `http://127.0.0.1:${port}`) {
+        return route.continue()
+      }
+      return route.abort()
+    })
+    await page.goto(`http://127.0.0.1:${port}/index.html`, {
+      waitUntil: 'domcontentloaded'
+    })
+
+    const toggle = page.locator('#pageSwitcherToggle')
+    const overview = page.locator('#pageOverview')
+    await toggle.waitFor({ state: 'visible' })
+    assert.match(
+      await toggle.getAttribute('aria-label'),
+      /Wetterlage & Seewetter, Seite 1 von 9/
+    )
+    assert.equal(await page.locator('#pageSwitcherPosition').isVisible(), true)
+
+    if (browserType.name() === 'chromium') {
+      const buttonWidth = await toggle.evaluate(element =>
+        element.getBoundingClientRect().width
+      )
+      await page.waitForTimeout(3100)
+      assert.equal(await page.locator('#pageSwitcherPosition').isVisible(), false)
+      await toggle.focus()
+      assert.equal(await page.locator('#pageSwitcherPosition').isVisible(), true)
+      assert.equal(
+        await toggle.evaluate(element => element.getBoundingClientRect().width),
+        buttonWidth,
+        'The temporary position label must not change the button width'
+      )
+      await toggle.evaluate(element => element.blur())
+    }
+
+    await page.waitForTimeout(100)
+    const floatingBounds = await toggle.boundingBox()
+    assert.ok(floatingBounds.x >= 26)
+    assert.ok(320 - floatingBounds.x - floatingBounds.width >= 26)
+    const requestsBeforeOpen = dwdRequests.length
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    const items = overview.locator('.page-overview__item')
+    assert.equal(await items.count(), 9)
+    assert.deepEqual(
+      await overview.locator('.page-overview__label').allTextContents(),
+      expectedLabels
+    )
+    assert.equal(await items.nth(0).getAttribute('aria-current'), 'page')
+    assert.equal(await items.nth(0).getAttribute('aria-disabled'), 'true')
+    assert.equal(
+      await items.nth(0).evaluate(item => item === document.activeElement),
+      true
+    )
+
+    await page.waitForTimeout(100)
+    assert.equal(
+      dwdRequests.length,
+      requestsBeforeOpen,
+      'Opening the overview must not make DWD requests'
+    )
+    assert.equal(
+      await items.nth(0).locator('.page-overview__preview svg').isVisible(),
+      true,
+      'A page without a loaded or cached image should show its fallback immediately'
+    )
+
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await items.nth(1).evaluate(item => item === document.activeElement), true)
+    await page.keyboard.press('Enter')
+    await overview.waitFor({ state: 'hidden' })
+    await page.waitForFunction(
+      () => document.querySelector('.page[data-page="1"]')?.inert === false
+    )
+    await page.waitForTimeout(400)
+    assert.match(await toggle.getAttribute('aria-label'), /Seegang Nordsee mit Zeitreihe, Seite 2 von 9/)
+    assert.equal(await toggle.evaluate(element => element === document.activeElement), true)
+
+    const activePage = page.locator('.page[data-page="1"]')
+    await activePage.evaluate(pageElement => {
+      let header = pageElement.querySelector('.sea-region-report__header')
+      if (!header) {
+        header = document.createElement('header')
+        header.className = 'sea-region-report__header'
+        header.innerHTML = '<div class="page-switcher-heading"><h2>Testbericht</h2></div>'
+        pageElement.append(header)
+      }
+      window.dispatchEvent(new Event('resize'))
+    })
+    assert.equal(
+      await toggle.evaluate(element =>
+        element.closest('.sea-region-report__header') !== null
+      ),
+      true,
+      'The button should join an active report heading'
+    )
+    const headerLayout = await activePage
+      .locator('.sea-region-report__header .page-switcher-heading')
+      .first()
+      .evaluate(row => {
+        const title = row.querySelector('h2')
+        const button = row.querySelector('#pageSwitcherToggle')
+        return {
+          titleRight: title.offsetLeft + title.offsetWidth,
+          buttonLeft: button.offsetLeft,
+          scrollWidth: row.scrollWidth,
+          clientWidth: row.clientWidth
+        }
+      })
+    const headerButtonBounds = await toggle.boundingBox()
+    assert.ok(headerLayout.titleRight <= headerLayout.buttonLeft)
+    assert.ok(headerLayout.scrollWidth <= headerLayout.clientWidth + 1)
+    assert.ok(
+      320 - headerButtonBounds.x - headerButtonBounds.width >= 26,
+      `Header button entered edge zone: ${JSON.stringify({ headerButtonBounds, scrollX: await page.evaluate(() => window.scrollX), pageWidth: await page.evaluate(() => document.documentElement.scrollWidth) })}`
+    )
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await page.keyboard.press('Escape')
+    await overview.waitFor({ state: 'hidden' })
+    assert.equal(await toggle.evaluate(element => element === document.activeElement), true)
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await page.waitForFunction(() => {
+      const button = document.querySelector('#pageSwitcherToggle').getBoundingClientRect()
+      const bar = document.querySelector('#pageOverview').getBoundingClientRect()
+      return button.bottom <= bar.top || button.top >= bar.bottom
+    })
+    await toggle.click()
+    await overview.waitFor({ state: 'hidden' })
+    assert.equal(await toggle.evaluate(element => element === document.activeElement), true)
+
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await items.nth(6).click()
+    await page.waitForFunction(
+      () => document.querySelector('.page[data-page="6"]')?.inert === false
+    )
+    await page.waitForTimeout(400)
+    assert.match(await toggle.getAttribute('aria-label'), /Höhenwetter, Seite 7 von 9/)
+    assert.equal(
+      await pageSwitcherIsFloating(page),
+      true,
+      'Pages without a report heading should use the fixed safe-area position'
+    )
+    const fallbackBounds = await toggle.boundingBox()
+    assert.ok(320 - fallbackBounds.x - fallbackBounds.width >= 26)
+
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    assert.equal(await items.nth(6).getAttribute('aria-current'), 'page')
+    assert.equal(
+      await items.nth(6).evaluate(item => item === document.activeElement),
+      true
+    )
+    assert.equal(
+      await items.nth(6).evaluate(item => {
+        const nav = item.closest('.page-overview')
+        const itemBounds = item.getBoundingClientRect()
+        const navBounds = nav.getBoundingClientRect()
+        return itemBounds.left >= navBounds.left && itemBounds.right <= navBounds.right
+      }),
+      true,
+      'The selected page must be visible when the overview opens'
+    )
+    await page.keyboard.press('Escape')
+
+    const cacheEntryCreated = await page.evaluate(async () => {
+      const image = document.querySelector(
+        '.page[data-page="2"] img[data-base][data-path]'
+      )
+      const imageUrl =
+        'https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ostsa_00.png?t=us048-test'
+      const cacheUrl = new URL(imageUrl)
+      cacheUrl.searchParams.delete('t')
+      const cache = await caches.open('dwd-dashboard-map-images')
+      const response = await fetch('/images/icon-192.png')
+      await cache.put(cacheUrl.href, await response.clone())
+      image.src = imageUrl
+      return image.decode().then(() => false, () => true)
+    })
+    assert.equal(cacheEntryCreated, true)
+    const requestsBeforeCachePreview = dwdRequests.length
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await page.waitForFunction(
+      () => !document.querySelectorAll('.page-overview__item canvas')[2].hidden
+    )
+    assert.equal(await items.nth(2).locator('.page-overview__preview svg').isVisible(), false)
+    assert.equal(dwdRequests.length, requestsBeforeCachePreview)
+    await page.keyboard.press('Escape')
+
+    await page.locator('.page[data-page="0"] img[data-base][data-path]').first().evaluate(async image => {
+      image.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="navy"/></svg>'
+      )
+      await image.decode()
+    })
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    const firstPreview = items.nth(0).locator('canvas')
+    await page.waitForFunction(
+      () => !document.querySelector('.page-overview__item canvas').hidden
+    )
+    assert.equal(await firstPreview.isVisible(), true)
+    assert.equal(await items.nth(0).locator('.page-overview__preview svg').isVisible(), false)
+    await page.keyboard.press('Escape')
+
+    await page.setViewportSize({ width: 844, height: 390 })
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await items.nth(1).click()
+    await page.waitForFunction(
+      () => document.querySelector('.page[data-page="1"]')?.inert === false
+    )
+    await page.waitForTimeout(400)
+    await page.locator('.page[data-page="1"] .sea-region-playback__open').click()
+    const playbackToggleBounds = await toggle.boundingBox()
+    const playbackButtonBounds = await page
+      .locator('.page[data-page="1"] .sea-region-playback.is-active button')
+      .evaluateAll(buttons =>
+        buttons.map(button => {
+          const { x, y, width, height } = button.getBoundingClientRect()
+          return { x, y, width, height }
+        })
+      )
+    assert.ok(
+      playbackButtonBounds.every(bounds =>
+        playbackToggleBounds.x + playbackToggleBounds.width <= bounds.x ||
+        bounds.x + bounds.width <= playbackToggleBounds.x ||
+        playbackToggleBounds.y + playbackToggleBounds.height <= bounds.y ||
+        bounds.y + bounds.height <= playbackToggleBounds.y
+      ),
+      'The safe-area fallback must not cover playback controls in landscape'
+    )
+    await page.locator('.page[data-page="1"] .sea-region-playback__overview').click()
+
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await items.nth(6).click()
+    await page.waitForFunction(
+      () => document.querySelector('.page[data-page="6"]')?.inert === false
+    )
+    await page.waitForTimeout(400)
+    await page.locator('.page[data-page="6"] img[data-base][data-path]').first().evaluate(async image => {
+      image.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="navy"/></svg>'
+      )
+      await image.decode()
+    })
+    await page.locator('.page[data-page="6"] img[data-base][data-path]').first().click()
+    await page.locator('#lightbox.open').waitFor({ state: 'visible' })
+    assert.equal(await toggle.isVisible(), false)
+    await toggle.focus()
+    assert.equal(
+      await toggle.evaluate(element => element === document.activeElement),
+      false,
+      'The page button must not receive focus while the lightbox is open'
+    )
+    await page.keyboard.press('Escape')
+    await page.locator('#lightbox.open').waitFor({ state: 'hidden' })
+
+    console.log(`US-048 page overview checks passed (${browserType.name()})`)
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}
+
+async function pageSwitcherIsFloating (page) {
+  return page.locator('#pageSwitcherHome').evaluate(home =>
+    home.contains(document.getElementById('pageSwitcherToggle'))
+  )
+}
+
+async function main () {
+  const server = createServer()
+  await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
+  try {
+    await runBrowserChecks(chromium)
+    await runBrowserChecks(webkit)
+  } finally {
+    await new Promise((resolve, reject) =>
+      server.close(error => error ? reject(error) : resolve())
+    )
+  }
+}
+
+main().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
