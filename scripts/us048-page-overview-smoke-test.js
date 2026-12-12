@@ -89,22 +89,20 @@ async function runBrowserChecks (browserType) {
       await toggle.getAttribute('aria-label'),
       /Wetterlage & Seewetter, Seite 1 von 9/
     )
-    assert.equal(await page.locator('#pageSwitcherPosition').isVisible(), true)
+    assert.equal(await page.locator('#pageSwitcherPosition').textContent(), '1/9')
 
     if (browserType.name() === 'chromium') {
       const buttonWidth = await toggle.evaluate(element =>
         element.getBoundingClientRect().width
       )
+      assert.ok(buttonWidth <= 88, `The page button should stay compact: ${buttonWidth}px`)
       await page.waitForTimeout(3100)
-      assert.equal(await page.locator('#pageSwitcherPosition').isVisible(), false)
-      await toggle.focus()
       assert.equal(await page.locator('#pageSwitcherPosition').isVisible(), true)
       assert.equal(
         await toggle.evaluate(element => element.getBoundingClientRect().width),
         buttonWidth,
-        'The temporary position label must not change the button width'
+        'The position must stay visible without changing the button width'
       )
-      await toggle.evaluate(element => element.blur())
     }
 
     await page.waitForTimeout(100)

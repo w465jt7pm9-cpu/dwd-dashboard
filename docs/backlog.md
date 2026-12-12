@@ -4090,9 +4090,9 @@ in einer horizontalen Leiste überblickbar. Ein dauerhaft sichtbarer Button
 
 ### UX-Entwurf
 
-Der dauerhaft sichtbare Button ist mit „Seiten“ beschriftet. Nach App-Start
-oder Seitenwechsel ergänzt er die Beschriftung drei Sekunden lang um die
-Position, z. B. „Seiten · 2/9“; danach bleibt „Seiten“ sichtbar. Auf Seiten
+Der dauerhaft sichtbare Button zeigt ein Raster-Symbol und die aktuelle
+Position, z. B. „▦ 2/9“. Er bleibt kompakt und ändert sich nicht zeitgesteuert.
+Auf Seiten
 mit Bericht steht er in der Berichtskopfzeile rechts neben der Überschrift;
 ohne sichtbaren Bericht nutzt er einen Ersatzplatz oben rechts (siehe
 „Entscheidung: Position des Einstiegs“). Ein Tipp blendet die
@@ -4154,13 +4154,11 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
 
 ### Akzeptanzkriterien
 
-- [ ] **Erreichbarer Einstieg:** Nach App-Start und Seitenwechsel zeigt der
-  Button drei Sekunden lang „Seiten · n/9“, danach bleibt die Beschriftung
-  „Seiten“ sichtbar. Er bleibt sichtbar und bedienbar, ohne Layoutverschiebung;
-  im Berichtskopf ist die Breite für den Zähler reserviert, damit die
-  Überschrift beim Ein- und Ausblenden nicht neu umbricht.
-  Bei Tastaturfokus bleibt der Zähler sichtbar. Sein zugänglicher Name nennt
-  „Seitenübersicht öffnen“, aktuelle Seite und Position. Aktivieren per Tipp,
+- [ ] **Erreichbarer Einstieg:** Der Button zeigt dauerhaft ein Raster-Symbol
+  und die Position „n/9“, ohne Timer und ohne leere reservierte Fläche. Er
+  bleibt sichtbar und bedienbar, ohne Layoutverschiebung. Sein zugänglicher
+  Name nennt „Seitenübersicht öffnen“, aktuelle Seite und Position; das Symbol
+  ist dekorativ. Aktivieren per Tipp,
   Klick, Enter oder Leertaste blendet die Leiste ein; erneutes Aktivieren und
   Escape schließen sie. Der Button kommuniziert seinen Zustand zugänglich.
 - [ ] **Thumbnail-Leiste:** Sie zeigt die verfügbaren Seiten in Carousel-

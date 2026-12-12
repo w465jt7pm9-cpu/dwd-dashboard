@@ -502,14 +502,11 @@ document.addEventListener('DOMContentLoaded', () => {
     'Land'
   ]
   const PAGE_OVERVIEW_CACHE_NAME = 'dwd-dashboard-map-images'
-  const PAGE_OVERVIEW_POSITION_MS = 3000
   const pageSwitcherHome = document.getElementById('pageSwitcherHome')
   const pageSwitcherToggle = document.getElementById('pageSwitcherToggle')
   const pageSwitcherPosition = document.getElementById('pageSwitcherPosition')
   const pageOverviewElement = document.getElementById('pageOverview')
-  let pageOverviewPositionTimerId = null
   let pageOverviewPositionFrameId = null
-  let pageOverviewPositionVisibleUntil = 0
   let pageOverviewPreviewGeneration = 0
   let pageOverviewIsOpen = false
   const pageOverviewPreviewElements = new Map()
@@ -710,18 +707,6 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
-  function updatePageOverviewPosition () {
-    if (!pageSwitcherPosition || !pageSwitcherToggle) {
-      return
-    }
-
-    const shouldShow =
-      Date.now() < pageOverviewPositionVisibleUntil ||
-      document.activeElement === pageSwitcherToggle ||
-      pageOverviewIsOpen
-    pageSwitcherPosition.classList.toggle('is-collapsed', !shouldShow)
-  }
-
   function updatePageSwitcherName () {
     const pageName = PAGE_NAMES[currentPageIndex]
     const position = `Seite ${currentPageIndex + 1} von ${PAGE_NAMES.length}`
@@ -737,9 +722,8 @@ document.addEventListener('DOMContentLoaded', () => {
       String(pageOverviewIsOpen)
     )
     if (pageSwitcherPosition) {
-      pageSwitcherPosition.textContent = `· ${currentPageIndex + 1}/${PAGE_NAMES.length}`
+      pageSwitcherPosition.textContent = `${currentPageIndex + 1}/${PAGE_NAMES.length}`
     }
-    updatePageOverviewPosition()
   }
 
   function updatePageOverviewSelection () {
@@ -992,13 +976,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updatePageSwitcherLocation()
     updatePageSwitcherName()
     updatePageOverviewSelection()
-    pageOverviewPositionVisibleUntil = Date.now() + PAGE_OVERVIEW_POSITION_MS
-    updatePageOverviewPosition()
-    window.clearTimeout(pageOverviewPositionTimerId)
-    pageOverviewPositionTimerId = window.setTimeout(
-      updatePageOverviewPosition,
-      PAGE_OVERVIEW_POSITION_MS
-    )
   }
 
   function adjustPageOverviewPosition () {
@@ -1056,9 +1033,6 @@ document.addEventListener('DOMContentLoaded', () => {
       openPageOverview()
     }
   })
-
-  pageSwitcherToggle?.addEventListener('focus', updatePageOverviewPosition)
-  pageSwitcherToggle?.addEventListener('blur', updatePageOverviewPosition)
 
   document.addEventListener(
     'click',
