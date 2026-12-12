@@ -158,7 +158,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   touch-action: pan-x;
 }
