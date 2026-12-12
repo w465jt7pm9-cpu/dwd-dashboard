@@ -32,9 +32,8 @@
 
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
-- US-038 – Mittelmeer Ost geografisch auswählen
-- US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 - US-049 – Carousel-Seiten ein- und ausblenden
+- US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 
 ## 🟨 DOING
 
@@ -4074,7 +4073,7 @@ Desktop und physischem iPhone SE.
 
 ## 🧭 US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 
-**Status:** TODO
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Carousel-Navigation aus US-002 und Wiederherstellung der aktiven
 Seite aus US-041; Seitenverwaltung aus US-049.
@@ -4085,15 +4084,16 @@ Als Nutzer möchte ich eine andere Dashboard-Seite direkt auswählen können,
 damit ich nicht über mehrere Zwischen-Seiten wischen oder klicken muss. Die
 Schnellauswahl soll nur bei Bedarf erscheinen und sonst keinen Karten- oder
 Berichtsplatz im Layout beanspruchen. Kleine Vorschaubilder machen die Seiten
-in einer horizontalen Leiste überblickbar. Ein dauerhaft sichtbarer Button
-„Seiten“ dient als Einstieg; die Leiste selbst lässt sich wieder schließen.
+in einer horizontalen Leiste überblickbar. Ein dauerhaft sichtbares
+Raster-Symbol mit Seitenzähler dient als Einstieg; die Leiste selbst lässt
+sich wieder schließen.
 
 ### UX-Entwurf
 
 Der dauerhaft sichtbare Button zeigt ein Raster-Symbol und die aktuelle
 Position, z. B. „▦ 2/9“. Er bleibt kompakt und ändert sich nicht zeitgesteuert.
-Auf Seiten
-mit Bericht steht er in der Berichtskopfzeile rechts neben der Überschrift;
+Auf Seiten mit Bericht steht er in der Berichtskopfzeile rechts neben der
+Überschrift;
 ohne sichtbaren Bericht nutzt er einen Ersatzplatz oben rechts (siehe
 „Entscheidung: Position des Einstiegs“). Ein Tipp blendet die
 Thumbnail-Leiste am unteren Rand ein:
@@ -4107,8 +4107,8 @@ Thumbnail-Leiste am unteren Rand ein:
 Die aktuelle Seite ist deutlich umrandet und beim Öffnen bereits sichtbar.
 Auf schmalen Displays ist ein Teil des nächsten Thumbnails sichtbar, damit
 die horizontale Scrollbarkeit erkennbar ist. Ein Tipp auf ein anderes
-Thumbnail öffnet direkt diese Seite und schließt die Leiste; danach erscheint
-kurz „Seiten · n/9“. Die Seiten bleiben in Carousel-Reihenfolge.
+Thumbnail öffnet direkt diese Seite und schließt die Leiste; der Zähler bleibt
+auf der neuen Seite aktualisiert. Die Seiten bleiben in Carousel-Reihenfolge.
 Wenn US-049 umgesetzt ist, zeigt die Leiste nur eingeblendete Seiten; der
 Eintrag „Seiten verwalten“ bleibt erreichbar, um auch ausgeblendete Seiten
 wieder einzublenden.
@@ -4118,7 +4118,7 @@ wieder einzublenden.
 **Gewählt (2026-12-12): Variante B, ohne Langes Tippen.**
 
 ```text
-Seewetterbericht Nord- und Ostsee              [Seiten]
+Seewetterbericht Nord- und Ostsee              [▦ 2/9]
 DWD: 12.12.2026 12:30 MEZ · Abruf: vor 4 Min.
 ```
 
@@ -4154,28 +4154,28 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
 
 ### Akzeptanzkriterien
 
-- [ ] **Erreichbarer Einstieg:** Der Button zeigt dauerhaft ein Raster-Symbol
+- [x] **Erreichbarer Einstieg:** Der Button zeigt dauerhaft ein Raster-Symbol
   und die Position „n/9“, ohne Timer und ohne leere reservierte Fläche. Er
   bleibt sichtbar und bedienbar, ohne Layoutverschiebung. Sein zugänglicher
   Name nennt „Seitenübersicht öffnen“, aktuelle Seite und Position; das Symbol
   ist dekorativ. Aktivieren per Tipp,
   Klick, Enter oder Leertaste blendet die Leiste ein; erneutes Aktivieren und
   Escape schließen sie. Der Button kommuniziert seinen Zustand zugänglich.
-- [ ] **Thumbnail-Leiste:** Sie zeigt die verfügbaren Seiten in Carousel-
+- [x] **Thumbnail-Leiste:** Sie zeigt die verfügbaren Seiten in Carousel-
   Reihenfolge als horizontale Leiste, ohne modalen Dialog oder Abdunkeln des
   Dashboards. Sie belegt keinen dauerhaften Layoutplatz; nur ihr eigener
   Bereich fängt Eingaben ab. Die beim Öffnen aktuelle Seite ist sichtbar.
   Auf schmalen Displays bleibt ein angeschnittenes Folgethumbnail als Hinweis
   auf horizontales Scrollen erkennbar. Es gibt keine Sortierung nach Nutzung
   und kein Verschieben oder Löschen.
-- [ ] **Erkennung und Auswahl:** Thumbnails verwenden die Kurzlabels aus der
+- [x] **Erkennung und Auswahl:** Thumbnails verwenden die Kurzlabels aus der
   Skizze und erhalten für Screenreader die vollständigen Seitennamen. Labels
   dürfen bis zu zwei Zeilen beanspruchen und werden nicht abgeschnitten. Die
   Vorschau ist dekorativ. Die aktuelle Seite erhält einen kontrastreichen
   Rahmen sowie `aria-current="page"` und ist nicht erneut auswählbar.
   Auswählbare Thumbnails sind mindestens 44×44 CSS-px groß. Die Leiste lässt
   sich per Touch, Maus und Tastatur bedienen.
-- [ ] **Kartenvorschau:** Kartenseiten nutzen einen verkleinerten Ausschnitt
+- [x] **Kartenvorschau:** Kartenseiten nutzen einen verkleinerten Ausschnitt
   ihrer ersten Karte aus bereits geladenen oder ausschließlich aus dem Cache
   lesbaren Bilddaten. Öffnen der Leiste verursacht keine zusätzlichen
   Netzabrufe, keine DOM-Screenshots und benötigt keine neue Bibliothek.
@@ -4183,29 +4183,29 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
   Sie bleiben während einer Öffnung stabil und übernehmen beim nächsten
   Öffnen neu verfügbare Bilder; sie dienen der Orientierung, nicht als
   Anzeige eines aktuellen Wetterstands.
-- [ ] **Fallback:** Ohne nutzbares Bild, auch offline oder bei Ladefehlern,
+- [x] **Fallback:** Ohne nutzbares Bild, auch offline oder bei Ladefehlern,
   erscheint sofort ein Symbol in derselben Thumbnail-Größe. Seegebiete erhalten
   schematische Küstenkonturen, Mittelmeer West/Ost dieselbe Silhouette mit
   hervorgehobener Hälfte. Wetterlage, Höhenwetter und Land erhalten passende
   Inhaltssymbole; „Seewetter“ immer ein Textsymbol. Konturen behaupten keine
   DWD-Gebietsgrenzen. Fehlende Bilder verhindern weder Öffnen noch Navigation.
-- [ ] **Direktsprung:** Ein anderes Thumbnail öffnet sofort die zugehörige
+- [x] **Direktsprung:** Ein anderes Thumbnail öffnet sofort die zugehörige
   Seite, ohne Zwischen-Seiten anzufahren, und schließt die Leiste. Seitennummer
   und gespeicherte aktive Seite werden wie bei normaler Navigation
   aktualisiert; deren Regeln für Scrollen, Zoom und Daumenkino gelten auch
   hier. Gebietsauswahlen bleiben erhalten. Danach liegt der Fokus auf dem
   Seiten-Button mit aktualisiertem zugänglichem Namen.
-- [ ] **Schließen und Fokus:** Erneutes Aktivieren des Seiten-Buttons oder
+- [x] **Schließen und Fokus:** Erneutes Aktivieren des Seiten-Buttons oder
   Escape schließt die Leiste ohne Seitenwechsel; der Fokus kehrt zum Auslöser
   zurück. Bloßes Öffnen/Schließen verändert weder Scrollposition noch
   Gebietsauswahl oder Zoom. Öffnen und Auswahl haben kein Zeitlimit.
-- [ ] **Andere Overlays:** Bei offener Lightbox ist der Seiten-Button nicht
+- [x] **Andere Overlays:** Bei offener Lightbox ist der Seiten-Button nicht
   aktiv und nicht fokussierbar. Das geöffnete Gebiets-Panel liegt vor dem
   Seiten-Button und kann ihn überdecken. Ein Tipp auf eine sichtbare Stelle
   außerhalb des Panels oder Escape schließt zunächst nur den Filter; danach
   öffnet ein separater Tipp auf den unverändert positionierten Seiten-Button
   die Leiste. Andere modale Dialoge werden nicht gestapelt.
-- [ ] **Platz und Darstellung:** Auf 320×568 CSS-px im Portrait sind bei
+- [x] **Platz und Darstellung:** Auf 320×568 CSS-px im Portrait sind bei
   Standardschrift die Leiste und ihre Bedienelemente gut erreichbar. Auf
   kurzen Landscape-Displays oder bei vergrößerter Schrift darf die Leiste
   vertikal scrollen, nie horizontal; die Thumbnails bleiben horizontal
@@ -4216,13 +4216,13 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
   (Ausrichtung, Daumenkino), wechselt er ohne Layoutsprung im Inhalt an den
   passenden Platz. Dark Mode, Safe Areas und reduzierte Bewegung werden
   berücksichtigt.
-- [ ] **Automatisierte Absicherung:** Browserprüfungen decken alle neun
+- [x] **Automatisierte Absicherung:** Browserprüfungen decken alle neun
   Ziele/Labels, Auslöserzustände, aktuelle Seite, horizontales Scrollen,
   Direktnavigation und Wiederherstellung, Fokus, Escape und Overlay-Konflikte
   ab. Sie prüfen außerdem Vorschauen ohne zusätzliche Netzabrufe,
   Offline-/Fehler-Fallbacks, 320-px-Layout und unveränderte Karten-,
   Carousel- und Zoom-Interaktionen.
-- [ ] **Manuelle Abnahme:** Auf einem Windows-Desktop und einem physischen
+- [x] **Manuelle Abnahme:** Auf einem Windows-Desktop und einem physischen
   iPhone 17 werden Auffindbarkeit und Beschriftung des Seiten-Buttons im
   Berichtskopf und am Ersatzplatz, Erkennbarkeit und Scrollbarkeit in
   Hoch- und Querformat sowie Tastatur und VoiceOver geprüft. Dabei wird
@@ -4230,6 +4230,13 @@ Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
   „Weitere Zeiten →“ rechts unten frei bleibt. Kartenausschnitt und reine
   Küstenkontur werden jeweils mit Label verglichen; die gewählte Darstellung
   wird vor Abschluss dieser Story hier festgehalten.
+
+**Abnahme (2026-12-12):** Bestanden auf Windows-Desktop und physischem
+iPhone 17 in Hoch- und Querformat, einschließlich Maus/Touch, Tastatur und
+VoiceOver. „Weitere Zeiten →“ bleibt frei; Seiten-Button und Gebietsfilter
+haben die erwartete Ebenenreihenfolge. Kartenvorschauen passen zu ihren Labels;
+Mittelmeer West/Ost verwenden dieselbe schematische Küstenkontur mit jeweils
+passend hervorgehobener Hälfte.
 
 ### Abgrenzung
 
