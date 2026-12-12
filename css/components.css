@@ -31,15 +31,22 @@
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .page-switcher__toggle[hidden] {
   display: none;
 }
 
-.page-switcher__toggle:hover,
-.page-switcher__toggle:focus-visible {
+.page-switcher__toggle:focus-visible,
+.page-switcher__toggle[aria-expanded='true'] {
   background: #314e6d;
+}
+
+@media (hover: hover) {
+  .page-switcher__toggle:hover {
+    background: #314e6d;
+  }
 }
 
 /* Ersatzplatz über Karten: wie Legende und Daumenkino. */
@@ -53,8 +60,14 @@
     backdrop-filter: blur(12px);
   }
 
-  .page-switcher__toggle:not(.page-switcher__toggle--heading):is(:hover, :focus-visible) {
+  .page-switcher__toggle:not(.page-switcher__toggle--heading):is(:focus-visible, [aria-expanded='true']) {
     background-color: rgba(37, 61, 84, 0.94);
+  }
+
+  @media (hover: hover) {
+    .page-switcher__toggle:not(.page-switcher__toggle--heading):hover {
+      background-color: rgba(37, 61, 84, 0.94);
+    }
   }
 }
 
