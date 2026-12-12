@@ -4339,7 +4339,7 @@ Zeilenhöhe statt 16/24 px. Farbige Markierungen (Windstärken, „Sturmböen“
 ### Entscheidung (2026-12-12)
 
 Variante C: normale Schrift und Zeilenhöhe, lange Texte werden eingekürzt und
-lassen sich per „Mehr lesen“ vollständig aufklappen.
+lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappen.
 
 ### Akzeptanzkriterien
 
@@ -4349,10 +4349,13 @@ lassen sich per „Mehr lesen“ vollständig aufklappen.
 - [ ] Im mobilen Portrait wird ein langer Text auf bis zu acht Zeilen gekürzt
   und am Ende sichtbar ausgeblendet; bei Bedarf wird die Vorschau verkürzt,
   damit „Gebiete auswählen“ und ein Teil der Zeitreihe erreichbar bleiben. Kurze
-  Texte, die hineinpassen, zeigen keinen „Mehr lesen“-Button.
-- [ ] „Mehr lesen“ zeigt den vollständigen Text, „Weniger anzeigen“ kürzt ihn
-  wieder. Der Button ist per Touch und Tastatur bedienbar, mindestens 44 px
-  hoch und kommuniziert seinen Zustand zugänglich (`aria-expanded`).
+  Texte, die hineinpassen, zeigen keine Aufklappzeile.
+- [ ] „Weiterlesen“ zeigt den vollständigen Text, „Weniger anzeigen“ kürzt ihn
+  wieder. Die Textzeile ist per Tippen und Tastatur bedienbar, mindestens 44 px
+  hoch und kommuniziert ihren Zustand zugänglich (`aria-expanded`).
+- [ ] Der Ziehgriff an „Weiterlesen“ weist darauf hin, dass ein Hochwischen
+  auf dieser Zeile den Volltext ebenfalls öffnet. Wischen auf dem Text oder
+  den Karten und seitliches Wischen behalten ihre bisherige Funktion.
 - [ ] Im gekürzten Zustand bleiben „Gebiete auswählen“ und ein Teil der
   Zeitreihe ohne Scrollen sichtbar, sofern das Layout aus US-037 dies bisher
   ermöglicht hat.
@@ -4362,7 +4365,7 @@ lassen sich per „Mehr lesen“ vollständig aufklappen.
   behalten einen bewusst geöffneten Text nicht ungewollt bei bzw. setzen ihn
   nachvollziehbar zurück; Landscape und Desktop bleiben unverändert.
 - [ ] Die bestehende Browserprüfung zur Schriftverkleinerung (siehe
-  Testleitfaden) wird durch Prüfungen für Kürzung, „Mehr lesen“, kurze Texte
+  Testleitfaden) wird durch Prüfungen für Kürzung, „Weiterlesen“, kurze Texte
   und Erreichbarkeit der Gebietsauswahl ersetzt.
 - [ ] Manuelle Abnahme auf Windows-Desktop und physischem iPhone 17.
 
