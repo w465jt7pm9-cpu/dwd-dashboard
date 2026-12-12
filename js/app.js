@@ -860,6 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pageSwitcherToggle.focus({ preventScroll: true })
       })
     }
+    schedulePageOverviewPositionAdjustment()
   }
 
   function drawPageOverviewImage (canvas, source) {
@@ -1006,31 +1007,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     pageOverviewElement.style.removeProperty('bottom')
-    const toggleBounds = pageSwitcherToggle.getBoundingClientRect()
     const overviewBounds = pageOverviewElement.getBoundingClientRect()
-    const overlaps =
-      toggleBounds.left < overviewBounds.right &&
-      toggleBounds.right > overviewBounds.left &&
-      toggleBounds.top < overviewBounds.bottom &&
-      toggleBounds.bottom > overviewBounds.top
-    if (!overlaps) {
-      return
-    }
+    const scrollHint = document.querySelector(
+      `.page[data-page="${currentPageIndex}"] .sea-report__scroll-hint:not([hidden])`
+    )
+    const obstacles = [pageSwitcherToggle, scrollHint]
+      .filter(Boolean)
+      .map(element => element.getBoundingClientRect())
+      .sort((a, b) => b.top - a.top)
 
-    const defaultBottom = Number.parseFloat(
-      window.getComputedStyle(pageOverviewElement).bottom
-    ) || 8
-    const safeTop = 8
-    const desiredBottom = window.innerHeight - toggleBounds.top + 8
-    const maximumBottom = window.innerHeight - overviewBounds.height - safeTop
-    pageOverviewElement.style.bottom = `${Math.max(
-      defaultBottom,
-      Math.min(desiredBottom, maximumBottom)
-    )}px`
+    let bottomEdge = overviewBounds.bottom
+    for (const bounds of obstacles) {
+      if (
+        bounds.left < overviewBounds.right &&
+        bounds.right > overviewBounds.left &&
+        bounds.top < bottomEdge &&
+        bounds.bottom > bottomEdge - overviewBounds.height
+      ) {
+        bottomEdge = bounds.top - 8
+      }
+    }
+    if (bottomEdge < overviewBounds.bottom) {
+      const safeTop = Number.parseFloat(
+        window.getComputedStyle(pageOverviewElement).getPropertyValue('--safe-top')
+      ) || 0
+      bottomEdge = Math.min(
+        overviewBounds.bottom,
+        Math.max(bottomEdge, safeTop + 8 + overviewBounds.height)
+      )
+      pageOverviewElement.style.bottom = `${window.innerHeight - bottomEdge}px`
+    }
   }
 
   function schedulePageOverviewPositionAdjustment () {
-    if (pageOverviewPositionFrameId !== null) {
+    if (!pageOverviewIsOpen || pageOverviewPositionFrameId !== null) {
       return
     }
     pageOverviewPositionFrameId = window.requestAnimationFrame(() => {
@@ -1065,12 +1075,12 @@ document.addEventListener('DOMContentLoaded', () => {
   )
 
   window.addEventListener('resize', updatePageSwitcherLocation)
-  window.addEventListener('resize', schedulePageOverviewPositionAdjustment)
-  window.addEventListener('orientationchange', () => {
-    updatePageSwitcherLocation()
-    schedulePageOverviewPositionAdjustment()
-  })
-  window.addEventListener('scroll', schedulePageOverviewPositionAdjustment, true)
+  window.addEventListener('orientationchange', updatePageSwitcherLocation)
+  window.addEventListener('scroll', event => {
+    if (event.target !== pageOverviewElement) {
+      schedulePageOverviewPositionAdjustment()
+    }
+  }, true)
 
   function getCurrentTimeLabel () {
     return new Date().toLocaleTimeString(undefined, {
