@@ -478,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const LEGACY_SERVICE_WORKER_SCOPE_PATH = './js/'
 
   const PAGE_NAMES = [
-    'Bodendruck & Seewetter',
+    'Wetterlage & Seewetter',
     'Seegang Nordsee mit Zeitreihe',
     'Seegang Ostsee mit Zeitreihe',
     'Seegang Nordatlantik',

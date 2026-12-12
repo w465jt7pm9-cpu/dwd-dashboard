@@ -371,7 +371,7 @@ async function runBodenAreaGroupsCheck (browser, navigateToRegionalPage, isMobil
   } finally {
     await context.close()
   }
-  console.log(`US-047 Bodendruck group selection checks passed (${browser.browserType().name()})`)
+  console.log(`US-047 Wetterlage & Seewetter group selection checks passed (${browser.browserType().name()})`)
 }
 
 module.exports = { runBodenAreaGroupsCheck, runRegionalAreaGroupsCheck }

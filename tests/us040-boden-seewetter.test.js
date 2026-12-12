@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8')
 
 const pageStart = html.indexOf('data-page="0"')
 const nextPageStart = html.indexOf('data-page="1"', pageStart)
-assert.ok(pageStart >= 0 && nextPageStart > pageStart, 'Bodendruck & Seewetter should be the start page')
+assert.ok(pageStart >= 0 && nextPageStart > pageStart, 'Wetterlage & Seewetter should be the start page')
 const page = html.slice(pageStart, nextPageStart)
 assert.match(page, /id="bodenSeewetterPage"/)
 assert.match(page, /data-path="bwk_bodendruck_na_ana\.png"/)
@@ -236,4 +236,4 @@ assert.strictEqual(
   false
 )
 
-console.log('US-040 Bodendruck & Seewetter checks passed')
+console.log('US-040 Wetterlage & Seewetter checks passed')

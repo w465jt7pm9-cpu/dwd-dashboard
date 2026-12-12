@@ -101,7 +101,7 @@ Auch die Nordatlantik- und Regionalberichte verwenden diese Statuszeile.
 Fixture- und Browser-Tests prüfen dort DWD-Ausgabestand, Abrufalter sowie
 Offline-, Aktualisierungs- und Speicherwarnungen; reguläre Statuszeilen bleiben
 auf schmalen Displays einzeilig und lesbar.
-Für die Bodendruck-Seite prüfen Chromium und WebKit, dass beide Berichte auch
+Für die Seite Wetterlage & Seewetter prüfen Chromium und WebKit, dass beide Berichte auch
 im Landscape mit und ohne Daumenkino scrollbar erreichbar sind. Sie prüfen
 auch den simulierten Offline-Neustart mit gespeicherten Berichten sowie das
 Wetterlage-Vorladen beim Start und beim Aufruf der Landseite. Chromium prüft
@@ -291,7 +291,7 @@ weggefallener Auswahl, Speicherfehler und Offline-Neustart. Die Tests laufen
 auf Chromium bei 1200 px und auf WebKit mit Touch bei 320 px. Für das
 Ostmittelmeer enthalten die Testberichte auch fehlende und ungültige
 Referenzpositionen. Die geografische Auswahlkarte aus US-038 ist nicht
-Bestandteil dieser Prüfung. Für den aktuellen Bericht auf Bodendruck &
+Bestandteil dieser Prüfung. Für den aktuellen Bericht auf Wetterlage &
 Seewetter (US-047) prüft derselbe Lauf die Gruppen „Nordsee“, „Ostsee“ und
 „Weitere Seegebiete“, das Beispiel mit Teil-Auswahl, Schutz der letzten
 Auswahl bei einer Einergruppe, unveränderten Mittelfristbericht, Karten und
@@ -314,7 +314,7 @@ Service-Worker- und physische Geräteprüfungen ersetzt er nicht.
 - [ ] Skagerrak nur in der Ostsee ausblenden: In der Nordsee bleibt es
   sichtbar. Im westlichen Mittelmeer die Balearen und im östlichen Mittelmeer
   die Adria unabhängig auswählen.
-- [ ] Auf Bodendruck & Seewetter „Nordsee“ oder „Ostsee“ im aktuellen
+- [ ] Auf Wetterlage & Seewetter „Nordsee“ oder „Ostsee“ im aktuellen
   Bericht umschalten: Mittelfristbericht, Karten und die Auswahl der
   regionalen Zeitreihen bleiben unverändert.
 

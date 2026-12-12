@@ -5,10 +5,10 @@
 Die Oberfläche zeigt ruhige, bildschirmfüllende Wetterkarten ohne sichtbares
 Menü mit natürlicher Navigation und automatischem Dark Mode.
 
-- Carousel mit neun Seiten, darunter Bodendruck & Seewetter, Nordatlantik
+- Carousel mit neun Seiten, darunter Wetterlage & Seewetter, Nordatlantik
   sowie vier integrierte Seiten für Nordsee, Ostsee und das Mittelmeer.
   Die zuletzt aktive Seite wird beim erneuten Öffnen lokal wiederhergestellt,
-  auch offline. Ohne verfügbare gespeicherte Seite startet Bodendruck &
+  auch offline. Ohne verfügbare gespeicherte Seite startet Wetterlage &
   Seewetter; die Landseite steht am Ende. Zoom und Scrollposition werden nicht
   durch diese Funktion gespeichert.
 - Navigation per Swipe, Pfeiltasten und Edge-Tap; Aktualisierung über den
@@ -42,7 +42,7 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Einzelgebiete pro Bericht. Im östlichen Mittelmeer bleiben Gebiete ohne
   gültige DWD-Referenzposition mit einem Hinweis einzeln und über ihre Gruppe
   auswählbar. Die Zuordnungen stehen im Backlog. Im aktuellen
-  Seewetterbericht auf Bodendruck & Seewetter sind die Überschriften
+  Seewetterbericht auf Wetterlage & Seewetter sind die Überschriften
   „Nordsee“ und „Ostsee“ ebenfalls Gruppen-Checkboxen (US-047); sie folgen
   der Zuordnung des Textberichts und filtern nur dessen Gebietsvorhersagen.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
@@ -83,7 +83,7 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 ```mermaid
 flowchart TD
   App[App Container] --> Pages[Carousel / Pages]
-  Pages --> Boden[Bodendruck und Seewetter]
+  Pages --> Boden[Wetterlage und Seewetter]
   Pages --> NordseeBericht[Seegang Nordsee mit Zeitreihe]
   Pages --> OstseeBericht[Seegang Ostsee mit Zeitreihe]
   Pages --> Nordatlantik[Seegang Nordatlantik]

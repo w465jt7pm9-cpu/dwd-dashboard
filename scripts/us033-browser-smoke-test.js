@@ -118,7 +118,7 @@ async function runCarouselNavigationCheck (browser) {
     await page.route('https://**', route => route.abort())
     await page.goto(`http://127.0.0.1:${port}/index.html`)
     const labels = [
-      'Bodendruck & Seewetter', 'Seegang Nordsee mit Zeitreihe',
+      'Wetterlage & Seewetter', 'Seegang Nordsee mit Zeitreihe',
       'Seegang Ostsee mit Zeitreihe', 'Seegang Nordatlantik',
       'Seegang Mittelmeer West mit Zeitreihe', 'Seegang Mittelmeer Ost mit Zeitreihe',
       'Höhenwetter', 'Seewetter Texte', 'Land'
@@ -195,7 +195,7 @@ async function runLastCarouselPageCheck (browser) {
       throw new Error('Every carousel page must have a unique stable ID')
     }
     if (await activePage() !== 'boden-seewetter') {
-      throw new Error('A new browser should start on Bodendruck & Seewetter')
+      throw new Error('A new browser should start on Wetterlage & Seewetter')
     }
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
@@ -1696,7 +1696,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
     await attempt('chromium regional groups', () => runRegionalAreaGroupsCheck(browser, navigateToRegionalPage, false))
-    await attempt('chromium Bodendruck groups', () => runBodenAreaGroupsCheck(browser, navigateToRegionalPage, false))
+    await attempt('chromium Wetterlage & Seewetter groups', () => runBodenAreaGroupsCheck(browser, navigateToRegionalPage, false))
     await attempt('chromium Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(browser))
     if (!groupsOnly) {
       await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
@@ -1711,7 +1711,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
     await attempt('webkit regional groups', () => runRegionalAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
-    await attempt('webkit Bodendruck groups', () => runBodenAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
+    await attempt('webkit Wetterlage & Seewetter groups', () => runBodenAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
     await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
     if (!groupsOnly) {
       await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))

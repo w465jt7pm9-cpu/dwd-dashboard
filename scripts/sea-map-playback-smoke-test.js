@@ -977,7 +977,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     ) {
       throw new Error('The new start page must restore both cached reports offline')
     }
-    console.log(`Bodendruck & Seewetter playback checks passed (${browser.browserType().name()})`)
+    console.log(`Wetterlage & Seewetter playback checks passed (${browser.browserType().name()})`)
   } finally {
     await page.close()
   }
@@ -1353,11 +1353,11 @@ async function run () {
       const name = browserType.name()
       try {
         if (bodenSeewetterOnly) {
-          await attempt(`${name} Bodendruck & Seewetter`, () => checkBodenSeewetterPlayback(browser, baseUrl))
+          await attempt(`${name} Wetterlage & Seewetter`, () => checkBodenSeewetterPlayback(browser, baseUrl))
         } else {
           await attempt(`${name} safe area portrait`, () => checkSafeArea(browser, baseUrl, { width: 390, height: 844 }, { top: 59, left: 0, right: 0 }))
           await attempt(`${name} safe area landscape`, () => checkSafeArea(browser, baseUrl, { width: 844, height: 390 }, { top: 0, left: 50, right: 50 }))
-          await attempt(`${name} Bodendruck & Seewetter`, () => checkBodenSeewetterPlayback(browser, baseUrl))
+          await attempt(`${name} Wetterlage & Seewetter`, () => checkBodenSeewetterPlayback(browser, baseUrl))
           await attempt(`${name} regional playback`, () => checkPlayback(browser, baseUrl, { width: 375, height: 667 }))
           await attempt(`${name} Nordatlantik playback`, () => checkPlayback(browser, baseUrl, { width: 375, height: 667 }, true))
         }

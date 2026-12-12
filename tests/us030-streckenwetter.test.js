@@ -402,7 +402,7 @@ const pageMatches = Array.from(
   }
 ).filter(Boolean)
 assert.deepStrictEqual(pageMatches, [
-  { index: 0, label: 'Bodendruck &amp; Seewetter' },
+  { index: 0, label: 'Wetterlage &amp; Seewetter' },
   { index: 1, label: 'Seegang Nordsee mit Zeitreihe' },
   { index: 2, label: 'Seegang Ostsee mit Zeitreihe' },
   { index: 3, label: 'Seegang Nordatlantik' },

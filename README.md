@@ -37,7 +37,7 @@ zusammen. Die Wetterlage liefert zusätzlichen Kontext und hebt Wochentage sowie
 Windwarnungen hervor. In der Nordsee-Zeitreihe zeigt die Gezeitenphase, ob
 gerade Spring-, Mitt- oder Nipptide herrscht.
 
-Die Seite Bodendruck & Seewetter verbindet die Bodenanalyse mit aktuellen
+Die Seite Wetterlage & Seewetter verbindet die Bodenanalyse mit aktuellen
 und mittelfristigen Seewetterberichten für Nord- und Ostsee. Im aktuellen
 Bericht blendest du alle Nordsee- oder Ostseegebiete mit einem Tipp ein oder
 aus.
@@ -50,7 +50,7 @@ Doppelklick. Andere Karten öffnest du für die Detailansicht und kannst dort
 zwischen benachbarten Bildern blättern. Das Seitenverhältnis bleibt erhalten.
 
 Auf den vier regionalen Seiten und im Nordatlantik zeigt das **Daumenkino** die
-vorhandenen Seegangskarten nacheinander, auf Bodendruck & Seewetter die
+vorhandenen Seegangskarten nacheinander, auf Wetterlage & Seewetter die
 Bodenprognosen. Du kannst es pausieren oder selbst zwischen den Zeithorizonten
 wechseln; der aktuelle Horizont bleibt sichtbar. Bei aktivierter
 Bewegungsreduktion startet die Ansicht pausiert.

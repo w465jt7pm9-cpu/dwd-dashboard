@@ -33,7 +33,8 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-038 – Mittelmeer Ost geografisch auswählen
-- US-048 – Carousel-Seiten über eine kompakte Seitenübersicht direkt öffnen
+- US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
+- US-049 – Carousel-Seiten ein- und ausblenden
 
 ## 🟨 DOING
 
@@ -3375,7 +3376,9 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 
 - Eine neue Seite wird in die bestehende Carousel-Navigation direkt vor der
   Nordatlantik-Seegangskartenseite aus US-030 eingefügt.
-- Der Anzeigename im Carousel lautet „Bodendruck & Seewetter“.
+- Der Anzeigename im Carousel lautete „Bodendruck & Seewetter“; die Seite
+  heißt inzwischen „Wetterlage & Seewetter“ (interne Seiten-ID unverändert
+  `boden-seewetter`).
 - Im Portrait besteht die Seite aus drei Bereichen:
   1. Oben: aktuelle Bodenluftdruck-Analysekarte und ein Daumenkino mit fünf
      Prognosekarten aus dem Horizontbereich `H+36` bis `H+108`.
@@ -3579,7 +3582,7 @@ Carousel-Seite beginnen, damit ich meine Arbeit dort fortsetzen kann.
   Einfügen oder Umordnen von Seiten verändert das gespeicherte Ziel nicht.
 - [x] Ohne gespeicherte oder bei ungültiger, entfernter, ausgeblendeter oder
   anderweitig nicht verfügbarer Seite öffnet die App die reguläre Startseite
-  „Bodendruck & Seewetter“.
+  „Wetterlage & Seewetter“ (ehemals „Bodendruck & Seewetter“).
 - [x] Auch beim Offline-Start wird die gespeicherte Seite geöffnet, sofern sie
   verfügbar ist; ihre bestehenden Offline-Inhalte und Fallbacks bleiben
   unverändert.
@@ -4015,7 +4018,7 @@ Desktop und physischem iPhone SE.
 
 **Status:** DONE
 **Priorität:** Mittel
-**Bezug:** Aktueller Bericht auf „Bodendruck & Seewetter“ (US-040);
+**Bezug:** Aktueller Bericht auf „Wetterlage & Seewetter“ (US-040);
 Einzelauswahl aus US-036, Gruppenbedienung wie in US-042.
 
 ### Beschreibung
@@ -4069,130 +4072,240 @@ Desktop und physischem iPhone SE.
 
 ---
 
-## 🧭 US-048 – Carousel-Seiten über eine kompakte Seitenübersicht direkt öffnen
+## 🧭 US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 
 **Status:** TODO
 **Priorität:** Mittel
 **Bezug:** Carousel-Navigation aus US-002 und Wiederherstellung der aktiven
-Seite aus US-041.
+Seite aus US-041; Seitenverwaltung aus US-049.
 
 ### Beschreibung
 
 Als Nutzer möchte ich eine andere Dashboard-Seite direkt auswählen können,
 damit ich nicht über mehrere Zwischen-Seiten wischen oder klicken muss. Die
 Schnellauswahl soll nur bei Bedarf erscheinen und sonst keinen Karten- oder
-Berichtsplatz im Layout beanspruchen. Wie bei einer Browser-Tabübersicht
-erkenne ich die Seiten an kleinen Vorschaubildern. Ein kleiner Rasterbutton
-bleibt als Einstieg sichtbar; nur die Übersicht selbst verschwindet wieder.
+Berichtsplatz im Layout beanspruchen. Kleine Vorschaubilder machen die Seiten
+in einer horizontalen Leiste überblickbar. Ein dauerhaft sichtbarer Button
+„Seiten“ dient als Einstieg; die Leiste selbst lässt sich wieder schließen.
 
 ### UX-Entwurf
 
-Nach Start oder Seitenwechsel erscheint für drei Sekunden
-„[Raster] Seiten · 2/9“, danach bleibt nur „[Raster]“ stehen. Vorgeschlagene
-Position: unten rechts innerhalb der Safe Area, ohne andere Bedienelemente
-zu überlagern. Der Button liegt über dem Inhalt, reserviert keinen
-Layoutplatz und belegt dauerhaft nur seine eigene kleine Fläche.
-
-Ein Tipp öffnet einen zentrierten Dialog über dem abgedunkelten Dashboard:
+Der dauerhaft sichtbare Button ist mit „Seiten“ beschriftet. Nach App-Start
+oder Seitenwechsel ergänzt er die Beschriftung drei Sekunden lang um die
+Position, z. B. „Seiten · 2/9“; danach bleibt „Seiten“ sichtbar. Auf Seiten
+mit Bericht steht er in der Berichtskopfzeile rechts neben der Überschrift;
+ohne sichtbaren Bericht nutzt er einen Ersatzplatz oben rechts (siehe
+„Entscheidung: Position des Einstiegs“). Ein Tipp blendet die
+Thumbnail-Leiste am unteren Rand ein:
 
 ```text
-+--------------------------------------------------+
-| Seiten · 2/9                         [Schließen] |
-|                                                  |
-| [Kartenbild]    [Kartenbild] *    [Kartenbild]   |
-| Boden          Nordsee          Ostsee           |
-|                                                  |
-| [Kartenbild]    [Kartenbild]      [Kartenbild]   |
-| Nordatlantik    Mittelmeer W.     Mittelmeer O.  |
-|                                                  |
-| [Kartenbild]    [Textsymbol]      [Kartenbild]   |
-| Höhenwetter     Seewetter         Land           |
-+--------------------------------------------------+
++----------------------------------------------------------+
+| [Wetterlage] [Nordsee *] [Ostsee] [Nordatlantik] [Mitt…] |
++----------------------------------------------------------+
 ```
 
-`*` steht für den sichtbaren Auswahlrahmen der aktuellen Seite, nicht für
-ein zusätzliches Textlabel. Fehlende Kartenbilder werden durch Symbole
-ersetzt. Beispiel: Ein Tipp auf „Mittelmeer O.“ schließt den Dialog und
-öffnet direkt diese Seite; kurz erscheint „[Raster] Seiten · 6/9“.
-Die Kacheln behalten immer dieselbe Position.
+Die aktuelle Seite ist deutlich umrandet und beim Öffnen bereits sichtbar.
+Auf schmalen Displays ist ein Teil des nächsten Thumbnails sichtbar, damit
+die horizontale Scrollbarkeit erkennbar ist. Ein Tipp auf ein anderes
+Thumbnail öffnet direkt diese Seite und schließt die Leiste; danach erscheint
+kurz „Seiten · n/9“. Die Seiten bleiben in Carousel-Reihenfolge.
+Wenn US-049 umgesetzt ist, zeigt die Leiste nur eingeblendete Seiten; der
+Eintrag „Seiten verwalten“ bleibt erreichbar, um auch ausgeblendete Seiten
+wieder einzublenden.
+
+### Entscheidung: Position des Einstiegs
+
+**Gewählt (2026-12-12): Variante B, ohne Langes Tippen.**
+
+```text
+Seewetterbericht Nord- und Ostsee              [Seiten]
+DWD: 12.12.2026 12:30 MEZ · Abruf: vor 4 Min.
+```
+
+- **Mit Bericht** (Wetterlage & Seewetter, Nordsee, Ostsee, Nordatlantik,
+  Mittelmeer West/Ost): Der Button ist Teil der Berichtskopfzeile rechts
+  neben der Überschrift und schwebt nicht über Inhalten. Bei wenig Breite
+  bricht die Überschrift um; der Button wird nicht verkleinert.
+- **Ohne sichtbaren Bericht** (Höhenwetter, Seewetter Texte, Land sowie
+  Querformat-Daumenkino, in dem Bericht und Zeitreihe ausgeblendet sind):
+  Der Button erscheint oben rechts in der Safe Area, ohne vorhandene
+  Bedienelemente wie „Daumenkino“ zu überdecken.
+
+Geprüfte Rahmenbedingungen (Stand Code) und verworfene Alternativen:
+
+- Berichtsüberschriften gibt es auf sechs der neun Seiten, nicht auf
+  Höhenwetter, Seewetter Texte und Land.
+- Im Querformat werden Bericht und Zeitreihe während des Daumenkinos
+  ausgeblendet (Folge-US zu US-033 und US-039).
+- Je 26 CSS-px am linken und rechten Rand lösen per Tipp einen Seitenwechsel
+  aus (`EDGE_TAP_ZONE_PX`).
+- „Weitere Zeiten →“ liegt rechts unten in der Zeitreihe; oben links liegt
+  auf Wetterlage & Seewetter die Legende.
+
+| Variante | Position | Vorteile | Nachteile / Risiken |
+| --- | --- | --- | --- |
+| **A** | Schwebend links unten in der Safe Area | Auf allen Seiten gleich, gut mit dem Daumen erreichbar, einfach | Liegt dauerhaft über Karten bzw. Tabellenzeilen |
+| **B** ✅ | In der Berichtskopfzeile rechts neben der Überschrift, mit Ersatzplatz ohne Bericht | Verdeckt keine Nutzdaten; natürlicher Ort für Navigation | Position wechselt je nach Seite und Ausrichtung; Ersatzplatz nötig; lange Überschriften müssen umbrechen |
+| **B′** | Fest bei ca. einem Drittel der Höhe am rechten Rand | Einheitlich | Fällt je nach Gerät, Ausrichtung und Schrift auf Karte oder Text statt neben die Überschrift; grenzt an die rechte Rand-Tippzone |
+| **C** | Schmale „Seiten“-Lasche am rechten Bildschirmrand | Einheitlich, wenig Fläche | Konkurriert mit der Rand-Tippzone; verdeckt Kartenrand |
+| **D** | Nur langes Tippen, kein sichtbarer Button | Kein belegter Platz | Kaum auffindbar; Konflikt mit Scrollen, Zoom, Textauswahl und iOS-Kontextmenü; braucht trotzdem eine Tastatur- und Screenreader-Lösung |
+
+Langes Tippen wird auch nicht als zusätzliche Abkürzung umgesetzt.
 
 ### Akzeptanzkriterien
 
 - [ ] **Erreichbarer Einstieg:** Nach App-Start und Seitenwechsel zeigt der
-  Rasterbutton drei Sekunden lang „Seiten · n/9“, danach nur das Rastericon.
-  Er bleibt sichtbar und bedienbar, ohne Layoutverschiebung. Bei Tastaturfokus
-  bleibt die Beschriftung sichtbar. Sein zugänglicher Name nennt immer
-  „Seitenübersicht öffnen“, aktuelle Seite und Position.
-- [ ] **Übersicht:** Klick, Tipp, Enter oder Leertaste am Auslöser öffnen einen
-  modalen Dialog „Seiten“ mit Schließen-Button. Er zeigt alle neun Seiten in
-  einem festen 3×3-Raster in Carousel-Reihenfolge, auch bislang unbesuchte
-  Seiten. Keine Sortierung nach Nutzung und kein Verschieben oder Löschen.
-- [ ] **Erkennung:** Kacheln verwenden die Kurzlabels aus der Skizze und
-  erhalten für Screenreader die vollständigen Seitennamen. Labels dürfen
-  bis zu zwei Zeilen beanspruchen und werden nicht abgeschnitten. Die
-  Vorschau ist dekorativ. Die aktuelle Kachel erhält einen kontrastreichen
-  Rahmen sowie `aria-current="page"`; sie bleibt fokussierbar, ist mit
-  `aria-disabled="true"` aber nicht erneut auswählbar.
+  Button drei Sekunden lang „Seiten · n/9“, danach bleibt die Beschriftung
+  „Seiten“ sichtbar. Er bleibt sichtbar und bedienbar, ohne Layoutverschiebung;
+  im Berichtskopf ist die Breite für den Zähler reserviert, damit die
+  Überschrift beim Ein- und Ausblenden nicht neu umbricht.
+  Bei Tastaturfokus bleibt der Zähler sichtbar. Sein zugänglicher Name nennt
+  „Seitenübersicht öffnen“, aktuelle Seite und Position. Aktivieren per Tipp,
+  Klick, Enter oder Leertaste blendet die Leiste ein; erneutes Aktivieren und
+  Escape schließen sie. Der Button kommuniziert seinen Zustand zugänglich.
+- [ ] **Thumbnail-Leiste:** Sie zeigt die verfügbaren Seiten in Carousel-
+  Reihenfolge als horizontale Leiste, ohne modalen Dialog oder Abdunkeln des
+  Dashboards. Sie belegt keinen dauerhaften Layoutplatz; nur ihr eigener
+  Bereich fängt Eingaben ab. Die beim Öffnen aktuelle Seite ist sichtbar.
+  Auf schmalen Displays bleibt ein angeschnittenes Folgethumbnail als Hinweis
+  auf horizontales Scrollen erkennbar. Es gibt keine Sortierung nach Nutzung
+  und kein Verschieben oder Löschen.
+- [ ] **Erkennung und Auswahl:** Thumbnails verwenden die Kurzlabels aus der
+  Skizze und erhalten für Screenreader die vollständigen Seitennamen. Labels
+  dürfen bis zu zwei Zeilen beanspruchen und werden nicht abgeschnitten. Die
+  Vorschau ist dekorativ. Die aktuelle Seite erhält einen kontrastreichen
+  Rahmen sowie `aria-current="page"` und ist nicht erneut auswählbar.
+  Auswählbare Thumbnails sind mindestens 44×44 CSS-px groß. Die Leiste lässt
+  sich per Touch, Maus und Tastatur bedienen.
 - [ ] **Kartenvorschau:** Kartenseiten nutzen einen verkleinerten Ausschnitt
   ihrer ersten Karte aus bereits geladenen oder ausschließlich aus dem Cache
-  lesbaren Bilddaten. Öffnen der Übersicht verursacht keine zusätzlichen
+  lesbaren Bilddaten. Öffnen der Leiste verursacht keine zusätzlichen
   Netzabrufe, keine DOM-Screenshots und benötigt keine neue Bibliothek.
   Vorschauen zeigen weder laufendes Daumenkino noch den aktuellen Zoom.
   Sie bleiben während einer Öffnung stabil und übernehmen beim nächsten
   Öffnen neu verfügbare Bilder; sie dienen der Orientierung, nicht als
   Anzeige eines aktuellen Wetterstands.
 - [ ] **Fallback:** Ohne nutzbares Bild, auch offline oder bei Ladefehlern,
-  erscheint sofort ein Symbol in derselben Kachelgröße. Seegebiete erhalten
+  erscheint sofort ein Symbol in derselben Thumbnail-Größe. Seegebiete erhalten
   schematische Küstenkonturen, Mittelmeer West/Ost dieselbe Silhouette mit
-  hervorgehobener Hälfte. Bodendruck, Höhenwetter und Land erhalten passende
+  hervorgehobener Hälfte. Wetterlage, Höhenwetter und Land erhalten passende
   Inhaltssymbole; „Seewetter“ immer ein Textsymbol. Konturen behaupten keine
   DWD-Gebietsgrenzen. Fehlende Bilder verhindern weder Öffnen noch Navigation.
-- [ ] **Direktsprung:** Eine andere Kachel schließt den Dialog und öffnet
-  sofort die zugehörige Seite, ohne Zwischen-Seiten anzufahren. Seitennummer
+- [ ] **Direktsprung:** Ein anderes Thumbnail öffnet sofort die zugehörige
+  Seite, ohne Zwischen-Seiten anzufahren, und schließt die Leiste. Seitennummer
   und gespeicherte aktive Seite werden wie bei normaler Navigation
   aktualisiert; deren Regeln für Scrollen, Zoom und Daumenkino gelten auch
-  hier. Gebietsauswahlen bleiben erhalten. Anschließend liegt der Fokus auf
-  dem globalen Rasterbutton mit aktualisiertem zugänglichem Namen.
-- [ ] **Abbrechen:** Schließen-Button, Escape und Außentipp schließen den
-  Dialog ohne Seitenwechsel; der Fokus kehrt zum Auslöser zurück. Ein
-  Außentipp wird nicht an darunterliegende Karten oder Steuerungen
-  weitergegeben. Bloßes Öffnen/Abbrechen verändert weder Scrollposition
-  noch Gebietsauswahl oder Zoom.
-- [ ] **Tastatur und VoiceOver:** Der Fokus beginnt auf der aktuellen Kachel.
-  Tab/Shift+Tab bleiben im Dialog; Enter/Leertaste aktivieren auswählbare
-  Kacheln. Hintergrund und Carousel sind währenddessen weder bedienbar noch
-  per Screenreader erreichbar; Pfeiltasten wechseln keine Hintergrundseite.
-  Öffnen und Auswahl haben kein Zeitlimit.
-- [ ] **Zusätzliche Haltegeste:** Halten am freien rechten Navigationsrand
-  öffnet dieselbe Übersicht nach 500 ms bei höchstens 10 CSS-px Bewegung.
-  Größere Bewegung, ein zweiter Finger oder Abbruch des Zeigerkontakts
-  verwerfen die Geste. Loslassen nach dem Öffnen wählt keine Kachel und
-  wechselt keine Seite. Auf Bedienelementen, bei aktivem Kartenzoom oder
-  geöffnetem Overlay greift sie nicht. Kurzer Rand-Tipp, Scrollen und Wischen
-  behalten außerhalb der Übersicht ihr bisheriges Verhalten.
-- [ ] **Andere Overlays:** Bei offener Lightbox ist der Rasterbutton nicht
-  aktiv und nicht fokussierbar. Ein Außentipp auf den Rasterbutton bei
+  hier. Gebietsauswahlen bleiben erhalten. Danach liegt der Fokus auf dem
+  Seiten-Button mit aktualisiertem zugänglichem Namen.
+- [ ] **Schließen und Fokus:** Erneutes Aktivieren des Seiten-Buttons oder
+  Escape schließt die Leiste ohne Seitenwechsel; der Fokus kehrt zum Auslöser
+  zurück. Bloßes Öffnen/Schließen verändert weder Scrollposition noch
+  Gebietsauswahl oder Zoom. Öffnen und Auswahl haben kein Zeitlimit.
+- [ ] **Andere Overlays:** Bei offener Lightbox ist der Seiten-Button nicht
+  aktiv und nicht fokussierbar. Ein Außentipp auf den Seiten-Button bei
   geöffnetem Gebietsfilter schließt zunächst nur diesen Filter; erst ein
-  weiterer Tipp öffnet die Seitenübersicht. Dialoge werden nicht gestapelt.
+  weiterer Tipp öffnet die Leiste. Andere modale Dialoge werden nicht
+  gestapelt.
 - [ ] **Platz und Darstellung:** Auf 320×568 CSS-px im Portrait sind bei
-  Standardschrift alle neun Kacheln und Schließen ohne Scrollen erreichbar.
-  Auf kurzen Landscape-Displays oder bei vergrößerter Schrift darf nur der
-  Dialoginhalt vertikal scrollen, nie horizontal. Alle Tippflächen sind
-  mindestens 44×44 CSS-px groß. Dark Mode, Safe Areas und reduzierte Bewegung
-  werden berücksichtigt. Bei geschlossenem Dialog bleibt nur der Auslöser
-  über dem Inhalt; er überlagert keine anderen Bedienelemente.
+  Standardschrift die Leiste und ihre Bedienelemente gut erreichbar. Auf
+  kurzen Landscape-Displays oder bei vergrößerter Schrift darf die Leiste
+  vertikal scrollen, nie horizontal; die Thumbnails bleiben horizontal
+  scrollbar. Der Seiten-Button steht gemäß Variante B in der Berichtskopfzeile
+  bzw. am Ersatzplatz oben rechts, jeweils außerhalb der 26-px-Rand-Tippzonen.
+  Er überlagert weder den Scrollhinweis „Weitere Zeiten →“ noch andere
+  Bedienelemente oder wichtige Beschriftungen. Wechselt die Ansicht
+  (Ausrichtung, Daumenkino), wechselt er ohne Layoutsprung im Inhalt an den
+  passenden Platz. Dark Mode, Safe Areas und reduzierte Bewegung werden
+  berücksichtigt.
 - [ ] **Automatisierte Absicherung:** Browserprüfungen decken alle neun
-  Ziele/Labels, Auslöserzustände, aktuelle Kachel, Direktnavigation und
-  Wiederherstellung, Fokus, Escape/Außentipp, Gestenschwellen und
-  Overlay-Konflikte ab. Sie prüfen außerdem Vorschauen ohne zusätzliche
-  Netzabrufe, Offline-/Fehler-Fallbacks, 320-px-Layout und unveränderte
-  Karten-, Carousel- und Zoom-Interaktionen.
+  Ziele/Labels, Auslöserzustände, aktuelle Seite, horizontales Scrollen,
+  Direktnavigation und Wiederherstellung, Fokus, Escape und Overlay-Konflikte
+  ab. Sie prüfen außerdem Vorschauen ohne zusätzliche Netzabrufe,
+  Offline-/Fehler-Fallbacks, 320-px-Layout und unveränderte Karten-,
+  Carousel- und Zoom-Interaktionen.
 - [ ] **Manuelle Abnahme:** Auf Desktop und physischem iPhone SE werden
-  Auffindbarkeit des Rasterbuttons, Erkennbarkeit und Gestentrennung in
-  Portrait/Landscape sowie Tastatur und VoiceOver geprüft. Kartenausschnitt
-  und reine Küstenkontur werden jeweils mit Label verglichen; die gewählte
-  Darstellung wird vor Abschluss dieser Story hier festgehalten. Ein
-  zusätzlicher Darstellungs-Umschalter gehört nicht zum Umfang.
+  Auffindbarkeit und Beschriftung des Seiten-Buttons in Berichtskopf und
+  Ersatzplatz, Erkennbarkeit und Scrollbarkeit in Portrait/Landscape sowie
+  Tastatur und VoiceOver geprüft. Dabei wird besonders bestätigt, dass
+  „Weitere Zeiten →“ rechts unten frei bleibt. Kartenausschnitt und reine
+  Küstenkontur werden jeweils mit Label verglichen; die gewählte Darstellung
+  wird vor Abschluss dieser Story hier festgehalten.
+
+### Abgrenzung
+
+- Ein- und Ausblenden sowie persistente Sichtbarkeitseinstellungen gehören zu
+  US-049. Bis diese umgesetzt ist, zeigt die Leiste alle neun Seiten.
+- Die Reihenfolge der Carousel-Seiten wird durch diese Story nicht verändert.
+
+---
+
+## 🧭 US-049 – Carousel-Seiten ein- und ausblenden
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Thumbnail-Leiste aus US-048 und Wiederherstellung der aktiven
+Seite aus US-041.
+
+### Beschreibung
+
+Als Nutzer möchte ich nicht benötigte Carousel-Seiten aus der normalen
+Navigation ausblenden und später wieder einblenden können, damit ich mich auf
+meine regelmäßig genutzten Seiten beschränken kann, ohne Seiten dauerhaft zu
+entfernen oder ihre Reihenfolge zu verändern.
+
+### UX-Entwurf
+
+Ein Eintrag „Seiten verwalten“ in der Thumbnail-Leiste aus US-048 öffnet eine
+eigene, zugängliche Verwaltungsansicht. Sie listet alle neun Seiten in ihrer
+festen Carousel-Reihenfolge mit vollständigem Namen und einem Schalter für
+„In Navigation anzeigen“. Ausgeblendete Seiten bleiben dort sichtbar und
+können wieder eingeblendet werden. Beim Schließen kehrt der Nutzer zur
+Thumbnail-Leiste zurück; Änderungen aktualisieren diese unmittelbar.
+
+### Akzeptanzkriterien
+
+- [ ] **Verwaltungsansicht:** Sie ist über „Seiten verwalten“ in der
+  Thumbnail-Leiste erreichbar und zeigt alle neun Seiten in unveränderter
+  Carousel-Reihenfolge, unabhängig davon, ob sie gerade ein- oder
+  ausgeblendet sind. Jede Zeile hat einen verständlich beschrifteten,
+  zugänglichen Schalter. Seitennamen und ihre Reihenfolge werden weder
+  gelöscht noch umgeordnet.
+- [ ] **Sichtbarkeit:** Ausgeblendete Seiten erscheinen nicht in der
+  normalen Carousel-Navigation, in deren Seitennummerierung oder in der
+  Thumbnail-Leiste. Sie bleiben über die Verwaltungsansicht auffindbar und
+  lassen sich dort wieder einblenden; danach kehren sie an ihre ursprüngliche
+  Position zurück.
+- [ ] **Mindestens eine Seite:** Die letzte sichtbare Seite kann nicht
+  ausgeblendet werden. Der Schalter ist in diesem Zustand entsprechend
+  deaktiviert und der Grund zugänglich erkennbar.
+- [ ] **Aktive Seite ausblenden:** Wird die gerade angezeigte Seite
+  ausgeblendet, navigiert das Carousel direkt zur ersten verbleibenden
+  sichtbaren Seite in Carousel-Reihenfolge. Die Regeln aus US-041 für
+  gespeicherte aktive Seite sowie Scrollen, Zoom und Daumenkino bleiben
+  konsistent.
+- [ ] **Wiederherstellung:** Sichtbarkeitseinstellungen werden lokal im
+  jeweiligen Browser bzw. App-Speicher gespeichert und beim Neustart
+  wiederhergestellt. Es werden stabile Seiten-IDs statt Positionen
+  gespeichert; die Einstellungen werden nicht zwischen Geräten
+  synchronisiert. Fehlende oder ungültige Einstellungen behandeln alle
+  Seiten als sichtbar, damit keine Seite unbeabsichtigt verschwindet.
+- [ ] **Navigation und Zähler:** Pfeile, Tastatur, Wischgesten und
+  Thumbnail-Leiste navigieren ausschließlich durch sichtbare Seiten und
+  behalten deren Carousel-Reihenfolge. Positionsanzeigen verwenden die
+  Anzahl sichtbarer Seiten als Nenner, z. B. „2/6“. Zugängliche Namen nennen
+  die aktuelle sichtbare Position.
+- [ ] **Zugänglichkeit und Layout:** Schalter sind per Touch, Maus und
+  Tastatur bedienbar und für Screenreader verständlich. Die Ansicht
+  funktioniert in Dark Mode, innerhalb der Safe Areas sowie bei schmalen
+  Portrait- und kurzen Landscape-Displays ohne horizontales Scrollen.
+- [ ] **Automatisierte Absicherung:** Browserprüfungen decken Ein-/Ausblenden,
+  ursprüngliche Reihenfolge, Wiederherstellung nach Neustart, den Schutz der
+  letzten sichtbaren Seite, das Ausblenden der aktiven Seite sowie die
+  Navigation und Zähler mit einer Teilmenge sichtbarer Seiten ab.
+- [ ] **Manuelle Abnahme:** Auf Desktop und physischem iPhone SE wird
+  geprüft, dass ausgeblendete Seiten aus der normalen Navigation
+  verschwinden, über „Seiten verwalten“ wieder erreichbar sind und nach
+  erneutem Öffnen der App denselben Sichtbarkeitszustand behalten.
 
 ---
 
