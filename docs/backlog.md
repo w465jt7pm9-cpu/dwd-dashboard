@@ -33,6 +33,7 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
+- US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
 ## 🟨 DOING
 
@@ -3273,7 +3274,7 @@ damit ich Analyse, Vorhersage und Wetterlage für Nord- und Ostsee an einem Ort
 Bodenwetter-Analysekarten stellen Wettermeldungen und ausgewertete
 Wetterelemente dar. Die Bodendruck-Isobaren beziehen sich auf Meereshöhe;
 Fronten sind farbcodiert: Warmfront rot, Kaltfront blau, Okklusion pink und
-Konvergenz gelb. Die Analysekarte wird zu den Hauptterminen 00 und 12 UTC
+Konvergenz orange. Die Analysekarte wird zu den Hauptterminen 00 und 12 UTC
 aktualisiert.
 
 ### Datenquellen
@@ -4343,7 +4344,8 @@ Berichte darunter nennen MEZ bzw. MESZ.
   links.“
 - [x] Warmfront, Kaltfront und Okklusion erscheinen als Liniensymbole wie auf
   der DWD-Karte (Halbkreise, Dreiecke, beides abwechselnd); Konvergenz als
-  gelbe Linie ohne Symbole. Die Frontfarben stimmen mit der DWD-Karte überein
+  orange Linie mit Fischgrätmuster (Farbe und Muster abgeglichen mit dem
+  DWD-Glossar „Konvergenzlinie“). Die Frontfarben stimmen mit der DWD-Karte überein
   und erscheinen auf einem kontrastreichen feldgrauen Farbfeld. Die Symbole
   sind auch ohne Farbe unterscheidbar und haben zugängliche Namen.
 - [x] Ein Hinweis erklärt, dass Halbkreise und Dreiecke die Zugrichtung der
@@ -4367,7 +4369,68 @@ Berichte darunter nennen MEZ bzw. MESZ.
   Berichtsüberschrift.
 - [x] Escape schließt die Legende und setzt den Fokus zurück auf „Legende“.
   Lesbarkeit im Hell- und Dunkelmodus sowie der Glaseffekt bleiben wie in US-040.
-- [ ] Manuelle Abnahme auf physischem iPad und iPhone.
+- [x] Legende und Gebietsauswahl sind nie gleichzeitig geöffnet: Öffnen des
+  einen schließt das andere; ein Tipp außerhalb der offenen Legende schließt
+  nur die Legende und löst nichts darunter aus.
+- [x] Manuelle Abnahme am 2026-12-13 auf physischem iPhone 17e und iPad Air.
+- [ ] Nachprüfung auf dem iPad Air: Bei offener Legende öffnet sich die
+  Gebietsauswahl nicht mehr dahinter.
+
+---
+
+## 💛 US-052 – Projekt über GitHub Sponsors dezent unterstützen
+
+**Status:** TODO
+**Priorität:** Niedrig
+
+### Beschreibung
+
+Als Nutzer, dem das Dashboard hilft, möchte ich das Projekt freiwillig
+unterstützen können, ohne dass die App dadurch Werbung zeigt oder die
+Wetterinformationen in den Hintergrund rücken.
+
+### Ausgangslage
+
+Das Repository ist öffentlich, und für das Konto `w465jt7pm9-cpu` ist GitHub
+Sponsors eingerichtet. Bisher gibt es weder im Repository noch in der App einen
+Hinweis darauf.
+
+### Zielbild
+
+Die Unterstützung ist dort auffindbar, wo man sie erwartet, und sonst
+unsichtbar:
+
+1. Im Repository über den GitHub-Button „Sponsor“.
+2. In der README in einem kurzen Abschnitt.
+3. In der App als dezente Textzeile am Ende der Seitenübersicht.
+
+### Akzeptanzkriterien
+
+- [ ] `.github/FUNDING.yml` verweist auf `github: w465jt7pm9-cpu`; GitHub zeigt
+  im Repository den Button „Sponsor“.
+- [ ] Die README enthält einen kurzen Abschnitt „Projekt unterstützen“ mit
+  direktem Link zu `https://github.com/sponsors/w465jt7pm9-cpu`.
+- [ ] In der App steht am Ende der Seitenübersicht eine dezente Textzeile
+  „Projekt unterstützen“ mit einem Symbol für einen externen Link. Sie
+  verweist direkt auf die GitHub-Sponsors-Seite und öffnet sie in einem neuen
+  Tab bzw. im Systembrowser (`rel="noopener"`).
+- [ ] Ein kurzer Hinweis stellt klar, dass es sich um ein unabhängiges Projekt
+  handelt, das nicht mit dem DWD verbunden ist.
+- [ ] Es gibt keine Banner, Pop-ups, Erinnerungen, Zähler oder Einblendungen
+  über Karten und Berichten; der Hinweis erscheint nicht automatisch.
+- [ ] Die App lädt keine Inhalte von GitHub vor und setzt kein Tracking ein.
+  Erst ein Tipp auf den Link stellt eine Verbindung her.
+- [ ] Offline bleibt der Link sichtbar, beeinträchtigt die App aber nicht; die
+  Seitenübersicht funktioniert unverändert.
+- [ ] Der Link ist per Tastatur und Touch bedienbar, mindestens 44 px hoch,
+  hat einen sprechenden Namen und ist im Hell- und Dunkelmodus lesbar.
+- [ ] Manuelle Abnahme auf physischem iPhone und iPad: Der Link öffnet die
+  Sponsors-Seite; die installierte App bleibt im vorherigen Zustand.
+
+### Offene Entscheidung
+
+- Ob die Textzeile in der App (Stufe 3) umgesetzt wird oder nur Repository und
+  README (Stufen 1 und 2).
 
 ---
 

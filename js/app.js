@@ -3408,6 +3408,9 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSeaAreaFilter(toggle)
         return
       }
+      if (bodenFrontLegendElement?.open) {
+        bodenFrontLegendElement.open = false
+      }
       toggle.setAttribute('aria-expanded', 'true')
       panel.hidden = false
       positionSeaAreaFilter(reportElement)
@@ -4125,6 +4128,18 @@ document.addEventListener('DOMContentLoaded', () => {
       updateBodenLegendTimeHint()
     }
   })
+  bodenFrontLegendElement?.querySelector('summary')?.addEventListener(
+    'click',
+    () => {
+      const filterToggle = getOpenSeaAreaFilterToggle()
+      if (!bodenFrontLegendElement.open && filterToggle) {
+        filterToggle.setAttribute('aria-expanded', 'false')
+        document.getElementById(
+          filterToggle.getAttribute('aria-controls')
+        ).hidden = true
+      }
+    }
+  )
 
   bodenFrontLegendElement?.addEventListener(
     'keydown',
@@ -7395,6 +7410,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // Capture before cards, playback controls and the carousel handle the same click.
   document.addEventListener('click', event => {
     if (isLightboxOpen || event.detail === 0) return
+    if (
+      bodenFrontLegendElement?.open &&
+      !bodenFrontLegendElement.contains(event.target)
+    ) {
+      event.preventDefault()
+      event.stopPropagation()
+      bodenFrontLegendElement.open = false
+      return
+    }
     const toggle = getOpenSeaAreaFilterToggle()
     if (!toggle || toggle.closest('.sea-area-filter').contains(event.target)) return
     event.preventDefault()

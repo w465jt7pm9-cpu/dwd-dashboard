@@ -587,7 +587,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       'rote Linie mit Halbkreisen',
       'blaue Linie mit Dreiecken',
       'pinke Linie mit Dreiecken und Halbkreisen',
-      'gelbe Linie ohne Symbole'
+      'orange Linie mit Fischgrätmuster'
     ]) {
       if (await legendContent.getByRole('img', { name: symbol }).count() !== 1) {
         throw new Error(`The map legend should expose "${symbol}" to assistive technology`)
@@ -608,7 +608,7 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
         { frontColor: '#ea3323', seaColor: '#8892a2' },
         { frontColor: '#0000f5', seaColor: '#8892a2' },
         { frontColor: '#e088e9', seaColor: '#8892a2' },
-        { frontColor: '#ffd84d', seaColor: '#8892a2' }
+        { frontColor: '#f59a2a', seaColor: '#8892a2' }
       ])
     ) {
       throw new Error(`The front colors should match the DWD map palette: ${JSON.stringify(frontSwatches)}`)
@@ -698,6 +698,37 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     }
     await areaFilter.locator('.sea-area-filter__all').click()
     await areaFilter.getByRole('button', { name: /Gebiete auswählen/ }).click()
+    const areaFilterToggle = areaFilter.getByRole('button', { name: /Gebiete auswählen/ })
+    const areaFilterPanel = areaFilter.locator('.sea-area-filter__panel')
+    const isLegendOpen = () => legend.evaluate(element => element.open)
+    await page.setViewportSize({ width: 1180, height: 820 })
+    await legendToggle.click()
+    await areaFilterToggle.click()
+    if (await isLegendOpen() || await areaFilterPanel.isVisible()) {
+      throw new Error('A tap outside the open legend should only close the legend')
+    }
+    await areaFilterToggle.click()
+    await legendToggle.click()
+    if (await isLegendOpen() || await areaFilterPanel.isVisible()) {
+      throw new Error('A tap outside the open area filter should only close the filter')
+    }
+    async function pressUntilOpen (control, isOpen, label) {
+      await control.focus()
+      for (let attempt = 0; attempt < 2 && !(await isOpen()); attempt += 1) {
+        await page.keyboard.press('Enter')
+        if (await isLegendOpen() && await areaFilterPanel.isVisible()) {
+          throw new Error(`Legend and area filter should never be open together (${label})`)
+        }
+      }
+      if (!(await isOpen())) {
+        throw new Error(`The ${label} should open by keyboard`)
+      }
+    }
+    await areaFilterToggle.click()
+    await pressUntilOpen(legendToggle, isLegendOpen, 'legend')
+    await pressUntilOpen(areaFilterToggle, () => areaFilterPanel.isVisible(), 'area filter')
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({ width: 375, height: 667 })
     await openButton.waitFor({ state: 'visible' })
     await openButton.click()
     await checkGlassButton(controls.locator('.sea-region-playback__next'))
