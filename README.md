@@ -1,8 +1,8 @@
 # DWD Wetter Dashboard
 
 Mit dem DWD Wetter Dashboard hast du Wetterkarten, Seewetterberichte und
-Seegangsvorhersagen des Deutschen Wetterdienstes an einem Ort – vor dem Ablegen
-und unterwegs auf dem Wasser.
+Seegangsvorhersagen des Deutschen Wetterdienstes an einem Ort – und auch dann
+noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
@@ -14,68 +14,56 @@ Zusätzen wie „zeitweise“ im Mittelfristbericht hervorgehoben.
 
 [Live-Dashboard](https://dwd-dashboard.pages.dev)
 
-## Funktionsumfang
+## Offline an Bord
 
-### Das Wetter im Überblick
+Auf See gibt es meist kein Mobilfunknetz. Das Dashboard speichert deshalb
+alles, was es einmal geladen hat, und zeigt es ohne Verbindung weiter an –
+bis wieder Netz verfügbar ist, etwa im Hafen oder über Satelliteninternet.
 
-Hier findest du DWD-Wetterkarten vom Boden bis in die Höhe, Seewetterberichte
-und Seegangsvorhersagen für Nord- und Ostsee sowie das westliche und östliche
-Mittelmeer. Die vier regionalen Seiten zeigen Karten für +00h, +24h, +48h und
-+72h zusammen mit einer Zeitreihe. Darin sind Kartenhorizonte und der aktuelle
-Zeitpunkt markiert. Über „Gebiete auswählen“ kannst du einzelne Seegebiete
-oder ganze Gruppen wie die Deutsche Bucht, die Balearen oder die Adria
-einblenden. Die Auswahl bleibt je Bericht gespeichert – auch für Skagerrak
-sind Nord- und Ostsee unabhängig.
+- **Vor dem Ablegen** die App mit Netz öffnen. Sie lädt die Startseite
+  Wetterlage & Seewetter und im Hintergrund die Karten und Berichte für Nordsee,
+  Ostsee und Mittelmeer.
+- **Nordatlantik, Höhenwetter und Land** einmal aufrufen, damit auch diese
+  Seiten gespeichert sind.
+- **Unterwegs** startet die App offline auf der zuletzt aktiven Seite. Ältere
+  Inhalte sind als veraltet gekennzeichnet; der DWD-Ausgabestand bleibt
+  sichtbar.
+- **Mit Netz** aktualisiert sie sich nach den DWD-Veröffentlichungszyklen
+  selbst; per Pull-to-Refresh auch sofort.
 
-Für den Nordatlantik findest du vier Seegangskarten und den
-Streckenwetterbericht vom Englischen Kanal bis zu den Kanarischen Inseln.
-Sechs redaktionelle Sammelgruppen erleichtern die Gebietsauswahl; einzelne
-Gebiete bleiben unabhängig auswählbar.
+„Seewetter Texte“ verlinkt auf die DWD-Originale und braucht eine Verbindung.
 
-Für Nord- und Ostsee fassen Zeitreihen Wind, Böen, Welle und Wetterentwicklung
-zusammen. Die Wetterlage liefert zusätzlichen Kontext und hebt Wochentage sowie
-Windwarnungen hervor. In der Nordsee-Zeitreihe zeigt die Gezeitenphase, ob
-gerade Spring-, Mitt- oder Nipptide herrscht.
+## Seiten in Navigationsreihenfolge
 
-Die Seite Wetterlage & Seewetter verbindet die Bodenanalyse mit aktuellen
-und mittelfristigen Seewetterberichten für Nord- und Ostsee. Im aktuellen
-Bericht blendest du alle Nordsee- oder Ostseegebiete mit einem Tipp ein oder
-aus.
+1. **Wetterlage & Seewetter** – Bodenanalyse mit visueller Kartenlegende,
+   animierte Bodenprognosen und Seewetterberichte für Nord- und Ostsee.
+2. **Nordsee** – Seegangskarten und Zeitreihe mit Gezeitenphase.
+3. **Ostsee** – Seegangskarten und Zeitreihe.
+4. **Nordatlantik** – Seegangskarten und Streckenwetter vom Englischen Kanal
+   bis zu den Kanarischen Inseln.
+5. **Mittelmeer West** – Seegangskarten und Zeitreihe.
+6. **Mittelmeer Ost** – Seegangskarten und Zeitreihe.
+7. **Höhenwetter** – Analyse- und Prognosekarten für verschiedene Druckniveaus.
+8. **Seewetter Texte** – Links zu den Originalberichten des DWD.
+9. **Land** – Wetterkarten für Europa und Deutschland.
 
-### Karten genauer ansehen
+## Bedienung
 
-Regionale Seegangskarten und Nordatlantik-Karten kannst du direkt im Kartenfeld
-vergrößern und verschieben – per Pinch, Mausrad, Tastatur, Doppeltipp oder
-Doppelklick. Andere Karten öffnest du für die Detailansicht und kannst dort
-zwischen benachbarten Bildern blättern. Das Seitenverhältnis bleibt erhalten.
+Per Wischen oder Pfeiltasten wechselst du die Seite. Die Positionsanzeige
+(z. B. „1/9“) öffnet die Seitenübersicht zur Direktwahl. Beim nächsten Start
+öffnet sich die zuletzt aktive Seite, auch offline.
 
-Auf den vier regionalen Seiten und im Nordatlantik zeigt das **Daumenkino** die
-vorhandenen Seegangskarten nacheinander, auf Wetterlage & Seewetter die
-Bodenprognosen. Du kannst es pausieren oder selbst zwischen den Zeithorizonten
-wechseln; der aktuelle Horizont bleibt sichtbar. Bei aktivierter
-Bewegungsreduktion startet die Ansicht pausiert.
+Auf den Seegangseiten und bei der Bodenanalyse kannst du direkt in die Karte
+zoomen. Das **Daumenkino** spielt Prognosekarten ab; bei reduzierter Bewegung
+startet es pausiert. Unter „Gebiete auswählen“ lassen sich einzelne Seegebiete
+oder Gruppen ein- und ausblenden. Die Auswahl bleibt je Bericht gespeichert.
 
-### Für kleine Displays und draußen
-
-Das Kartenraster passt sich der Ausrichtung deines Geräts an. Im Hochformat
-zeigt die Landseite sechs Karten; auf der Höhenwetter-Seite stehen zwei
-Karten pro Zeile. Im Querformat sind wieder alle zehn Landseitenkarten und
-alle Höhenwetterkarten sichtbar.
-
-Zwischen Ansichten wechselst du per Wischen oder mit den Pfeiltasten. Der Dark
-Mode richtet sich automatisch nach deinem Gerät. Beim erneuten Öffnen startet
-die App auf der zuletzt aktiven Seite, auch offline.
-
-## Daten und Aktualisierung
+## Daten
 
 Die Inhalte stammen aus Produkten des Deutschen Wetterdienstes und werden für
-die Anzeige ohne fachliche Veränderung aufbereitet. Die Aktualisierung
-orientiert sich an den Veröffentlichungszyklen der jeweiligen DWD-Produkte,
-damit unnötige Abrufe vermieden werden. Regionale Berichte werden beim
-App-Start, bei Rückkehr ins Netz und per Pull-to-Refresh im Hintergrund
-aktualisiert; Karten zusätzlich nur im Seegang-Zeitfenster. Bereits erfolgreich
-geladene Karten und gespeicherte Berichte stehen auch bei eingeschränkter
-Verbindung zur Verfügung.
+die Anzeige ohne fachliche Veränderung aufbereitet. Abrufe folgen den
+Veröffentlichungszyklen der DWD-Produkte, damit keine unnötigen Daten über
+teure Verbindungen laufen.
 
 ## Technischer Rahmen
 
