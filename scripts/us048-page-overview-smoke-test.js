@@ -90,6 +90,11 @@ async function runBrowserChecks (browserType) {
 
     const toggle = page.locator('#pageSwitcherToggle')
     const overview = page.locator('#pageOverview')
+    assert.equal(
+      await page.locator('.page[data-page-id="seewetter-texte"] .links-hint').count(),
+      0,
+      'The Seewetter Texte page must not show the Safari installation tip'
+    )
     const support = overview.getByRole('link', {
       name: 'Projekt unterstützen auf GitHub Sponsors (öffnet in neuem Fenster)'
     })

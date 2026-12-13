@@ -33,6 +33,7 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
+- US-053 – Seewetter-Linkseite auf DWD-Quellen und Warnungen ausrichten
 
 ## 🟨 DOING
 
@@ -4482,6 +4483,58 @@ unsichtbar:
 
 Alle drei Stufen werden umgesetzt: Sponsor-Button im Repository, Abschnitt in
 der README und Textzeile in der App.
+
+---
+
+## 🌊 US-053 – Seewetter-Linkseite auf DWD-Quellen und Warnungen ausrichten
+
+**Status:** TODO
+**Bezug:** Integrierte Regionalberichte (US-031), Bodendruck und Seewetter
+(US-040), Seitenübersicht (US-048).
+
+### Beschreibung
+
+Als Segler möchte ich offizielle Warnungen und ergänzende DWD-Produkte
+schnell finden, ohne zwischen doppelten Vorhersagen suchen zu müssen.
+Dabei möchte ich erkennen, welche Inhalte unterwegs eine Verbindung brauchen.
+
+### Akzeptanzkriterien
+
+- [ ] Die Seite und ihr Eintrag in der Seitenübersicht heißen
+  „DWD-Quellen & Warnungen“. Seiten-ID `seewetter-texte`, Position und
+  Wiederherstellung der zuletzt aktiven Seite bleiben unverändert.
+- [ ] Die Linkseite zeigt in dieser Reihenfolge: **Amtliche Warnungen**,
+  **Küstenseewetterbericht für Nord- und Ostsee**, **Beobachtungen**.
+- [ ] Unter „Beobachtungen“ steht zuerst **Aktuelle Windmeldungen – deutsche
+  Nord- und Ostseeküste**, danach **Seewettermeldungen** mit getrennt
+  beschrifteten Links für Nord- und Ostsee sowie Mittelmeer und Ostatlantik.
+- [ ] Der DWD-Link „Aktuelle Windmeldungen“ ist als Beobachtung, nicht als
+  Vorhersage, erkennbar. Ein kurzer Hinweis nennt die Messwerte der letzten
+  drei Stunden, die stündliche Aktualisierung sowie Windrichtung, Mittelwind
+  und Böen in Beaufort. Die Küstenmessungen werden nicht als Messwerte für
+  die eigene Position oder den gesamten Kurs dargestellt.
+- [ ] Die Warnlinks führen direkt zu aktuellen amtlichen Warnungen, nicht
+  zu Erläuterungen oder Warnkriterien. Vor Aufnahme jedes Links werden
+  Ziel und Gebietsabdeckung beim DWD geprüft. Die Beschriftung nennt das
+  tatsächlich abgedeckte Revier; nicht abgedeckte Reviere werden nicht
+  als abgedeckt dargestellt. App-interne Windmarkierungen werden nicht
+  als amtliche Warnungen bezeichnet.
+- [ ] Die bisherigen vier Links zum Nord-/Ostsee-Bericht, zum
+  Mittelfristbericht und zu den Seevorhersagen für Nord- und Ostsee
+  entfallen auf der Linkseite. Die jeweiligen integrierten Berichte
+  und Zeitreihen bieten stattdessen einen dezenten Link zum DWD-Original.
+- [ ] Die beiden Zeitreihen-Quelllinks heißen „Seewettervorhersagen Nordsee“
+  und „Seewettervorhersagen Ostsee“, ohne feste Tageszahl. „3 Tage“ erscheint
+  dafür nicht mehr in der Oberfläche.
+- [ ] Die Linkseite nennt sichtbar „Externe DWD-Seiten · Internetverbindung
+  erforderlich“. Externe Ziele werden erst bei Aktivierung geöffnet;
+  die eingebundenen Berichte und Zeitreihen bleiben wie bisher offline
+  nutzbar, sofern sie gespeichert sind.
+- [x] Der bisherige Safari-Installationstipp („Zum Home-Bildschirm“) entfällt
+  auf der Linkseite.
+- [ ] Die Links sind per Touch und Tastatur erreichbar. Bei der Abnahme
+  werden Linkziele, Reihenfolge, Warnungsbeschriftung und der Offline-Hinweis
+  geprüft; README und UI-Dokumentation verwenden den neuen Seitennamen.
 
 ---
 
