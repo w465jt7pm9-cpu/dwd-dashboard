@@ -37,7 +37,7 @@
 
 ## 🟨 DOING
 
-- US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
+Keine Stories in Arbeit.
 
 ## ✅ DONE
 
@@ -88,6 +88,7 @@
 - US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 - US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 - US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
+- US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 
 ---
 
@@ -4315,7 +4316,7 @@ lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappe
 
 ## 🌊 US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Erweitert die Legende der Analysekarte aus US-040.
 
@@ -4373,8 +4374,8 @@ Berichte darunter nennen MEZ bzw. MESZ.
   einen schließt das andere; ein Tipp außerhalb der offenen Legende schließt
   nur die Legende und löst nichts darunter aus.
 - [x] Manuelle Abnahme am 2026-12-13 auf physischem iPhone 17e und iPad Air.
-- [ ] Nachprüfung auf dem iPad Air: Bei offener Legende öffnet sich die
-  Gebietsauswahl nicht mehr dahinter.
+- [x] Nachprüfung am 2026-12-13 auf dem iPad Air: Bei offener Legende öffnet
+  sich die Gebietsauswahl nicht mehr dahinter.
 
 ---
 
