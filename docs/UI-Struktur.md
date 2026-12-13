@@ -90,7 +90,7 @@ flowchart TD
   Pages --> MittelmeerWest[Seegang Mittelmeer West mit Zeitreihe]
   Pages --> MittelmeerOst[Seegang Mittelmeer Ost mit Zeitreihe]
   Pages --> Hoehenwetter[Höhenwetter]
-  Pages --> Texte[Seewetter Texte]
+  Pages --> Texte[DWD-Quellen]
   Pages --> Land[Landkarte]
   Nordatlantik --> NaKarten[Seegangskarten +00/+36/+60/+84h]
   Nordatlantik --> NaBericht[Streckenwetterbericht-Panel]

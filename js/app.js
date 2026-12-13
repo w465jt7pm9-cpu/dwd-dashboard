@@ -271,7 +271,6 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         controls.classList.remove('is-active')
         pageElement.classList.remove('is-sea-playback-active')
-        updatePageSwitcherLocation()
         grid.classList.remove('is-sea-map-single-view')
         const situation = pageElement.querySelector(
           '.sea-region-report__situation, .nordatlantik-report__situation'
@@ -281,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         playbackState.active = false
         playbackState.weatherWasOpen = null
+        updatePageSwitcherLocation()
       }
 
       openButton.addEventListener('click', openPlayback)
@@ -494,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'Seegang Mittelmeer West mit Zeitreihe',
     'Seegang Mittelmeer Ost mit Zeitreihe',
     'Höhenwetter',
-    'Seewetter Texte',
+    'DWD-Quellen',
     'Land'
   ]
   const PAGE_SHORT_NAMES = [
@@ -505,7 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'Mittelmeer West',
     'Mittelmeer Ost',
     'Höhenwetter',
-    'Seewetter',
+    'DWD-Quellen',
     'Land'
   ]
   const PAGE_OVERVIEW_CACHE_NAME = 'dwd-dashboard-map-images'

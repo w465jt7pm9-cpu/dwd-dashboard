@@ -1014,6 +1014,10 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     if (!(await legend.isVisible())) {
       throw new Error('Closing landscape playback should restore the analysis map legend')
     }
+    if (await currentPanel.locator('.page-switcher-heading #pageSwitcherToggle').count() !== 1) {
+      throw new Error('Closing landscape playback should return the page switcher to the report heading')
+    }
+    await openButton.click({ trial: true, timeout: 2000 })
 
     await page.setViewportSize({ width: 375, height: 667 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })

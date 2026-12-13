@@ -1,5 +1,8 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> v1.16.0 (2026-12-13): US-053 ordnet ergänzende DWD-Quellen und
+> Küstenbeobachtungen neu; der Seitenwechsler bleibt nach dem Schließen des
+> Daumenkinos im Querformat am Berichtskopf.
 > Release-1.15 (2026-12-11): US-043 bis US-047 ergänzen regionale Gruppen-
 > auswahl und Gruppenfilter im aktuellen Bodendruck-Seewetterbericht.
 > Windstärke 6 wird auch nach Zusätzen im Mittelfristbericht hervorgehoben.
@@ -33,11 +36,6 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
-- US-053 – Seewetter-Linkseite auf DWD-Quellen und Warnungen ausrichten
-
-## 🟨 DOING
-
-- US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
 ## ✅ DONE
 
@@ -89,6 +87,8 @@
 - US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 - US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 - US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
+- US-052 – Projekt über GitHub Sponsors dezent unterstützen
+- US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
 
 ---
 
@@ -4381,7 +4381,7 @@ Berichte darunter nennen MEZ bzw. MESZ.
 
 ## 💛 US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
-**Status:** DOING
+**Status:** DONE
 **Priorität:** Niedrig
 
 ### Beschreibung
@@ -4410,7 +4410,7 @@ unsichtbar:
 #### Repository und README
 
 - [x] `.github/FUNDING.yml` enthält ausschließlich `github: w465jt7pm9-cpu`.
-- [ ] Nach dem Push auf `main` zeigt GitHub im Repository den Button „Sponsor“.
+- [x] Nach dem Push auf `main` zeigt GitHub im Repository den Button „Sponsor“.
 - [x] Die README enthält am Ende einen kurzen Abschnitt „Projekt unterstützen“
   (höchstens drei Sätze) mit direktem Link auf
   `https://github.com/sponsors/w465jt7pm9-cpu` und dem Hinweis, dass das
@@ -4440,7 +4440,7 @@ unsichtbar:
   Seitenübersicht nicht und löst weder Edge-Tap noch Swipe aus. Beim Wechsel
   zum Browser bleibt die App mit geöffneter Seitenübersicht im vorherigen
   Zustand; nach der Rückkehr sieht der Nutzer dieselbe Ansicht wie zuvor.
-- [ ] Horizontales Wischen durch die Seitenübersicht öffnet den Link nicht
+- [x] Horizontales Wischen durch die Seitenübersicht öffnet den Link nicht
   versehentlich.
 
 #### Datenschutz, Offline und Service Worker
@@ -4450,7 +4450,7 @@ unsichtbar:
   keine eingebetteten GitHub-Grafiken, Skripte, Zähler oder Tracking.
 - [x] Der Service Worker cacht die Sponsors-Seite nicht und fängt den Aufruf
   nicht ab.
-- [ ] Offline bleibt die Zeile sichtbar. Ein Tipp öffnet nur den Browser mit
+- [x] Offline bleibt die Zeile sichtbar. Ein Tipp öffnet nur den Browser mit
   dessen eigener Offline-Meldung; die App zeigt keinen Fehler und bleibt
   bedienbar.
 - [x] Es gibt keine Banner, Pop-ups, Erinnerungen, Zähler, Badges oder
@@ -4465,7 +4465,7 @@ unsichtbar:
   bisher.
 - [x] Der zugängliche Name lautet „Projekt unterstützen auf GitHub Sponsors
   (öffnet in neuem Fenster)“; das Symbol ist für Screenreader ausgeblendet.
-- [ ] Im Hell- und Dunkelmodus sowie in Hoch- und Querformat ist die Zeile
+- [x] Im Hell- und Dunkelmodus sowie in Hoch- und Querformat ist die Zeile
   lesbar (Kontrast mindestens 4,5:1), ohne die Seitenvorschauen zu verkleinern
   oder zu verdrängen.
 
@@ -4475,7 +4475,7 @@ unsichtbar:
   zugänglichen Namen, die übersprungene Pfeiltasten-Navigation und dass beim
   Laden sowie beim Öffnen der Seitenübersicht keine Anfrage an GitHub erfolgt.
 - [x] README und Testleitfaden beschreiben die Textzeile und ihre Prüfung.
-- [ ] Manuelle Abnahme auf physischem iPhone und iPad als installierte App:
+- [x] Manuelle Abnahme auf physischem iPhone und iPad als installierte App:
   Der Link öffnet die Sponsors-Seite im Browser; nach der Rückkehr sind Seite
   und Seitenübersicht unverändert.
 
@@ -4486,55 +4486,45 @@ der README und Textzeile in der App.
 
 ---
 
-## 🌊 US-053 – Seewetter-Linkseite auf DWD-Quellen und Warnungen ausrichten
+## 🌊 US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
 
-**Status:** TODO
+**Status:** DONE
 **Bezug:** Integrierte Regionalberichte (US-031), Bodendruck und Seewetter
 (US-040), Seitenübersicht (US-048).
 
 ### Beschreibung
 
-Als Segler möchte ich offizielle Warnungen und ergänzende DWD-Produkte
-schnell finden, ohne zwischen doppelten Vorhersagen suchen zu müssen.
+Als Segler möchte ich ergänzende DWD-Produkte schnell finden, ohne zwischen
+doppelten Vorhersagen suchen zu müssen.
 Dabei möchte ich erkennen, welche Inhalte unterwegs eine Verbindung brauchen.
 
 ### Akzeptanzkriterien
 
-- [ ] Die Seite und ihr Eintrag in der Seitenübersicht heißen
-  „DWD-Quellen & Warnungen“. Seiten-ID `seewetter-texte`, Position und
-  Wiederherstellung der zuletzt aktiven Seite bleiben unverändert.
-- [ ] Die Linkseite zeigt in dieser Reihenfolge: **Amtliche Warnungen**,
-  **Küstenseewetterbericht für Nord- und Ostsee**, **Beobachtungen**.
-- [ ] Unter „Beobachtungen“ steht zuerst **Aktuelle Windmeldungen – deutsche
-  Nord- und Ostseeküste**, danach **Seewettermeldungen** mit getrennt
-  beschrifteten Links für Nord- und Ostsee sowie Mittelmeer und Ostatlantik.
-- [ ] Der DWD-Link „Aktuelle Windmeldungen“ ist als Beobachtung, nicht als
-  Vorhersage, erkennbar. Ein kurzer Hinweis nennt die Messwerte der letzten
-  drei Stunden, die stündliche Aktualisierung sowie Windrichtung, Mittelwind
-  und Böen in Beaufort. Die Küstenmessungen werden nicht als Messwerte für
-  die eigene Position oder den gesamten Kurs dargestellt.
-- [ ] Die Warnlinks führen direkt zu aktuellen amtlichen Warnungen, nicht
-  zu Erläuterungen oder Warnkriterien. Vor Aufnahme jedes Links werden
-  Ziel und Gebietsabdeckung beim DWD geprüft. Die Beschriftung nennt das
-  tatsächlich abgedeckte Revier; nicht abgedeckte Reviere werden nicht
-  als abgedeckt dargestellt. App-interne Windmarkierungen werden nicht
-  als amtliche Warnungen bezeichnet.
-- [ ] Die bisherigen vier Links zum Nord-/Ostsee-Bericht, zum
-  Mittelfristbericht und zu den Seevorhersagen für Nord- und Ostsee
-  entfallen auf der Linkseite. Die jeweiligen integrierten Berichte
-  und Zeitreihen bieten stattdessen einen dezenten Link zum DWD-Original.
-- [ ] Die beiden Zeitreihen-Quelllinks heißen „Seewettervorhersagen Nordsee“
-  und „Seewettervorhersagen Ostsee“, ohne feste Tageszahl. „3 Tage“ erscheint
-  dafür nicht mehr in der Oberfläche.
-- [ ] Die Linkseite nennt sichtbar „Externe DWD-Seiten · Internetverbindung
-  erforderlich“. Externe Ziele werden erst bei Aktivierung geöffnet;
-  die eingebundenen Berichte und Zeitreihen bleiben wie bisher offline
-  nutzbar, sofern sie gespeichert sind.
-- [x] Der bisherige Safari-Installationstipp („Zum Home-Bildschirm“) entfällt
-  auf der Linkseite.
-- [ ] Die Links sind per Touch und Tastatur erreichbar. Bei der Abnahme
-  werden Linkziele, Reihenfolge, Warnungsbeschriftung und der Offline-Hinweis
-  geprüft; README und UI-Dokumentation verwenden den neuen Seitennamen.
+- [x] **Name und Navigation:** Seitentitel und Eintrag in der Seitenübersicht
+  lauten „DWD-Quellen“. Seiten-ID `seewetter-texte`, achte Position und
+  Wiederherstellung der zuletzt aktiven Seite bleiben unverändert. README
+  und UI-Dokumentation verwenden den neuen Namen.
+- [x] **Inhalt und Reihenfolge:** Die Seite enthält genau vier Links zu den
+  jeweiligen DWD-Produkten. Zuerst steht „Küstenseewetterbericht für Nord- und
+  Ostsee“. Unter „Beobachtungen“ folgen „Aktuelle Windmeldungen – deutsche
+  Nord- und Ostseeküste“, „Seewettermeldungen – Nord- und Ostsee“ und
+  „Seewettermeldungen – Mittelmeer und Ostatlantik“.
+- [x] **Windmessungen:** Ein kurzer Hinweis erklärt, dass dies Messungen an
+  der deutschen Küste sind, keine Vorhersage und keine Messung am eigenen
+  Standort. Er nennt die letzten drei Stunden, die stündliche Aktualisierung,
+  die Windrichtung sowie Mittelwind und Böen in Beaufort.
+- [x] **Keine Duplikate:** Die vier bisherigen Links zum Nord-/Ostsee-Bericht,
+  zum Mittelfristbericht und zu den Seevorhersagen für Nord- und Ostsee
+  entfallen ersatzlos, einschließlich „Nordsee 3 Tage“ und „Ostsee 3 Tage“.
+  Die integrierten Berichte und Zeitreihen erhalten keine neuen Quelllinks.
+- [x] **Online und offline:** Vor den Links steht „Externe DWD-Seiten ·
+  Internetverbindung erforderlich“. Die Linkseite und der Hinweis bleiben
+  offline sichtbar. Externe Ziele werden erst bei Aktivierung aufgerufen.
+  Gespeicherte Berichte und Zeitreihen bleiben wie bisher offline nutzbar.
+- [x] **Bedienung:** Jeder Link ist per Touch und Tastatur aktivierbar und
+  führt direkt zum Produkt für das genannte Revier. Der Safari-
+  Installationstipp („Zum Home-Bildschirm“) erscheint nicht auf der Linkseite;
+  der allgemeine Installationshinweis bleibt unverändert.
 
 ---
 

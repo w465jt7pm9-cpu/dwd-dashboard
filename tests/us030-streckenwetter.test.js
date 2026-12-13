@@ -409,7 +409,7 @@ assert.deepStrictEqual(pageMatches, [
   { index: 4, label: 'Seegang Mittelmeer West mit Zeitreihe' },
   { index: 5, label: 'Seegang Mittelmeer Ost mit Zeitreihe' },
   { index: 6, label: 'Höhenwetter' },
-  { index: 7, label: 'Seewetter Texte' },
+  { index: 7, label: 'DWD-Quellen' },
   { index: 8, label: 'Land' }
 ])
 

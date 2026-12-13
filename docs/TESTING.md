@@ -1,5 +1,10 @@
 # Tests und Qualitätssicherung
 
+> v1.16.0: US-053 prüft DWD-Linkziele, Reihenfolge, Messwert-Hinweis,
+> Offline-Kennzeichnung und Darstellung auf 320×568 in Chromium und WebKit.
+> Der Daumenkino-Smoke-Test sichert die Rückkehr des Seitenwechslers zum
+> Berichtskopf nach dem Schließen im Querformat ab.
+>
 > Release-1.15: Projekttests und Browserprüfungen in Chromium und WebKit
 > sichern die regionalen Gruppenfilter, den Bodendruck-Berichtsfilter und
 > Windhervorhebungen nach Zusätzen im Mittelfristbericht ab. US-043 bis

@@ -15,7 +15,7 @@ const expectedLabels = [
   'Mittelmeer West',
   'Mittelmeer Ost',
   'Höhenwetter',
-  'Seewetter',
+  'DWD-Quellen',
   'Land'
 ]
 
@@ -93,7 +93,61 @@ async function runBrowserChecks (browserType) {
     assert.equal(
       await page.locator('.page[data-page-id="seewetter-texte"] .links-hint').count(),
       0,
-      'The Seewetter Texte page must not show the Safari installation tip'
+      'The DWD sources page must not show the Safari installation tip'
+    )
+    assert.equal(
+      await page.locator('.page[data-page-id="seewetter-texte"]').getAttribute('aria-label'),
+      'DWD-Quellen'
+    )
+    assert.deepEqual(
+      await page.locator('.page[data-page-id="seewetter-texte"] a.link-btn').allTextContents(),
+      [
+        'Küstenseewetterbericht für Nord- und Ostsee',
+        'Aktuelle Windmeldungen – deutsche Nord- und Ostseeküste',
+        'Seewettermeldungen – Nord- und Ostsee',
+        'Seewettermeldungen – Mittelmeer und Ostatlantik'
+      ]
+    )
+    assert.equal(
+      await page.locator('.page[data-page-id="seewetter-texte"] .links-page__online').innerText(),
+      'Externe DWD-Seiten · Internetverbindung erforderlich'
+    )
+    assert.match(
+      (await page.locator('.page[data-page-id="seewetter-texte"] .links-page__description').textContent())
+        .replace(/\s+/g, ' ')
+        .trim(),
+      /letzten drei Stunden.*stündlich aktualisiert.*Windrichtung, Mittelwind und Böen in Beaufort.*keine Vorhersage.*keine Messung am eigenen Standort/s
+    )
+    assert.deepEqual(
+      await page.locator('.page[data-page-id="seewetter-texte"] a.link-btn').evaluateAll(links =>
+        links.map(link => ({
+          target: link.target,
+          rel: link.rel,
+          href: link.href
+        }))
+      ),
+      [
+        {
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          href: 'https://www.dwd.de/DE/leistungen/kuestenseewetterbericht/kuestenseewetterbericht.html'
+        },
+        {
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          href: 'https://www.dwd.de/DE/leistungen/windmeldungen/windmeldungen.html'
+        },
+        {
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          href: 'https://www.wettergefahren.de/wetter/seewetter/meldung_nord_ostsee.html'
+        },
+        {
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          href: 'https://www.wettergefahren.de/wetter/seewetter/meldung_mittelmeer_ostatlantik.html'
+        }
+      ]
     )
     const support = overview.getByRole('link', {
       name: 'Projekt unterstützen auf GitHub Sponsors (öffnet in neuem Fenster)'
@@ -454,6 +508,32 @@ async function runBrowserChecks (browserType) {
     )
     await page.keyboard.press('Escape')
     await page.locator('#lightbox.open').waitFor({ state: 'hidden' })
+
+    await page.setViewportSize({ width: 320, height: 568 })
+    await toggle.click()
+    await overview.waitFor({ state: 'visible' })
+    await items.nth(7).click()
+    await page.waitForFunction(
+      () => document.querySelector('.page[data-page="7"]')?.inert === false
+    )
+    await page.waitForTimeout(400)
+    assert.equal(await toggle.getAttribute('aria-label'), 'Seitenübersicht öffnen, DWD-Quellen, Seite 8 von 9')
+    const sourceLinkBounds = await page
+      .locator('.page[data-page="7"] a.link-btn')
+      .evaluateAll(links => links.map(link => {
+        const { x, y, width, height } = link.getBoundingClientRect()
+        return { x, y, width, height }
+      }))
+    assert.ok(
+      sourceLinkBounds.every(bounds =>
+        bounds.x >= 0 &&
+        bounds.x + bounds.width <= 320 &&
+        bounds.y >= 0 &&
+        bounds.y + bounds.height <= 568 &&
+        bounds.height >= 44
+      ),
+      `The DWD links should remain visible and touch-sized on a 320x568 viewport: ${JSON.stringify(sourceLinkBounds)}`
+    )
 
     console.log(`US-048 page overview checks passed (${browserType.name()})`)
   } finally {

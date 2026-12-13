@@ -6,9 +6,9 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`Release-1.15` ergänzt Gruppenfilter für regionale Seegebiete und den aktuellen
-Seewetterbericht auf der Bodendruckseite. Windstärke 6 wird nun auch nach
-Zusätzen wie „zeitweise“ im Mittelfristbericht hervorgehoben.
+`v1.16.0` ergänzt die Seite „DWD-Quellen“ mit Küstenseewetterbericht,
+Küstenwindmessungen und Seewettermeldungen. Außerdem korrigiert es die
+Position des Seitenwechslers nach dem Schließen des Daumenkinos im Querformat.
 
 ## Live-Version
 
@@ -31,7 +31,8 @@ bis wieder Netz verfügbar ist, etwa im Hafen oder über Satelliteninternet.
 - **Mit Netz** aktualisiert sie sich nach den DWD-Veröffentlichungszyklen
   selbst; per Pull-to-Refresh auch sofort.
 
-„Seewetter Texte“ verlinkt auf die DWD-Originale und braucht eine Verbindung.
+„DWD-Quellen“ bündelt ergänzende DWD-Produkte; externe Links brauchen eine
+Internetverbindung.
 
 ## Seiten in Navigationsreihenfolge
 
@@ -44,7 +45,8 @@ bis wieder Netz verfügbar ist, etwa im Hafen oder über Satelliteninternet.
 5. **Mittelmeer West** – Seegangskarten und Zeitreihe.
 6. **Mittelmeer Ost** – Seegangskarten und Zeitreihe.
 7. **Höhenwetter** – Analyse- und Prognosekarten für verschiedene Druckniveaus.
-8. **Seewetter Texte** – Links zu den Originalberichten des DWD.
+8. **DWD-Quellen** – Küstenseewetterbericht, Küstenwindmessungen und
+   Seewettermeldungen.
 9. **Land** – Wetterkarten für Europa und Deutschland.
 
 ## Bedienung

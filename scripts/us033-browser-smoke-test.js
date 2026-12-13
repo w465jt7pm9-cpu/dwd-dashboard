@@ -121,7 +121,7 @@ async function runCarouselNavigationCheck (browser) {
       'Wetterlage & Seewetter', 'Seegang Nordsee mit Zeitreihe',
       'Seegang Ostsee mit Zeitreihe', 'Seegang Nordatlantik',
       'Seegang Mittelmeer West mit Zeitreihe', 'Seegang Mittelmeer Ost mit Zeitreihe',
-      'Höhenwetter', 'Seewetter Texte', 'Land'
+      'Höhenwetter', 'DWD-Quellen', 'Land'
     ]
     const checkPage = async index => {
       const state = await page.locator('.page').evaluateAll(elements => ({
