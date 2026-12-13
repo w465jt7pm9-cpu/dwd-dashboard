@@ -41,7 +41,9 @@ self.addEventListener('fetch', event => {
   }
 
   if (isNavigationRequest(request)) {
-    event.respondWith(handleNavigationRequest(request))
+    if (isSameOrigin(request.url)) {
+      event.respondWith(handleNavigationRequest(request))
+    }
     return
   }
 

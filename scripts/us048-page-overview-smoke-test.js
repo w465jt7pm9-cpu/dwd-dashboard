@@ -6,6 +6,7 @@ const { chromium, webkit } = require('playwright')
 
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US048_TEST_PORT || 4175)
+const sponsorsUrl = 'https://github.com/sponsors/w465jt7pm9-cpu'
 const expectedLabels = [
   'Wetterlage',
   'Nordsee',
@@ -65,13 +66,18 @@ async function runBrowserChecks (browserType) {
   })
   const page = await context.newPage()
   const dwdRequests = []
+  const githubRequests = []
   page.on('request', request => {
     if (request.url().startsWith('https://www.dwd.de/')) {
       dwdRequests.push(request.url())
     }
+    if (new URL(request.url()).hostname === 'github.com') {
+      githubRequests.push(request.url())
+    }
   })
 
   try {
+    await context.route(sponsorsUrl, route => route.fulfill({ body: 'GitHub Sponsors' }))
     await page.route('**/*', route => {
       if (new URL(route.request().url()).origin === `http://127.0.0.1:${port}`) {
         return route.continue()
@@ -84,7 +90,11 @@ async function runBrowserChecks (browserType) {
 
     const toggle = page.locator('#pageSwitcherToggle')
     const overview = page.locator('#pageOverview')
+    const support = overview.getByRole('link', {
+      name: 'Projekt unterstützen auf GitHub Sponsors (öffnet in neuem Fenster)'
+    })
     await toggle.waitFor({ state: 'visible' })
+    assert.equal(await support.isVisible(), false)
     assert.match(
       await toggle.getAttribute('aria-label'),
       /Wetterlage & Seewetter, Seite 1 von 9/
@@ -153,6 +163,34 @@ async function runBrowserChecks (browserType) {
       await items.nth(5).locator('.page-overview__preview svg').innerHTML(),
       'Mediterranean West and East should have distinct fallback previews'
     )
+
+    assert.deepEqual(githubRequests, [], 'The app must not contact GitHub when loading or opening the overview')
+    assert.equal(await support.getAttribute('href'), sponsorsUrl)
+    assert.equal(await support.getAttribute('target'), '_blank')
+    assert.equal(await support.getAttribute('rel'), 'noopener noreferrer')
+    assert.equal(await support.getAttribute('aria-current'), null)
+    assert.equal(await support.evaluate(link =>
+      link.closest('nav').lastElementChild.contains(link) &&
+      link.closest('nav').lastElementChild.previousElementSibling.matches('.page-overview__item')
+    ), true)
+    assert.ok((await support.boundingBox()).height >= 44)
+    await items.last().focus()
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await items.last().evaluate(item => item === document.activeElement), true)
+    // WebKit's default Safari keyboard setting skips links on plain Tab.
+    await page.keyboard.press(browserType.name() === 'webkit' ? 'Alt+Tab' : 'Tab')
+    assert.equal(await support.evaluate(link => link === document.activeElement), true)
+    const [sponsors] = await Promise.all([
+      page.waitForEvent('popup'),
+      support.tap()
+    ])
+    await sponsors.waitForURL(sponsorsUrl)
+    await sponsors.close()
+    assert.equal(await overview.isVisible(), true)
+    assert.equal(await page.locator('#pageSwitcherPosition').textContent(), '1/9')
+    await page.keyboard.press('Escape')
+    await overview.waitFor({ state: 'hidden' })
+    await toggle.click()
 
     await page.keyboard.press('ArrowRight')
     assert.equal(await items.nth(1).evaluate(item => item === document.activeElement), true)

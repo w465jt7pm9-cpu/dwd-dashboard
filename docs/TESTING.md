@@ -67,9 +67,16 @@ ohne `python3`-Alias läuft.
 | `us029-upperair-portrait-cards.test.js` | Kartenanzahl und Spaltenlayout der Höhenwetter-Seite im Portrait |
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
 | `us033-browser-smoke-test.js`         | Zyklische Carousel-Navigation in Chromium sowie Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel und lesbare Wetterlage-Vorschau (US-050) |
-| `us048-page-overview-smoke-test.js`   | Seitenübersicht, Direktnavigation und eindeutige Mittelmeer-Fallbacks in Chromium und WebKit (`npm run test:us048`) |
+| `us048-page-overview-smoke-test.js`   | Seitenübersicht, Direktnavigation, Mittelmeer-Fallbacks und Sponsors-Link in Chromium und WebKit (`npm run test:us048`) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
+
+Für US-052 prüft `npm run test:us048` Linkziel, Platzierung, Tastatur,
+ausbleibende GitHub-Anfragen vor dem Antippen und die unverändert offene
+Seitenübersicht nach dem Öffnen des Links mit simulierter Sponsors-Seite.
+Auf einem installierten iPhone und iPad zusätzlich den Wechsel in den
+Systembrowser und zurück prüfen, auch offline: Die Seitenübersicht bleibt
+offen, die aktive Seite unverändert und die App bedienbar.
 
 Der Browser-Smoke-Test prüft in Chromium und WebKit auch US-041:
 Wiederherstellung anhand eindeutiger Seiten-IDs, Umordnung, Rückfälle,

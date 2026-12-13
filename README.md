@@ -103,13 +103,13 @@ Das Projekt steht unter der MIT-Lizenz. Die Einzelheiten stehen in der
 [Lizenzdatei](LICENSE). Für DWD-Produkte und andere externe Referenzmaterialien
 gelten gegebenenfalls eigene Nutzungsbedingungen.
 
-## Projekt unterstützen
-
-Wenn dir das Dashboard hilft, kannst du seine Weiterentwicklung über GitHub
-Sponsors unterstützen.
-
-❤️ Sponsor werden
-
 ## Hinweis
 
 Das Dashboard ersetzt keine eigene nautische Beurteilung und keine offiziellen Warnungen.
+
+## Projekt unterstützen
+
+Wenn dir das Dashboard hilft, kannst du seine Weiterentwicklung
+[auf GitHub Sponsors unterstützen](https://github.com/sponsors/w465jt7pm9-cpu).
+Das Projekt ist unabhängig und nicht mit dem DWD verbunden.
+In der App findest du denselben Link am Ende der Seitenübersicht.

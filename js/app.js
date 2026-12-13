@@ -761,10 +761,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function createPageOverview () {
-    if (!pageOverviewElement || pageOverviewElement.childElementCount) {
+    if (!pageOverviewElement || pageOverviewPreviewElements.size) {
       return
     }
 
+    const support = pageOverviewElement.querySelector('.page-overview__support')
     PAGE_NAMES.forEach((_, index) => {
       const item = document.createElement('button')
       item.className = 'page-overview__item'
@@ -793,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
         goToPage(index)
         pageSwitcherToggle?.focus({ preventScroll: true })
       })
-      pageOverviewElement.append(item)
+      pageOverviewElement.insertBefore(item, support)
       pageOverviewPreviewElements.set(index, { canvas, fallback })
     })
     updatePageOverviewSelection()

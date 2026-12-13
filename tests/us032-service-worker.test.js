@@ -357,6 +357,12 @@ async function testStaticAndNavigationOfflineFallback () {
     .dispatchFetch({ url: `${APP_ORIGIN}/?page=3`, mode: 'navigate' })
     .settled()
   assert.strictEqual(await navigationResponse.text(), '<html>')
+
+  const externalNavigation = sw.dispatchFetch({
+    url: 'https://github.com/sponsors/w465jt7pm9-cpu',
+    mode: 'navigate'
+  })
+  assert.strictEqual(externalNavigation.responsePromise, null)
 }
 
 async function testAppMarksServiceWorkerCachedImagesOffline () {

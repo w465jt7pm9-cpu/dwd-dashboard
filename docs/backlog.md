@@ -33,11 +33,10 @@
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
-- US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
 ## 🟨 DOING
 
-Keine Stories in Arbeit.
+- US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
 ## ✅ DONE
 
@@ -4381,7 +4380,7 @@ Berichte darunter nennen MEZ bzw. MESZ.
 
 ## 💛 US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
-**Status:** TODO
+**Status:** DOING
 **Priorität:** Niedrig
 
 ### Beschreibung
@@ -4393,8 +4392,8 @@ Wetterinformationen in den Hintergrund rücken.
 ### Ausgangslage
 
 Das Repository ist öffentlich, und für das Konto `w465jt7pm9-cpu` ist GitHub
-Sponsors eingerichtet. Bisher gibt es weder im Repository noch in der App einen
-Hinweis darauf.
+Sponsors eingerichtet. Vor der Umsetzung gab es in der README einen Hinweis
+ohne direkten Link, aber weder einen Sponsor-Button noch einen App-Link.
 
 ### Zielbild
 
@@ -4403,35 +4402,86 @@ unsichtbar:
 
 1. Im Repository über den GitHub-Button „Sponsor“.
 2. In der README in einem kurzen Abschnitt.
-3. In der App als dezente Textzeile am Ende der Seitenübersicht.
+3. In der App als dezente Textzeile am Ende der Seitenübersicht (US-048).
 
 ### Akzeptanzkriterien
 
-- [ ] `.github/FUNDING.yml` verweist auf `github: w465jt7pm9-cpu`; GitHub zeigt
-  im Repository den Button „Sponsor“.
-- [ ] Die README enthält einen kurzen Abschnitt „Projekt unterstützen“ mit
-  direktem Link zu `https://github.com/sponsors/w465jt7pm9-cpu`.
-- [ ] In der App steht am Ende der Seitenübersicht eine dezente Textzeile
-  „Projekt unterstützen“ mit einem Symbol für einen externen Link. Sie
-  verweist direkt auf die GitHub-Sponsors-Seite und öffnet sie in einem neuen
-  Tab bzw. im Systembrowser (`rel="noopener"`).
-- [ ] Ein kurzer Hinweis stellt klar, dass es sich um ein unabhängiges Projekt
-  handelt, das nicht mit dem DWD verbunden ist.
-- [ ] Es gibt keine Banner, Pop-ups, Erinnerungen, Zähler oder Einblendungen
-  über Karten und Berichten; der Hinweis erscheint nicht automatisch.
-- [ ] Die App lädt keine Inhalte von GitHub vor und setzt kein Tracking ein.
-  Erst ein Tipp auf den Link stellt eine Verbindung her.
-- [ ] Offline bleibt der Link sichtbar, beeinträchtigt die App aber nicht; die
-  Seitenübersicht funktioniert unverändert.
-- [ ] Der Link ist per Tastatur und Touch bedienbar, mindestens 44 px hoch,
-  hat einen sprechenden Namen und ist im Hell- und Dunkelmodus lesbar.
-- [ ] Manuelle Abnahme auf physischem iPhone und iPad: Der Link öffnet die
-  Sponsors-Seite; die installierte App bleibt im vorherigen Zustand.
+#### Repository und README
 
-### Offene Entscheidung
+- [x] `.github/FUNDING.yml` enthält ausschließlich `github: w465jt7pm9-cpu`.
+- [ ] Nach dem Push auf `main` zeigt GitHub im Repository den Button „Sponsor“.
+- [x] Die README enthält am Ende einen kurzen Abschnitt „Projekt unterstützen“
+  (höchstens drei Sätze) mit direktem Link auf
+  `https://github.com/sponsors/w465jt7pm9-cpu` und dem Hinweis, dass das
+  Projekt unabhängig und nicht mit dem DWD verbunden ist.
 
-- Ob die Textzeile in der App (Stufe 3) umgesetzt wird oder nur Repository und
-  README (Stufen 1 und 2).
+#### Platzierung und Wortlaut in der App
+
+- [x] Die Textzeile steht als letztes Element der Seitenübersicht hinter allen
+  Seitenvorschauen. Sie ist optisch abgesetzt: ohne Vorschaubild, in
+  kleinerer, zurückhaltender Schrift.
+- [x] Sie zeigt den Linktext „Projekt unterstützen“ mit einem Symbol für
+  externe Links und darunter bzw. daneben „Unabhängiges Projekt · nicht mit dem
+  DWD verbunden“.
+- [x] Die Zeile ist keine Seite: Sie zählt nicht in der Positionsanzeige
+  (z. B. „1/9“) mit, wird nie als aktuelle Seite markiert und bleibt auch dann
+  sichtbar, wenn Seiten ausgeblendet sind (US-049).
+- [x] Außerhalb der geöffneten Seitenübersicht ist kein Hinweis auf die
+  Unterstützung sichtbar.
+
+#### Verhalten des Links
+
+- [x] Der Link führt ohne Zwischenseite direkt zu
+  `https://github.com/sponsors/w465jt7pm9-cpu`. Er öffnet die Seite in einem
+  neuen Tab bzw. als installierte App im Systembrowser (`target="_blank"`,
+  `rel="noopener noreferrer"`).
+- [x] Ein Tipp auf den Link wechselt die Seite nicht, schließt die
+  Seitenübersicht nicht und löst weder Edge-Tap noch Swipe aus. Beim Wechsel
+  zum Browser bleibt die App mit geöffneter Seitenübersicht im vorherigen
+  Zustand; nach der Rückkehr sieht der Nutzer dieselbe Ansicht wie zuvor.
+- [ ] Horizontales Wischen durch die Seitenübersicht öffnet den Link nicht
+  versehentlich.
+
+#### Datenschutz, Offline und Service Worker
+
+- [x] Beim Laden und beim Öffnen der Seitenübersicht stellt die App keine
+  Verbindung zu GitHub her. Symbol und Text sind lokal (Inline-SVG); es gibt
+  keine eingebetteten GitHub-Grafiken, Skripte, Zähler oder Tracking.
+- [x] Der Service Worker cacht die Sponsors-Seite nicht und fängt den Aufruf
+  nicht ab.
+- [ ] Offline bleibt die Zeile sichtbar. Ein Tipp öffnet nur den Browser mit
+  dessen eigener Offline-Meldung; die App zeigt keinen Fehler und bleibt
+  bedienbar.
+- [x] Es gibt keine Banner, Pop-ups, Erinnerungen, Zähler, Badges oder
+  Einblendungen über Karten und Berichten; der Hinweis erscheint nie
+  automatisch.
+
+#### Bedienbarkeit
+
+- [x] Der Link ist per Touch und per Tab erreichbar und hat eine Trefferfläche
+  von mindestens 44 px Höhe. Die Pfeiltasten-Navigation zwischen den
+  Seitenvorschauen überspringt ihn; Escape schließt die Seitenübersicht wie
+  bisher.
+- [x] Der zugängliche Name lautet „Projekt unterstützen auf GitHub Sponsors
+  (öffnet in neuem Fenster)“; das Symbol ist für Screenreader ausgeblendet.
+- [ ] Im Hell- und Dunkelmodus sowie in Hoch- und Querformat ist die Zeile
+  lesbar (Kontrast mindestens 4,5:1), ohne die Seitenvorschauen zu verkleinern
+  oder zu verdrängen.
+
+#### Tests und Dokumentation
+
+- [x] Ein Browser-Smoke-Test prüft Position, Linkziel, `target`/`rel`,
+  zugänglichen Namen, die übersprungene Pfeiltasten-Navigation und dass beim
+  Laden sowie beim Öffnen der Seitenübersicht keine Anfrage an GitHub erfolgt.
+- [x] README und Testleitfaden beschreiben die Textzeile und ihre Prüfung.
+- [ ] Manuelle Abnahme auf physischem iPhone und iPad als installierte App:
+  Der Link öffnet die Sponsors-Seite im Browser; nach der Rückkehr sind Seite
+  und Seitenübersicht unverändert.
+
+### Entscheidung (2026-12-13)
+
+Alle drei Stufen werden umgesetzt: Sponsor-Button im Repository, Abschnitt in
+der README und Textzeile in der App.
 
 ---
 
