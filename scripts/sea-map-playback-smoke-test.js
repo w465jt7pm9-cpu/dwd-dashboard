@@ -359,12 +359,19 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
     const legendToggle = legend.locator('summary')
     const legendContent = legend.locator('.boden-seewetter-front-legend__content')
     const legendEntries = [
-      'Boden = Meereshöhe',
-      'H / T Hoch- / Tiefdruck',
-      '🔴 Warmfront · 🔵 Kaltfront',
-      '🩷 Okklusion · 🟡 Konvergenz',
-      'Schwarze Linien: Luftdruck',
-      'Enge Linien: meist stärkerer Wind'
+      'Boden: Luftdruck auf Meereshöhe umgerechnet',
+      'H / T: Hoch- / Tiefdruckgebiet',
+      'Schwarze Linien (Isobaren): gleicher Luftdruck, alle 5 hPa',
+      'Enge Linien: meist stärkerer Wind',
+      'Rücken zum Wind: Das Tief liegt links.',
+      'Halbkreise und Dreiecke zeigen die Zugrichtung der Front.',
+      'Warmfront',
+      'Kaltfront',
+      'Okklusion',
+      'Konvergenz',
+      'Typische Merkmale, keine Vorhersage.',
+      'Stationsmeldungen',
+      'Karte UTC · jetzt'
     ]
     async function checkLegendFits () {
       const bounds = await legendContent.evaluate(element => {
@@ -523,6 +530,8 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
             return {
               left: rect.left,
               right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
               width: rect.width,
               height: rect.height,
               clickable: control.contains(hit),
@@ -539,10 +548,17 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
             labelLines: range.getClientRects().length
           }
         })
+        const controlsOverlap =
+          layout.legend.left < layout.button.right &&
+          layout.button.left < layout.legend.right &&
+          layout.legend.top < layout.button.bottom &&
+          layout.button.top < layout.legend.bottom
         if (
           layout.legend.left < 0 ||
+          layout.legend.right > width ||
+          layout.button.left < 0 ||
           layout.button.right > width ||
-          layout.legend.right > layout.button.left ||
+          controlsOverlap ||
           layout.label !== 'Legende' ||
           layout.labelLines !== 1 ||
           [layout.legend, layout.button].some(control =>
@@ -566,10 +582,36 @@ async function checkBodenSeewetterPlayback (browser, baseUrl) {
       throw new Error('The map legend should open with the full text')
     }
     await checkLegendFits()
-    for (const color of ['rot', 'blau', 'pink', 'gelb']) {
-      if (await legendContent.getByRole('img', { name: color }).count() !== 1) {
-        throw new Error(`The map legend should expose the color ${color} to assistive technology`)
+    for (const symbol of [
+      'Skizze: Wind um Tief und Hoch',
+      'rote Linie mit Halbkreisen',
+      'blaue Linie mit Dreiecken',
+      'pinke Linie mit Dreiecken und Halbkreisen',
+      'gelbe Linie ohne Symbole'
+    ]) {
+      if (await legendContent.getByRole('img', { name: symbol }).count() !== 1) {
+        throw new Error(`The map legend should expose "${symbol}" to assistive technology`)
       }
+    }
+    if (!/Karte UTC · jetzt (MEZ|MESZ): 12\s+UTC = (13|14)\s+Uhr\s+(MEZ|MESZ)/.test(portraitLegendText)) {
+      throw new Error(`The map legend should explain the current German time offset: ${portraitLegendText}`)
+    }
+    const frontSwatches = await legendContent.locator('.boden-seewetter-front-legend__fronts svg').evaluateAll(elements =>
+      elements.map(element => ({
+        frontColor: element.querySelector('path')?.getAttribute('stroke'),
+        seaColor: element.querySelector('rect')?.getAttribute('fill')
+      }))
+    )
+    if (
+      JSON.stringify(frontSwatches) !==
+      JSON.stringify([
+        { frontColor: '#ea3323', seaColor: '#8892a2' },
+        { frontColor: '#0000f5', seaColor: '#8892a2' },
+        { frontColor: '#e088e9', seaColor: '#8892a2' },
+        { frontColor: '#ffd84d', seaColor: '#8892a2' }
+      ])
+    ) {
+      throw new Error(`The front colors should match the DWD map palette: ${JSON.stringify(frontSwatches)}`)
     }
     await page.setViewportSize({ width: 375, height: 667 })
     await legendToggle.focus()

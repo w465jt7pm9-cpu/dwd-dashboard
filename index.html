@@ -91,13 +91,73 @@
                 <details class="boden-seewetter-front-legend">
                   <summary><span>Legende</span><span aria-hidden="true">ⓘ</span></summary>
                   <div class="boden-seewetter-front-legend__content">
-                    <p>Boden = Meereshöhe</p>
+                    <svg
+                      class="boden-seewetter-front-legend__sketch"
+                      viewBox="0 0 300 132"
+                      role="img"
+                      aria-label="Skizze: Wind um Tief und Hoch. Um das Tief mit engen Linien weht der Wind stärker und gegen den Uhrzeigersinn, um das Hoch mit weiten Linien schwächer und im Uhrzeigersinn."
+                    >
+                      <defs>
+                        <marker id="bodenLegendArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                          <path d="M0 0 10 5 0 10Z" fill="#9fd3ff" />
+                        </marker>
+                      </defs>
+                      <g fill="none" stroke="#c9d6e3" stroke-width="1.5">
+                        <ellipse cx="75" cy="62" rx="16" ry="12" />
+                        <ellipse cx="75" cy="62" rx="32" ry="24" />
+                        <ellipse cx="75" cy="62" rx="48" ry="36" />
+                        <ellipse cx="225" cy="62" rx="22" ry="16" />
+                        <ellipse cx="225" cy="62" rx="62" ry="46" />
+                      </g>
+                      <g fill="none" stroke="#9fd3ff" stroke-width="2.5" marker-end="url(#bodenLegendArrow)">
+                        <path d="M90 38H60" />
+                        <path d="M60 86H90" />
+                        <path d="M210 16H240" />
+                        <path d="M240 108H210" />
+                      </g>
+                      <g fill="#fff" font-size="18" font-weight="700" text-anchor="middle">
+                        <text x="75" y="68">T</text>
+                        <text x="225" y="68">H</text>
+                      </g>
+                      <g fill="#c9d6e3" font-size="11" text-anchor="middle">
+                        <text x="75" y="128">eng = mehr Wind</text>
+                        <text x="225" y="128">weit = weniger Wind</text>
+                      </g>
+                    </svg>
+                    <p class="boden-seewetter-front-legend__heading">Luftdruck und Wind</p>
                     <ul>
-                      <li><strong>H / T</strong> Hoch- / Tiefdruck</li>
-                      <li><span role="img" aria-label="rot">🔴</span> Warmfront · <span role="img" aria-label="blau">🔵</span> Kaltfront</li>
-                      <li><span role="img" aria-label="pink">🩷</span> Okklusion · <span role="img" aria-label="gelb">🟡</span> Konvergenz</li>
-                      <li><strong>Schwarze Linien:</strong> Luftdruck</li>
+                      <li><strong>Boden:</strong> Luftdruck auf Meereshöhe umgerechnet</li>
+                      <li><strong>H / T:</strong> Hoch- / Tiefdruckgebiet</li>
+                      <li><strong>Schwarze Linien (Isobaren):</strong> gleicher Luftdruck, alle 5 hPa</li>
                       <li><strong>Enge Linien:</strong> meist stärkerer Wind</li>
+                      <li>Wind weht um ein Tief gegen den Uhrzeigersinn, um ein Hoch im Uhrzeigersinn.</li>
+                      <li><strong>Rücken zum Wind:</strong> Das Tief liegt links.</li>
+                    </ul>
+                    <p class="boden-seewetter-front-legend__heading">Fronten – was bedeutet das an Bord?</p>
+                    <ul class="boden-seewetter-front-legend__fronts">
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="rote Linie mit Halbkreisen"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#ea3323" stroke-width="2.5" /><path d="M8 12a4 4 0 0 1 8 0ZM26 12a4 4 0 0 1 8 0Z" fill="#ea3323" /></svg>
+                        <span><strong>Warmfront:</strong> vorher oft länger Regen und abnehmende Sicht; danach dreht der Wind nach rechts.</span>
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="blaue Linie mit Dreiecken"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#0000f5" stroke-width="2.5" /><path d="M8 12l4-7 4 7ZM26 12l4-7 4 7Z" fill="#0000f5" /></svg>
+                        <span><strong>Kaltfront:</strong> Böen und Schauer, der Wind dreht nach rechts; danach meist bessere Sicht.</span>
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="pinke Linie mit Dreiecken und Halbkreisen"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#e088e9" stroke-width="2.5" /><path d="M8 12l4-7 4 7ZM26 12a4 4 0 0 1 8 0Z" fill="#e088e9" /></svg>
+                        <span><strong>Okklusion:</strong> Merkmale von Warm- und Kaltfront gemischt.</span>
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="gelbe Linie ohne Symbole"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#ffd84d" stroke-width="2.5" /></svg>
+                        <span><strong>Konvergenz:</strong> Wind strömt zusammen; Schauer oder Gewitter möglich.</span>
+                      </li>
+                    </ul>
+                    <p class="boden-seewetter-front-legend__note">Halbkreise und Dreiecke zeigen die Zugrichtung der Front.</p>
+                    <p class="boden-seewetter-front-legend__note">Typische Merkmale, keine Vorhersage.</p>
+                    <p class="boden-seewetter-front-legend__heading">Stationen und Zeit</p>
+                    <ul>
+                      <li><strong>Kleine Zahlen und Zeichen:</strong> Stationsmeldungen, u.&nbsp;a. Temperatur, Luftdruck, Wind und Wetter</li>
+                      <li class="boden-seewetter-front-legend__time">Karte UTC · jetzt MEZ: 12&nbsp;UTC = 13&nbsp;Uhr&nbsp;MEZ</li>
                     </ul>
                   </div>
                 </details>

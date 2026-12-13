@@ -4077,7 +4077,56 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   )
 
-  document.querySelector('.boden-seewetter-front-legend')?.addEventListener(
+  function getBerlinUtcOffsetHours (date) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Europe/Berlin',
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric'
+    }).formatToParts(date)
+    const getPart = type =>
+      Number(parts.find(part => part.type === type)?.value)
+    const berlinWallTimeAsUtc = Date.UTC(
+      getPart('year'),
+      getPart('month') - 1,
+      getPart('day'),
+      getPart('hour'),
+      getPart('minute')
+    )
+    const utcMinute = Math.floor(date.getTime() / 60000) * 60000
+    return Math.round((berlinWallTimeAsUtc - utcMinute) / HOUR_IN_MS)
+  }
+
+  function formatBodenLegendTimeHint (now = new Date()) {
+    const offsetHours = getBerlinUtcOffsetHours(now)
+    const zone = offsetHours === 2 ? 'MESZ' : 'MEZ'
+    return `Karte UTC · jetzt ${zone}: 12\u00a0UTC = ${12 + offsetHours}\u00a0Uhr\u00a0${zone}`
+  }
+
+  const bodenFrontLegendElement = document.querySelector(
+    '.boden-seewetter-front-legend'
+  )
+
+  function updateBodenLegendTimeHint () {
+    const timeHintElement = bodenFrontLegendElement?.querySelector(
+      '.boden-seewetter-front-legend__time'
+    )
+    if (timeHintElement) {
+      timeHintElement.textContent = formatBodenLegendTimeHint()
+    }
+  }
+
+  updateBodenLegendTimeHint()
+  bodenFrontLegendElement?.addEventListener('toggle', () => {
+    if (bodenFrontLegendElement.open) {
+      updateBodenLegendTimeHint()
+    }
+  })
+
+  bodenFrontLegendElement?.addEventListener(
     'keydown',
     event => {
       if (event.key === 'Escape' && event.currentTarget.open) {

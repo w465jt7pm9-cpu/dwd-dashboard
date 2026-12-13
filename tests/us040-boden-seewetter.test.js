@@ -236,4 +236,24 @@ assert.strictEqual(
   false
 )
 
+const legendTimeContext = vm.createContext({ HOUR_IN_MS: 60 * 60 * 1000 })
+vm.runInContext([
+  extractFunction('getBerlinUtcOffsetHours'),
+  extractFunction('formatBodenLegendTimeHint')
+].join('\n'), legendTimeContext)
+for (const [isoTime, expected] of [
+  ['2026-12-13T12:00:00Z', 'Karte UTC · jetzt MEZ: 12\u00a0UTC = 13\u00a0Uhr\u00a0MEZ'],
+  ['2026-07-01T12:00:00Z', 'Karte UTC · jetzt MESZ: 12\u00a0UTC = 14\u00a0Uhr\u00a0MESZ'],
+  ['2026-03-29T00:59:00Z', 'Karte UTC · jetzt MEZ: 12\u00a0UTC = 13\u00a0Uhr\u00a0MEZ'],
+  ['2026-03-29T01:00:00Z', 'Karte UTC · jetzt MESZ: 12\u00a0UTC = 14\u00a0Uhr\u00a0MESZ'],
+  ['2026-10-25T00:59:00Z', 'Karte UTC · jetzt MESZ: 12\u00a0UTC = 14\u00a0Uhr\u00a0MESZ'],
+  ['2026-10-25T01:00:00Z', 'Karte UTC · jetzt MEZ: 12\u00a0UTC = 13\u00a0Uhr\u00a0MEZ']
+]) {
+  assert.strictEqual(
+    legendTimeContext.formatBodenLegendTimeHint(new Date(isoTime)),
+    expected,
+    `Legend time hint should follow German time at ${isoTime}`
+  )
+}
+
 console.log('US-040 Wetterlage & Seewetter checks passed')

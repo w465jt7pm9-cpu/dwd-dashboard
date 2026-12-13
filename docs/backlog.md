@@ -36,7 +36,7 @@
 
 ## 🟨 DOING
 
-Keine Stories in Arbeit.
+- US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 
 ## ✅ DONE
 
@@ -4309,6 +4309,65 @@ lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappe
   und Erreichbarkeit der Gebietsauswahl ersetzt.
 - [x] Manuelle Abnahme am 2026-12-12 auf Windows-Desktop und physischem
   iPhone 17 bestätigt.
+
+---
+
+## 🌊 US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
+
+**Status:** DOING
+**Priorität:** Mittel
+**Bezug:** Erweitert die Legende der Analysekarte aus US-040.
+
+### Beschreibung
+
+Als Segler möchte ich die Bodenluftdruckkarte nicht nur entschlüsseln, sondern
+verstehen, was Isobaren und Fronten typischerweise für Wind, Wetter und Sicht an
+Bord bedeuten, damit ich die Karte ohne Nachschlagen lesen kann.
+
+### Ausgangslage
+
+Die Legende listete Begriffe auf und kennzeichnete Fronten nur mit
+Farbkreisen. Die Kartensymbole (Halbkreise, Dreiecke) fehlten. Außerdem war
+nicht erklärt, wie man die UTC-Zeit der Karte in deutsche Zeit umrechnet. Die
+Berichte darunter nennen MEZ bzw. MESZ.
+
+### Akzeptanzkriterien
+
+- [x] Eine Skizze zeigt ein Tief mit engen und ein Hoch mit weiten Isobaren.
+  Pfeile zeigen den Wind gegen den Uhrzeigersinn um das Tief und im
+  Uhrzeigersinn um das Hoch; „eng = mehr Wind“ und „weit = weniger Wind“ sind
+  beschriftet. Die Skizze hat eine zugängliche Beschreibung.
+- [x] Der Abschnitt „Luftdruck und Wind“ erklärt „Boden“ als auf Meereshöhe
+  umgerechneten Luftdruck, H/T, Isobaren im Abstand von 5 hPa, enge Isobaren,
+  den Drehsinn des Windes und die Faustregel „Rücken zum Wind: Das Tief liegt
+  links.“
+- [x] Warmfront, Kaltfront und Okklusion erscheinen als Liniensymbole wie auf
+  der DWD-Karte (Halbkreise, Dreiecke, beides abwechselnd); Konvergenz als
+  gelbe Linie ohne Symbole. Die Frontfarben stimmen mit der DWD-Karte überein
+  und erscheinen auf einem kontrastreichen feldgrauen Farbfeld. Die Symbole
+  sind auch ohne Farbe unterscheidbar und haben zugängliche Namen.
+- [x] Ein Hinweis erklärt, dass Halbkreise und Dreiecke die Zugrichtung der
+  Front markieren.
+- [x] Zu jeder Front nennt die Legende typische Auswirkungen an Bord (Regen,
+  Sicht, Böen, Winddrehung). Der Hinweis „Typische Merkmale, keine Vorhersage.“
+  stellt klar, dass die Seite keine eigene Bewertung der aktuellen Wetterlage
+  ableitet.
+- [x] Die Legende erklärt die kleinen Zahlen und Zeichen als
+  Stationsmeldungen.
+- [x] Die kompakte Zeitzeile nennt die Kartenzeit in UTC und die aktuell in
+  Deutschland gültige Zeit, z. B. „Karte UTC · jetzt MEZ: 12 UTC = 13 Uhr MEZ“.
+  Geschützte Leerzeichen verhindern Umbrüche innerhalb der Zeitangabe. Die Umrechnung
+  verwendet die Zeitzone `Europe/Berlin` unabhängig von der Gerätezeitzone,
+  berücksichtigt MESZ einschließlich der Umstellungszeitpunkte und wird beim
+  Öffnen der Legende aktualisiert. Die Gültigkeitszeit der Karte wird nicht aus
+  der Uhr abgeleitet; sie bleibt die Angabe auf der DWD-Karte.
+- [x] Die geöffnete Legende klappt rechtsbündig unter der Steuerungsgruppe auf,
+  ohne dass „Legende“ verrutscht. Sie bleibt im sichtbaren Bereich, scrollt bei
+  wenig Höhe innerhalb der Legende und liegt vor dem Seitenwechsler der
+  Berichtsüberschrift.
+- [x] Escape schließt die Legende und setzt den Fokus zurück auf „Legende“.
+  Lesbarkeit im Hell- und Dunkelmodus sowie der Glaseffekt bleiben wie in US-040.
+- [ ] Manuelle Abnahme auf physischem iPad und iPhone.
 
 ---
 

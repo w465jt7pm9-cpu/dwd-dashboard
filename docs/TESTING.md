@@ -92,9 +92,13 @@ Tagesabsätze. Die Nordsee-Prüffälle enthalten Windrichtungs- und Verlaufsanga
 sowie das Temperaturgebiet „Mitte“.
 Für beide Berichte prüfen die US-040-Tests die kompakte Statuszeile und ihre
 Warnzustände; der Browser-Smoke-Test prüft sie bei 393 Pixeln Breite einzeilig
-und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende und
+und ohne Verkleinerung der Schrift. Er prüft außerdem die Kartenlegende
+(Skizze, Frontsymbole und Farben mit zugänglichen Namen, Zugrichtung,
+MEZ/MESZ-Zeitzeile) und
 den Glaseffekt der Karten-Buttons einschließlich Kontrast und deckendem
-Fallback bei reduzierter Transparenz. Bei schmalen Viewports und vergrößerter
+Fallback bei reduzierter Transparenz. Die US-040-Tests prüfen die
+MEZ/MESZ-Zeitzeile der Legende zusätzlich an den Umstellungszeitpunkten.
+Bei schmalen Viewports und vergrößerter
 Schrift prüft er, dass Legende und Daumenkino-Startbutton getrennt und
 bedienbar bleiben. Touch-Prüfungen an den Bildschirmrändern stellen sicher,
 dass Daumenkino-Buttons keinen Seitenwechsel auslösen.
