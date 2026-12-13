@@ -4379,7 +4379,7 @@ Berichte darunter nennen MEZ bzw. MESZ.
 
 ---
 
-## 💛 US-052 – Projekt über GitHub Sponsors dezent unterstützen
+## 🌊 US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
 **Status:** DONE
 **Priorität:** Niedrig
