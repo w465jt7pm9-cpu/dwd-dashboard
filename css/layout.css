@@ -255,11 +255,33 @@
   pointer-events: none;
 }
 
-.boden-seewetter-front-legend {
+.boden-seewetter-map-controls {
   position: absolute;
   top: calc(var(--safe-top) + var(--space-2));
-  left: calc(var(--safe-left) + var(--space-2));
+  right: calc(var(--safe-right) + var(--space-2));
   z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100% - var(--safe-left) - var(--safe-right) - 2 * var(--space-2));
+}
+
+.boden-seewetter-map-controls .sea-region-playback {
+  position: static;
+  max-width: 100%;
+}
+
+.boden-seewetter-page.is-sea-playback-active .boden-seewetter-map-controls {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.boden-seewetter-front-legend {
   font-size: 0.85rem;
 }
 
@@ -641,10 +663,6 @@
 }
 
 @media (max-width: 440px) {
-  .boden-seewetter-front-legend {
-    max-width: calc(50% - var(--safe-left) - 2 * var(--space-2));
-  }
-
   .boden-seewetter-front-legend summary {
     gap: var(--space-1);
     max-width: 100%;
@@ -660,7 +678,7 @@
   }
 
   .boden-seewetter-page .sea-region-playback:not(.is-active) {
-    max-width: calc(50% - var(--safe-right) - 2 * var(--space-2));
+    max-width: 100%;
   }
 
   .boden-seewetter-page .sea-region-playback__open {

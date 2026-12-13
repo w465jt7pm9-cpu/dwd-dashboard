@@ -46,7 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
         '<output class="sea-region-playback__horizon" aria-live="polite" aria-atomic="true"><span class="sea-region-playback__horizon-text" aria-hidden="true"></span><span class="sea-region-playback__horizon-compact" aria-hidden="true"></span><svg class="sea-region-playback__ball" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path/></svg><span class="sea-region-playback__screenreader"></span></output>',
         `<button type="button" class="sea-region-playback__overview" aria-label="Daumenkino schließen" title="Daumenkino schließen">${icons.overview}<span class="sea-region-playback__overview-full">Daumenkino schließen</span><span class="sea-region-playback__overview-short">Schließen</span></button>`
       ].join('')
-      pageElement.insertBefore(controls, grid)
+      const controlsContainer = pageElement.querySelector(
+        '.boden-seewetter-map-controls'
+      )
+      if (controlsContainer) {
+        controlsContainer.append(controls)
+      } else {
+        pageElement.insertBefore(controls, grid)
+      }
 
       const openButton = controls.querySelector('.sea-region-playback__open')
       const previousButton = controls.querySelector(

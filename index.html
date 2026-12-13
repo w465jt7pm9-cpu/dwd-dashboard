@@ -87,19 +87,21 @@
             aria-label="Wetterlage &amp; Seewetter"
           >
             <main class="boden-seewetter-page" id="bodenSeewetterPage">
-              <details class="boden-seewetter-front-legend">
-                <summary><span>Legende</span><span aria-hidden="true">ⓘ</span></summary>
-                <div class="boden-seewetter-front-legend__content">
-                  <p>Boden = Meereshöhe</p>
-                  <ul>
-                    <li><strong>H / T</strong> Hoch- / Tiefdruck</li>
-                    <li><span role="img" aria-label="rot">🔴</span> Warmfront · <span role="img" aria-label="blau">🔵</span> Kaltfront</li>
-                    <li><span role="img" aria-label="pink">🩷</span> Okklusion · <span role="img" aria-label="gelb">🟡</span> Konvergenz</li>
-                    <li><strong>Schwarze Linien:</strong> Luftdruck</li>
-                    <li><strong>Enge Linien:</strong> meist stärkerer Wind</li>
-                  </ul>
-                </div>
-              </details>
+              <div class="boden-seewetter-map-controls">
+                <details class="boden-seewetter-front-legend">
+                  <summary><span>Legende</span><span aria-hidden="true">ⓘ</span></summary>
+                  <div class="boden-seewetter-front-legend__content">
+                    <p>Boden = Meereshöhe</p>
+                    <ul>
+                      <li><strong>H / T</strong> Hoch- / Tiefdruck</li>
+                      <li><span role="img" aria-label="rot">🔴</span> Warmfront · <span role="img" aria-label="blau">🔵</span> Kaltfront</li>
+                      <li><span role="img" aria-label="pink">🩷</span> Okklusion · <span role="img" aria-label="gelb">🟡</span> Konvergenz</li>
+                      <li><strong>Schwarze Linien:</strong> Luftdruck</li>
+                      <li><strong>Enge Linien:</strong> meist stärkerer Wind</li>
+                    </ul>
+                  </div>
+                </details>
+              </div>
               <figure class="card boden-seewetter-analysis-card">
                 <img
                   data-base="WX_URL"

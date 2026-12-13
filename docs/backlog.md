@@ -3350,6 +3350,8 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 - [x] Der Alternativtext benennt die DWD-Bodenluftdruck-Analysekarte und ihre
   Gültigkeit. Die zunächst eingeklappte Legende ist in Hoch- und Querformat
   über „Legende“ erreichbar und im Daumenkino ausgeblendet.
+- [x] Legende und Daumenkino-Steuerung sind auf allen Plattformen oben rechts
+  gruppiert; auf schmalen Ansichten kann die Gruppe umbrechen.
 - [x] Die Textlegende erklärt „Boden“ als Meereshöhe, H/T, Isobaren und
   Fronttypen samt Farbzuteilung sowie enge Isobaren als Hinweis auf meist
   stärkeren Wind. Fronttypen sind auch ohne Farbe unterscheidbar.
