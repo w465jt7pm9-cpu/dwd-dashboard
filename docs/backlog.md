@@ -4728,6 +4728,12 @@ maßgeblichen Seewettervorhersagen prüfe.
   tastatur- und screenreaderbedienbaren Einstieg „Legende“. Die Erklärung
   bleibt geöffnet, bis sie geschlossen wird; ein kurz eingeblendeter
   Long-Press-Hinweis ist nicht der einzige Zugang.
+- [x] „Legende“ steht in derselben Bedienzeile direkt links neben der
+  Seitenauswahl, auch auf dem iPad. Beide Auslöser bleiben mit kleinem
+  Abstand erreichbar; Öffnen der Legende verschiebt oder verbreitert die
+  Carousel-Seite nicht. Safe Areas bleiben berücksichtigt. Diese Bedienzeile
+  ersetzt auf der Höhenwetter-Seite den schwebenden Ersatzplatz aus US-048;
+  die Platzierung auf den anderen Seiten bleibt unverändert.
 - [x] Die Legende folgt der sichtbaren Kartenreihenfolge und erklärt die
   ungefähren Höhen der Druckflächen: 500 hPa oben (ca. 5,5 km), 700 hPa in
   der Mitte (ca. 3 km) und 850 hPa unten (ca. 1,5 km). Sie bezeichnet diese
@@ -4810,6 +4816,11 @@ maßgeblichen Seewettervorhersagen prüfe.
 Legendenprüfung läuft in Chromium und WebKit mit Desktop-, Smartphone- und
 Tablet-Ansichten einschließlich Offline-Neuladen. Zusätzlich wurde die
 Darstellung mit den aktuellen DWD-Karten visuell geprüft.
+Die gemeinsame Bedienzeile ist zusätzlich auf direkte Nachbarschaft der
+Auslöser, stabile Seitenbreite und bedienbare Seitenauswahl geprüft.
+Der separate US-048-Test besteht in Chromium; WebKit scheitert lokal an
+der Sponsors-Link-Tastaturnavigation, nachweislich auch im unveränderten
+Ausgangsstand `4946495`, bevor die Höhenwetter-Seite geprüft wird.
 Physische Geräteabnahme und Preview-Freigabe stehen noch aus; die Story
 bleibt bis dahin IN ARBEIT.
 

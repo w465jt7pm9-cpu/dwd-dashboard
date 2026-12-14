@@ -833,6 +833,7 @@ document.addEventListener('DOMContentLoaded', () => {
           heading.append(title)
         }
       }
+      heading ||= activePage.querySelector('.upperair-controls')
     }
 
     if (heading) {
@@ -4155,12 +4156,17 @@ document.addEventListener('DOMContentLoaded', () => {
   )
 
   const upperAirLegendElement = document.querySelector('.upperair-legend')
+  upperAirLegendElement?.querySelector('summary').addEventListener('pointerdown', event => {
+    // Keep focus from horizontally scrolling the transformed carousel.
+    event.preventDefault()
+    event.currentTarget.focus({ preventScroll: true })
+  })
   upperAirLegendElement?.addEventListener('keydown', event => {
     if (event.key === 'Escape' && upperAirLegendElement.open) {
       event.preventDefault()
       event.stopPropagation()
       upperAirLegendElement.open = false
-      upperAirLegendElement.querySelector('summary').focus()
+      upperAirLegendElement.querySelector('summary').focus({ preventScroll: true })
     }
   })
 

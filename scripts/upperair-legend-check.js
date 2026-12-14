@@ -22,7 +22,11 @@ async function runUpperAirLegendCheck (browser, navigateToPage) {
       const content = legend.getByRole('region', { name: 'Höhenwetter lesen und für den Törn einordnen' })
       assert.equal(await legend.evaluate(element => element.open), false)
       const triggerBounds = await summary.boundingBox()
+      const switcherBounds = await page.locator('#pageSwitcherToggle').boundingBox()
       assert.ok(triggerBounds.height >= 44)
+      assert.ok(Math.abs(triggerBounds.y - switcherBounds.y) <= 1, 'Legend and page selection share a row')
+      assert.ok(switcherBounds.x - (triggerBounds.x + triggerBounds.width) >= 4)
+      assert.ok(switcherBounds.x - (triggerBounds.x + triggerBounds.width) <= 12, 'Legend sits directly left of page selection')
       if (profile.hasTouch) {
         await summary.tap()
       } else {
@@ -57,6 +61,8 @@ async function runUpperAirLegendCheck (browser, navigateToPage) {
           const panel = element.querySelector('.upperair-legend__content')
           const grid = element.querySelector('.upperair-grid')
           const panelBounds = panel.getBoundingClientRect()
+          const selectorBounds = document.querySelector('#pageSwitcherToggle').getBoundingClientRect()
+          const summaryBounds = element.querySelector('summary').getBoundingClientRect()
           return {
             left: panelBounds.left,
             right: panelBounds.right,
@@ -66,11 +72,17 @@ async function runUpperAirLegendCheck (browser, navigateToPage) {
             scrollable: panel.scrollHeight > panel.clientHeight,
             color: getComputedStyle(panel).color,
             background: getComputedStyle(panel).backgroundColor,
+            pageWidth: element.closest('.page').getBoundingClientRect().width,
+            selectorRight: selectorBounds.right,
+            controlsGap: selectorBounds.left - summaryBounds.right,
             rows: Array.from(grid.querySelectorAll('.upper-row'), row => row.getBoundingClientRect().height)
           }
         })
         assert.ok(layout.left >= 0 && layout.right <= profile.viewport.width)
         assert.equal(layout.overflow, false, 'The legend must not overflow horizontally')
+        assert.equal(layout.pageWidth, profile.viewport.width, 'Opening the legend must not widen the carousel page')
+        assert.ok(layout.selectorRight <= profile.viewport.width)
+        assert.ok(layout.controlsGap >= 4 && layout.controlsGap <= 12, 'Controls stay adjacent when the legend is open')
         assert.ok(layout.bottom <= layout.gridTop + 1, 'The legend must not cover the charts')
         assert.ok(layout.rows.every(height => height > 0), 'All three chart rows remain visible')
         assert.equal(layout.scrollable, true)
@@ -95,6 +107,15 @@ async function runUpperAirLegendCheck (browser, navigateToPage) {
       await page.keyboard.press('Escape')
       assert.equal(await legend.evaluate(element => element.open), false)
       assert.equal(await summary.evaluate(element => element === document.activeElement), true)
+      const switcher = page.locator('#pageSwitcherToggle')
+      if (profile.hasTouch) {
+        await switcher.tap()
+      } else {
+        await switcher.click()
+      }
+      await page.locator('#pageOverview').waitFor({ state: 'visible' })
+      assert.equal(await page.locator('#viewport').evaluate(element => element.scrollLeft), 0)
+      await page.keyboard.press('Escape')
       const columns = await page.locator('.upper-row').first().locator('.card:visible').count()
       assert.equal(columns, profile.viewport.width <= 767 && profile.viewport.height > profile.viewport.width ? 2 : 4)
       assert.deepEqual(errors, [], 'Upper-air legend must not cause runtime errors')

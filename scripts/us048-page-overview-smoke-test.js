@@ -366,9 +366,10 @@ async function runBrowserChecks (browserType) {
     assert.match(await toggle.getAttribute('aria-label'), /Höhenwetter, Seite 7 von 9/)
     assert.equal(
       await pageSwitcherIsFloating(page),
-      true,
-      'Pages without a report heading should use the fixed safe-area position'
+      false,
+      'Upper-air page selection shares the legend toolbar instead of floating over it'
     )
+    assert.equal(await toggle.evaluate(element => element.parentElement.matches('.upperair-controls')), true)
     const fallbackBounds = await toggle.boundingBox()
     assert.ok(320 - fallbackBounds.x - fallbackBounds.width >= 26)
 
@@ -439,6 +440,7 @@ async function runBrowserChecks (browserType) {
       })
     )
     await page.setViewportSize({ width: 427, height: 952 })
+    await page.waitForTimeout(400)
     await toggle.click()
     await items.nth(3).click()
     const scrollHint = page.locator('#nordatlantikReport .sea-report__scroll-hint')
@@ -510,6 +512,7 @@ async function runBrowserChecks (browserType) {
     await page.locator('#lightbox.open').waitFor({ state: 'hidden' })
 
     await page.setViewportSize({ width: 320, height: 568 })
+    await page.waitForTimeout(400)
     await toggle.click()
     await overview.waitFor({ state: 'visible' })
     await items.nth(7).click()

@@ -445,7 +445,8 @@ Die Höhenwetter-Legende lässt sich gezielt mit
 `node scripts/us033-browser-smoke-test.js --upperair-only` prüfen.
 Der Test läuft auch im regulären Browser-Smoke-Test in Chromium und WebKit
 und prüft Desktop, Smartphone und Tablet in Hoch-/Querformat: Druckebenen
-und zugängliche Skizzen, Tastatur-/Touch-Isolation, Escape/Fokusrückgabe,
+und zugängliche Skizzen, „Legende“ direkt links neben der Seitenauswahl,
+unveränderte Carousel-Breite, Tastatur-/Touch-Isolation, Escape/Fokusrückgabe,
 scrollbaren Inhalt ohne Kartenüberdeckung, Hell-/Dunkelmodus, reduzierte
 Transparenz sowie erneutes Öffnen nach Offline-Neuladen mit Service Worker.
 Die automatische Prüfung ersetzt keine manuelle Abnahme auf physischem

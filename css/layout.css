@@ -179,6 +179,10 @@
    GRID SECTIONS
    ========================= */
 
+.page[data-page='6'] {
+  min-width: 0;
+}
+
 .upperair-grid {
   flex: 1;
   min-height: 0;
@@ -193,9 +197,22 @@
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
-.upperair-legend {
+.upperair-controls {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
   flex: 0 0 auto;
-  padding: var(--space-1) var(--space-2);
+  gap: var(--space-2);
+  padding: 12px 32px var(--space-1) var(--space-2);
+}
+
+.upperair-controls .page-switcher__toggle {
+  flex: 0 0 auto;
+}
+
+.upperair-legend {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 0.85rem;
 }
 
@@ -205,6 +222,7 @@
   gap: var(--space-2);
   width: fit-content;
   min-height: 44px;
+  margin-left: auto;
   padding: var(--space-2) var(--space-3);
   border: 1px solid #71849a;
   border-radius: var(--radius-pill);
@@ -229,6 +247,7 @@
 }
 
 .upperair-legend__content {
+  width: calc(100vw - var(--safe-left) - var(--safe-right) - 32px - var(--space-2));
   max-height: 48vh;
   max-height: 48dvh;
   overflow: auto;

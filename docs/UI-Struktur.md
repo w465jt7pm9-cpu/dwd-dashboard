@@ -48,7 +48,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn.
-- Die Höhenwetter-Seite bietet über „Legende“ eine dauerhaft lesbare,
+- Die Höhenwetter-Seite bietet über „Legende“ direkt links neben der
+  Seitenauswahl in einer gemeinsamen Bedienzeile eine dauerhaft lesbare,
   intern scrollbare Lesehilfe oberhalb der Karten, ohne diese zu überdecken.
   Eine Vektorzeichnung ordnet Meer, die drei Druckflächen und typische
   Reiseflughöhen ein; die Reihenfolge 500/700/850 hPa bleibt erhalten.
