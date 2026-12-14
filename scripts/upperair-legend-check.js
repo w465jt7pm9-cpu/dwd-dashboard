@@ -17,6 +17,11 @@ async function runUpperAirLegendCheck (browser, navigateToPage) {
       const onPageError = error => errors.push(error.message)
       page.on('pageerror', onPageError)
       await navigateToPage(page, 6)
+      await page.waitForFunction(() => {
+        const carousel = document.querySelector('.carousel')
+        return carousel.getAnimations().every(animation => animation.playState !== 'running') &&
+          Math.abs(document.querySelector('.page[data-page="6"]').getBoundingClientRect().left) < 1
+      })
       const legend = page.locator('.upperair-legend')
       const summary = legend.locator('summary')
       const content = legend.getByRole('region', { name: 'Höhenwetter lesen und für den Törn einordnen' })

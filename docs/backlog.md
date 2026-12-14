@@ -4805,7 +4805,7 @@ maßgeblichen Seewettervorhersagen prüfe.
 - [ ] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
   aus; die Preview wird vor der Abnahme auf Desktop, Smartphone und iPad
   geprüft.
-- [ ] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
+- [x] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
   Branch-Preview bereit; der direkte Preview-Link wird in der Übergabe
   genannt.
 
@@ -4821,6 +4821,10 @@ Auslöser, stabile Seitenbreite und bedienbare Seitenauswahl geprüft.
 Der separate US-048-Test besteht in Chromium; WebKit scheitert lokal an
 der Sponsors-Link-Tastaturnavigation, nachweislich auch im unveränderten
 Ausgangsstand `4946495`, bevor die Höhenwetter-Seite geprüft wird.
+Die [Branch-Preview](https://feature-us-056-upper-air-leg.dwd-dashboard.pages.dev)
+mit der Bedienzeilenkorrektur (`ac5e6e8`) ist erfolgreich bereitgestellt;
+Nachbarschaft und Öffnen wurden dort in Chromium und WebKit mit
+Smartphone- und iPad-Ansicht geprüft.
 Physische Geräteabnahme und Preview-Freigabe stehen noch aus; die Story
 bleibt bis dahin IN ARBEIT.
 
