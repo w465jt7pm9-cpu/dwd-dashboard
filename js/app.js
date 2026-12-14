@@ -4154,6 +4154,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   )
 
+  const upperAirLegendElement = document.querySelector('.upperair-legend')
+  upperAirLegendElement?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && upperAirLegendElement.open) {
+      event.preventDefault()
+      event.stopPropagation()
+      upperAirLegendElement.open = false
+      upperAirLegendElement.querySelector('summary').focus()
+    }
+  })
+
   function getCachedRegionalSeaReport (config) {
     try {
       const cachedPayload = localStorage.getItem(
@@ -6647,15 +6657,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getUpperAirInfoText (imagePath) {
     if (imagePath.includes('ico_500ht')) {
-      return '500 hPa (~5,5 km): Großwetterlage & Steuerung. Jets und Trog/Keil zeigen Entwicklung und Zugbahnen.'
+      return 'Oben lenkt · 500 hPa (~5,5 km): Höhenlinien und Temperatur helfen, die Großwetterlage einzuordnen. Kein direkter Jetstream oder Wind an Deck. Mehr unter „Legende“.'
     }
 
     if (imagePath.includes('ico_700rf')) {
-      return '700 hPa (~3 km): Relative Feuchte. Gut für mittelhohe Bewölkung und Niederschlagstendenzen.'
+      return 'Mitte befeuchtet · 700 hPa (~3 km): Relative Feuchte gibt Hinweise auf Wolken- und Niederschlagsbereiche, nicht auf Seenebel oder Sicht am Boot. Mehr unter „Legende“.'
     }
 
     if (imagePath.includes('ico_850ht')) {
-      return '850 hPa (~1,5 km): Luftmasse und Temperatur/Advektion. Gut für Boden-Trends und Frontnähe.'
+      return 'Unten zeigt die Luftmasse · 850 hPa (~1,5 km): Temperaturfelder helfen, Luftmassenwechsel einzuordnen. Keine Vorhersage von Hafenwind oder Cockpittemperatur. Mehr unter „Legende“.'
     }
 
     return ''
@@ -6781,6 +6791,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function isSeaReportInteraction (target) {
     return (
+      target?.closest?.('.upperair-legend') != null ||
       isNordatlantikReportInteraction(target) ||
       isBodenSeewetterReportInteraction(target) ||
       isRegionalSeaReportInteraction(target)

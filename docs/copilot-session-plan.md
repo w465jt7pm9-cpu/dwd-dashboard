@@ -13,6 +13,10 @@ Dieser Plan steuert den Sitzungsablauf. Die
 - **Dokumentation:** betroffene Aussagen und Verweise aktualisieren.
 - **Verhaltensänderung:** Codepfad und Umfang vor der Umsetzung klären.
 
+Bei User Stories die Status-Icons und die Kanban-Übersicht gemäß
+[Backlog-Regel](backlog.md#status-icons-der-story-überschriften) mit dem
+maßgeblichen Statusfeld synchron halten.
+
 ### 2. Kleinste Änderung umsetzen
 
 Bei Codeänderungen erst nach der Analyse den vereinbarten Umfang umsetzen.

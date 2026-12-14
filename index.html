@@ -606,6 +606,98 @@
             </main>
           </section>
           <section class="page" data-page="6" data-page-id="hoehenwetter" aria-label="Höhenwetter">
+            <div class="upperair-page">
+              <details class="upperair-legend">
+                <summary>Legende <span aria-hidden="true">ⓘ</span></summary>
+                <div class="upperair-legend__content" tabindex="0" role="region" aria-label="Höhenwetter lesen und für den Törn einordnen">
+                  <h1>Höhenwetter: das Wetterfenster verstehen</h1>
+                  <p class="upperair-legend__intro">Oben lenkt · Mitte befeuchtet · Unten zeigt die Luftmasse</p>
+                  <p>Drei Druckflächen, wie die Karten darunter angeordnet: Ihre Höhe schwankt mit der Wetterlage. Die Angaben sind Näherungen, keine festen Wetterzonen.</p>
+                  <figure class="upperair-legend__atmosphere">
+                    <svg viewBox="0 0 320 365" role="img" aria-labelledby="upperairLayersTitle upperairLayersDescription">
+                      <title id="upperairLayersTitle">Vom Segelboot bis zur Reiseflughöhe</title>
+                      <desc id="upperairLayersDescription">Schematischer Höhenvergleich: Verkehrsflugzeuge mit Strahltriebwerken fliegen im Reiseflug häufig in etwa 9 bis 12 Kilometern Höhe, ungefähr FL 300 bis 400. Darunter liegen die drei Kartenebenen: 500 hPa etwa 5,5 Kilometer, rund FL 180; 700 hPa etwa 3 Kilometer, rund FL 100; 850 hPa etwa 1,5 Kilometer, rund FL 050. Unten liegt das Meer. Druckflächen sind zur Veranschaulichung gewellt und nicht maßstabsgetreu dargestellt.</desc>
+                      <defs>
+                        <linearGradient id="upperairSky" x2="0" y2="1">
+                          <stop stop-color="#122035" />
+                          <stop offset="1" stop-color="#31516a" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="320" height="365" rx="10" fill="url(#upperairSky)" />
+                      <rect x="10" y="12" width="300" height="82" rx="8" fill="#354a69" />
+                      <path d="M253 61h35l12-5-12-5h-35l-23-18h-7l10 18h-15l-6-7h-5l4 12-4 12h5l6-7h15l-10 18h7Z" fill="#edf4ff" />
+                      <g fill="#edf4ff" font-size="15" font-family="sans-serif">
+                        <text x="20" y="35" font-weight="700">Verkehrsflugzeuge</text>
+                        <text x="20" y="57">Reiseflug oft 9–12 km</text>
+                        <text x="20" y="79">etwa FL 300–400</text>
+                      </g>
+                      <g fill="none" stroke-width="2">
+                        <path d="M10 133Q85 119 160 133T310 133" stroke="#b8dcff" />
+                        <path d="M10 207Q85 193 160 207T310 207" stroke="#b9dfab" />
+                        <path d="M10 274Q85 260 160 274T310 274" stroke="#ffe0a6" />
+                      </g>
+                      <g font-size="15" font-family="sans-serif">
+                        <g fill="#b8dcff">
+                          <text x="20" y="120" font-weight="700">Oben · 500 hPa</text>
+                          <text x="20" y="158">≈ 5,5 km · rund FL 180</text>
+                        </g>
+                        <g fill="#b9dfab">
+                          <text x="20" y="194" font-weight="700">Mitte · 700 hPa</text>
+                          <text x="20" y="232">≈ 3 km · rund FL 100</text>
+                        </g>
+                        <g fill="#ffe0a6">
+                          <text x="20" y="261" font-weight="700">Unten · 850 hPa</text>
+                          <text x="20" y="299">≈ 1,5 km · rund FL 050</text>
+                        </g>
+                      </g>
+                      <path d="M0 334q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v31H0Z" fill="#447e9e" />
+                      <path d="M244 326h48l-8 10h-32ZM268 304v19h-20ZM271 298v25h17Z" fill="#edf4ff" />
+                      <text x="20" y="351" fill="#fff" font-size="15" font-family="sans-serif">Meer · unser Bezug an Bord</text>
+                    </svg>
+                    <figcaption>Schematisch, nicht maßstabsgetreu. FL = Flight Level: Druckhöhe in Hunderten Fuß bei Standarddruck 1013,25 hPa; FL 180 steht für 18.000 Fuß Druckhöhe. Die Kilometerwerte sind Näherungen, keine festen Höhen über dem Meer. Der Reiseflugbereich gilt als typischer Vergleich für Verkehrsflugzeuge mit Strahltriebwerken.</figcaption>
+                  </figure>
+                  <div class="upperair-legend__levels">
+                    <section aria-labelledby="upperair500Heading">
+                      <h2 id="upperair500Heading"><span>Oben lenkt</span>500 hPa · etwa 5,5 km</h2>
+                      <p><strong>Ablesen:</strong> Durchgezogene schwarze Linien verbinden gleiche Höhen der Druckfläche (Isohypsen). Die Zahlen stehen für Dekameter: 552 bedeutet etwa 5.520 m. Gestrichelte Linien und Farbflächen zeigen die Temperatur in °C; H/T markieren Höhenhochs/-tiefs, W/K warme/kalte Zentren.</p>
+                      <svg class="upperair-legend__sketch" viewBox="0 0 300 88" role="img" aria-label="Schematische Höhenlinien: Ein Trog reicht nach Süden, ein Keil nach Norden. Keine aktuelle Wetterlage.">
+                        <g fill="none" stroke="#1b2634" stroke-width="2">
+                          <path d="M5 18C45 18 44 66 90 66S143 12 190 12 246 40 295 40" />
+                          <path d="M5 28C45 28 44 76 90 76S143 22 190 22 246 50 295 50" />
+                        </g>
+                        <g fill="#1b2634" font-size="12" text-anchor="middle">
+                          <text x="90" y="46">Trog</text>
+                          <text x="190" y="47">Keil</text>
+                          <text x="150" y="86" font-size="10">Skizze: oben Norden · unten Süden</text>
+                        </g>
+                      </svg>
+                      <p><strong>Für den Törn:</strong> Ein Trog ist eine Ausbuchtung zu niedrigeren Breiten, ein Keil zu höheren. Die Höhenströmung verläuft näherungsweise entlang der Höhenlinien und prägt die Entwicklung und Zugrichtung von Tiefs mit. Wandert das Muster auf die Route zu, lohnt ein genauer Blick auf den nächsten Wetterwechsel.</p>
+                      <p class="upperair-legend__limit"><strong>Nicht ablesen:</strong> die genaue Tiefbahn oder den Wind an Deck. Der Jetstream ist ein Starkwindband meist noch weiter oben; diese Karte zeigt ihn nicht direkt.</p>
+                    </section>
+                    <section aria-labelledby="upperair700Heading">
+                      <h2 id="upperair700Heading"><span>Mitte befeuchtet</span>700 hPa · etwa 3 km</h2>
+                      <p><strong>Ablesen:</strong> Relative Feuchte in Prozent. Gelbe bis grüne Flächen markieren zunehmend feuchte Luft; die höchsten Klassen liegen bei 90–100 %. Maßgeblich ist die Prozentskala auf der Karte, nicht die Farbe allein.</p>
+                      <p><strong>Für den Törn:</strong> Ein heranziehendes Feuchteband kann auf ausgedehntere Bewölkung und mögliche Niederschlagsbereiche hinweisen. Zusammen mit Bodenfronten und Seewetterbericht hilft es, einen Wetterwechsel räumlich einzuordnen.</p>
+                      <p class="upperair-legend__limit"><strong>Nicht ablesen:</strong> Regenmenge, Schauerböen oder Sicht. Trockenheit in 3 km Höhe schließt tiefe Wolken und Seenebel nicht aus; hohe Feuchte garantiert keinen Regen am Boot.</p>
+                    </section>
+                    <section aria-labelledby="upperair850Heading">
+                      <h2 id="upperair850Heading"><span>Unten zeigt die Luftmasse</span>850 hPa · etwa 1,5 km</h2>
+                      <p><strong>Ablesen:</strong> Höhenlinien und Temperatur wie bei 500 hPa, aber auf der tieferen Druckfläche. Auch hier gelten Dekameter und °C; die Temperaturskala ist eine andere als oben.</p>
+                      <p><strong>Für den Törn:</strong> Verlagerte Temperaturfelder zeigen Luftmassenwechsel. Advektion bedeutet, dass die Strömung wärmere oder kältere Luft heranführt. Starke Temperaturgegensätze können auf eine Frontzone hinweisen: Bodenkarte und Bericht dazu prüfen.</p>
+                      <p class="upperair-legend__limit"><strong>Nicht ablesen:</strong> die Temperatur im Cockpit oder Wind und Böen an der Wasseroberfläche. Auch die unterste Kartenzeile zeigt Höhenwetter, keinen Hafenwind.</p>
+                    </section>
+                  </div>
+                  <section class="upperair-legend__planning" aria-labelledby="upperairPlanningHeading">
+                    <h2 id="upperairPlanningHeading">Losfahren oder auf das Fenster warten?</h2>
+                    <ol>
+                      <li><strong>Entwicklung ansehen:</strong> Analyse mit +24, +48 und +72 Stunden vergleichen. Zeiten beziehen sich auf den Modelllauf, nicht auf „jetzt“; Gültigkeit und Lauf stehen auf der Karte. Im Smartphone-Hochformat sind nur Analyse und +24 sichtbar; die weiteren Horizonte erscheinen im Querformat.</li>
+                      <li><strong>Fenster hinterfragen:</strong> Zieht eine Umstellung heran oder bleibt das großräumige Muster ähnlich? Ein nahender Trog, ein Feuchteband und ein Luftmassenwechsel sind Gründe, das geplante Fenster genauer zu prüfen – keine automatische Hafensperre. Ein Keil und trockene Höhenluft sind umgekehrt keine Freigabe.</li>
+                      <li><strong>Für die ganze Passage prüfen:</strong> Aktuelle Seewetterberichte und Warnungen, Wind und Böen, Seegang, Sicht, Route, Gezeiten/Strömung und erreichbare Ausweichhäfen mit Boot, Ausrüstung und Crew abgleichen. Ein Fenster muss auch für die Ankunft samt Zeitreserve reichen; Restdünung kann nach abflauendem Wind bleiben.</li>
+                    </ol>
+                    <p class="upperair-legend__limit">Lesehilfe, keine aktuelle Wetterbewertung oder Auslaufempfehlung. Die Analyse beschreibt den modellgestützten Ausgangszustand, keine reine Messkarte; Prognosen mögliche Entwicklungen. Mit größerem Vorlauf nimmt die Unsicherheit in der Regel zu. Diese Einzelkarten zeigen keine Eintrittswahrscheinlichkeit. Vor dem Ablegen Aktualität und neue Vorhersagen prüfen – auch offline sichtbare Karten können veraltet sein.</p>
+                  </section>
+                </div>
+              </details>
             <main class="upperair-grid">
               <section class="upper-row" aria-label="500 hPa">
                 <figure class="card">
@@ -698,6 +790,7 @@
                 </figure>
               </section>
             </main>
+            </div>
           </section>
           <section class="page" data-page="7" data-page-id="seewetter-texte" aria-label="DWD-Quellen">
             <main class="links-page">

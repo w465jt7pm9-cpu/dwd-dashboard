@@ -44,7 +44,8 @@ Internetverbindung.
    bis zu den Kanarischen Inseln.
 5. **Mittelmeer West** – Seegangskarten und Zeitreihe.
 6. **Mittelmeer Ost** – Seegangskarten und Zeitreihe.
-7. **Höhenwetter** – Analyse- und Prognosekarten für verschiedene Druckniveaus.
+7. **Höhenwetter** – Analyse- und Prognosekarten für drei Druckniveaus mit
+   aufklappbarer Lesehilfe zur Törnplanung und Höhenvergleich als Zeichnung.
 8. **DWD-Quellen** – Küstenseewetterbericht, Küstenwindmessungen und
    Seewettermeldungen.
 9. **Land** – Wetterkarten für Europa und Deutschland.
@@ -59,6 +60,12 @@ Auf den Seegangseiten und bei der Bodenanalyse kannst du direkt in die Karte
 zoomen. Das **Daumenkino** spielt Prognosekarten ab; bei reduzierter Bewegung
 startet es pausiert. Unter „Gebiete auswählen“ lassen sich einzelne Seegebiete
 oder Gruppen ein- und ausblenden. Die Auswahl bleibt je Bericht gespeichert.
+
+Die **Legende** auf der Höhenwetter-Seite erklärt die drei Kartenzeilen:
+oben lenkt (500 hPa), Mitte befeuchtet (700 hPa), unten zeigt die Luftmasse
+(850 hPa). Sie bleibt beim Lesen geöffnet und ist auch offline verfügbar.
+Die Hinweise ergänzen aktuelle Seewetterberichte und Warnungen, ersetzen aber
+keine Prüfung von Route, Boot und Crew und geben keine Auslaufempfehlung.
 
 ## Daten
 

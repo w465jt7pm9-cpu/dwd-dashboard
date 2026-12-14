@@ -180,9 +180,152 @@
    ========================= */
 
 .upperair-grid {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.upperair-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.upperair-legend {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.85rem;
+}
+
+.upperair-legend summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-pill);
+  background: #243d57;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.upperair-legend summary::-webkit-details-marker {
+  display: none;
+}
+
+.upperair-legend summary:is(:hover, :focus-visible) {
+  background: #314e6d;
+}
+
+.upperair-legend :focus-visible {
+  outline: 2px solid #b8dcff;
+  outline-offset: 2px;
+}
+
+.upperair-legend__content {
+  max-height: 48vh;
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin-top: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  background: #243d57;
+  color: #fff;
+  line-height: 1.5;
+}
+
+.upperair-legend__content h1 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.upperair-legend__content h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.upperair-legend__content h2 span {
+  display: block;
+  color: #b8dcff;
+}
+
+.upperair-legend__content p + p,
+.upperair-legend__content li + li {
+  margin-top: var(--space-2);
+}
+
+.upperair-legend__intro {
+  margin-block: var(--space-2);
+  color: #b8dcff;
+  font-weight: 700;
+}
+
+.upperair-legend__atmosphere {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.upperair-legend__atmosphere svg {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+}
+
+.upperair-legend__atmosphere figcaption {
+  max-width: 46rem;
+  color: #dce5ed;
+}
+
+.upperair-legend__levels {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.upperair-legend__levels section,
+.upperair-legend__planning {
+  padding: var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+}
+
+.upperair-legend__sketch {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  margin: var(--space-2) auto;
+  background: #dce5ed;
+  border-radius: var(--radius-md);
+}
+
+.upperair-legend__limit {
+  color: #dce5ed;
+}
+
+.upperair-legend__planning {
+  margin-top: var(--space-3);
+}
+
+.upperair-legend__planning ol {
+  padding-left: 1.5rem;
+  margin-bottom: var(--space-3);
+}
+
+@media (min-width: 64rem) {
+  .upperair-legend__levels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .nordatlantik-page,

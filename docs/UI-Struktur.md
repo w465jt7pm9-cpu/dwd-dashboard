@@ -48,6 +48,15 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn.
+- Die Höhenwetter-Seite bietet über „Legende“ eine dauerhaft lesbare,
+  intern scrollbare Lesehilfe oberhalb der Karten, ohne diese zu überdecken.
+  Eine Vektorzeichnung ordnet Meer, die drei Druckflächen und typische
+  Reiseflughöhen ein; die Reihenfolge 500/700/850 hPa bleibt erhalten.
+  Drei Abschnitte erklären Karteninhalt, Nutzen für die Törnplanung und
+  fachliche Grenzen. Die Legende ist keine aktuelle Wetterbewertung oder
+  Auslaufempfehlung. Escape schließt sie mit Fokusrückgabe; Gesten und
+  Pfeiltasten innerhalb der Legende wechseln nicht die Seite. Die kurzen
+  Long-Press-Hinweise bleiben inhaltlich konsistent verfügbar.
 - Nordatlantik- und regionale Seegangskarten unterstützen einen eigenen
   Inline-Zoom bis 3× mit Verschieben und Tastaturbedienung; sichtbare Zoom-
   Steuerelemente werden nicht eingeblendet. Bei 1× wird die Karte vollständig und zentriert

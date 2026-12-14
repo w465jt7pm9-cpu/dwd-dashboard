@@ -4,6 +4,7 @@ const path = require('path')
 const assert = require('assert/strict')
 const { chromium, devices, webkit } = require('playwright')
 const { runBodenAreaGroupsCheck, runRegionalAreaGroupsCheck } = require('./regional-area-groups-check')
+const { runUpperAirLegendCheck } = require('./upperair-legend-check')
 
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US033_TEST_PORT || 4173)
@@ -1801,6 +1802,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
   const browsers = []
   const failures = []
   const groupsOnly = process.argv.includes('--groups-only')
+  const upperAirOnly = process.argv.includes('--upperair-only')
   const attempt = async (name, check) => {
     try {
       await check()
@@ -1812,39 +1814,49 @@ async function runNordatlantikAreaGroupsCheck (browser) {
   try {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
-    await attempt('chromium regional groups', () => runRegionalAreaGroupsCheck(browser, navigateToRegionalPage, false))
-    await attempt('chromium Wetterlage & Seewetter groups', () => runBodenAreaGroupsCheck(browser, navigateToRegionalPage, false))
-    await attempt('chromium Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(browser))
     if (!groupsOnly) {
-      await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
-      await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
-      await attempt('chromium desktop', () => runDesktopCheck(browser))
-      await attempt('chromium mobile', () => runMobileCheck(browser))
-      await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
-      await attempt('chromium sea-area filter', () => runSeaAreaFilterCheck(browser))
-      await attempt('chromium large sea-area filter', () => runLargeSeaAreaFilterCheck(browser))
+      await attempt('chromium upper-air legend', () => runUpperAirLegendCheck(browser, navigateToRegionalPage))
+    }
+    if (!upperAirOnly) {
+      await attempt('chromium regional groups', () => runRegionalAreaGroupsCheck(browser, navigateToRegionalPage, false))
+      await attempt('chromium Wetterlage & Seewetter groups', () => runBodenAreaGroupsCheck(browser, navigateToRegionalPage, false))
+      await attempt('chromium Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(browser))
+      if (!groupsOnly) {
+        await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
+        await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
+        await attempt('chromium desktop', () => runDesktopCheck(browser))
+        await attempt('chromium mobile', () => runMobileCheck(browser))
+        await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
+        await attempt('chromium sea-area filter', () => runSeaAreaFilterCheck(browser))
+        await attempt('chromium large sea-area filter', () => runLargeSeaAreaFilterCheck(browser))
+      }
     }
 
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
-    await attempt('webkit regional groups', () => runRegionalAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
-    await attempt('webkit Wetterlage & Seewetter groups', () => runBodenAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
-    await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
     if (!groupsOnly) {
-      await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
-      const iphone = devices['iPhone 13']
-      await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
-        webkitBrowser,
-        {
-          userAgent: iphone.userAgent,
-          viewport: iphone.viewport,
-          screen: iphone.screen,
-          deviceScaleFactor: iphone.deviceScaleFactor,
-          isMobile: iphone.isMobile,
-          hasTouch: iphone.hasTouch
-        },
-        'WebKit iPhone-profile'
-      ))
+      await attempt('webkit upper-air legend', () => runUpperAirLegendCheck(webkitBrowser, navigateToRegionalPage))
+    }
+    if (!upperAirOnly) {
+      await attempt('webkit regional groups', () => runRegionalAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
+      await attempt('webkit Wetterlage & Seewetter groups', () => runBodenAreaGroupsCheck(webkitBrowser, navigateToRegionalPage, true))
+      await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
+      if (!groupsOnly) {
+        await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
+        const iphone = devices['iPhone 13']
+        await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
+          webkitBrowser,
+          {
+            userAgent: iphone.userAgent,
+            viewport: iphone.viewport,
+            screen: iphone.screen,
+            deviceScaleFactor: iphone.deviceScaleFactor,
+            isMobile: iphone.isMobile,
+            hasTouch: iphone.hasTouch
+          },
+          'WebKit iPhone-profile'
+        ))
+      }
     }
   } finally {
     await Promise.all(browsers.map(browser => browser.close()))

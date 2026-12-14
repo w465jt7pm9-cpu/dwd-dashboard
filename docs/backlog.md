@@ -31,11 +31,25 @@
 
 > Kurzindex. Alle Story-Details stehen gesammelt und numerisch sortiert in „📦 BACKLOG DETAILS" weiter unten.
 
+### Status-Icons der Story-Überschriften
+
+Das Icon vor der US-Nummer zeigt den Status im Story-Detail:
+🟥 TODO, 🟨 ZUR ABSTIMMUNG, 🔄 IN ARBEIT, ✅ DONE, 🚫 ENTFALLEN.
+Das ausgeschriebene Statusfeld ist maßgeblich; bei Statusänderungen Icon,
+Statusfeld und Kanban-Übersicht gemeinsam aktualisieren. Neue Statuswerte
+erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
+
 ## 🟥 TODO
 
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
+- US-054 – Seegebiete auf einer Karte auswählen
+- US-055 – DWD-Quellen nach Produktart einordnen und externe Navigation kennzeichnen
+
+## 🔄 IN ARBEIT
+
+- US-056 – Höhenwetter-Karten als Planungshilfe verstehen
 
 ## ✅ DONE
 
@@ -98,7 +112,7 @@ Alle Stories in numerischer Reihenfolge, unabhängig vom Status.
 
 ---
 
-## 🌊 US-001 – Menü vollständig entfernen
+## ✅ US-001 – Menü vollständig entfernen
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -115,7 +129,7 @@ Als Nutzer möchte ich kein oberes Menü sehen, damit die Anzeige auf die Inhalt
 
 ---
 
-## 🌊 US-002 – Navigation über Gesten/Tasten
+## ✅ US-002 – Navigation über Gesten/Tasten
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -133,7 +147,7 @@ Als Nutzer möchte ich per Pfeiltasten (Desktop) und Swipe (Mobile) navigieren.
 
 ---
 
-## 🌊 US-003 – Aktualisierung per Pull-to-Refresh
+## ✅ US-003 – Aktualisierung per Pull-to-Refresh
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -152,7 +166,7 @@ Als Nutzer möchte ich durch Herunterziehen aktualisieren statt eines Buttons.
 
 ---
 
-## 🌊 US-004 – Dark Mode automatisch übernehmen
+## ✅ US-004 – Dark Mode automatisch übernehmen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -170,7 +184,7 @@ Als Nutzer möchte ich keinen Night-Mode-Schalter, sondern eine automatische Anp
 
 ---
 
-## 🌊 US-005 – Metadaten entfernen
+## ✅ US-005 – Metadaten entfernen
 
 **Status:** DONE
 **Priorität:** Niedrig
@@ -188,7 +202,7 @@ Land, Höhe und Seegang sollen nicht mehr als Text dargestellt werden.
 
 ---
 
-## 🌊 US-006 – Wind-gegen-Strom Erkennung (Nordsee)
+## 🟥 US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 
 **Status:** TODO
 **Priorität:** Hoch
@@ -270,7 +284,7 @@ Besonders kritisch:
 
 ---
 
-## 🌊 US-007 – Visuelle Qualität und ruhige Darstellung optimieren
+## ✅ US-007 – Visuelle Qualität und ruhige Darstellung optimieren
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -362,7 +376,7 @@ damit ich die Inhalte schnell erfassen kann, ohne durch UI-Elemente oder harte �
 
 ---
 
-## 🌊 US-008 – Cache-Strategie & Refresh-Zyklus (Datenzyklus-Optimierung)
+## ✅ US-008 – Cache-Strategie & Refresh-Zyklus (Datenzyklus-Optimierung)
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -463,7 +477,7 @@ Keine unnötigen Refactorings durchführen.
 
 ---
 
-## 🌊 US-009 – Zoom- und Navigationsverhalten im Bildmodus verbessern
+## ✅ US-009 – Zoom- und Navigationsverhalten im Bildmodus verbessern
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -548,7 +562,7 @@ damit ich Inhalte besser erkennen kann und stets die räumliche Orientierung inn
 
 ---
 
-## 🌊 US-010 – Pan- und Zoom-Verhalten im Bildmodus verbessern (Elastic UX)
+## ✅ US-010 – Pan- und Zoom-Verhalten im Bildmodus verbessern (Elastic UX)
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -634,7 +648,7 @@ damit die Interaktion nicht blockierend wirkt und sich flüssig sowie intuitiv a
 - natürlicheres Gefühl bei Touch-Gesten
 - Grundlage für erweitertes Zoom- und Navigationsverhalten
 
-## 🌊 US-011 – Seegangskarten Nordsee integrieren (dritte Seite)
+## ✅ US-011 – Seegangskarten Nordsee integrieren (dritte Seite)
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -742,7 +756,7 @@ damit ich Wellenentwicklung und Seegangsvorhersage übersichtlich und im gleiche
 
 ---
 
-## 🌊 US-012 – Seegangskarten Ostsee integrieren (vierte Seite)
+## ✅ US-012 – Seegangskarten Ostsee integrieren (vierte Seite)
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -848,7 +862,7 @@ damit ich eine vollständige Übersicht über die Wellen- und Seegangsituation i
 
 ---
 
-## 🌊 US-013 – Einheitlichen Aktualisierungszyklus für alle Seegangskarten anwenden
+## ✅ US-013 – Einheitlichen Aktualisierungszyklus für alle Seegangskarten anwenden
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -949,7 +963,7 @@ Die Seegangsvorhersagekarten des Deutschen Wetterdienstes für europäische Seeg
 - geringerer Datenverbrauch
 - Grundlage für skalierbares Seegang-Modul über mehrere Regionen hinweg
 
-## 🌊 US-014 – Offline-Unterstützung mit gecachtem Kartenzugriff optimieren
+## ✅ US-014 – Offline-Unterstützung mit gecachtem Kartenzugriff optimieren
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -1044,7 +1058,7 @@ Technisch:
 
 ---
 
-## 🌊 US-015 – Datenzyklus für Bodenwetter-Analyse- und Prognosekarten korrekt abbilden
+## ✅ US-015 – Datenzyklus für Bodenwetter-Analyse- und Prognosekarten korrekt abbilden
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -1165,7 +1179,7 @@ Die Bodenwetterkarten des Deutschen Wetterdienstes folgen einem festen meteorolo
 
 ---
 
-## 🌊 US-016 – Wetterlage-Overlay mit Offline-Unterstützung integrieren
+## ✅ US-016 – Wetterlage-Overlay mit Offline-Unterstützung integrieren
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -1267,7 +1281,7 @@ Der Text wird nicht als strukturierte API (JSON), sondern als Klartext geliefert
 - Offline-Fähigkeit für realen Einsatz (z. B. auf See)
 - Aufwertung des Dashboards von „Anzeige“ zu „Entscheidungshilfe“
 
-## 🌍 US-017 – UI-Texte für Internationalisierung strukturieren
+## 🟥 US-017 – UI-Texte für Internationalisierung strukturieren
 
 **Status:** TODO · **Priorität:** Mittel
 
@@ -1345,7 +1359,7 @@ Vor Implementierung wird eine Option verbindlich festgelegt:
 
 ---
 
-## 🌊 US-018 – Seewetter-Overlay lesbarer strukturieren
+## ✅ US-018 – Seewetter-Overlay lesbarer strukturieren
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1435,7 +1449,7 @@ Nachteile:
 
 ---
 
-## 🌊 US-019 – Seewettertext vorab online cachen
+## ✅ US-019 – Seewettertext vorab online cachen
 
 **Status:** DONE  
 **Priorität:** Hoch
@@ -1523,7 +1537,7 @@ Nachteile:
 
 ---
 
-## 🌬️ US-020 – Kompakte Darstellung von DWD-Seewetter-Zeitreihen
+## ✅ US-020 – Kompakte Darstellung von DWD-Seewetter-Zeitreihen
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -1675,7 +1689,7 @@ die Einordnung der tabellarischen Einzelwerte.
 
 ---
 
-## 🌊 US-021 – Kompaktes Inhaltsfenster in der gezoomten Seegang-Ostsee-Lightbox
+## ✅ US-021 – Kompaktes Inhaltsfenster in der gezoomten Seegang-Ostsee-Lightbox
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1714,7 +1728,7 @@ damit ich Zeitbezug, Kontext und die kompakte Ostsee-Zeitreihen-Übersicht direk
 
 ---
 
-## 🌊 US-022 – Kompakte Nordsee-Zeitreihe in der Seegang-Nordsee-Lightbox
+## ✅ US-022 – Kompakte Nordsee-Zeitreihe in der Seegang-Nordsee-Lightbox
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1763,7 +1777,7 @@ damit ich Wind, Böen, Seegang und Wetterentwicklung auch für die Nordsee schne
 
 ---
 
-## 🌊 US-023 – Gezeitenphasenindikator in der DWD-Nordsee-Zeitreihe
+## ✅ US-023 – Gezeitenphasenindikator in der DWD-Nordsee-Zeitreihe
 
 **Status:** DONE  
 **Priorität:** Mittel
@@ -1866,7 +1880,7 @@ Die Gezeitenphasen-Klassifikation verwendet technisch einen generischen AdG-Gene
 
 ---
 
-## 🌊 US-024 – DWD-Quellformat-Verträge und Parser-Regressionstests
+## ✅ US-024 – DWD-Quellformat-Verträge und Parser-Regressionstests
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -1925,7 +1939,7 @@ bevor Wetterlage oder Zeitreihen unvollständig angezeigt werden.
 
 ---
 
-## 🌊 US-025 – Responsive Safe Area für die Nordsee-Zeitreihe
+## ✅ US-025 – Responsive Safe Area für die Nordsee-Zeitreihe
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2023,7 +2037,7 @@ künftigen iPhone-Formaten ohne gerätespezifische Anpassungen lesbar bleibt.
 
 ---
 
-## 🌊 US-026 – Startseiten-Grid im Mobiltelefon-Portrait anpassen
+## ✅ US-026 – Startseiten-Grid im Mobiltelefon-Portrait anpassen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2071,7 +2085,7 @@ Im Landscape-Modus möchte ich dagegen wieder alle verfügbaren Wetterkarten auf
 
 ---
 
-## 🌊 US-027 – Bodenluftdruckkarte im Mobiltelefon-Portrait unverzerrt zoomen
+## ✅ US-027 – Bodenluftdruckkarte im Mobiltelefon-Portrait unverzerrt zoomen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2154,7 +2168,7 @@ damit Kartenformen und Beschriftungen zuverlässig erkennbar bleiben.
 
 ---
 
-## 🌊 US-028 – Seewetter-Karten im Mobiltelefon-Portrait reduzieren
+## ✅ US-028 – Seewetter-Karten im Mobiltelefon-Portrait reduzieren
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2221,7 +2235,7 @@ damit die Karten auf dem schmalen Bildschirm größer und leichter bedienbar sin
 
 ---
 
-## 🌊 US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
+## ✅ US-029 – Höhenwetter-Karten im Mobiltelefon-Portrait reduzieren
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2289,7 +2303,7 @@ damit die Karten auf dem schmalen Bildschirm größer und leichter bedienbar sin
 
 ---
 
-## 🌊 US-030 – Seegangskarten und Streckenwetterbericht Nordatlantik integrieren
+## ✅ US-030 – Seegangskarten und Streckenwetterbericht Nordatlantik integrieren
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2424,7 +2438,7 @@ aufeinander bezogen beurteilen kann.
 
 ---
 
-## 🌊 US-031 – Regionale Seegangskarten und Zeitreihen integrieren
+## ✅ US-031 – Regionale Seegangskarten und Zeitreihen integrieren
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2527,7 +2541,7 @@ vergleichbar bleiben.
 
 ---
 
-## 🌊 US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
+## ✅ US-032 – Service-Worker-Offline-Start und Karten-Cache reparieren
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -2591,7 +2605,7 @@ ist.
 
 ---
 
-## 🌊 US-033 – Inline-Zoom für regionale Seegangskarten
+## ✅ US-033 – Inline-Zoom für regionale Seegangskarten
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2668,7 +2682,7 @@ untersuchen kann, ohne dafür eine andere Darstellung öffnen zu müssen.
 - Keine Änderung an Kartenquellen, Kartenreihenfolge, Zeitreihen oder
   Aktualisierungs- und Cacheverhalten aus US-031.
 
-## 🌊 US-033.1 – Animierte Zeithorizontansicht
+## ✅ US-033.1 – Animierte Zeithorizontansicht
 
 **Status:** DONE
 
@@ -2766,7 +2780,7 @@ der Vorhersage leichter vergleichen kann.
 
 ---
 
-## 🌊 US-034 – Windstärke in der Wetterlage schneller erfassbar machen
+## ✅ US-034 – Windstärke in der Wetterlage schneller erfassbar machen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2815,7 +2829,7 @@ Blick unterscheiden können, damit ich relevante Windgefahren schneller erfasse.
 
 ---
 
-## 🌊 US-035 – Nordatlantik-Kartenansicht an regionale Seegangskarten angleichen
+## ✅ US-035 – Nordatlantik-Kartenansicht an regionale Seegangskarten angleichen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -2897,7 +2911,7 @@ Kartendetails untersuchen kann, ohne eine Lightbox zu öffnen.
 
 ---
 
-## 🌊 US-036 – Seegebiete in Seewetter-Zeitreihen auswählen
+## ✅ US-036 – Seegebiete in Seewetter-Zeitreihen auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3005,7 +3019,7 @@ Segelgebiet konzentrieren kann.
 
 ---
 
-## 🌊 US-037 – UX/UI der regionalen Seegangseiten elegant prüfen
+## ✅ US-037 – UX/UI der regionalen Seegangseiten elegant prüfen
 
 **Status:** DONE
 **Priorität:** Hoch
@@ -3181,7 +3195,7 @@ Region abweichen.
 
 ---
 
-## US-038 – Mittelmeer Ost geografisch auswählen
+## 🚫 US-038 – Mittelmeer Ost geografisch auswählen
 
 **Status:** ENTFALLEN
 
@@ -3190,7 +3204,7 @@ Gruppenauswahl in der Gebietsliste (US-036 und US-046) bleiben unverändert.
 
 ---
 
-## 🌊 US-039 – Daumenkino für Nordatlantik-Karten
+## ✅ US-039 – Daumenkino für Nordatlantik-Karten
 
 **Status:** DONE
 **Priorität:** Noch festzulegen
@@ -3260,7 +3274,7 @@ kann wie auf den vier regionalen Seegangseiten.
 
 ---
 
-## 🌊 US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
+## ✅ US-040 – Nordatlantik-Startseite mit Bodenluftdruck und Seewetterberichten
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3504,7 +3518,7 @@ UTC-Stunde sowie Copyright-Zeichen und „Deutscher Wetterdienst“.
 
 ---
 
-## 🌊 US-041 – Zuletzt aktive Seite beim Neustart öffnen
+## ✅ US-041 – Zuletzt aktive Seite beim Neustart öffnen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3548,7 +3562,7 @@ Touch- und Desktop-Geräten als installierte App.
 
 ---
 
-## 🌊 US-042 – Nordatlantik-Gebiete gruppenweise auswählen
+## ✅ US-042 – Nordatlantik-Gebiete gruppenweise auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3626,7 +3640,7 @@ vorhandenen Filter, keine zusätzliche gespeicherte Filterebene.
 
 ---
 
-## 🌊 US-043 – Ostsee-Gebiete gruppenweise auswählen
+## ✅ US-043 – Ostsee-Gebiete gruppenweise auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3711,7 +3725,7 @@ keinen separaten Gruppenstatus.
 
 ---
 
-## 🌊 US-044 – Nordsee-Gebiete gruppenweise auswählen
+## ✅ US-044 – Nordsee-Gebiete gruppenweise auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3791,7 +3805,7 @@ Desktop und physischem iPhone SE.
 
 ---
 
-## 🌊 US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
+## ✅ US-045 – Gebiete im westlichen Mittelmeer gruppenweise auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3866,7 +3880,7 @@ Desktop und physischem iPhone SE.
 
 ---
 
-## 🌊 US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
+## ✅ US-046 – Gebiete im östlichen Mittelmeer gruppenweise auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -3952,7 +3966,7 @@ Desktop und physischem iPhone SE.
 
 ---
 
-## 🌊 US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
+## ✅ US-047 – Nordsee und Ostsee im aktuellen Seewetterbericht gruppenweise auswählen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -4010,7 +4024,7 @@ Desktop und physischem iPhone SE.
 
 ---
 
-## 🌊 US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
+## ✅ US-048 – Carousel-Seiten über eine optionale Thumbnail-Leiste direkt öffnen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -4186,7 +4200,7 @@ als gut unterscheidbar abgenommen.
 
 ---
 
-## 🧭 US-049 – Carousel-Seiten ein- und ausblenden
+## 🟥 US-049 – Carousel-Seiten ein- und ausblenden
 
 **Status:** TODO
 **Priorität:** Mittel
@@ -4256,7 +4270,7 @@ Thumbnail-Leiste zurück; Änderungen aktualisieren diese unmittelbar.
 
 ---
 
-## 🌊 US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
+## ✅ US-050 – Lange regionale Wetterlage lesbar statt gestaucht darstellen
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -4314,7 +4328,7 @@ lassen sich über die dezente Textzeile „Weiterlesen“ vollständig aufklappe
 
 ---
 
-## 🌊 US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
+## ✅ US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 
 **Status:** DONE
 **Priorität:** Mittel
@@ -4379,7 +4393,7 @@ Berichte darunter nennen MEZ bzw. MESZ.
 
 ---
 
-## 🌊 US-052 – Projekt über GitHub Sponsors dezent unterstützen
+## ✅ US-052 – Projekt über GitHub Sponsors dezent unterstützen
 
 **Status:** DONE
 **Priorität:** Niedrig
@@ -4486,7 +4500,7 @@ der README und Textzeile in der App.
 
 ---
 
-## 🌊 US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
+## ✅ US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
 
 **Status:** DONE
 **Bezug:** Integrierte Regionalberichte (US-031), Bodendruck und Seewetter
@@ -4528,12 +4542,301 @@ Dabei möchte ich erkennen, welche Inhalte unterwegs eine Verbindung brauchen.
 
 ---
 
+## 🟥 US-054 – Seegebiete auf einer Karte auswählen
+
+**Status:** TODO
+**Priorität:** Mittel
+**Bezug:** Gebietsauswahl aus US-036, Berichte aus US-030 und US-031.
+Die frühere US-038 wurde verworfen; diese Story greift die Kartenidee für alle
+fünf integrierten Berichte neu und referenzpunktbasiert auf.
+
+### Beschreibung
+
+Als Nutzer möchte ich Seegebiete wahlweise auf einer Karte oder in der
+bestehenden Liste auswählen, damit ich Namen und räumliche Lage besser
+zuordnen und die Zeitreihe einfacher filtern kann.
+
+### UX-Entwurf
+
+- Karte und Liste sind alternative Ansichten derselben Gebietsauswahl.
+- Auf schmalen Displays wird die Karte nicht neben eine unlesbar enge Liste
+  gezwängt; auf dem iPad und Desktop darf der verfügbare Platz besser genutzt
+  werden.
+- Die Karte zeigt Küstenlinien und die aktuellen DWD-Referenzpunkte. Ein
+  sichtbarer Hinweis macht klar, dass ein Punkt eine Referenzposition und
+  keine Gebietsgrenze darstellt.
+- Die Liste bleibt als vollständige, tastatur- und screenreaderfreundliche
+  Alternative verfügbar.
+
+### Akzeptanzkriterien
+
+- [ ] Auf allen fünf integrierten Berichten kann zwischen Karten- und
+  Listenansicht gewechselt werden. Beide Ansichten verwenden dieselbe Auswahl;
+  Gruppenstatus und gefilterte Zeitreihe werden unmittelbar aktualisiert.
+- [ ] Die Karte zeigt lokal verfügbare Vektorküstenlinien und die gültigen
+  Referenzpositionen der aktuell geladenen DWD-Gebiete. Es werden keine
+  unbelegten Gebietsflächen oder Grenzen dargestellt.
+- [ ] Quelle, Lizenz und erforderliche Attribution der Küstengeometrien sind
+  dokumentiert; die Attribution ist in der Kartenansicht sichtbar.
+- [ ] Beim Öffnen und beim Wechsel des Berichts zeigt der Kartenausschnitt
+  alle gültigen Referenzpunkte und die relevante Küste. „Zurücksetzen“ stellt
+  den passenden Ausschnitt des aktuellen Berichts wieder her; kein Marker
+  liegt außerhalb des sichtbaren Ausschnitts.
+- [ ] Legende und zugängliche Beschreibung erklären, dass Kartenmarker
+  DWD-Referenzpunkte und keine Gebietsausdehnungen sind. Marker sind dem
+  vollständigen DWD-Gebietsnamen zugeordnet.
+- [ ] Ein Marker schaltet das zugehörige Gebiet ein oder aus. Checkboxen,
+  Sammelgruppen und Marker zeigen denselben Zustand; „Alle anzeigen“,
+  „Nur dieses“, die bestehende Speicherung je Bericht und die Regel, dass
+  mindestens ein Gebiet sichtbar bleibt, funktionieren unverändert.
+- [ ] Gebiete ohne gültige Referenzposition bleiben in der Liste auswählbar
+  und werden mit einem verständlichen Hinweis nicht auf der Karte platziert.
+  Räumlich nahe oder gleiche Punkte bleiben einzeln auswählbar.
+- [ ] Marker sind ohne Hover per Touch, Maus und Tastatur bedienbar,
+  mindestens 44 × 44 CSS-Pixel groß, beschriftet und mit sichtbarem Fokus
+  versehen.
+  Der Auswahlzustand ist zusätzlich zu Farbe auch durch Symbol/Status und
+  einen zugänglichen Namen erkennbar.
+  Kartenbedienung löst auf Touch-Geräten nicht versehentlich Carousel-
+  Navigation oder Seitenwechsel aus.
+- [ ] Die Darstellung und Bedienung funktionieren auf Smartphone im Hoch-
+  und Querformat, iPad im Hoch- und Querformat sowie Desktop. Auf kleinen
+  Displays ist die Karte groß genug für die Auswahl; sie lässt sich per
+  Touch und Maus vergrößern, verschieben und mit einer zugänglichen Aktion
+  auf den Kartenausschnitt zurücksetzen.
+- [ ] Küstenlinien und Auswahl funktionieren offline und erzeugen keine
+  Anfragen an externe Kartenkachel-Dienste. Die bisherige Listenbedienung
+  bleibt offline verfügbar.
+- [ ] Wenn Kartendaten fehlen oder nicht geladen werden können, bleibt die
+  Listenansicht funktionsfähig und ein verständlicher Hinweis erklärt, warum
+  die Karte nicht verfügbar ist.
+- [ ] Automatisierte Tests prüfen Synchronisierung, Auswahlzustände,
+  fehlende Koordinaten und zugängliche Beschriftungen. Die responsive
+  Bedienung wird zusätzlich auf den passenden Touch-Ansichten geprüft.
+
+### Liefer- und Abnahmeprozess
+
+- [ ] Die Umsetzung erfolgt auf einem eigenen Feature-Branch ab `main`;
+  `main` bleibt bis zur Abnahme unverändert.
+- [ ] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
+  aus. Die relevanten Desktop- und Touch-Ansichten werden vor der Abnahme
+  geprüft.
+- [ ] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
+  Branch-Preview bereit; der direkte Preview-Link wird in der Übergabe
+  genannt.
+
+### Fachliche Abgrenzung und frühere Ideen
+
+- Die Karten und METAREA-Unterteilungen im Ideenabschnitt darunter sind
+  historische bzw. ergänzende Referenzen, nicht automatisch die Grenzen der
+  heutigen DWD-Berichtsgebiete.
+- Die frühere Idee, historische Kartenflächen auf aktuelle DWD-Berichtsteile
+  abzubilden, ist nicht Teil dieser referenzpunktbasierten Auswahl.
+  Zuordnungen wie M6 „Adria“ zu mehreren DWD-Teilgebieten dürfen nur nach
+  fachlicher Bestätigung ergänzt werden; ungeklärte Zuordnungen bleiben
+  außen vor.
+- Die in `tests\fixtures\dwd\dwd-kuestenseewettergebiete.jpg` und
+  `tests\fixtures\dwd\dwd-seewettergebiete.jpg` dokumentierten Karten
+  können als Darstellungs- und Quellenreferenz dienen. Sie ersetzen keine
+  geprüften maschinenlesbaren Referenzpunkte oder Küstengeometrien.
+
+---
+
+## 🟥 US-055 – DWD-Quellen nach Produktart einordnen und externe Navigation kennzeichnen
+
+**Status:** TODO
+**Priorität:** Niedrig
+**Bezug:** Folgeverbesserung zu US-053; die bestehende Linkseite „DWD-Quellen“
+  bleibt bestehen.
+
+### Beschreibung
+
+Als Segler möchte ich erkennen, welche externen DWD-Seiten Vorhersagen und
+welche Beobachtungen enthalten und was sie gegenüber den integrierten
+Berichten ergänzen, damit ich gezielt die passende Quelle öffne und weiß,
+wenn ich die App verlasse.
+
+### UX-Entwurf
+
+- Der Küstenseewetterbericht steht unter einer Überschrift „Vorhersage“.
+- Die drei Stationsmeldungs-Links bleiben unter „Beobachtungen“.
+- Eine knappe Beschreibung beim Küstenseewetterbericht nennt dessen
+  Küstenabdeckung und Vorhersagezeitraum anhand der aktuellen DWD-Quelle und
+  grenzt ihn verständlich von den integrierten Seegebietsberichten ab.
+- Externe Links kennzeichnen sichtbar und für Screenreader, dass sie einen
+  externen Browser-Tab öffnen.
+
+### Akzeptanzkriterien
+
+- [ ] Die Seite enthält weiterhin genau die vier in US-053 festgelegten
+  DWD-Links; ihre Reihenfolge und Ziele werden nicht ohne geprüften Grund
+  verändert.
+- [ ] Der Küstenseewetterbericht ist als Vorhersage erkennbar. Ein kurzer
+  Hinweis nennt die Küstenabdeckung und den Vorhersagezeitraum gemäß der
+  aktuellen offiziellen DWD-Produktseite und erklärt den Unterschied zu den
+  integrierten Seegebietsberichten.
+- [ ] Die drei Stationsmeldungen sind unter „Beobachtungen“ gruppiert.
+  Der bestehende Hinweis zu den Windmeldungen bleibt eindeutig diesem
+  Produkt zugeordnet und nennt keine unbestätigten Aktualisierungsversprechen.
+- [ ] Vor Umsetzung wird das Ziel des Küstenseewetterbericht-Links in einem
+  Browser geprüft. Die im App-Link verwendete Adresse führt zum aktuellen
+  offiziellen DWD-Produkt; bei Weiterleitung wird die kanonische Zieladresse
+  verwendet. CI-Tests hängen nicht von der Erreichbarkeit externer DWD-Server
+  ab.
+- [ ] Externe Navigation ist visuell und für Screenreader angekündigt.
+  Links öffnen weiterhin sicher in einem neuen Tab/Fenster; bei Rückkehr
+  bleiben App-Seite und Auswahlzustand erhalten.
+- [ ] Links behalten eine Trefferfläche von mindestens 44 px, einen sichtbaren
+  Tastaturfokus und ausreichenden Kontrast in Hell- und Dunkelmodus. Die
+  Ankündigung des neuen Tabs ist im zugänglichen Namen oder direkt am Link
+  enthalten.
+- [ ] Browser-Smoke-Tests prüfen die Abschnittsüberschriften, ergänzende
+  Beschreibung, Linkziele, externe Kennzeichnung, `target`/`rel` und dass
+  beim Laden der Seite keine externen DWD-Anfragen ausgelöst werden.
+  Die tatsächliche DWD-Zielseite wird manuell vor der Abnahme geprüft.
+
+---
+
+## 🔄 US-056 – Höhenwetter-Karten als Planungshilfe verstehen
+
+**Status:** IN ARBEIT
+**Priorität:** Noch festzulegen
+**Bezug:** Höhenwetter-Seite aus US-029; Legendenbedienung aus US-051.
+
+### Beschreibung
+
+Als Segler möchte ich die Höhenwetterkarten in ihrer Anordnung als drei
+aufeinander bezogene Höhenebenen verstehen und ihre Entwicklung über die
+Prognosehorizonte einordnen können, damit ich mögliche Wetteränderungen und
+Zeitfenster für die Törnplanung frühzeitig erkenne und anschließend mit den
+maßgeblichen Seewettervorhersagen prüfe.
+
+### Zielbild
+
+- Die bestehende Reihenfolge auf dem Bildschirm wird zur Eselsbrücke:
+  **Oben lenkt – Mitte befeuchtet – unten zeigt die Luftmasse.**
+- Die Legende erklärt fachlich, welche Größe die jeweilige DWD-Karte zeigt,
+  was sich daraus als großräumiger Hinweis für die Törnplanung ableiten lässt
+  und was die Karte ausdrücklich nicht aussagt.
+- Höhenwetter liefert eine längerfristige Planungsperspektive, aber keine
+  automatische Auslaufempfehlung und keinen Ersatz für Seewetterbericht,
+  Warnungen oder die Beurteilung von Boot und Crew.
+
+### Akzeptanzkriterien
+
+- [x] Auf der Höhenwetter-Seite gibt es einen sichtbar beschrifteten,
+  tastatur- und screenreaderbedienbaren Einstieg „Legende“. Die Erklärung
+  bleibt geöffnet, bis sie geschlossen wird; ein kurz eingeblendeter
+  Long-Press-Hinweis ist nicht der einzige Zugang.
+- [x] Die Legende folgt der sichtbaren Kartenreihenfolge und erklärt die
+  ungefähren Höhen der Druckflächen: 500 hPa oben (ca. 5,5 km), 700 hPa in
+  der Mitte (ca. 3 km) und 850 hPa unten (ca. 1,5 km). Sie bezeichnet diese
+  als Höhenebenen, nicht als drei Wetterzonen mit festen Grenzen.
+- [x] Eine zugänglich beschriebene Vektorskizze ordnet Meer/Segelboot,
+  850/700/500 hPa und den typischen Reiseflugbereich von Verkehrsflugzeugen
+  mit Strahltriebwerken (etwa 9–12 km, ungefähr FL 300–400) räumlich ein.
+  Sie zeigt zu den drei Druckflächen näherungsweise FL 050/100/180 und
+  erklärt Flight Levels als Druckhöhen nach Standarddruck, nicht als
+  unveränderliche Höhen über dem Meer. Die Skizze ist ausdrücklich nicht
+  maßstabsgetreu und ihre Informationen sind auch als Text zugänglich.
+- [x] **500 hPa – „Oben lenkt“:** Die Legende erklärt, dass die DWD-Karte
+  Geopotenzialhöhe und Temperatur in dieser Druckfläche zeigt. Trog und Keil
+  sowie die großräumige Höhenströmung helfen, die Entwicklung und eine
+  mögliche Zugrichtung von Tiefs grob einzuordnen. Der Bezug zur steuernden
+  Höhenströmung bleibt als Eselsbrücke erhalten; der Jetstream wird als
+  meist höher liegendes Starkwindband eingeordnet, das diese Karte nicht
+  direkt zeigt, nicht als Synonym für jede Höhenströmung.
+- [x] **700 hPa – „Mitte befeuchtet“:** Die Legende erklärt die dargestellte
+  relative Feuchte sowie die Bedeutung der farbigen Feuchteklassen anhand
+  der Prozentskala auf der aktuellen DWD-Karte. Feuchte ist ein Hinweis auf mögliche
+  mittelhohe Bewölkung oder Niederschlagsbedingungen, aber weder eine
+  Niederschlagsgarantie noch eine Aussage über Nebel, tiefe Wolken oder
+  Sicht am Ort.
+- [x] **850 hPa – „Unten zeigt die Luftmasse“:** Die Legende erklärt
+  Geopotenzialhöhe und Temperatur in dieser Druckfläche und wie
+  Temperaturgegensätze und Advektion Hinweise auf Luftmassenwechsel oder
+  Frontnähe geben können. Sie stellt klar, dass 850 hPa noch in etwa
+  1,5 km Höhe liegt und deshalb keine direkte Vorhersage von Wind,
+  Temperatur oder Böen an der Wasseroberfläche ist.
+- [x] Begriffe, Farben, Einheiten und Linien werden mit den tatsächlich
+  dargestellten DWD-Karten abgeglichen. Die Erklärung erfindet keine
+  Kartensymbole oder Messgrößen und macht klar, wenn eine Aussage nur eine
+  mögliche meteorologische Tendenz beschreibt.
+- [x] Ein kurzer Abschnitt zur Anwendung erklärt, dass der Vergleich von
+  Analyse und verfügbaren Prognosehorizonten (+24/+48/+72) eine anhaltende
+  Großwetterlage oder eine herannahende Umstellung als Planungshinweis
+  sichtbar machen kann. Er leitet daraus weder eine sichere Wetterfenster-
+  Prognose noch eine Empfehlung „auslaufen“ oder „im Hafen bleiben“ ab.
+- [x] Die Legende macht kenntlich, dass Analyse und Modellprognosen
+  unterschiedliche Aussagekraft haben und dass Unsicherheit mit dem
+  Prognosehorizont zunimmt; aus den dargestellten Karten wird keine
+  Eintrittswahrscheinlichkeit abgeleitet.
+- [x] Für die konkrete Abfahrtsentscheidung verweist die Legende auf aktuelle
+  Seewetterberichte und Warnungen sowie die Prüfung von Wind und Böen,
+  Seegang, Sicht, Route und Zeitplanung. Sie ersetzt nicht die Beurteilung
+  der Grenzen von Boot, Ausrüstung und Crew.
+- [x] Inhalt und Interaktion sind auf Smartphone und iPad in Hoch- und
+  Querformat lesbar. Die Legende verdeckt keine wesentlichen Kartenbereiche,
+  bleibt bei wenig Platz intern scrollbar, schließt mit Escape und setzt den
+  Fokus auf den Auslöser zurück. Hell-/Dunkelmodus und reduzierte Transparenz
+  beeinträchtigen Lesbarkeit oder Bedienung nicht.
+- [x] Die vorhandenen Long-Press-Informationen stimmen mit der Legende
+  überein oder werden durch sie ersetzt; es gibt keine widersprüchlichen
+  Erklärungen zu 500, 700 oder 850 hPa.
+- [x] Automatisierte Tests prüfen Inhalt, Zuordnung der drei Ebenen,
+  zugänglichen Einstieg, Öffnen/Schließen und Fokusverhalten. Die
+  fachlichen Aussagen werden mit der DWD-Produktbeschreibung und aktuellen
+  Karten abgeglichen. Die Browserprüfung deckt Smartphone und Tablet in
+  Hoch-/Querformat, Desktop und Offline-Neuladen in Chromium/WebKit ab.
+- [ ] Die responsive Darstellung und echte Touch-Bedienung werden zusätzlich
+  auf einem physischen Smartphone und iPad manuell abgenommen.
+
+### Liefer- und Abnahmeprozess
+
+- [x] Die Umsetzung erfolgt auf dem Feature-Branch
+  `feature/us-056-upper-air-legend` ab `main`;
+  `main` bleibt bis zur Abnahme unverändert.
+- [ ] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
+  aus; die Preview wird vor der Abnahme auf Desktop, Smartphone und iPad
+  geprüft.
+- [ ] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
+  Branch-Preview bereit; der direkte Preview-Link wird in der Übergabe
+  genannt.
+
+### Lokaler Prüfstand (14.12.2026)
+
+`bash scripts/run-tests.sh` sowie der vollständige
+`node scripts/us033-browser-smoke-test.js` sind erfolgreich. Die neue
+Legendenprüfung läuft in Chromium und WebKit mit Desktop-, Smartphone- und
+Tablet-Ansichten einschließlich Offline-Neuladen. Zusätzlich wurde die
+Darstellung mit den aktuellen DWD-Karten visuell geprüft.
+Physische Geräteabnahme und Preview-Freigabe stehen noch aus; die Story
+bleibt bis dahin IN ARBEIT.
+
+### Quellen und fachliche Grundlage
+
+- [DWD: Allgemeines zu Analyse- und Kurzfrist-Prognosekarten Europa](https://www.dwd.de/DE/fachnutzer/hobbymet/wetter_europa/allgemeines_analyse_prognosekarten_europa_neu.html?lsbId=378468)
+- [DWD: Analyse- und Prognosekarten Europa](https://www.dwd.de/DE/leistungen/hobbymet_wk_europa/hobbyeuropakarten.html)
+- Aktuelle Produktgrafiken `ico_500ht_na_ana.png`, `ico_700rf_na_ana.png`
+  und `ico_850ht_na_ana.png`, fachlich/visuell abgeglichen am 14.12.2026:
+  Höhe/Temperatur bei 500/850 hPa, farbige Feuchteklassen bei 700 hPa.
+  Die ältere allgemeine DWD-Beschreibung zu Feuchte-Isolinien ist dafür
+  nicht unverändert auf die aktuelle Grafik übertragbar.
+- [DWD: Polarfrontjetstream – ein Starkwindband in der Höhe](https://www.dwd.de/DE/wetter/thema_des_tages/2015/3/29.html)
+- [DLR: Klimawirkung des Luftverkehrs, typische Reiseflughöhen](https://www.dlr.de/de/forschung-und-transfer/themen/emissionsfreies-fliegen/klimawirkung-luftverkehr)
+- [SKYbrary: Altitude, Flight Level and Height](https://skybrary.aero/articles/altitude-flight-level-and-height)
+
+---
+
 # 💡 IDEEN (UNSORTIERT)
 
 ## 🗺️ Geografische Auswahl für Seegebiete
 
-**Unverplante Idee:** Eine geografische Auswahl könnte die bestehende
-Gebietsliste aus US-036 ergänzen. Eine Umsetzung ist nicht eingeplant.
+**Weiterführende Idee außerhalb US-054:** Historische Bordwetter- und
+METAREA-Kartenflächen könnten zusätzlich aktuellen DWD-Berichtsteilen
+zugeordnet werden. US-054 setzt zunächst nur die Auswahl der aktuellen
+DWD-Referenzpunkte um; Flächenzuordnungen bleiben ungeplant, bis sie
+fachlich bestätigt sind.
 
 **Zuordnungsprinzip:**
 
