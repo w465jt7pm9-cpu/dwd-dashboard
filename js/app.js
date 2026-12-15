@@ -3270,11 +3270,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const above = Math.max(0, Math.min(bounds.bottom, filterBounds.top) - bounds.top)
     const opensUp = above > below
     const availableHeight = Math.max(0, (opensUp ? above : below) - 2)
-    const mobileHeightLimit = window.matchMedia('(max-width: 767px)').matches
+    const isMobileWidth = window.matchMedia('(max-width: 767px)').matches
+    const mobileHeightLimit = isMobileWidth
       ? window.innerHeight * (hasMapView ? 0.8 : 0.5)
       : availableHeight
-    const overlayPanel = hasMapView && window.innerHeight < 500 &&
-      (availableHeight < 260 || filterBounds.top < bounds.top || filterBounds.bottom > bounds.bottom)
+    const overlayPanel = hasMapView && window.innerHeight < 500
     const maxHeight = overlayPanel
       ? Math.max(0, Math.min(window.innerHeight, bounds.height) - 16)
       : Math.min(availableHeight, mobileHeightLimit)
@@ -3292,11 +3292,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (overflow > 0) {
         mapSurface.style.height = `${Math.max(120, mapSurface.clientHeight - overflow - 1)}px`
       }
-      if (!overlayPanel) {
+      if (!isMobileWidth && !overlayPanel) {
         const panelStyle = getComputedStyle(panel)
         const horizontalEdges = parseFloat(panelStyle.paddingLeft) + parseFloat(panelStyle.paddingRight) +
           parseFloat(panelStyle.borderLeftWidth) + parseFloat(panelStyle.borderRightWidth)
-        const desiredWidth = Math.max(320, filter.seaAreaMap.preferredWidth(mapSurface.clientHeight) + horizontalEdges)
+        const desiredWidth = Math.max(384, filter.seaAreaMap.preferredWidth(mapSurface.clientHeight) + horizontalEdges)
         panel.style.width = `min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)), ${desiredWidth}px)`
         overflow = panel.scrollHeight - panel.clientHeight
         if (overflow > 0) {
@@ -3652,6 +3652,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(updateSeaTimeseriesScrollHint)
   })
+  document.addEventListener('scroll', event => {
+    if (event.target instanceof Element && event.target.matches(
+      '.page, .nordatlantik-page, .sea-region-page, .boden-seewetter-page'
+    )) {
+      event.target.querySelectorAll(
+        '.nordatlantik-report, .sea-region-report, .boden-seewetter-current'
+      ).forEach(positionSeaAreaFilter)
+    }
+  }, true)
 
   function getSeaReportStatusLabel (payload, status) {
     return getCompactSeaReportStatusLabel(payload, status)

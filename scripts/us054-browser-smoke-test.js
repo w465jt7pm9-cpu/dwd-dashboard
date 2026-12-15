@@ -49,7 +49,7 @@ async function mockDwd (page, regionalFixture = regional) {
   await page.route('https://**', route => route.abort())
 }
 
-async function checkStableViewSwitch (filter, label, { requireListScroll = false } = {}) {
+async function checkStableViewSwitch (filter, label, { requireListScroll = false, stableWidth = true } = {}) {
   const listButton = filter.locator('.sea-area-filter__list-view')
   const mapButton = filter.locator('.sea-area-filter__map-view')
   const panel = filter.locator('.sea-area-filter__panel')
@@ -68,7 +68,7 @@ async function checkStableViewSwitch (filter, label, { requireListScroll = false
   await listButton.click()
   const after = await measure()
   const stableDimensions = ['top', 'height', 'list', 'map']
-  if (requireListScroll) stableDimensions.push('left', 'width')
+  if (stableWidth) stableDimensions.push('left', 'width')
   for (const [view, layout] of [['map', map], ['list', after]]) {
     for (const key of stableDimensions) {
       assert.ok(Math.abs(layout[key] - before[key]) <= 1,
@@ -264,7 +264,7 @@ async function runBrowserChecks (engine, name, url) {
         await page.keyboard.press('Home')
         await page.setViewportSize({ width: 1200, height: 900 })
         await page.waitForTimeout(700)
-        await checkStableViewSwitch(filter, `${name} desktop`)
+        await checkStableViewSwitch(filter, `${name} desktop`, { stableWidth: false })
         const panelWidth = await filter.locator('.sea-area-filter__panel').evaluate(panel => panel.getBoundingClientRect().width)
         assert.ok(panelWidth < 960, `map panel follows its geographic extent instead of filling the desktop: ${panelWidth}`)
         const desktopGroup = filter.locator('.sea-area-map__marker').filter({ hasText: /^[2-9][0-9]*$/ }).first()

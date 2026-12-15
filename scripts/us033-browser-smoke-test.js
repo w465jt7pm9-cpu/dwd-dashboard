@@ -1246,17 +1246,16 @@ async function runSeaAreaFilterCheck (
   }
   await atlanticToggle.click()
   await page.setViewportSize({ width: 667, height: 375 })
-  await page.waitForTimeout(100)
-  const landscapePanel = await atlanticFilter.locator('.sea-area-filter__panel').boundingBox()
-  const landscapePage = await page.locator('.page[data-page="3"] .nordatlantik-page').boundingBox()
-  if (!landscapePanel || !landscapePage ||
-      landscapePanel.y < landscapePage.y - 1 ||
-      landscapePanel.y + landscapePanel.height > landscapePage.y + landscapePage.height + 1 ||
-      landscapePanel.height < 50) {
-    throw new Error(
-      `Landscape filter must remain usable within the page: ${JSON.stringify({ landscapePanel, landscapePage })}`
-    )
-  }
+  await page.waitForFunction(() => {
+    const landscapePage = document.querySelector('.page[data-page="3"] .nordatlantik-page')
+    const panel = landscapePage.querySelector('.sea-area-filter__panel')
+    const pageBounds = landscapePage.getBoundingClientRect()
+    const panelBounds = panel.getBoundingClientRect()
+    return !panel.querySelector('.sea-area-filter__map-close').hidden &&
+      panelBounds.top >= pageBounds.top - 1 &&
+      panelBounds.bottom <= pageBounds.bottom + 1 &&
+      panelBounds.height >= 50
+  }, null, { timeout: 5000 })
   await page.setViewportSize(initialViewport)
   await page.evaluate(() =>
     localStorage.removeItem('dwdRegionalSeaReport:mittelmeer-ost')
