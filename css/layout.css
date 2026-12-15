@@ -1180,7 +1180,8 @@
   z-index: 3;
 }
 
-.sea-region-report__header:has(.sea-area-filter__toggle[aria-expanded='true']) {
+.sea-region-report__header:has(.sea-area-filter__toggle[aria-expanded='true']),
+.nordatlantik-report__header:has(.sea-area-filter__toggle[aria-expanded='true']) {
   z-index: 13; /* Geöffnetes Filterpanel vor der Daumenkino-Steuerung. */
 }
 
@@ -1320,6 +1321,132 @@
   display: block;
   width: fit-content;
   flex: 0 0 auto;
+}
+
+.sea-area-filter__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+
+.sea-area-filter__views button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.sea-area-filter__views button[aria-pressed='true'] {
+  background: #4b7f9f;
+  font-weight: 700;
+}
+
+.sea-area-map__surface {
+  position: relative;
+  height: clamp(240px, 45vh, 440px);
+  overflow: hidden;
+  background: #e2e6e8;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.sea-area-map__surface:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: -3px;
+}
+
+.sea-area-map__surface canvas,
+.sea-area-map__markers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sea-area-map__markers {
+  pointer-events: none;
+}
+
+.sea-area-filter__panel .sea-area-map__marker {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.sea-area-map__marker-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #245c77;
+  color: #fff;
+  box-shadow: 0 1px 3px #294252;
+  font-weight: 700;
+}
+
+.sea-area-map__marker.is-off .sea-area-map__marker-symbol {
+  border-color: #28526b;
+  background: #f7fbfd;
+  color: #28526b;
+}
+
+.sea-area-map__marker.is-mixed .sea-area-map__marker-symbol {
+  background: #805d19;
+}
+
+.sea-area-map__label {
+  position: absolute;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #fffffff0;
+  color: #17364b;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sea-area-map__source {
+  margin: var(--space-1) 0;
+  font-size: 0.8rem;
+}
+
+.sea-area-map__dialog {
+  max-width: min(440px, 90vw);
+  max-height: 80vh;
+  padding: var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  background: #101b29;
+  color: #fff;
+}
+
+.sea-area-map__dialog::backdrop {
+  background: #10233399;
+}
+
+.sea-area-map__dialog h4 {
+  margin: 0 0 var(--space-2);
+}
+
+.sea-area-map__dialog-options {
+  max-height: 55vh;
+  overflow: auto;
+}
+
+.sea-area-filter__panel .sea-area-map__dialog-options label {
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
 }
 
 .sea-area-filter__help,

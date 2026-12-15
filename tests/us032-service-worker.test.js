@@ -72,6 +72,7 @@ function appShellResponse (url) {
   const { pathname } = new URL(url)
   if (pathname.endsWith('.css')) return textResponse('css', 'text/css; charset=utf-8')
   if (pathname.endsWith('.js')) return textResponse('js', 'application/javascript')
+  if (pathname.endsWith('.json')) return textResponse('{}', 'application/json')
   if (pathname.endsWith('.png')) return textResponse('png', 'image/png')
   return textResponse('<html>', 'text/html; charset=utf-8')
 }
@@ -192,6 +193,8 @@ async function testPrecacheUsesRealShellUrls () {
   assert.ok(keys.includes(`${APP_ORIGIN}/`))
   assert.ok(keys.includes(`${APP_ORIGIN}/css/layout.css`))
   assert.ok(keys.includes(`${APP_ORIGIN}/js/app.js`))
+  assert.ok(keys.includes(`${APP_ORIGIN}/js/sea-area-map.js`))
+  assert.ok(keys.includes(`${APP_ORIGIN}/data/ne-10m-coastline-us054.json`))
   assert.ok(!keys.some(key => key.includes('/js/index.html')))
   assert.ok(!keys.includes(`${APP_ORIGIN}/index.html`))
   assert.ok(sw.fetchCalls.every(({ init }) => init?.cache === 'reload'))
@@ -359,6 +362,10 @@ async function testStaticAndNavigationOfflineFallback () {
     .dispatchFetch({ url: `${APP_ORIGIN}/css/layout.css`, mode: 'cors' })
     .settled()
   assert.strictEqual(await cssResponse.text(), 'css')
+  const missingResponse = await sw
+    .dispatchFetch({ url: `${APP_ORIGIN}/css/missing.css`, mode: 'cors' })
+    .settled()
+  assert.strictEqual(missingResponse.status, 503)
 
   const navigationResponse = await sw
     .dispatchFetch({ url: `${APP_ORIGIN}/?page=3`, mode: 'navigate' })

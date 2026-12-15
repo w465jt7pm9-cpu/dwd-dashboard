@@ -2037,7 +2037,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const timeseries = parseSeaTimeseriesFromHtml(
       rawHtml,
-      'Streckenwetter'
+      'Streckenwetter',
+      true
     )
     if (!reportTitle) {
       throw new Error('DWD-Berichtstitel ist leer')
@@ -2193,7 +2194,7 @@ document.addEventListener('DOMContentLoaded', () => {
       )
     }
 
-    const timeseries = parseSeaTimeseriesFromHtml(rawHtml, config.label, config.key === 'mittelmeer-ost')
+    const timeseries = parseSeaTimeseriesFromHtml(rawHtml, config.label, true)
     return {
       reportTitle: config.reportTitle,
       issuedAt: `${issueMatch[1]}, ${issueMatch[2]} UTC`,
@@ -2213,7 +2214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const htmlText = await response.text()
-    const parsedTimeseries = parseSeaTimeseriesFromHtml(htmlText, config.label)
+    const parsedTimeseries = parseSeaTimeseriesFromHtml(htmlText, config.label, true)
 
     return {
       ...parsedTimeseries,
@@ -3232,13 +3233,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const active = filter?.contains(document.activeElement)
       ? document.activeElement
       : null
+    filter?.destroySeaAreaMap?.()
     return {
       open: filter?.querySelector('.sea-area-filter__toggle')
         ?.getAttribute('aria-expanded') === 'true',
       scrollTop: wrap?.scrollTop || 0,
       scrollLeft: wrap?.scrollLeft || 0,
       panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
-      focus: active?.matches('input')
+      focus: active?.closest('.sea-area-filter__map') ? { type: 'map' }
+        : active?.matches('input')
         ? {
             type: active.matches('.sea-area-filter__group-toggle') ? 'group' : 'input',
             value: active.value
@@ -3267,11 +3270,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const opensUp = above > below
     const availableHeight = Math.max(0, (opensUp ? above : below) - 2)
     const mobileHeightLimit = window.matchMedia('(max-width: 767px)').matches
-      ? window.innerHeight / 2
+      ? window.innerHeight * (panel.classList.contains('is-map') ? 0.8 : 0.5)
       : availableHeight
-    panel.style.top = opensUp ? 'auto' : '100%'
-    panel.style.bottom = opensUp ? '100%' : 'auto'
-    panel.style.maxHeight = `${Math.min(availableHeight, mobileHeightLimit)}px`
+    const overlayMap = panel.classList.contains('is-map') &&
+      window.innerHeight < 500 && availableHeight < 260
+    panel.style.top = overlayMap ? `${bounds.top - toggleBounds.top + 8}px` : opensUp ? 'auto' : '100%'
+    panel.style.bottom = overlayMap ? 'auto' : opensUp ? '100%' : 'auto'
+    panel.style.maxHeight = `${overlayMap
+      ? Math.max(0, Math.min(window.innerHeight, bounds.height) - 16)
+      : Math.min(availableHeight, mobileHeightLimit)}px`
+    const mapClose = panel.querySelector('.sea-area-filter__map-close')
+    if (mapClose) mapClose.hidden = !overlayMap
+    const mapSurface = panel.querySelector('.sea-area-map__surface')
+    if (mapSurface && panel.classList.contains('is-map')) {
+      mapSurface.style.height = ''
+      const overflow = panel.scrollHeight - panel.clientHeight
+      if (overflow > 0) {
+        mapSurface.style.height = `${Math.max(120, mapSurface.clientHeight - overflow - 1)}px`
+      }
+    }
     panel.style.left = `${Math.min(0, bounds.right - toggleBounds.left - panel.getBoundingClientRect().width)}px`
   }
 
@@ -3306,6 +3323,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reportElement.querySelector('.sea-area-filter__help').textContent =
       lastGroupSelected ? 'Vor dem Abwählen der letzten Gruppe zuerst ein anderes Gebiet auswählen.'
         : selectedCount === 1 ? 'Mindestens ein Gebiet bleibt ausgewählt.' : ''
+    reportElement.querySelector('.sea-area-filter')?.seaAreaMap?.render()
     if (applyFilter) {
       applyFilter(reportElement, state, areas)
     } else {
@@ -3349,6 +3367,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { groupBy = null, groups = null, applyFilter = null } = {}
   ) {
     const state = getSeaAreaFilterState(key, payload.areas)
+    const mapEnabled = key !== 'boden-seewetter'
     const header = reportElement.querySelector(
       '.nordatlantik-report__header, .sea-region-report__header, .boden-seewetter__forecast-heading'
     )
@@ -3356,7 +3375,10 @@ document.addEventListener('DOMContentLoaded', () => {
       payload.areas.map(area => [area.areaName, area])
     )
     const renderOption = name => {
-      const warning = getSeaReferencePositionWarning(key, areasByName.get(name).position)
+      const position = areasByName.get(name).position
+      const warning = mapEnabled && window.SeaAreaMap && !window.SeaAreaMap.parsePosition(position)
+        ? 'Keine gültige DWD-Referenzposition'
+        : getSeaReferencePositionWarning(key, position)
       const hintId = `position-${key}-${state.known.indexOf(name)}`
       const description = warning ? ` aria-describedby="${hintId}"` : ''
       return `<div class="sea-area-filter__option"><label><input type="checkbox" value="${escapeHtml(name)}"${description}> ${escapeHtml(name)}</label><button type="button" class="sea-area-filter__only" data-area="${escapeHtml(name)}" aria-label="Nur ${escapeHtml(name)} anzeigen">Nur dieses</button></div>` +
@@ -3394,8 +3416,11 @@ document.addEventListener('DOMContentLoaded', () => {
       '</button>',
       `<div class="sea-area-filter__panel" id="sea-area-filter-panel-${key}"${previousView.open ? '' : ' hidden'}>`,
       '<div class="sea-area-filter__heading"><h3>Sichtbare Seegebiete</h3><button type="button" class="sea-area-filter__all">Alle anzeigen</button></div>',
+      mapEnabled ? '<div class="sea-area-filter__views"><button type="button" class="sea-area-filter__list-view" aria-pressed="true">Liste</button><button type="button" class="sea-area-filter__map-view" aria-pressed="false">Karte</button><button type="button" class="sea-area-filter__map-reset" hidden>Zurücksetzen</button><button type="button" class="sea-area-filter__map-close" aria-label="Gebietsauswahl schließen" hidden>×</button></div><p class="sea-area-filter__map-status" role="status"></p><div class="sea-area-filter__map" hidden></div>' : '',
+      '<div class="sea-area-filter__list">',
       groups ? '<p class="sea-area-filter__group-note">Sammelgruppen zur Auswahl, keine offiziellen DWD-Gebietsgrenzen.</p>' : '',
       `<fieldset><legend class="sea-area-filter__legend">Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
+      '</div>',
       '</div></div>',
       '<p class="sea-area-filter__reset-notice" role="status" hidden>Ausgewählte Gebiete nicht mehr verfügbar: Alle Gebiete werden angezeigt.</p>',
       '<p class="sea-area-filter__storage-warning" role="status" hidden>Die Gebietsauswahl konnte nicht dauerhaft gespeichert werden.</p>'
@@ -3404,6 +3429,115 @@ document.addEventListener('DOMContentLoaded', () => {
     const filter = reportElement.querySelector('.sea-area-filter')
     const toggle = filter.querySelector('.sea-area-filter__toggle')
     const panel = filter.querySelector('.sea-area-filter__panel')
+    let openMapView = null
+    if (mapEnabled) {
+      const storageKey = `dwdSeaAreaMapView:${key}`
+      const list = filter.querySelector('.sea-area-filter__list')
+      const map = filter.querySelector('.sea-area-filter__map')
+      const mapStatus = filter.querySelector('.sea-area-filter__map-status')
+      const listButton = filter.querySelector('.sea-area-filter__list-view')
+      const mapButton = filter.querySelector('.sea-area-filter__map-view')
+      const reset = filter.querySelector('.sea-area-filter__map-reset')
+      const mapClose = filter.querySelector('.sea-area-filter__map-close')
+      let requestedView = 'list'
+      let controllerPromise = null
+      let destroyed = false
+      let restoreMapFocus = previousView.focus?.type === 'map'
+      let initialView = 'list'
+      try {
+        initialView = localStorage.getItem(storageKey) === 'map' ? 'map' : 'list'
+      } catch (error) {
+        console.warn('Kartenansicht konnte nicht geladen werden.', error)
+      }
+      function saveView (view) {
+        try {
+          localStorage.setItem(storageKey, view)
+        } catch (error) {
+          console.warn('Kartenansicht konnte nicht gespeichert werden.', error)
+          mapStatus.textContent = 'Die Ansicht konnte nicht dauerhaft gespeichert werden.'
+        }
+      }
+      async function showView (view, persist = true) {
+        requestedView = view
+        if (view === 'map') {
+          if (!window.SeaAreaMap) {
+            mapStatus.textContent = 'Die Karte ist nicht verfügbar. Die Liste bleibt nutzbar.'
+            return
+          }
+          mapStatus.textContent = 'Karte wird geladen …'
+          try {
+            if (!controllerPromise) {
+              controllerPromise = window.SeaAreaMap.create({
+                container: map,
+                areas: payload.areas,
+                isSelected: name => !state.excluded.includes(name),
+                onToggle: name => {
+                  if (!state.excluded.includes(name) && state.known.length - state.excluded.length === 1) {
+                    mapStatus.textContent = 'Mindestens ein Gebiet bleibt ausgewählt.'
+                    return
+                  }
+                  state.excluded = state.excluded.includes(name)
+                    ? state.excluded.filter(item => item !== name)
+                    : [...state.excluded, name]
+                  state.resetNotice = false
+                  mapStatus.textContent = ''
+                  saveSeaAreaFilterState(key, state)
+                  updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
+                },
+                status: mapStatus
+              })
+            }
+            const controller = await controllerPromise
+            if (destroyed) {
+              controller.destroy()
+              return
+            }
+            filter.seaAreaMap = controller
+            if (requestedView !== 'map') return
+          } catch (error) {
+            controllerPromise = null
+            console.warn('Seegebietskarte konnte nicht geladen werden.', error)
+            const reason = error?.code === 'NO_POSITIONS'
+              ? 'Es sind keine gültigen Referenzpositionen vorhanden.'
+              : error?.code === 'OUTSIDE_COAST'
+                ? 'Für mindestens ein Gebiet fehlen lokale Küstendaten.'
+                : 'Die Küstendaten konnten nicht geladen werden.'
+            mapStatus.textContent = `${reason} Die Karte ist nicht verfügbar. Die Liste bleibt nutzbar.`
+            return
+          }
+        }
+        list.hidden = view === 'map'
+        map.hidden = view !== 'map'
+        reset.hidden = view !== 'map'
+        panel.classList.toggle('is-map', view === 'map')
+        listButton.setAttribute('aria-pressed', String(view === 'list'))
+        mapButton.setAttribute('aria-pressed', String(view === 'map'))
+        mapStatus.textContent = ''
+        if (view === 'map') {
+          filter.seaAreaMap.fit()
+          if (restoreMapFocus && document.activeElement === document.body) {
+            map.querySelector('.sea-area-map__surface')?.focus({ preventScroll: true })
+          }
+          restoreMapFocus = false
+        }
+        if (persist) saveView(view)
+        positionSeaAreaFilter(reportElement)
+      }
+      filter.destroySeaAreaMap = () => {
+        destroyed = true
+        filter.seaAreaMap?.destroy()
+      }
+      openMapView = () => {
+        if (initialView === 'map') {
+          initialView = 'list'
+          void showView('map', false)
+        }
+      }
+      listButton.addEventListener('click', () => { void showView('list') })
+      mapButton.addEventListener('click', () => { void showView('map') })
+      reset.addEventListener('click', () => filter.seaAreaMap?.fit())
+      mapClose.addEventListener('click', () => closeSeaAreaFilter(toggle))
+    }
     toggle.addEventListener('click', () => {
       if (!panel.hidden) {
         closeSeaAreaFilter(toggle)
@@ -3414,6 +3548,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       toggle.setAttribute('aria-expanded', 'true')
       panel.hidden = false
+      openMapView?.()
       positionSeaAreaFilter(reportElement)
     })
     if (!seaReportWeatherListeners.has(reportElement)) {
@@ -3466,9 +3601,12 @@ document.addEventListener('DOMContentLoaded', () => {
       })
     })
     updateSeaAreaFilterView(reportElement, state, payload.areas, applyFilter)
+    if (previousView.open) openMapView?.()
     filter.querySelector('.sea-area-filter__panel').scrollTop = previousView.panelScrollTop
     if (previousView.focus) {
-      const focusedElement = previousView.focus.type === 'toggle'
+      const focusedElement = previousView.focus.type === 'map'
+        ? null
+        : previousView.focus.type === 'toggle'
         ? filter.querySelector('.sea-area-filter__toggle')
         : previousView.focus.type === 'all'
           ? filter.querySelector('.sea-area-filter__all')

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dwd-dashboard-release-1.17.0'
+const CACHE_VERSION = 'dwd-dashboard-us054-1.17.0'
 // Maps survive app releases; each map keeps only its latest copy.
 const MAP_IMAGE_CACHE = 'dwd-dashboard-map-images'
 const IMAGE_CACHE_FALLBACK_MESSAGE = 'dwd-image-cache-fallback'
@@ -12,7 +12,9 @@ const APP_SHELL_ASSETS = [
   './css/layout.css',
   './css/components.css',
   './css/utilities.css',
+  './js/sea-area-map.js',
   './js/app.js',
+  './data/ne-10m-coastline-us054.json',
   './images/icon-180.png',
   './images/icon-192.png',
   './images/icon-512.png'
@@ -206,7 +208,8 @@ async function handleStaticRequest (request) {
     await cacheResponse(request, networkResponse)
     return networkResponse
   } catch {
-    return caches.match(request)
+    return (await caches.match(request)) ||
+      new Response('Offline: Ressource nicht verfügbar.', { status: 503 })
   }
 }
 

@@ -119,6 +119,16 @@ assert.deepStrictEqual(JSON.parse(JSON.stringify(report.areas)), [{
   ]
 }], 'DWD route, time, wind, gust, wave, and weather fields must be retained')
 
+const missingPositionReport = fixture.replace('</table>', [
+  '<tr><td colspan="7">Ohne Position WT: 16 C</td></tr>',
+  '<tr><td>Sa</td><td>06</td><td>W</td><td>4</td><td>5</td><td>1</td><td>SH</td></tr>',
+  '</table>'
+].join(''))
+const missingPositionAreas = context.parseStreckenwetterberichtFromHtml(missingPositionReport).areas
+assert.strictEqual(missingPositionAreas[1].areaName, 'Ohne Position')
+assert.strictEqual(missingPositionAreas[1].position, '')
+assert.strictEqual(missingPositionAreas[1].rows.length, 1)
+
 const currentSlotPayload = {
   forecastStartAt: report.forecastStartAt,
   forecastPeriod: report.forecastPeriod,
