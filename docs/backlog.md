@@ -48,12 +48,7 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-006 – Wind-gegen-Strom Erkennung (Nordsee)
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
-- US-054 – Seegebiete auf einer Karte auswählen
 - US-055 – DWD-Quellen nach Produktart einordnen und externe Navigation kennzeichnen
-
-## 🔄 IN ARBEIT
-
-Derzeit keine.
 
 ## ✅ DONE
 
@@ -107,6 +102,7 @@ Derzeit keine.
 - US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 - US-052 – Projekt über GitHub Sponsors dezent unterstützen
 - US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
+- US-054 – Seegebiete auf einer Karte auswählen
 - US-056 – Höhenwetter-Karten als Planungshilfe verstehen
 
 ---
@@ -4547,9 +4543,9 @@ Dabei möchte ich erkennen, welche Inhalte unterwegs eine Verbindung brauchen.
 
 ---
 
-## 🟥 US-054 – Seegebiete auf einer Karte auswählen
+## ✅ US-054 – Seegebiete auf einer Karte auswählen
 
-**Status:** TODO
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Gebietsauswahl aus US-036, Berichte aus US-030 und US-031.
 Die frühere US-038 wurde verworfen; diese Story greift die Kartenidee für alle
@@ -4564,77 +4560,144 @@ zuordnen und die Zeitreihe einfacher filtern kann.
 ### UX-Entwurf
 
 - Karte und Liste sind alternative Ansichten derselben Gebietsauswahl.
+- Beim Wechsel zwischen Karte und Liste bleiben die Höhe des Auswahlfensters
+  und die Position der Ansichtsschalter gleich.
+- Die zuletzt verwendete Ansicht wird je Bericht wiederhergestellt. Ohne
+  gespeicherte Ansicht oder bei nicht verfügbarem Speicher öffnet die Liste.
 - Auf schmalen Displays wird die Karte nicht neben eine unlesbar enge Liste
   gezwängt; auf dem iPad und Desktop darf der verfügbare Platz besser genutzt
   werden.
-- Die Karte zeigt Küstenlinien und die aktuellen DWD-Referenzpunkte. Ein
-  sichtbarer Hinweis macht klar, dass ein Punkt eine Referenzposition und
-  keine Gebietsgrenze darstellt.
+- Auf der Karte verschiebt ein Finger den Ausschnitt, zwei Finger zoomen;
+  ein kurzer Tipp wählt ein Gebiet. Außerhalb der Karte bleiben Seiten-Scrollen
+  und Karussellbedienung wie gewohnt möglich. Sichtbare Zurücksetzen- und
+  `+`/`−`-Schaltflächen entfallen. Ein Doppeltipp auf eine freie Kartenstelle
+  vergrößert die Karte; die Tastaturbedienung ermöglicht Verschieben und
+  Zoomen.
+- Das Verschieben bleibt auf den lokal verfügbaren Küstenausschnitt begrenzt.
+  Ist der Kartenausschnitt größer als die verfügbaren Daten, wird der Bereich
+  außerhalb davon erkennbar abgesetzt.
+- Die Karte zeigt Küstenlinien und die aktuellen DWD-Referenzpunkte ohne
+  sichtbare Quellenzeile. Eine zugängliche Beschreibung nennt die
+  Küstenquelle und erläutert, dass die Punkte Referenzpositionen und keine
+  Gebietsgrenzen darstellen.
+- Für den Prototyp sind Natural-Earth-Küstenlinien im Maßstab 1:10 Mio.
+  vorgesehen. Lesbarkeit und Dateigröße des regionalen Zuschnitts werden
+  vor der endgültigen Festlegung geprüft.
+- Belegte und für die Weiterverwendung freigegebene Gebietsflächen können
+  zusätzlich zu den Referenzpunkten angezeigt werden. Ein Tipp auf Fläche
+  oder Punkt schaltet das zugehörige Gebiet; bei mehrdeutiger Flächenauswahl
+  öffnet sich ein zugängliches Auswahlfenster über der sichtbar bleibenden
+  Karte. Es bleibt für mehrere Änderungen geöffnet, bis es geschlossen wird.
+- Ausgewählte Gebietsflächen sind leicht eingefärbt, ausgeblendete Flächen
+  erscheinen als Umriss. Die Punkte zeigen den Zustand zusätzlich durch
+  Symbole.
+- Gebietsnamen erscheinen direkt an den Punkten, soweit genügend Platz
+  vorhanden ist. Bei Platzmangel wird die Schrift zunächst moderat und
+  lesbar verkleinert, danach der Name mit „…“ abgekürzt. Die Abkürzung
+  enthält mindestens drei Buchstaben und ist unter allen Gebietsnamen des
+  aktuellen Berichts eindeutig. Reicht der Platz auch dafür nicht aus oder
+  würde eine Beschriftung überlappen, wird sie ausgeblendet. Beim Zoomen
+  können Namen wieder größer oder vollständig erscheinen; vollständige
+  Namen bleiben über die Auswahl und die Liste zugänglich. Die Schreibweise
+  entspricht dem jeweiligen deutschen DWD-Bericht.
 - Nahe beieinanderliegende oder identische Referenzpunkte werden als
-  Punktgruppe angeboten. Ein Tipp oder Klick auf die Gruppe öffnet eine
-  Auswahlliste, in der die zugehörigen Gebiete einzeln schaltbar sind.
+  Punktgruppe angeboten. Ein Tipp oder Klick auf die Gruppe öffnet ein
+  Auswahlfenster über der sichtbar bleibenden Karte, in dem die zugehörigen
+  Gebiete einzeln schaltbar sind. Das Fenster bleibt für mehrere Änderungen
+  geöffnet, bis es geschlossen wird.
 - Die Liste bleibt als vollständige, tastatur- und screenreaderfreundliche
   Alternative verfügbar.
 
 ### Akzeptanzkriterien
 
-- [ ] Auf allen fünf integrierten Berichten kann zwischen Karten- und
+- [x] Auf allen fünf integrierten Berichten kann zwischen Karten- und
   Listenansicht gewechselt werden. Beide Ansichten verwenden dieselbe Auswahl;
   Gruppenstatus und gefilterte Zeitreihe werden unmittelbar aktualisiert.
-- [ ] Die Karte zeigt lokal verfügbare Vektorküstenlinien und die gültigen
-  Referenzpositionen der aktuell geladenen DWD-Gebiete. Es werden keine
-  unbelegten Gebietsflächen oder Grenzen dargestellt.
-- [ ] Quelle, Lizenz und erforderliche Attribution der Küstengeometrien sind
-  dokumentiert; die Attribution ist in der Kartenansicht sichtbar.
-- [ ] Beim Öffnen und beim Wechsel des Berichts zeigt der Kartenausschnitt
-  alle gültigen Referenzpunkte und die relevante Küste. „Zurücksetzen“ stellt
-  den passenden Ausschnitt des aktuellen Berichts wieder her; kein Marker
-  liegt außerhalb des sichtbaren Ausschnitts.
-- [ ] Legende und zugängliche Beschreibung erklären, dass Kartenmarker
+- [x] Die Ansichtsschalter behalten beim Wechsel zwischen Liste und Karte
+  ihre Position; das Auswahlfenster bleibt dabei gleich hoch.
+- [x] Die zuletzt verwendete Ansicht wird je Bericht beim erneuten Öffnen und
+  Neustart wiederhergestellt. Ohne gespeicherten Wert oder bei nicht
+  verfügbarem Speicher bleibt die Liste nutzbar und ist die Startansicht.
+- [x] Die Karte zeigt lokal verfügbare Vektorküstenlinien und die gültigen
+  Referenzpositionen der aktuell geladenen DWD-Gebiete. Gebietsflächen werden
+  nur bei geprüfter Zuordnung, Herkunft und Nutzungsberechtigung dargestellt;
+  ohne solche Fläche bleibt das Gebiet bei gültiger Referenzposition über
+  seinen Referenzpunkt auswählbar.
+- [x] Quelle, Lizenz und erforderliche Attribution der Küstengeometrien sind
+  dokumentiert; die Küstenquelle ist in der zugänglichen Kartenbeschreibung
+  enthalten.
+- [x] Beim Öffnen und beim Wechsel des Berichts zeigt der Kartenausschnitt
+  alle gültigen Referenzpunkte und die relevante Küste; kein Marker liegt
+  außerhalb des sichtbaren Ausschnitts.
+- [x] Die zugängliche Beschreibung erklärt, dass Kartenmarker
   DWD-Referenzpunkte und keine Gebietsausdehnungen sind. Marker sind dem
-  vollständigen DWD-Gebietsnamen zugeordnet.
-- [ ] Ein Marker schaltet das zugehörige Gebiet ein oder aus. Checkboxen,
+  vollständigen DWD-Gebietsnamen zugeordnet. Namen werden an den Punkten
+  ohne Überlappung angezeigt; bei Platzmangel wird die Schrift lesbar
+  verkleinert und der Name gegebenenfalls mit mindestens drei Buchstaben
+  und „…“ eindeutig innerhalb des Berichts abgekürzt. Andernfalls entfällt
+  die Beschriftung. Die vollständigen Namen bleiben über die Auswahl und die
+  Liste sowie für Screenreader zugänglich.
+- [x] Ein Marker schaltet das zugehörige Gebiet ein oder aus. Checkboxen,
   Sammelgruppen und Marker zeigen denselben Zustand; „Alle anzeigen“,
   „Nur dieses“, die bestehende Speicherung je Bericht und die Regel, dass
   mindestens ein Gebiet sichtbar bleibt, funktionieren unverändert.
-- [ ] Gebiete ohne gültige Referenzposition bleiben in der Liste auswählbar
+- [x] Gebietsflächen werden derzeit nicht dargestellt. Bei einer späteren
+  Darstellung schaltet eine Gebietsfläche dasselbe Gebiet wie ihr
+  Referenzpunkt. Ausgewählte Flächen sind leicht eingefärbt, ausgeblendete
+  Flächen als Umriss dargestellt; die Punkte kennzeichnen den Zustand
+  zusätzlich durch Symbole. Ist die Flächenauswahl mehrdeutig, öffnet sich
+  über der sichtbar bleibenden Karte ein zugängliches Auswahlfenster mit
+  vollständigen Namen und Auswahlzuständen. Es ist per Touch, Maus und
+  Tastatur bedienbar, bleibt nach Änderungen geöffnet und lässt sich
+  schließen; danach kehrt der Tastaturfokus zum auslösenden Kartenelement
+  zurück.
+- [x] Gebiete ohne gültige Referenzposition bleiben in der Liste auswählbar
   und werden mit einem verständlichen Hinweis nicht auf der Karte platziert.
   Räumlich nahe oder gleiche Punkte sind über eine Punktgruppe mit
-  zugänglicher Auswahlliste einzeln auswählbar; die Liste zeigt vollständige
-  Gebietsnamen und Auswahlzustände und ist per Touch, Maus und Tastatur
-  bedienbar.
-- [ ] Marker sind ohne Hover per Touch, Maus und Tastatur bedienbar,
+  zugänglichem Auswahlfenster einzeln auswählbar; es zeigt vollständige
+  Gebietsnamen und Auswahlzustände, ist per Touch, Maus und Tastatur bedienbar,
+  bleibt nach Änderungen geöffnet und lässt sich schließen. Danach kehrt der
+  Tastaturfokus zur Punktgruppe zurück.
+- [x] Marker sind ohne Hover per Touch, Maus und Tastatur bedienbar,
   mindestens 44 × 44 CSS-Pixel groß, beschriftet und mit sichtbarem Fokus
   versehen.
   Der Auswahlzustand ist zusätzlich zu Farbe auch durch Symbol/Status und
   einen zugänglichen Namen erkennbar.
   Kartenbedienung löst auf Touch-Geräten nicht versehentlich Carousel-
   Navigation oder Seitenwechsel aus.
-- [ ] Die Darstellung und Bedienung funktionieren auf Smartphone im Hoch-
+- [x] Die Darstellung und Bedienung funktionieren auf Smartphone im Hoch-
   und Querformat, iPad im Hoch- und Querformat sowie Desktop. Auf kleinen
   Displays ist die Karte groß genug für die Auswahl; sie lässt sich per
-  Touch und Maus vergrößern, verschieben und mit einer zugänglichen Aktion
-  auf den Kartenausschnitt zurücksetzen.
-- [ ] Küstenlinien und Auswahl funktionieren offline und erzeugen keine
+  Ein-Finger-Geste verschieben und per Zwei-Finger-Geste zoomen. Ein kurzer
+  Tipp wählt ein Gebiet, ohne eine Verschiebung auszulösen. Außerhalb der
+  Karte bleiben Seiten-Scrollen und Karussellbedienung möglich. Ein
+  Doppeltipp auf eine freie Kartenstelle vergrößert. Verschieben und Zoomen
+  sind auch mit Maus und Tastatur möglich; sichtbare Zurücksetzen- und
+  `+`/`−`-Schaltflächen gibt es nicht. Der verfügbare Küstenausschnitt begrenzt das
+  Verschieben; unvermeidbare Bereiche außerhalb der Daten sind erkennbar
+  abgesetzt.
+- [x] Küstenlinien und Auswahl funktionieren offline und erzeugen keine
   Anfragen an externe Kartenkachel-Dienste. Die bisherige Listenbedienung
   bleibt offline verfügbar.
-- [ ] Wenn Kartendaten fehlen oder nicht geladen werden können, bleibt die
+- [x] Wenn Kartendaten fehlen oder nicht geladen werden können, bleibt die
   Listenansicht funktionsfähig und ein verständlicher Hinweis erklärt, warum
   die Karte nicht verfügbar ist.
-- [ ] Automatisierte Tests prüfen Synchronisierung, Auswahlzustände,
+- [x] Automatisierte Tests prüfen Synchronisierung, Auswahlzustände,
   fehlende Koordinaten und zugängliche Beschriftungen. Die responsive
   Bedienung wird zusätzlich auf den passenden Touch-Ansichten geprüft.
 
 ### Liefer- und Abnahmeprozess
 
-- [ ] Die Umsetzung erfolgt auf einem eigenen Feature-Branch ab `main`;
+- [x] Die Umsetzung erfolgt auf einem eigenen Feature-Branch ab `main`;
   `main` bleibt bis zur Abnahme unverändert.
-- [ ] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
+- [x] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
   aus. Die relevanten Desktop- und Touch-Ansichten werden vor der Abnahme
   geprüft.
-- [ ] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
+- [x] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
   Branch-Preview bereit; der direkte Preview-Link wird in der Übergabe
   genannt.
+
+Die Prüfung auf iPhone und iPad wurde am 15.12.2026 bestätigt.
 
 ### Fachliche Abgrenzung und frühere Ideen
 
@@ -4857,6 +4920,40 @@ iPhone und iPad abgenommen. Die Preview-Freigabe wurde am selben Tag erteilt.
 ---
 
 # 💡 IDEEN (UNSORTIERT)
+
+## Kartenansicht für den Nord- und Ostsee-Textbericht
+
+**Erweiterung außerhalb des bisherigen Umfangs von US-054:** Die
+Gebietsauswahl des aktuellen Seewetterberichts auf „Wetterlage & Seewetter“
+soll ebenfalls eine Kartenalternative erhalten. Karten- und Listenansicht
+filtern dieselben Berichtsteile; die bestehende Auswahl, Gruppierung,
+Speicherung und Offline-Nutzung bleiben erhalten.
+
+**Recherche am 15.12.2026:**
+
+- Der [DWD-Seewetterbericht Nord- und Ostsee](https://opendata.dwd.de/weather/maritime/forecast/german/FQEN50_EDZW_LATEST)
+  nennt neun Gebiete, enthält aber keine Referenzkoordinaten.
+- Die bereits vorliegende DWD-Karte
+  `tests\fixtures\dwd\dwd-seewettergebiete.jpg` (Stand 10/2025) zeigt
+  dieselben Berichtsgebiete und deren räumliche Einteilung. Sie stellt
+  „SW-Nordsee“ als Humber und Themse dar; eine einfache Zuordnung eines
+  einzelnen gleichnamigen Zeitreihenpunkts genügt hier nicht.
+- Die unten dokumentierten Referenzpunkte der Nordsee- und Ostsee-Zeitreihen
+  bieten Anhaltspunkte, etwa für Fischer, Skagerrak und Kattegat. Andere
+  Berichtsteile fassen mehrere Zeitreihen-Teilgebiete zusammen oder verwenden
+  abweichende Namen. Die Zuordnung ist für jedes Gebiet anhand der DWD-Karte
+  fachlich zu prüfen; die Punkte stammen aus anderen DWD-Produkten und dürfen
+  nicht als vom Textbericht gelieferte Positionen bezeichnet werden.
+- Die DWD-Karte enthält Kartendaten Dritter. Ihre technische Übernahme,
+  Nachzeichnung oder Veröffentlichung und eine etwaige Darstellung von
+  Gebietsflächen setzen eine gesonderte Prüfung von Herkunft und
+  Nutzungsrechten voraus. Bis dahin keine ungeprüften Grenzen darstellen.
+
+**Vor Umsetzung klären:** Geeignete, nachvollziehbar zugeordnete
+Orientierungspunkte je Berichtsteil und ihr Umgang mit zusammengefassten
+Gebieten; Verhalten bei fehlender oder veränderter Zuordnung. Nicht zuordenbare
+Gebiete müssen vollständig in der Liste bedienbar bleiben. Die vorhandene
+Kartenlogik geht derzeit von höchstens einem Punkt pro Berichtseintrag aus.
 
 ## 🗺️ Geografische Auswahl für Seegebiete
 

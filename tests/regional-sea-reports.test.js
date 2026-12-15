@@ -324,15 +324,16 @@ const missingPositionReport = mediterraneanFixture.replace('</table>', [
   '<tr><td colspan="07">Adria-Sued (unlesbar) WT: 18 C</td></tr>',
   '<tr><td>Fr</td><td>06</td><td>E</td><td>3</td><td>5</td><td>1</td><td>RAIN</td></tr></table>'
 ].join(''))
-const eastMed = regionalConfigs.find(config => config.key === 'mittelmeer-ost')
-const parsedAreas = context.parseRegionalSeaForecastFromHtml(missingPositionReport, eastMed).areas
-assert.deepStrictEqual(Array.from(parsedAreas, area => [
-  area.areaName, area.position, area.waterTemp, area.rows.length, area.rows[0].windDirection
-]), [
-  ['Seegebiet Nord', '44.10N 14.00E', '16 C', 2, 'NW'],
-  ['Adria-Mitte', '', '17 C', 1, 'NE'],
-  ['Adria-Sued', 'unlesbar', '18 C', 1, 'E']
-])
+for (const config of regionalConfigs) {
+  const parsedAreas = context.parseRegionalSeaForecastFromHtml(missingPositionReport, config).areas
+  assert.deepStrictEqual(Array.from(parsedAreas, area => [
+    area.areaName, area.position, area.waterTemp, area.rows.length, area.rows[0].windDirection
+  ]), [
+    ['Seegebiet Nord', '44.10N 14.00E', '16 C', 2, 'NW'],
+    ['Adria-Mitte', '', '17 C', 1, 'NE'],
+    ['Adria-Sued', 'unlesbar', '18 C', 1, 'E']
+  ], `${config.key}: areas without positions must remain in the report`)
+}
 assert.strictEqual(context.extractSeaTimeseriesAreaHeader('Adria-Mitte WT: 17 C'), null)
 assert.strictEqual(context.extractSeaTimeseriesAreaHeader('Adria-Mitte', true), null)
 

@@ -29,6 +29,9 @@ jobs:
       - name: Run browser smoke tests
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         run: node scripts/us033-browser-smoke-test.js
+      - name: Run sea-area map browser tests
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node scripts/us054-browser-smoke-test.js
       - name: Run playback and layout browser tests
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         run: node scripts/sea-map-playback-smoke-test.js

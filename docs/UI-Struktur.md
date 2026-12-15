@@ -52,6 +52,16 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Seewetterbericht auf Wetterlage & Seewetter sind die Überschriften
   „Nordsee“ und „Ostsee“ ebenfalls Gruppen-Checkboxen (US-047); sie folgen
   der Zuordnung des Textberichts und filtern nur dessen Gebietsvorhersagen.
+- Für die fünf Zeitreihen ergänzt eine offline nutzbare Kartenansicht die
+  Gebietsliste. Sie nutzt dieselbe Auswahl und die Referenzpositionen des
+  geladenen DWD-Berichts, nicht Gebietsgrenzen. Nahe Punkte werden gruppiert;
+  ihr Auswahldialog öffnet sich sichtbar über der Karte. Die Fensterbreite
+  orientiert sich am geografischen Kartenausschnitt und am verfügbaren Platz.
+  Beim Wechsel zwischen Liste und Karte bleiben Fensterhöhe und Position der
+  Ansichtsschalter gleich.
+  Verschieben und Zoomen funktionieren per Touch, Maus und Tastatur. Der
+  Ausschnitt ist auf die lokalen Natural-Earth-Küsten begrenzt; bei fehlenden
+  Kartendaten bleibt die Liste verfügbar.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn.

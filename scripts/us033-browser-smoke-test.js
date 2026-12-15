@@ -1128,8 +1128,8 @@ async function runSeaAreaFilterCheck (
       !mobileViewport ||
       panelBounds.y < pageBounds.y - 1 ||
       panelBounds.y + panelBounds.height > pageBounds.y + pageBounds.height + 1 ||
-      panelBounds.height > mobileViewport.height / 2 + 1) {
-    throw new Error('Mobile filter panel should remain compact and within the page')
+      panelBounds.height > mobileViewport.height * 0.8 + 1) {
+    throw new Error('Mobile filter panel should stay within the page and 80% of the viewport')
   }
   await page.evaluate(() => localStorage.setItem('test-offline', '1'))
   await navigateToRegionalPage(page, 2)
@@ -1246,17 +1246,27 @@ async function runSeaAreaFilterCheck (
   }
   await atlanticToggle.click()
   await page.setViewportSize({ width: 667, height: 375 })
-  await page.waitForTimeout(100)
-  const landscapePanel = await atlanticFilter.locator('.sea-area-filter__panel').boundingBox()
-  const landscapePage = await page.locator('.page[data-page="3"] .nordatlantik-page').boundingBox()
-  if (!landscapePanel || !landscapePage ||
-      landscapePanel.y < landscapePage.y - 1 ||
-      landscapePanel.y + landscapePanel.height > landscapePage.y + landscapePage.height + 1 ||
-      landscapePanel.height < 50) {
-    throw new Error(
-      `Landscape filter must remain usable within the page: ${JSON.stringify({ landscapePanel, landscapePage })}`
-    )
-  }
+  await page.waitForFunction(() => {
+    const landscapePage = document.querySelector('.page[data-page="3"] .nordatlantik-page')
+    return !landscapePage.closest('.page').inert &&
+      Math.abs(landscapePage.getBoundingClientRect().left) <= 1
+  }, null, { timeout: 5000 })
+  const layout = await page.evaluate(() => {
+    const landscapePage = document.querySelector('.page[data-page="3"] .nordatlantik-page')
+    const panel = landscapePage.querySelector('.sea-area-filter__panel')
+    return {
+      pageBounds: landscapePage.getBoundingClientRect().toJSON(),
+      panelBounds: panel.getBoundingClientRect().toJSON(),
+      closeVisible: !panel.querySelector('.sea-area-filter__map-close').hidden,
+      expanded: panel.previousElementSibling.getAttribute('aria-expanded'),
+      viewportHeight: innerHeight
+    }
+  })
+  const { pageBounds: landscapePageBounds, panelBounds: landscapePanelBounds, closeVisible } = layout
+  assert.ok(closeVisible && landscapePanelBounds.top >= landscapePageBounds.top - 1 &&
+    landscapePanelBounds.bottom <= landscapePageBounds.bottom + 1 && landscapePanelBounds.left >= landscapePageBounds.left - 1 &&
+    landscapePanelBounds.right <= landscapePageBounds.right + 1 && landscapePanelBounds.height >= 50,
+    `Landscape filter must remain usable within the page: ${JSON.stringify(layout)}`)
   await page.setViewportSize(initialViewport)
   await page.evaluate(() =>
     localStorage.removeItem('dwdRegionalSeaReport:mittelmeer-ost')
@@ -1460,13 +1470,13 @@ async function runLargeSeaAreaFilterCheck (browser) {
         )
         return Boolean(
           panel &&
-          Number.parseFloat(panel.style.maxHeight) <= window.innerHeight / 2 + 1
+          Number.parseFloat(panel.style.maxHeight) <= window.innerHeight * 0.8 + 1
         )
       })
       const panelBounds = await panel.boundingBox()
-      if (!panelBounds || panelBounds.height > viewport.height / 2 + 1) {
+      if (!panelBounds || panelBounds.height > viewport.height * 0.8 + 1) {
         throw new Error(
-          `Large mobile filter panel should stay within about half the viewport: ${JSON.stringify({ panelBounds, viewport })}`
+          `Large mobile filter panel should stay within 80% of the viewport: ${JSON.stringify({ panelBounds, viewport })}`
         )
       }
     }
