@@ -4726,14 +4726,16 @@ maßgeblichen Seewettervorhersagen prüfe.
 
 - [x] Auf der Höhenwetter-Seite gibt es einen sichtbar beschrifteten,
   tastatur- und screenreaderbedienbaren Einstieg „Legende“. Die Erklärung
-  bleibt geöffnet, bis sie geschlossen wird; ein kurz eingeblendeter
-  Long-Press-Hinweis ist nicht der einzige Zugang.
-- [x] „Legende“ steht in derselben Bedienzeile direkt links neben der
-  Seitenauswahl, auch auf dem iPad. Beide Auslöser bleiben mit kleinem
+  bleibt geöffnet, bis sie geschlossen wird; die Lesehilfe wird nicht als
+  kurz eingeblendeter Long-Press-Hinweis an den Karten wiederholt.
+- [x] „Legende“ steht in derselben schwebenden Bedienzeile direkt links neben
+  der Seitenauswahl, auch auf dem iPad. Beide Auslöser bleiben mit kleinem
   Abstand erreichbar; Öffnen der Legende verschiebt oder verbreitert die
-  Carousel-Seite nicht. Safe Areas bleiben berücksichtigt. Diese Bedienzeile
-  ersetzt auf der Höhenwetter-Seite den schwebenden Ersatzplatz aus US-048;
-  die Platzierung auf den anderen Seiten bleibt unverändert.
+  Carousel-Seite nicht. Die Legende liegt über den Karten, die als Hintergrund
+  sichtbar bleiben; ihr Inhalt ist bei wenig Platz intern scrollbar. Breite und
+  flache Abschnittsgestaltung orientieren sich an der Bodenwetter-Legende.
+  Safe Areas bleiben berücksichtigt. Die Platzierung auf anderen Seiten bleibt
+  unverändert.
 - [x] Die Legende folgt der sichtbaren Kartenreihenfolge und erklärt die
   ungefähren Höhen der Druckflächen: 500 hPa oben (ca. 5,5 km), 700 hPa in
   der Mitte (ca. 3 km) und 850 hPa unten (ca. 1,5 km). Sie bezeichnet diese
@@ -4782,13 +4784,12 @@ maßgeblichen Seewettervorhersagen prüfe.
   Seegang, Sicht, Route und Zeitplanung. Sie ersetzt nicht die Beurteilung
   der Grenzen von Boot, Ausrüstung und Crew.
 - [x] Inhalt und Interaktion sind auf Smartphone und iPad in Hoch- und
-  Querformat lesbar. Die Legende verdeckt keine wesentlichen Kartenbereiche,
-  bleibt bei wenig Platz intern scrollbar, schließt mit Escape und setzt den
-  Fokus auf den Auslöser zurück. Hell-/Dunkelmodus und reduzierte Transparenz
-  beeinträchtigen Lesbarkeit oder Bedienung nicht.
-- [x] Die vorhandenen Long-Press-Informationen stimmen mit der Legende
-  überein oder werden durch sie ersetzt; es gibt keine widersprüchlichen
-  Erklärungen zu 500, 700 oder 850 hPa.
+  Querformat lesbar. Die schwebende Legende bleibt bei wenig Platz intern
+  scrollbar, schließt mit Escape und setzt den Fokus auf den Auslöser zurück.
+  Hell-/Dunkelmodus und reduzierte Transparenz beeinträchtigen Lesbarkeit oder
+  Bedienung nicht.
+- [x] Die bisherigen Long-Press-Informationen auf den Höhenwetterkarten
+  entfallen; die Legende ist die zentrale, dauerhaft zugängliche Lesehilfe.
 - [x] Automatisierte Tests prüfen Inhalt, Zuordnung der drei Ebenen,
   zugänglichen Einstieg, Öffnen/Schließen und Fokusverhalten. Die
   fachlichen Aussagen werden mit der DWD-Produktbeschreibung und aktuellen

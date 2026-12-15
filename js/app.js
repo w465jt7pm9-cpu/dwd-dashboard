@@ -351,7 +351,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const NORDATLANTIK_MAP_FORECAST_HOURS = [0, 36, 60, 84]
   const HOUR_IN_MS = 60 * 60 * 1000
   const LONG_PRESS_DURATION_MS = 600
-  const INFO_OVERLAY_DURATION_MS = 4500
   const EDGE_TAP_ZONE_PX = 26
   const BODEN_SEEWETTER_PAGE_INDEX = 0
   const NORDATLANTIK_PAGE_INDEX = 3
@@ -6661,47 +6660,6 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
-  function getUpperAirInfoText (imagePath) {
-    if (imagePath.includes('ico_500ht')) {
-      return 'Oben lenkt · 500 hPa (~5,5 km): Höhenlinien und Temperatur helfen, die Großwetterlage einzuordnen. Kein direkter Jetstream oder Wind an Deck. Mehr unter „Legende“.'
-    }
-
-    if (imagePath.includes('ico_700rf')) {
-      return 'Mitte befeuchtet · 700 hPa (~3 km): Relative Feuchte gibt Hinweise auf Wolken- und Niederschlagsbereiche, nicht auf Seenebel oder Sicht am Boot. Mehr unter „Legende“.'
-    }
-
-    if (imagePath.includes('ico_850ht')) {
-      return 'Unten zeigt die Luftmasse · 850 hPa (~1,5 km): Temperaturfelder helfen, Luftmassenwechsel einzuordnen. Keine Vorhersage von Hafenwind oder Cockpittemperatur. Mehr unter „Legende“.'
-    }
-
-    return ''
-  }
-
-  function showInfoOverlay (imageElement) {
-    const infoText = getUpperAirInfoText(imageElement.dataset.path || '')
-    if (!infoText) {
-      return
-    }
-
-    const cardElement = imageElement.closest('.card')
-    if (!cardElement) {
-      return
-    }
-
-    let overlayElement = cardElement.querySelector('.info-overlay')
-    if (!overlayElement) {
-      overlayElement = document.createElement('div')
-      overlayElement.className = 'info-overlay'
-      cardElement.appendChild(overlayElement)
-    }
-
-    overlayElement.textContent = infoText
-    overlayElement.classList.add('show')
-    window.setTimeout(() => {
-      overlayElement.classList.remove('show')
-    }, INFO_OVERLAY_DURATION_MS)
-  }
-
   function startLongPress (imageElement) {
     const imagePath = imageElement.dataset.path || ''
     if (!isUpperAirImage(imagePath)) {
@@ -6712,7 +6670,6 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(longPressTimerId)
     longPressTimerId = window.setTimeout(() => {
       didTriggerLongPress = true
-      showInfoOverlay(imageElement)
     }, LONG_PRESS_DURATION_MS)
   }
 

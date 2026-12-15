@@ -191,6 +191,7 @@
 }
 
 .upperair-page {
+  position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -198,12 +199,22 @@
 }
 
 .upperair-controls {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-2));
+  right: calc(var(--safe-right) + var(--space-2));
+  z-index: 12;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   min-width: 0;
   align-items: flex-start;
-  flex: 0 0 auto;
+  width: max-content;
+  max-width: calc(100% - var(--safe-left) - var(--safe-right) - 2 * var(--space-2));
   gap: var(--space-2);
-  padding: 12px 32px var(--space-1) var(--space-2);
+}
+
+.upperair-controls:has(.upperair-legend[open]) {
+  z-index: 21;
 }
 
 .upperair-controls .page-switcher__toggle {
@@ -211,7 +222,7 @@
 }
 
 .upperair-legend {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   font-size: 0.85rem;
 }
@@ -222,7 +233,6 @@
   gap: var(--space-2);
   width: fit-content;
   min-height: 44px;
-  margin-left: auto;
   padding: var(--space-2) var(--space-3);
   border: 1px solid #71849a;
   border-radius: var(--radius-pill);
@@ -247,33 +257,33 @@
 }
 
 .upperair-legend__content {
-  width: calc(100vw - var(--safe-left) - var(--safe-right) - 32px - var(--space-2));
-  max-height: 48vh;
-  max-height: 48dvh;
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  width: min(22rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-2)));
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 7.5rem);
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  margin-top: var(--space-1);
   padding: var(--space-3);
   border: 1px solid #71849a;
   border-radius: var(--radius-md);
   background: #243d57;
   color: #fff;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .upperair-legend__content h1 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
 .upperair-legend__content h2 {
-  margin: 0 0 var(--space-2);
-  font-size: 1rem;
+  margin: 0 0 var(--space-1);
+  font-size: 0.9rem;
 }
 
 .upperair-legend__content h2 span {
-  display: block;
   color: #b8dcff;
 }
 
@@ -288,22 +298,31 @@
   font-weight: 700;
 }
 
+.upperair-legend__height-list {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: 0;
+  list-style: none;
+}
+
+.upperair-legend__height-list li + li {
+  margin-top: var(--space-1);
+}
+
 .upperair-legend__atmosphere {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-block: var(--space-2);
 }
 
 .upperair-legend__atmosphere svg {
   display: block;
-  width: min(100%, 22rem);
+  width: 100%;
   height: auto;
 }
 
 .upperair-legend__atmosphere figcaption {
-  max-width: 46rem;
+  margin-top: var(--space-1);
   color: #dce5ed;
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .upperair-legend__levels {
@@ -314,9 +333,14 @@
 
 .upperair-legend__levels section,
 .upperair-legend__planning {
-  padding: var(--space-3);
-  border: 1px solid #71849a;
-  border-radius: var(--radius-md);
+  padding: 0;
+  border: 0;
+}
+
+.upperair-legend__levels section + section,
+.upperair-legend__planning {
+  padding-top: var(--space-3);
+  border-top: 1px solid #71849a;
 }
 
 .upperair-legend__sketch {
@@ -339,12 +363,6 @@
 .upperair-legend__planning ol {
   padding-left: 1.5rem;
   margin-bottom: var(--space-3);
-}
-
-@media (min-width: 64rem) {
-  .upperair-legend__levels {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .nordatlantik-page,
