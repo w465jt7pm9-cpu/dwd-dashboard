@@ -3265,23 +3265,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const scrollViewport = page?.closest('.page')
     const bounds = (scrollViewport || page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
+    const hasMapView = Boolean(panel.querySelector('.sea-area-filter__map-view'))
     if (!panel.classList.contains('is-map')) panel.style.width = ''
     const below = Math.max(0, bounds.bottom - toggleBounds.bottom)
     const above = Math.max(0, toggleBounds.top - bounds.top)
     const opensUp = above > below
     const availableHeight = Math.max(0, (opensUp ? above : below) - 2)
     const mobileHeightLimit = window.matchMedia('(max-width: 767px)').matches
-      ? window.innerHeight * (panel.classList.contains('is-map') ? 0.8 : 0.5)
+      ? window.innerHeight * (hasMapView ? 0.8 : 0.5)
       : availableHeight
-    const overlayMap = panel.classList.contains('is-map') &&
-      window.innerHeight < 500 && availableHeight < 260
-    panel.style.top = overlayMap ? `${bounds.top - toggleBounds.top + 8}px` : opensUp ? 'auto' : '100%'
-    panel.style.bottom = overlayMap ? 'auto' : opensUp ? '100%' : 'auto'
-    panel.style.maxHeight = `${overlayMap
+    const overlayPanel = hasMapView && window.innerHeight < 500 && availableHeight < 260
+    const maxHeight = overlayPanel
       ? Math.max(0, Math.min(window.innerHeight, bounds.height) - 16)
-      : Math.min(availableHeight, mobileHeightLimit)}px`
+      : Math.min(availableHeight, mobileHeightLimit)
+    panel.style.top = overlayPanel ? `${bounds.top - toggleBounds.top + 8}px` : opensUp ? 'auto' : '100%'
+    panel.style.bottom = overlayPanel ? 'auto' : opensUp ? '100%' : 'auto'
+    panel.style.maxHeight = `${maxHeight}px`
+    panel.style.height = hasMapView ? `${Math.min(maxHeight, 580)}px` : ''
     const mapClose = panel.querySelector('.sea-area-filter__map-close')
-    if (mapClose) mapClose.hidden = !overlayMap
+    if (mapClose) mapClose.hidden = !overlayPanel
     const mapSurface = panel.querySelector('.sea-area-map__surface')
     if (mapSurface && panel.classList.contains('is-map')) {
       mapSurface.style.height = ''
@@ -3426,7 +3428,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '</button>',
       `<div class="sea-area-filter__panel" id="sea-area-filter-panel-${key}"${previousView.open ? '' : ' hidden'}>`,
       '<div class="sea-area-filter__heading"><h3>Sichtbare Seegebiete</h3><button type="button" class="sea-area-filter__all">Alle anzeigen</button></div>',
-      mapEnabled ? '<div class="sea-area-filter__views"><button type="button" class="sea-area-filter__list-view" aria-pressed="true">Liste</button><button type="button" class="sea-area-filter__map-view" aria-pressed="false">Karte</button><button type="button" class="sea-area-filter__map-reset" hidden>Zurücksetzen</button><button type="button" class="sea-area-filter__map-close" aria-label="Gebietsauswahl schließen" hidden>×</button></div><p class="sea-area-filter__map-status" role="status"></p><div class="sea-area-filter__map" hidden></div>' : '',
+      mapEnabled ? '<div class="sea-area-filter__views"><button type="button" class="sea-area-filter__list-view" aria-pressed="true">Liste</button><button type="button" class="sea-area-filter__map-view" aria-pressed="false">Karte</button><button type="button" class="sea-area-filter__map-close" aria-label="Gebietsauswahl schließen" hidden>×</button></div><p class="sea-area-filter__map-status" role="status"></p><div class="sea-area-filter__map" hidden></div>' : '',
       '<div class="sea-area-filter__list">',
       groups ? '<p class="sea-area-filter__group-note">Sammelgruppen zur Auswahl, keine offiziellen DWD-Gebietsgrenzen.</p>' : '',
       `<fieldset><legend class="sea-area-filter__legend">Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
@@ -3447,7 +3449,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const mapStatus = filter.querySelector('.sea-area-filter__map-status')
       const listButton = filter.querySelector('.sea-area-filter__list-view')
       const mapButton = filter.querySelector('.sea-area-filter__map-view')
-      const reset = filter.querySelector('.sea-area-filter__map-reset')
       const mapClose = filter.querySelector('.sea-area-filter__map-close')
       let requestedView = 'list'
       let controllerPromise = null
@@ -3518,7 +3519,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         list.hidden = view === 'map'
         map.hidden = view !== 'map'
-        reset.hidden = view !== 'map'
         panel.classList.toggle('is-map', view === 'map')
         listButton.setAttribute('aria-pressed', String(view === 'list'))
         mapButton.setAttribute('aria-pressed', String(view === 'map'))
@@ -3545,7 +3545,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       listButton.addEventListener('click', () => { void showView('list') })
       mapButton.addEventListener('click', () => { void showView('map') })
-      reset.addEventListener('click', () => filter.seaAreaMap?.fit())
       mapClose.addEventListener('click', () => closeSeaAreaFilter(toggle))
     }
     toggle.addEventListener('click', () => {

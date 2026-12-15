@@ -50,10 +50,6 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-049 – Carousel-Seiten ein- und ausblenden
 - US-055 – DWD-Quellen nach Produktart einordnen und externe Navigation kennzeichnen
 
-## 🔄 IN ARBEIT
-
-- US-054 – Seegebiete auf einer Karte auswählen
-
 ## ✅ DONE
 
 - US-001 – Menü vollständig entfernen
@@ -106,6 +102,7 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 - US-052 – Projekt über GitHub Sponsors dezent unterstützen
 - US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
+- US-054 – Seegebiete auf einer Karte auswählen
 - US-056 – Höhenwetter-Karten als Planungshilfe verstehen
 
 ---
@@ -4546,9 +4543,9 @@ Dabei möchte ich erkennen, welche Inhalte unterwegs eine Verbindung brauchen.
 
 ---
 
-## 🔄 US-054 – Seegebiete auf einer Karte auswählen
+## ✅ US-054 – Seegebiete auf einer Karte auswählen
 
-**Status:** IN ARBEIT
+**Status:** DONE
 **Priorität:** Mittel
 **Bezug:** Gebietsauswahl aus US-036, Berichte aus US-030 und US-031.
 Die frühere US-038 wurde verworfen; diese Story greift die Kartenidee für alle
@@ -4563,6 +4560,8 @@ zuordnen und die Zeitreihe einfacher filtern kann.
 ### UX-Entwurf
 
 - Karte und Liste sind alternative Ansichten derselben Gebietsauswahl.
+- Beim Wechsel zwischen Karte und Liste bleiben die Höhe des Auswahlfensters
+  und die Position der Ansichtsschalter gleich.
 - Die zuletzt verwendete Ansicht wird je Bericht wiederhergestellt. Ohne
   gespeicherte Ansicht oder bei nicht verfügbarem Speicher öffnet die Liste.
 - Auf schmalen Displays wird die Karte nicht neben eine unlesbar enge Liste
@@ -4570,17 +4569,17 @@ zuordnen und die Zeitreihe einfacher filtern kann.
   werden.
 - Auf der Karte verschiebt ein Finger den Ausschnitt, zwei Finger zoomen;
   ein kurzer Tipp wählt ein Gebiet. Außerhalb der Karte bleiben Seiten-Scrollen
-  und Karussellbedienung wie gewohnt möglich. „Zurücksetzen“ steht in der
-  oberen Auswahlleiste; sichtbare `+`/`−`-Schaltflächen entfallen. Ein
-  Doppeltipp auf eine freie Kartenstelle vergrößert die Karte; die
-  Tastaturbedienung ermöglicht Verschieben und Zoomen.
+  und Karussellbedienung wie gewohnt möglich. Sichtbare Zurücksetzen- und
+  `+`/`−`-Schaltflächen entfallen. Ein Doppeltipp auf eine freie Kartenstelle
+  vergrößert die Karte; die Tastaturbedienung ermöglicht Verschieben und
+  Zoomen.
 - Das Verschieben bleibt auf den lokal verfügbaren Küstenausschnitt begrenzt.
   Ist der Kartenausschnitt größer als die verfügbaren Daten, wird der Bereich
   außerhalb davon erkennbar abgesetzt.
-- Die Karte zeigt Küstenlinien und die aktuellen DWD-Referenzpunkte. Unter
-  der Karte steht nur die Quellenangabe; eine zugängliche Beschreibung
-  erläutert, dass die Punkte Referenzpositionen und keine Gebietsgrenzen
-  darstellen.
+- Die Karte zeigt Küstenlinien und die aktuellen DWD-Referenzpunkte ohne
+  sichtbare Quellenzeile. Eine zugängliche Beschreibung nennt die
+  Küstenquelle und erläutert, dass die Punkte Referenzpositionen und keine
+  Gebietsgrenzen darstellen.
 - Für den Prototyp sind Natural-Earth-Küstenlinien im Maßstab 1:10 Mio.
   vorgesehen. Lesbarkeit und Dateigröße des regionalen Zuschnitts werden
   vor der endgültigen Festlegung geprüft.
@@ -4611,24 +4610,26 @@ zuordnen und die Zeitreihe einfacher filtern kann.
 
 ### Akzeptanzkriterien
 
-- [ ] Auf allen fünf integrierten Berichten kann zwischen Karten- und
+- [x] Auf allen fünf integrierten Berichten kann zwischen Karten- und
   Listenansicht gewechselt werden. Beide Ansichten verwenden dieselbe Auswahl;
   Gruppenstatus und gefilterte Zeitreihe werden unmittelbar aktualisiert.
-- [ ] Die zuletzt verwendete Ansicht wird je Bericht beim erneuten Öffnen und
+- [x] Die Ansichtsschalter behalten beim Wechsel zwischen Liste und Karte
+  ihre Position; das Auswahlfenster bleibt dabei gleich hoch.
+- [x] Die zuletzt verwendete Ansicht wird je Bericht beim erneuten Öffnen und
   Neustart wiederhergestellt. Ohne gespeicherten Wert oder bei nicht
   verfügbarem Speicher bleibt die Liste nutzbar und ist die Startansicht.
-- [ ] Die Karte zeigt lokal verfügbare Vektorküstenlinien und die gültigen
+- [x] Die Karte zeigt lokal verfügbare Vektorküstenlinien und die gültigen
   Referenzpositionen der aktuell geladenen DWD-Gebiete. Gebietsflächen werden
   nur bei geprüfter Zuordnung, Herkunft und Nutzungsberechtigung dargestellt;
   ohne solche Fläche bleibt das Gebiet bei gültiger Referenzposition über
   seinen Referenzpunkt auswählbar.
-- [ ] Quelle, Lizenz und erforderliche Attribution der Küstengeometrien sind
-  dokumentiert; die Attribution ist in der Kartenansicht sichtbar.
-- [ ] Beim Öffnen und beim Wechsel des Berichts zeigt der Kartenausschnitt
-  alle gültigen Referenzpunkte und die relevante Küste. „Zurücksetzen“ stellt
-  den passenden Ausschnitt des aktuellen Berichts wieder her; kein Marker
-  liegt außerhalb des sichtbaren Ausschnitts.
-- [ ] Die zugängliche Beschreibung erklärt, dass Kartenmarker
+- [x] Quelle, Lizenz und erforderliche Attribution der Küstengeometrien sind
+  dokumentiert; die Küstenquelle ist in der zugänglichen Kartenbeschreibung
+  enthalten.
+- [x] Beim Öffnen und beim Wechsel des Berichts zeigt der Kartenausschnitt
+  alle gültigen Referenzpunkte und die relevante Küste; kein Marker liegt
+  außerhalb des sichtbaren Ausschnitts.
+- [x] Die zugängliche Beschreibung erklärt, dass Kartenmarker
   DWD-Referenzpunkte und keine Gebietsausdehnungen sind. Marker sind dem
   vollständigen DWD-Gebietsnamen zugeordnet. Namen werden an den Punkten
   ohne Überlappung angezeigt; bei Platzmangel wird die Schrift lesbar
@@ -4636,11 +4637,12 @@ zuordnen und die Zeitreihe einfacher filtern kann.
   und „…“ eindeutig innerhalb des Berichts abgekürzt. Andernfalls entfällt
   die Beschriftung. Die vollständigen Namen bleiben über die Auswahl und die
   Liste sowie für Screenreader zugänglich.
-- [ ] Ein Marker schaltet das zugehörige Gebiet ein oder aus. Checkboxen,
+- [x] Ein Marker schaltet das zugehörige Gebiet ein oder aus. Checkboxen,
   Sammelgruppen und Marker zeigen denselben Zustand; „Alle anzeigen“,
   „Nur dieses“, die bestehende Speicherung je Bericht und die Regel, dass
   mindestens ein Gebiet sichtbar bleibt, funktionieren unverändert.
-- [ ] Eine dargestellte Gebietsfläche schaltet dasselbe Gebiet wie ihr
+- [x] Gebietsflächen werden derzeit nicht dargestellt. Bei einer späteren
+  Darstellung schaltet eine Gebietsfläche dasselbe Gebiet wie ihr
   Referenzpunkt. Ausgewählte Flächen sind leicht eingefärbt, ausgeblendete
   Flächen als Umriss dargestellt; die Punkte kennzeichnen den Zustand
   zusätzlich durch Symbole. Ist die Flächenauswahl mehrdeutig, öffnet sich
@@ -4649,52 +4651,53 @@ zuordnen und die Zeitreihe einfacher filtern kann.
   Tastatur bedienbar, bleibt nach Änderungen geöffnet und lässt sich
   schließen; danach kehrt der Tastaturfokus zum auslösenden Kartenelement
   zurück.
-- [ ] Gebiete ohne gültige Referenzposition bleiben in der Liste auswählbar
+- [x] Gebiete ohne gültige Referenzposition bleiben in der Liste auswählbar
   und werden mit einem verständlichen Hinweis nicht auf der Karte platziert.
   Räumlich nahe oder gleiche Punkte sind über eine Punktgruppe mit
   zugänglichem Auswahlfenster einzeln auswählbar; es zeigt vollständige
   Gebietsnamen und Auswahlzustände, ist per Touch, Maus und Tastatur bedienbar,
   bleibt nach Änderungen geöffnet und lässt sich schließen. Danach kehrt der
   Tastaturfokus zur Punktgruppe zurück.
-- [ ] Marker sind ohne Hover per Touch, Maus und Tastatur bedienbar,
+- [x] Marker sind ohne Hover per Touch, Maus und Tastatur bedienbar,
   mindestens 44 × 44 CSS-Pixel groß, beschriftet und mit sichtbarem Fokus
   versehen.
   Der Auswahlzustand ist zusätzlich zu Farbe auch durch Symbol/Status und
   einen zugänglichen Namen erkennbar.
   Kartenbedienung löst auf Touch-Geräten nicht versehentlich Carousel-
   Navigation oder Seitenwechsel aus.
-- [ ] Die Darstellung und Bedienung funktionieren auf Smartphone im Hoch-
+- [x] Die Darstellung und Bedienung funktionieren auf Smartphone im Hoch-
   und Querformat, iPad im Hoch- und Querformat sowie Desktop. Auf kleinen
   Displays ist die Karte groß genug für die Auswahl; sie lässt sich per
   Ein-Finger-Geste verschieben und per Zwei-Finger-Geste zoomen. Ein kurzer
   Tipp wählt ein Gebiet, ohne eine Verschiebung auszulösen. Außerhalb der
   Karte bleiben Seiten-Scrollen und Karussellbedienung möglich. Ein
-  Doppeltipp auf eine freie Kartenstelle vergrößert, „Zurücksetzen“ in der
-  oberen Auswahlleiste stellt den Anfangsausschnitt wieder her. Verschieben
-  und Zoomen sind auch mit Maus und Tastatur möglich; sichtbare `+`/`−`-
-  Schaltflächen gibt es nicht. Der verfügbare Küstenausschnitt begrenzt das
+  Doppeltipp auf eine freie Kartenstelle vergrößert. Verschieben und Zoomen
+  sind auch mit Maus und Tastatur möglich; sichtbare Zurücksetzen- und
+  `+`/`−`-Schaltflächen gibt es nicht. Der verfügbare Küstenausschnitt begrenzt das
   Verschieben; unvermeidbare Bereiche außerhalb der Daten sind erkennbar
   abgesetzt.
-- [ ] Küstenlinien und Auswahl funktionieren offline und erzeugen keine
+- [x] Küstenlinien und Auswahl funktionieren offline und erzeugen keine
   Anfragen an externe Kartenkachel-Dienste. Die bisherige Listenbedienung
   bleibt offline verfügbar.
-- [ ] Wenn Kartendaten fehlen oder nicht geladen werden können, bleibt die
+- [x] Wenn Kartendaten fehlen oder nicht geladen werden können, bleibt die
   Listenansicht funktionsfähig und ein verständlicher Hinweis erklärt, warum
   die Karte nicht verfügbar ist.
-- [ ] Automatisierte Tests prüfen Synchronisierung, Auswahlzustände,
+- [x] Automatisierte Tests prüfen Synchronisierung, Auswahlzustände,
   fehlende Koordinaten und zugängliche Beschriftungen. Die responsive
   Bedienung wird zusätzlich auf den passenden Touch-Ansichten geprüft.
 
 ### Liefer- und Abnahmeprozess
 
-- [ ] Die Umsetzung erfolgt auf einem eigenen Feature-Branch ab `main`;
+- [x] Die Umsetzung erfolgt auf einem eigenen Feature-Branch ab `main`;
   `main` bleibt bis zur Abnahme unverändert.
-- [ ] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
+- [x] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
   aus. Die relevanten Desktop- und Touch-Ansichten werden vor der Abnahme
   geprüft.
-- [ ] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
+- [x] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
   Branch-Preview bereit; der direkte Preview-Link wird in der Übergabe
   genannt.
+
+Die Prüfung auf iPhone und iPad wurde am 15.12.2026 bestätigt.
 
 ### Fachliche Abgrenzung und frühere Ideen
 

@@ -49,6 +49,44 @@ async function mockDwd (page, regionalFixture = regional) {
   await page.route('https://**', route => route.abort())
 }
 
+async function checkStableViewSwitch (filter, label, { requireListScroll = false } = {}) {
+  const listButton = filter.locator('.sea-area-filter__list-view')
+  const mapButton = filter.locator('.sea-area-filter__map-view')
+  const panel = filter.locator('.sea-area-filter__panel')
+  if (await listButton.getAttribute('aria-pressed') !== 'true') await listButton.click()
+  await panel.evaluate(element => { element.scrollTop = 0 })
+  const measure = () => panel.evaluate(element => {
+    const panel = element.getBoundingClientRect()
+    const list = element.querySelector('.sea-area-filter__list-view').getBoundingClientRect()
+    const map = element.querySelector('.sea-area-filter__map-view').getBoundingClientRect()
+    return { top: panel.top, height: panel.height, list: list.top, map: map.top }
+  })
+  const before = await measure()
+  await mapButton.click()
+  await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+  const map = await measure()
+  await listButton.click()
+  const after = await measure()
+  for (const [view, layout] of [['map', map], ['list', after]]) {
+    for (const key of ['top', 'height', 'list', 'map']) {
+      assert.ok(Math.abs(layout[key] - before[key]) <= 1,
+        `${label}: ${key} moves in ${view}: ${JSON.stringify({ before, layout })}`)
+    }
+    if (requireListScroll) {
+      const scrollable = await panel.evaluate(element => {
+        element.scrollTop = element.scrollHeight
+        const scrolled = element.scrollTop > 0 &&
+          element.scrollTop + element.clientHeight >= element.scrollHeight - 1
+        element.scrollTop = 0
+        return scrolled
+      })
+      assert.ok(scrollable, `${label}: long list remains scrollable`)
+    }
+  }
+  await mapButton.click()
+  await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+}
+
 async function runBrowserChecks (engine, name, url) {
   const browser = await engine.launch()
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true })
@@ -78,10 +116,11 @@ async function runBrowserChecks (engine, name, url) {
       assert.equal(await filter.locator('.sea-area-filter__list-view').getAttribute('aria-pressed'), 'true')
       assert.match(await filter.locator('.sea-area-filter__list').innerText(), /Keine gültige DWD-Referenzposition/)
       assert.equal(await filter.getByRole('checkbox', { name: 'Ohne Position', exact: true }).count(), 1)
-      await filter.locator('.sea-area-filter__map-view').click()
-      await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+      await checkStableViewSwitch(filter, `${name} ${key} portrait`)
+      assert.equal(await filter.getByRole('button', { name: 'Zurücksetzen' }).count(), 0, `${key}: no reset button`)
       assert.equal(await filter.locator('.sea-area-filter__list').isVisible(), false)
-      assert.match(await filter.locator('.sea-area-map__source').innerText(), /Natural Earth/)
+      assert.equal(await filter.locator('.sea-area-map__source').count(), 0, `${key}: no source line`)
+      assert.match(await filter.locator('.sea-area-map__surface').getAttribute('aria-label'), /Natural Earth/)
       if (key === 'nordsee') {
         await filter.locator('.sea-area-map__surface').focus()
         await context.setOffline(true)
@@ -95,13 +134,13 @@ async function runBrowserChecks (engine, name, url) {
         await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
         await page.setViewportSize({ width: 568, height: 320 })
         await filter.locator('.sea-area-filter__map-close').waitFor({ state: 'visible' })
+        await checkStableViewSwitch(filter, `${name} landscape`, { requireListScroll: true })
         const layout = await filter.locator('.sea-area-filter__panel').evaluate(panel => {
           const bounds = panel.getBoundingClientRect()
           const map = panel.querySelector('.sea-area-map__surface').getBoundingClientRect()
-          const source = panel.querySelector('.sea-area-map__source').getBoundingClientRect()
-          return { fits: panel.scrollHeight <= panel.clientHeight + 1 && source.bottom <= bounds.bottom + 1, height: map.height }
+          return { fits: panel.scrollHeight <= panel.clientHeight + 1 && map.bottom <= bounds.bottom + 1, height: map.height }
         })
-        assert.ok(layout.fits && layout.height >= 120, 'landscape map and source remain visible')
+        assert.ok(layout.fits && layout.height >= 120, 'landscape map remains visible')
         await filter.locator('.sea-area-filter__map-close').click()
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
         await page.setViewportSize({ width: 393, height: 852 })
@@ -152,7 +191,8 @@ async function runBrowserChecks (engine, name, url) {
           assert.notEqual(await surface.locator('canvas').evaluate(canvas => canvas.toDataURL()), panned, 'two fingers zoom')
           assert.match(await toggle.innerText(), new RegExp(`${count} von ${count}`), 'gestures do not select an area')
           assert.equal(await page.locator('#carousel').evaluate(element => element.style.transform), carousel, 'gestures do not navigate carousel')
-          await filter.locator('.sea-area-filter__map-reset').click()
+          await surface.focus()
+          await page.keyboard.press('Home')
           await cdp.detach()
         }
         await surface.focus()
@@ -160,7 +200,8 @@ async function runBrowserChecks (engine, name, url) {
         assert.notEqual(await surface.locator('canvas').evaluate(canvas => canvas.toDataURL()), before, 'keyboard zoom changes map')
         await page.keyboard.press('ArrowRight')
         assert.equal(await page.locator('#carousel').evaluate(element => element.style.transform), carousel, 'map keys do not navigate carousel')
-        await filter.locator('.sea-area-filter__map-reset').click()
+        await page.keyboard.press('Home')
+        assert.equal(await surface.locator('canvas').evaluate(canvas => canvas.toDataURL()), before, 'Home restores the initial map')
         await surface.focus()
         await page.keyboard.press('+')
       }
@@ -214,9 +255,11 @@ async function runBrowserChecks (engine, name, url) {
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true', `${key}: Escape closes dialog, not filter`)
       await page.waitForFunction(() => document.activeElement.classList.contains('sea-area-map__marker'))
       if (key === 'nordsee') {
-        await filter.locator('.sea-area-filter__map-reset').click()
+        await filter.locator('.sea-area-map__surface').focus()
+        await page.keyboard.press('Home')
         await page.setViewportSize({ width: 1200, height: 900 })
         await page.waitForTimeout(700)
+        await checkStableViewSwitch(filter, `${name} desktop`)
         const panelWidth = await filter.locator('.sea-area-filter__panel').evaluate(panel => panel.getBoundingClientRect().width)
         assert.ok(panelWidth < 960, `map panel follows its geographic extent instead of filling the desktop: ${panelWidth}`)
         const desktopGroup = filter.locator('.sea-area-map__marker').filter({ hasText: /^[2-9][0-9]*$/ }).first()

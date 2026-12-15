@@ -80,9 +80,8 @@
     const spanY = Math.max((maxY - minY) * 1.2, 6)
 
     container.innerHTML = [
-      '<div class="sea-area-map__surface" role="region" tabindex="0" aria-label="Karte mit DWD-Referenzpositionen, keine Gebietsgrenzen. Pfeiltasten verschieben, Plus und Minus zoomen. Doppeltipp auf eine freie Kartenstelle vergrößert.">',
+      '<div class="sea-area-map__surface" role="region" tabindex="0" aria-label="Karte mit DWD-Referenzpositionen, keine Gebietsgrenzen. Küstenlinien: Natural Earth. Pfeiltasten verschieben, Plus und Minus zoomen. Doppeltipp auf eine freie Kartenstelle vergrößert.">',
       '<canvas aria-hidden="true"></canvas><div class="sea-area-map__markers"></div></div>',
-      '<p class="sea-area-map__source">Küstenlinien: Natural Earth, 1:10 Mio. · naturalearthdata.com</p>',
       '<dialog class="sea-area-map__dialog" aria-label="Gebiete auswählen"><h4>Gebiete auswählen</h4><div class="sea-area-map__dialog-options"></div><button type="button" class="sea-area-map__dialog-close">Schließen</button></dialog>'
     ].join('')
 

@@ -1415,11 +1415,6 @@
   pointer-events: none;
 }
 
-.sea-area-map__source {
-  margin: var(--space-1) 0;
-  font-size: 0.8rem;
-}
-
 .sea-area-map__dialog {
   position: fixed;
   inset: auto;

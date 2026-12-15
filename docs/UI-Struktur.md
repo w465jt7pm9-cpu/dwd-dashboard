@@ -57,6 +57,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   geladenen DWD-Berichts, nicht Gebietsgrenzen. Nahe Punkte werden gruppiert;
   ihr Auswahldialog öffnet sich sichtbar über der Karte. Die Fensterbreite
   orientiert sich am geografischen Kartenausschnitt und am verfügbaren Platz.
+  Beim Wechsel zwischen Liste und Karte bleiben Fensterhöhe und Position der
+  Ansichtsschalter gleich.
   Verschieben und Zoomen funktionieren per Touch, Maus und Tastatur. Der
   Ausschnitt ist auf die lokalen Natural-Earth-Küsten begrenzt; bei fehlenden
   Kartendaten bleibt die Liste verfügbar.
