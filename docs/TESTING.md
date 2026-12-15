@@ -447,11 +447,10 @@ Der Test läuft auch im regulären Browser-Smoke-Test in Chromium und WebKit
 und prüft Desktop, Smartphone und Tablet in Hoch-/Querformat: Druckebenen
 und zugängliche Skizzen, „Legende“ direkt links neben der Seitenauswahl,
 unveränderte Carousel-Breite, Tastatur-/Touch-Isolation, Escape/Fokusrückgabe,
-scrollbaren Inhalt ohne Kartenüberdeckung, Hell-/Dunkelmodus, reduzierte
+scrollbaren Inhalt über den Karten, Hell-/Dunkelmodus, reduzierte
 Transparenz sowie erneutes Öffnen nach Offline-Neuladen mit Service Worker.
-Die automatische Prüfung ersetzt keine manuelle Abnahme auf physischem
-iPhone/iPad. Dabei zusätzlich Lesbarkeit der Zeichnung, echtes Scrollen
-per Finger und die unveränderte Karten-/Lightbox-Bedienung prüfen.
+Die responsive Darstellung und Touch-Bedienung wurden am 15.12.2026 auf
+physischem iPhone und iPad abgenommen.
 Fachliche Quellen und der visuelle DWD-Kartenabgleich stehen in US-056.
 
 `npm run test:us033` prüft zusätzlich das Daumenkino der regionalen und der

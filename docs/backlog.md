@@ -49,7 +49,7 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 
 ## 🔄 IN ARBEIT
 
-- US-056 – Höhenwetter-Karten als Planungshilfe verstehen
+Derzeit keine.
 
 ## ✅ DONE
 
@@ -103,6 +103,7 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-051 – Kartenlegende als Lesehilfe für die Bodenluftdruckkarte
 - US-052 – Projekt über GitHub Sponsors dezent unterstützen
 - US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
+- US-056 – Höhenwetter-Karten als Planungshilfe verstehen
 
 ---
 
@@ -4697,9 +4698,9 @@ wenn ich die App verlasse.
 
 ---
 
-## 🔄 US-056 – Höhenwetter-Karten als Planungshilfe verstehen
+## ✅ US-056 – Höhenwetter-Karten als Planungshilfe verstehen
 
-**Status:** IN ARBEIT
+**Status:** DONE
 **Priorität:** Noch festzulegen
 **Bezug:** Höhenwetter-Seite aus US-029; Legendenbedienung aus US-051.
 
@@ -4752,8 +4753,8 @@ maßgeblichen Seewettervorhersagen prüfe.
   sowie die großräumige Höhenströmung helfen, die Entwicklung und eine
   mögliche Zugrichtung von Tiefs grob einzuordnen. Der Bezug zur steuernden
   Höhenströmung bleibt als Eselsbrücke erhalten; der Jetstream wird als
-  meist höher liegendes Starkwindband eingeordnet, das diese Karte nicht
-  direkt zeigt, nicht als Synonym für jede Höhenströmung.
+  meist höher liegend eingeordnet und nicht als gesonderte Darstellung
+  dieser Karte ausgegeben.
 - [x] **700 hPa – „Mitte befeuchtet“:** Die Legende erklärt die dargestellte
   relative Feuchte sowie die Bedeutung der farbigen Feuchteklassen anhand
   der Prozentskala auf der aktuellen DWD-Karte. Feuchte ist ein Hinweis auf mögliche
@@ -4762,8 +4763,8 @@ maßgeblichen Seewettervorhersagen prüfe.
   Sicht am Ort.
 - [x] **850 hPa – „Unten zeigt die Luftmasse“:** Die Legende erklärt
   Geopotenzialhöhe und Temperatur in dieser Druckfläche und wie
-  Temperaturgegensätze und Advektion Hinweise auf Luftmassenwechsel oder
-  Frontnähe geben können. Sie stellt klar, dass 850 hPa noch in etwa
+  Temperaturgegensätze und heranströmende warme oder kalte Luft Hinweise auf
+  Wetterwechsel oder Frontnähe geben können. Sie stellt klar, dass 850 hPa noch in etwa
   1,5 km Höhe liegt und deshalb keine direkte Vorhersage von Wind,
   Temperatur oder Böen an der Wasseroberfläche ist.
 - [x] Begriffe, Farben, Einheiten und Linien werden mit den tatsächlich
@@ -4775,10 +4776,9 @@ maßgeblichen Seewettervorhersagen prüfe.
   Großwetterlage oder eine herannahende Umstellung als Planungshinweis
   sichtbar machen kann. Er leitet daraus weder eine sichere Wetterfenster-
   Prognose noch eine Empfehlung „auslaufen“ oder „im Hafen bleiben“ ab.
-- [x] Die Legende macht kenntlich, dass Analyse und Modellprognosen
-  unterschiedliche Aussagekraft haben und dass Unsicherheit mit dem
-  Prognosehorizont zunimmt; aus den dargestellten Karten wird keine
-  Eintrittswahrscheinlichkeit abgeleitet.
+- [x] Die Legende erläutert Analysen und die mit dem Prognosehorizont
+  zunehmende Unsicherheit; eine Eintrittswahrscheinlichkeit wird aus den
+  dargestellten Karten nicht abgeleitet.
 - [x] Für die konkrete Abfahrtsentscheidung verweist die Legende auf aktuelle
   Seewetterberichte und Warnungen sowie die Prüfung von Wind und Böen,
   Seegang, Sicht, Route und Zeitplanung. Sie ersetzt nicht die Beurteilung
@@ -4795,17 +4795,19 @@ maßgeblichen Seewettervorhersagen prüfe.
   fachlichen Aussagen werden mit der DWD-Produktbeschreibung und aktuellen
   Karten abgeglichen. Die Browserprüfung deckt Smartphone und Tablet in
   Hoch-/Querformat, Desktop und Offline-Neuladen in Chromium/WebKit ab.
-- [ ] Die responsive Darstellung und echte Touch-Bedienung werden zusätzlich
-  auf einem physischen Smartphone und iPad manuell abgenommen.
+- [x] Die responsive Darstellung und echte Touch-Bedienung wurden auf einem
+  physischen iPhone und iPad manuell abgenommen (15.12.2026).
 
 ### Liefer- und Abnahmeprozess
 
-- [x] Die Umsetzung erfolgt auf dem Feature-Branch
-  `feature/us-056-upper-air-legend` ab `main`;
-  `main` bleibt bis zur Abnahme unverändert.
-- [ ] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
-  aus; die Preview wird vor der Abnahme auf Desktop, Smartphone und iPad
-  geprüft.
+- [x] Die Umsetzung erfolgte auf dem Feature-Branch
+  `feature/us-056-upper-air-legend` ab `main`. Der Branch wurde vor der
+  abschließenden Geräteabnahme und Preview-Freigabe nach `main` übernommen.
+- [x] GitHub Actions führt die Testsuite bei Pushes auf dem Feature-Branch
+  aus. Die Tests für den Stand `7388f60` bestanden auf dem
+  [Feature-Branch](https://github.com/w465jt7pm9-cpu/dwd-dashboard/actions/runs/49519677882)
+  und auf [main](https://github.com/w465jt7pm9-cpu/dwd-dashboard/actions/runs/49530706145).
+- [x] Die Preview-Freigabe wurde am 15.12.2026 erteilt.
 - [x] Ein erfolgreicher Cloudflare-Preview-Deploy stellt eine eigene
   Branch-Preview bereit; der direkte Preview-Link wird in der Übergabe
   genannt.
@@ -4826,8 +4828,8 @@ Die [Branch-Preview](https://feature-us-056-upper-air-leg.dwd-dashboard.pages.de
 mit der Bedienzeilenkorrektur (`ac5e6e8`) ist erfolgreich bereitgestellt;
 Nachbarschaft und Öffnen wurden dort in Chromium und WebKit mit
 Smartphone- und iPad-Ansicht geprüft.
-Physische Geräteabnahme und Preview-Freigabe stehen noch aus; die Story
-bleibt bis dahin IN ARBEIT.
+Die responsive Darstellung und Touch-Bedienung wurden am 15.12.2026 auf
+iPhone und iPad abgenommen. Die Preview-Freigabe wurde am selben Tag erteilt.
 
 ### Quellen und fachliche Grundlage
 
