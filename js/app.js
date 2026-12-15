@@ -6949,7 +6949,7 @@ document.addEventListener('DOMContentLoaded', () => {
       )
     }
 
-    return viewportElement.scrollTop
+    return carouselElement?.querySelector('.page:not([inert])')?.scrollTop || 0
   }
 
   function refreshCurrentPageSeaReport (force = false) {

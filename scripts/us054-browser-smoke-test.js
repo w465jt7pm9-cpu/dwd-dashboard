@@ -49,7 +49,7 @@ async function mockDwd (page, regionalFixture = regional) {
   await page.route('https://**', route => route.abort())
 }
 
-async function checkStableViewSwitch (filter, label, { requireListScroll = false, stableWidth = true } = {}) {
+async function checkStableViewSwitch (filter, label, { checkListReachable = false, stableWidth = true } = {}) {
   const listButton = filter.locator('.sea-area-filter__list-view')
   const mapButton = filter.locator('.sea-area-filter__map-view')
   const panel = filter.locator('.sea-area-filter__panel')
@@ -75,13 +75,15 @@ async function checkStableViewSwitch (filter, label, { requireListScroll = false
         `${label}: ${key} moves in ${view}: ${JSON.stringify({ before, layout })}`)
     }
   }
-  if (requireListScroll) {
-    const scrollable = await panel.evaluate(element => {
+  if (checkListReachable) {
+    const lastOptionVisible = await panel.evaluate(element => {
       element.scrollTop = element.scrollHeight
-      return element.scrollTop > 0 &&
-        element.scrollTop + element.clientHeight >= element.scrollHeight - 1
+      const options = element.querySelectorAll('.sea-area-filter__option')
+      const last = options[options.length - 1].getBoundingClientRect()
+      const bounds = element.getBoundingClientRect()
+      return last.top >= bounds.top && last.bottom <= bounds.bottom
     })
-    assert.ok(scrollable, `${label}: long list remains scrollable`)
+    assert.ok(lastOptionVisible, `${label}: the last list option remains reachable`)
     await panel.evaluate(element => { element.scrollTop = 0 })
   }
   await mapButton.click()
@@ -111,6 +113,10 @@ async function runBrowserChecks (engine, name, url) {
       const filter = page.locator(`${selector} .sea-area-filter`)
       const toggle = filter.locator('.sea-area-filter__toggle')
       await toggle.waitFor({ state: 'visible' })
+      await page.waitForFunction(selector => {
+        const page = document.querySelector(selector)?.closest('.page')
+        return page && !page.inert && Math.abs(page.getBoundingClientRect().left) <= 1
+      }, selector, { timeout: 5000 })
       await toggle.click()
       const actualNames = await filter.locator('.sea-area-filter__option input').evaluateAll(inputs => inputs.map(input => input.value))
       assert.equal(actualNames.length, count, `${key}: ${actualNames.join(', ')}`)
@@ -139,7 +145,7 @@ async function runBrowserChecks (engine, name, url) {
           const carousel = document.querySelector('.carousel')
           return !carousel.getAnimations().some(animation => animation.playState === 'running')
         })
-        await checkStableViewSwitch(filter, `${name} landscape`, { requireListScroll: true })
+        await checkStableViewSwitch(filter, `${name} landscape`, { checkListReachable: true })
         const layout = await filter.locator('.sea-area-filter__panel').evaluate(panel => {
           const bounds = panel.getBoundingClientRect()
           const map = panel.querySelector('.sea-area-map__surface').getBoundingClientRect()

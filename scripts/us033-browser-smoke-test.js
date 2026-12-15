@@ -1248,16 +1248,25 @@ async function runSeaAreaFilterCheck (
   await page.setViewportSize({ width: 667, height: 375 })
   await page.waitForFunction(() => {
     const landscapePage = document.querySelector('.page[data-page="3"] .nordatlantik-page')
-    const panel = landscapePage.querySelector('.sea-area-filter__panel')
-    const pageBounds = landscapePage.getBoundingClientRect()
-    const panelBounds = panel.getBoundingClientRect()
-    return !panel.querySelector('.sea-area-filter__map-close').hidden &&
-      panelBounds.top >= pageBounds.top - 1 &&
-      panelBounds.bottom <= pageBounds.bottom + 1 &&
-      panelBounds.left >= pageBounds.left - 1 &&
-      panelBounds.right <= pageBounds.right + 1 &&
-      panelBounds.height >= 50
+    return !landscapePage.closest('.page').inert &&
+      Math.abs(landscapePage.getBoundingClientRect().left) <= 1
   }, null, { timeout: 5000 })
+  const layout = await page.evaluate(() => {
+    const landscapePage = document.querySelector('.page[data-page="3"] .nordatlantik-page')
+    const panel = landscapePage.querySelector('.sea-area-filter__panel')
+    return {
+      pageBounds: landscapePage.getBoundingClientRect().toJSON(),
+      panelBounds: panel.getBoundingClientRect().toJSON(),
+      closeVisible: !panel.querySelector('.sea-area-filter__map-close').hidden,
+      expanded: panel.previousElementSibling.getAttribute('aria-expanded'),
+      viewportHeight: innerHeight
+    }
+  })
+  const { pageBounds: landscapePageBounds, panelBounds: landscapePanelBounds, closeVisible } = layout
+  assert.ok(closeVisible && landscapePanelBounds.top >= landscapePageBounds.top - 1 &&
+    landscapePanelBounds.bottom <= landscapePageBounds.bottom + 1 && landscapePanelBounds.left >= landscapePageBounds.left - 1 &&
+    landscapePanelBounds.right <= landscapePageBounds.right + 1 && landscapePanelBounds.height >= 50,
+    `Landscape filter must remain usable within the page: ${JSON.stringify(layout)}`)
   await page.setViewportSize(initialViewport)
   await page.evaluate(() =>
     localStorage.removeItem('dwdRegionalSeaReport:mittelmeer-ost')
