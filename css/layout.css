@@ -80,6 +80,7 @@
 .viewport {
   flex: 1;
   width: 100vw;
+  min-height: 0;
   overflow: clip;
   touch-action: auto;
 }
