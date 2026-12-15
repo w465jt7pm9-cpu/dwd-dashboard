@@ -3266,7 +3266,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const bounds = (scrollViewport || page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
     const hasMapView = Boolean(panel.querySelector('.sea-area-filter__map-view'))
-    const carousel = filter.closest('.carousel')
     const below = Math.max(0, bounds.bottom - Math.max(bounds.top, filterBounds.bottom))
     const above = Math.max(0, Math.min(bounds.bottom, filterBounds.top) - bounds.top)
     const opensUp = above > below
@@ -3275,7 +3274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileHeightLimit = isMobileWidth
       ? window.innerHeight * (hasMapView ? 0.8 : 0.5)
       : availableHeight
-    const overlayPanel = hasMapView && carousel && window.innerHeight < 500
+    const overlayPanel = hasMapView && scrollViewport && window.innerHeight < 500
     const maxHeight = Math.min(availableHeight, mobileHeightLimit)
     panel.classList.toggle('is-overlay', Boolean(overlayPanel))
     panel.style.top = overlayPanel ? '' : opensUp ? 'auto' : '100%'
@@ -3304,10 +3303,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-    const panelWidth = panel.getBoundingClientRect().width
-    const left = Math.max(bounds.left, Math.min(filterBounds.left, bounds.right - panelWidth))
-    // The transformed carousel is the fixed panel's containing block.
-    panel.style.left = `${left - (overlayPanel ? carousel.getBoundingClientRect().left : filterBounds.left)}px`
+    if (overlayPanel) {
+      // The fixed panel is positioned in the carousel, where each page is 100vw wide.
+      panel.style.left = `calc(${Number(scrollViewport.dataset.page) * 100}vw + var(--safe-left) + var(--space-3))`
+    } else {
+      const panelWidth = panel.getBoundingClientRect().width
+      const left = Math.max(bounds.left, Math.min(filterBounds.left, bounds.right - panelWidth))
+      panel.style.left = `${left - filterBounds.left}px`
+    }
   }
 
   function updateSeaAreaFilterView (
