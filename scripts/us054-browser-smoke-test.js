@@ -242,6 +242,7 @@ async function runBrowserChecks (engine, name, url) {
       })
       assert.ok(dialogLayout.insideViewport && dialogLayout.overlapsMap,
         `${key}: group dialog starts visibly over the map: ${JSON.stringify(dialogLayout)}`)
+      const groupNames = await dialog.locator('input').evaluateAll(inputs => inputs.map(input => input.value))
       const item = dialog.locator('input').first()
       const areaName = await item.inputValue()
       const zoomedCanvas = key === 'nordsee'
@@ -258,7 +259,21 @@ async function runBrowserChecks (engine, name, url) {
       await page.keyboard.press('Escape')
       assert.equal(await dialog.evaluate(element => element.open), false)
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true', `${key}: Escape closes dialog, not filter`)
-      await page.waitForFunction(() => document.activeElement.classList.contains('sea-area-map__marker'))
+      try {
+        await page.waitForFunction(({ selector, groupNames }) => {
+          const map = document.querySelector(`${selector} .sea-area-map__surface`)
+          const markers = [...map.querySelectorAll('.sea-area-map__marker')].filter(marker =>
+            JSON.parse(marker.dataset.group).some(name => groupNames.includes(name)))
+          return markers.length ? markers.includes(document.activeElement) : document.activeElement === map
+        }, { selector, groupNames }, { timeout: 5000 })
+      } catch (error) {
+        const active = await page.evaluate(() => ({
+          tag: document.activeElement.tagName,
+          className: document.activeElement.className,
+          group: document.activeElement.dataset.group
+        }))
+        throw new Error(`${name} ${key}: focus did not return to ${JSON.stringify(groupNames)}: ${JSON.stringify(active)}`, { cause: error })
+      }
       if (key === 'nordsee') {
         await filter.locator('.sea-area-map__surface').focus()
         await page.keyboard.press('Home')

@@ -169,6 +169,14 @@
       return JSON.stringify(group.points.map(point => point.name).sort())
     }
 
+    function restoreMarkerFocus (key) {
+      const markers = [...markerLayer.querySelectorAll('button')]
+      const names = new Set(JSON.parse(key))
+      const marker = markers.find(button => button.dataset.group === key) ||
+        markers.find(button => JSON.parse(button.dataset.group).some(name => names.has(name)))
+      ;(marker || surface).focus({ preventScroll: true })
+    }
+
     function labelForWidth (point, available, ctx) {
       function fittingSize (text) {
         return [14, 13, 12].find(size => {
@@ -281,11 +289,7 @@
         input.checked = isSelected(input.value)
         input.disabled = input.checked && areas.filter(area => isSelected(area.areaName)).length === 1
       })
-      if (focusedKey) {
-        const focusedMarker = [...markerLayer.querySelectorAll('button')]
-          .find(button => button.dataset.group === focusedKey)
-        ;(focusedMarker || surface).focus({ preventScroll: true })
-      }
+      if (focusedKey) restoreMarkerFocus(focusedKey)
     }
 
     function positionDialog () {
@@ -453,8 +457,7 @@
     container.querySelector('.sea-area-map__dialog-close').addEventListener('click', () => dialog.close())
     dialog.addEventListener('close', () => {
       cancelAnimationFrame(dialogFrame)
-      const opener = [...markerLayer.querySelectorAll('button')].find(button => button.dataset.group === openerKey)
-      ;(opener || surface).focus({ preventScroll: true })
+      if (!destroyed && openerKey) restoreMarkerFocus(openerKey)
     })
     const observer = new ResizeObserver(() => {
       fit()
