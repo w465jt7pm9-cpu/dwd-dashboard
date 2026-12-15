@@ -4,6 +4,13 @@ Die folgenden Release-Einträge dokumentieren historische Prüfstände zum
 jeweiligen Zeitpunkt. Aktuelle Testverfahren und offene Abnahmen stehen in
 den folgenden Abschnitten und im [Backlog](backlog.md).
 
+> v1.17.0: Die Höhenwetter-Legende wurde in Chromium und WebKit auf Desktop,
+> Smartphone und Tablet sowie offline geprüft. Responsive Darstellung und
+> Touch-Bedienung wurden auf iPhone und iPad abgenommen; die Preview wurde
+> freigegeben. Der Upgrade-Test wurde laut Nutzerrückmeldung abgeschlossen.
+> Der Service-Worker-Test simuliert zusätzlich den Wechsel von 1.16.0 auf
+> 1.17.0 mit Erhalt des Karten-Caches und Offline-Aufruf der neuen App-Shell.
+>
 > v1.16.0: US-053 prüft DWD-Linkziele, Reihenfolge, Messwert-Hinweis,
 > Offline-Kennzeichnung und Darstellung auf 320×568 in Chromium und WebKit.
 > Der Daumenkino-Smoke-Test sichert die Rückkehr des Seitenwechslers zum

@@ -1,5 +1,9 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> v1.17.0 (2026-12-15): US-056 ergänzt die schwebende Höhenwetter-Legende
+> als Planungshilfe. Die responsive Darstellung und Touch-Bedienung sind auf
+> iPhone und iPad abgenommen; die Preview ist freigegeben.
+>
 > v1.16.0 (2026-12-13): US-053 ordnet ergänzende DWD-Quellen und
 > Küstenbeobachtungen neu; der Seitenwechsler bleibt nach dem Schließen des
 > Daumenkinos im Querformat am Berichtskopf.
@@ -4566,6 +4570,9 @@ zuordnen und die Zeitreihe einfacher filtern kann.
 - Die Karte zeigt Küstenlinien und die aktuellen DWD-Referenzpunkte. Ein
   sichtbarer Hinweis macht klar, dass ein Punkt eine Referenzposition und
   keine Gebietsgrenze darstellt.
+- Nahe beieinanderliegende oder identische Referenzpunkte werden als
+  Punktgruppe angeboten. Ein Tipp oder Klick auf die Gruppe öffnet eine
+  Auswahlliste, in der die zugehörigen Gebiete einzeln schaltbar sind.
 - Die Liste bleibt als vollständige, tastatur- und screenreaderfreundliche
   Alternative verfügbar.
 
@@ -4592,7 +4599,10 @@ zuordnen und die Zeitreihe einfacher filtern kann.
   mindestens ein Gebiet sichtbar bleibt, funktionieren unverändert.
 - [ ] Gebiete ohne gültige Referenzposition bleiben in der Liste auswählbar
   und werden mit einem verständlichen Hinweis nicht auf der Karte platziert.
-  Räumlich nahe oder gleiche Punkte bleiben einzeln auswählbar.
+  Räumlich nahe oder gleiche Punkte sind über eine Punktgruppe mit
+  zugänglicher Auswahlliste einzeln auswählbar; die Liste zeigt vollständige
+  Gebietsnamen und Auswahlzustände und ist per Touch, Maus und Tastatur
+  bedienbar.
 - [ ] Marker sind ohne Hover per Touch, Maus und Tastatur bedienbar,
   mindestens 44 × 44 CSS-Pixel groß, beschriftet und mit sichtbarem Fokus
   versehen.

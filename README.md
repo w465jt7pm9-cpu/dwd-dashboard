@@ -6,9 +6,9 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`v1.16.0` ergänzt die Seite „DWD-Quellen“ mit Küstenseewetterbericht,
-Küstenwindmessungen und Seewettermeldungen. Außerdem korrigiert es die
-Position des Seitenwechslers nach dem Schließen des Daumenkinos im Querformat.
+`v1.17.0` ergänzt eine schwebende Höhenwetter-Legende: Sie erklärt die drei
+Druckflächen und unterstützt ihre Einordnung für die Törnplanung. Die
+Lesehilfe ist auch offline verfügbar.
 
 ## Live-Version
 
