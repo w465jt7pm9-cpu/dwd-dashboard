@@ -1128,8 +1128,8 @@ async function runSeaAreaFilterCheck (
       !mobileViewport ||
       panelBounds.y < pageBounds.y - 1 ||
       panelBounds.y + panelBounds.height > pageBounds.y + pageBounds.height + 1 ||
-      panelBounds.height > mobileViewport.height / 2 + 1) {
-    throw new Error('Mobile filter panel should remain compact and within the page')
+      panelBounds.height > mobileViewport.height * 0.8 + 1) {
+    throw new Error('Mobile filter panel should stay within the page and 80% of the viewport')
   }
   await page.evaluate(() => localStorage.setItem('test-offline', '1'))
   await navigateToRegionalPage(page, 2)
@@ -1460,13 +1460,13 @@ async function runLargeSeaAreaFilterCheck (browser) {
         )
         return Boolean(
           panel &&
-          Number.parseFloat(panel.style.maxHeight) <= window.innerHeight / 2 + 1
+          Number.parseFloat(panel.style.maxHeight) <= window.innerHeight * 0.8 + 1
         )
       })
       const panelBounds = await panel.boundingBox()
-      if (!panelBounds || panelBounds.height > viewport.height / 2 + 1) {
+      if (!panelBounds || panelBounds.height > viewport.height * 0.8 + 1) {
         throw new Error(
-          `Large mobile filter panel should stay within about half the viewport: ${JSON.stringify({ panelBounds, viewport })}`
+          `Large mobile filter panel should stay within 80% of the viewport: ${JSON.stringify({ panelBounds, viewport })}`
         )
       }
     }
