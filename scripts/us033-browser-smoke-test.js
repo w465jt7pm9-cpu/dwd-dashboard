@@ -1254,6 +1254,8 @@ async function runSeaAreaFilterCheck (
     return !panel.querySelector('.sea-area-filter__map-close').hidden &&
       panelBounds.top >= pageBounds.top - 1 &&
       panelBounds.bottom <= pageBounds.bottom + 1 &&
+      panelBounds.left >= pageBounds.left - 1 &&
+      panelBounds.right <= pageBounds.right + 1 &&
       panelBounds.height >= 50
   }, null, { timeout: 5000 })
   await page.setViewportSize(initialViewport)

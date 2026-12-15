@@ -3266,6 +3266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const bounds = (scrollViewport || page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
     const hasMapView = Boolean(panel.querySelector('.sea-area-filter__map-view'))
+    const carousel = filter.closest('.carousel')
     const below = Math.max(0, bounds.bottom - Math.max(bounds.top, filterBounds.bottom))
     const above = Math.max(0, Math.min(bounds.bottom, filterBounds.top) - bounds.top)
     const opensUp = above > below
@@ -3274,14 +3275,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileHeightLimit = isMobileWidth
       ? window.innerHeight * (hasMapView ? 0.8 : 0.5)
       : availableHeight
-    const overlayPanel = hasMapView && window.innerHeight < 500
-    const maxHeight = overlayPanel
-      ? Math.max(0, Math.min(window.innerHeight, bounds.height) - 16)
-      : Math.min(availableHeight, mobileHeightLimit)
-    panel.style.top = overlayPanel ? `${bounds.top - filterBounds.top + 8}px` : opensUp ? 'auto' : '100%'
-    panel.style.bottom = overlayPanel ? 'auto' : opensUp ? '100%' : 'auto'
-    panel.style.maxHeight = `${maxHeight}px`
-    panel.style.height = hasMapView ? `${Math.min(maxHeight, 580)}px` : ''
+    const overlayPanel = hasMapView && carousel && window.innerHeight < 500
+    const maxHeight = Math.min(availableHeight, mobileHeightLimit)
+    panel.classList.toggle('is-overlay', Boolean(overlayPanel))
+    panel.style.top = overlayPanel ? '' : opensUp ? 'auto' : '100%'
+    panel.style.bottom = overlayPanel ? '' : opensUp ? '100%' : 'auto'
+    panel.style.maxHeight = overlayPanel ? '' : `${maxHeight}px`
+    panel.style.height = hasMapView && !overlayPanel ? `${Math.min(maxHeight, 580)}px` : ''
     panel.style.width = ''
     const mapClose = panel.querySelector('.sea-area-filter__map-close')
     if (mapClose) mapClose.hidden = !overlayPanel
@@ -3304,7 +3304,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-    panel.style.left = `${Math.min(0, bounds.right - filterBounds.left - panel.getBoundingClientRect().width)}px`
+    const panelWidth = panel.getBoundingClientRect().width
+    const left = Math.max(bounds.left, Math.min(filterBounds.left, bounds.right - panelWidth))
+    // The transformed carousel is the fixed panel's containing block.
+    panel.style.left = `${left - (overlayPanel ? carousel.getBoundingClientRect().left : filterBounds.left)}px`
   }
 
   function updateSeaAreaFilterView (
@@ -3652,15 +3655,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(updateSeaTimeseriesScrollHint)
   })
-  document.addEventListener('scroll', event => {
-    if (event.target instanceof Element && event.target.matches(
-      '.page, .nordatlantik-page, .sea-region-page, .boden-seewetter-page'
-    )) {
-      event.target.querySelectorAll(
-        '.nordatlantik-report, .sea-region-report, .boden-seewetter-current'
-      ).forEach(positionSeaAreaFilter)
-    }
-  }, true)
 
   function getSeaReportStatusLabel (payload, status) {
     return getCompactSeaReportStatusLabel(payload, status)

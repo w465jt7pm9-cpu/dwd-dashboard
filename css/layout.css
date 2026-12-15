@@ -1221,6 +1221,14 @@
   padding: var(--space-3);
 }
 
+.sea-area-filter__panel.is-overlay {
+  position: fixed;
+  top: 8px;
+  bottom: auto;
+  height: calc(100% - 16px);
+  max-height: none;
+}
+
 .sea-area-filter__panel fieldset {
   border: 0;
   margin: 0;
