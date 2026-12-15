@@ -59,7 +59,7 @@ async function checkStableViewSwitch (filter, label, { requireListScroll = false
     const panel = element.getBoundingClientRect()
     const list = element.querySelector('.sea-area-filter__list-view').getBoundingClientRect()
     const map = element.querySelector('.sea-area-filter__map-view').getBoundingClientRect()
-    return { top: panel.top, height: panel.height, list: list.top, map: map.top }
+    return { top: panel.top, height: panel.height, left: panel.left, width: panel.width, list: list.top, map: map.top }
   })
   const before = await measure()
   await mapButton.click()
@@ -67,21 +67,22 @@ async function checkStableViewSwitch (filter, label, { requireListScroll = false
   const map = await measure()
   await listButton.click()
   const after = await measure()
+  const stableDimensions = ['top', 'height', 'list', 'map']
+  if (requireListScroll) stableDimensions.push('left', 'width')
   for (const [view, layout] of [['map', map], ['list', after]]) {
-    for (const key of ['top', 'height', 'list', 'map']) {
+    for (const key of stableDimensions) {
       assert.ok(Math.abs(layout[key] - before[key]) <= 1,
         `${label}: ${key} moves in ${view}: ${JSON.stringify({ before, layout })}`)
     }
-    if (requireListScroll) {
-      const scrollable = await panel.evaluate(element => {
-        element.scrollTop = element.scrollHeight
-        const scrolled = element.scrollTop > 0 &&
-          element.scrollTop + element.clientHeight >= element.scrollHeight - 1
-        element.scrollTop = 0
-        return scrolled
-      })
-      assert.ok(scrollable, `${label}: long list remains scrollable`)
-    }
+  }
+  if (requireListScroll) {
+    const scrollable = await panel.evaluate(element => {
+      element.scrollTop = element.scrollHeight
+      return element.scrollTop > 0 &&
+        element.scrollTop + element.clientHeight >= element.scrollHeight - 1
+    })
+    assert.ok(scrollable, `${label}: long list remains scrollable`)
+    await panel.evaluate(element => { element.scrollTop = 0 })
   }
   await mapButton.click()
   await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
@@ -134,6 +135,10 @@ async function runBrowserChecks (engine, name, url) {
         await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
         await page.setViewportSize({ width: 568, height: 320 })
         await filter.locator('.sea-area-filter__map-close').waitFor({ state: 'visible' })
+        await page.waitForFunction(() => {
+          const carousel = document.querySelector('.carousel')
+          return !carousel.getAnimations().some(animation => animation.playState === 'running')
+        })
         await checkStableViewSwitch(filter, `${name} landscape`, { requireListScroll: true })
         const layout = await filter.locator('.sea-area-filter__panel').evaluate(panel => {
           const bounds = panel.getBoundingClientRect()

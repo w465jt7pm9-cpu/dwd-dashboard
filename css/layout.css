@@ -1212,6 +1212,7 @@
   width: min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)));
   max-height: 80vh;
   overflow: auto;
+  overflow-anchor: none;
   overscroll-behavior: contain;
   background: #101b29;
   color: #fff;
