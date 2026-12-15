@@ -161,21 +161,96 @@ async function runBrowserChecks (engine, name, url) {
         await page.keyboard.press('ArrowRight')
         assert.equal(await page.locator('#carousel').evaluate(element => element.style.transform), carousel, 'map keys do not navigate carousel')
         await filter.locator('.sea-area-filter__map-reset').click()
+        await surface.focus()
+        await page.keyboard.press('+')
       }
       const group = filter.locator('.sea-area-map__marker').filter({ hasText: /^[2-9][0-9]*$/ }).first()
       await group.focus()
       await page.keyboard.press('Enter')
       const dialog = filter.locator('.sea-area-map__dialog')
       assert.equal(await dialog.evaluate(element => element.open), true, `${key}: group dialog`)
+      await page.waitForFunction(element => {
+        const dialog = element.getBoundingClientRect()
+        const map = element.parentElement.querySelector('.sea-area-map__surface').getBoundingClientRect()
+        const x = (Math.max(0, map.left) + Math.max(Math.max(0, map.left), Math.min(innerWidth, map.right))) / 2
+        const y = (Math.max(0, map.top) + Math.max(Math.max(0, map.top), Math.min(innerHeight, map.bottom))) / 2
+        const expectedX = Math.max(8, Math.min(innerWidth - dialog.width - 8, x - dialog.width / 2))
+        const expectedY = Math.max(8, Math.min(innerHeight - dialog.height - 8, y - dialog.height / 2))
+        return Math.abs(dialog.left - expectedX) < 2 && Math.abs(dialog.top - expectedY) < 2
+      }, await dialog.elementHandle())
+      const dialogLayout = await dialog.evaluate(element => {
+        const dialog = element.getBoundingClientRect()
+        const map = element.parentElement.querySelector('.sea-area-map__surface').getBoundingClientRect()
+        const centerX = (Math.max(0, map.left) + Math.min(innerWidth, map.right)) / 2
+        const centerY = (Math.max(0, map.top) + Math.min(innerHeight, map.bottom)) / 2
+        return {
+          insideViewport: dialog.left >= 0 && dialog.top >= 0 &&
+            dialog.right <= innerWidth && dialog.bottom <= innerHeight,
+          overlapsMap: dialog.left < map.right && dialog.right > map.left &&
+            dialog.top < map.bottom && dialog.bottom > map.top,
+          centerX,
+          centerY,
+          dialog: { left: dialog.left, top: dialog.top, right: dialog.right, bottom: dialog.bottom },
+          map: { left: map.left, top: map.top, right: map.right, bottom: map.bottom }
+        }
+      })
+      assert.ok(dialogLayout.insideViewport && dialogLayout.overlapsMap,
+        `${key}: group dialog starts visibly over the map: ${JSON.stringify(dialogLayout)}`)
       const item = dialog.locator('input').first()
       const areaName = await item.inputValue()
+      const zoomedCanvas = key === 'nordsee'
+        ? await filter.locator('.sea-area-map__surface canvas').evaluate(canvas => canvas.toDataURL())
+        : null
       await item.uncheck()
       assert.equal(await dialog.evaluate(element => element.open), true, `${key}: dialog stays open`)
       assert.match(await toggle.innerText(), new RegExp(`${count - 1} von ${count}`))
+      if (zoomedCanvas) {
+        await page.waitForTimeout(100)
+        assert.equal(await filter.locator('.sea-area-map__surface canvas').evaluate(canvas => canvas.toDataURL()),
+          zoomedCanvas, 'selection does not reset the zoomed map')
+      }
       await page.keyboard.press('Escape')
       assert.equal(await dialog.evaluate(element => element.open), false)
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true', `${key}: Escape closes dialog, not filter`)
       await page.waitForFunction(() => document.activeElement.classList.contains('sea-area-map__marker'))
+      if (key === 'nordsee') {
+        await filter.locator('.sea-area-filter__map-reset').click()
+        await page.setViewportSize({ width: 1200, height: 900 })
+        await page.waitForTimeout(700)
+        const panelWidth = await filter.locator('.sea-area-filter__panel').evaluate(panel => panel.getBoundingClientRect().width)
+        assert.ok(panelWidth < 960, `map panel follows its geographic extent instead of filling the desktop: ${panelWidth}`)
+        const desktopGroup = filter.locator('.sea-area-map__marker').filter({ hasText: /^[2-9][0-9]*$/ }).first()
+        await desktopGroup.focus()
+        await page.keyboard.press('Enter')
+        const desktopLayout = await dialog.evaluate(element => {
+          const box = element.getBoundingClientRect()
+          const map = element.parentElement.querySelector('.sea-area-map__surface').getBoundingClientRect()
+          return {
+            x: Math.abs((box.left + box.right - map.left - map.right) / 2),
+            y: Math.abs((box.top + box.bottom - map.top - map.bottom) / 2),
+            dialog: { left: box.left, right: box.right },
+            map: { left: map.left, right: map.right },
+            visible: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight
+          }
+        })
+        assert.ok(desktopLayout.visible && desktopLayout.x < 2 && desktopLayout.y < 2,
+          `desktop dialog starts centered over the map: ${JSON.stringify(desktopLayout)}`)
+        await page.setViewportSize({ width: 568, height: 320 })
+        await page.waitForTimeout(700)
+        const landscapeLayout = await dialog.evaluate(element => {
+          const box = element.getBoundingClientRect()
+          const close = element.querySelector('.sea-area-map__dialog-close').getBoundingClientRect()
+          return {
+            dialogVisible: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+            closeVisible: close.left >= 0 && close.top >= 0 && close.right <= innerWidth && close.bottom <= innerHeight
+          }
+        })
+        assert.ok(landscapeLayout.dialogVisible && landscapeLayout.closeVisible,
+          `dialog and close button remain visible in landscape: ${JSON.stringify(landscapeLayout)}`)
+        await page.keyboard.press('Escape')
+        await page.setViewportSize({ width: 393, height: 852 })
+        await page.waitForTimeout(100)
+      }
       await filter.locator('.sea-area-filter__list-view').click()
       const listItem = filter.getByRole('checkbox', { name: areaName, exact: true })
       assert.equal(await listItem.isChecked(), false, `${key}: list reflects map`)

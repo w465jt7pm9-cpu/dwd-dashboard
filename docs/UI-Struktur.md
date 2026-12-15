@@ -55,6 +55,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 - Für die fünf Zeitreihen ergänzt eine offline nutzbare Kartenansicht die
   Gebietsliste. Sie nutzt dieselbe Auswahl und die Referenzpositionen des
   geladenen DWD-Berichts, nicht Gebietsgrenzen. Nahe Punkte werden gruppiert;
+  ihr Auswahldialog öffnet sich sichtbar über der Karte. Die Fensterbreite
+  orientiert sich am geografischen Kartenausschnitt und am verfügbaren Platz.
   Verschieben und Zoomen funktionieren per Touch, Maus und Tastatur. Der
   Ausschnitt ist auf die lokalen Natural-Earth-Küsten begrenzt; bei fehlenden
   Kartendaten bleibt die Liste verfügbar.

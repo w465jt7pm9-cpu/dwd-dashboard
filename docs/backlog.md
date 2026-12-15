@@ -4918,6 +4918,40 @@ iPhone und iPad abgenommen. Die Preview-Freigabe wurde am selben Tag erteilt.
 
 # 💡 IDEEN (UNSORTIERT)
 
+## Kartenansicht für den Nord- und Ostsee-Textbericht
+
+**Erweiterung außerhalb des bisherigen Umfangs von US-054:** Die
+Gebietsauswahl des aktuellen Seewetterberichts auf „Wetterlage & Seewetter“
+soll ebenfalls eine Kartenalternative erhalten. Karten- und Listenansicht
+filtern dieselben Berichtsteile; die bestehende Auswahl, Gruppierung,
+Speicherung und Offline-Nutzung bleiben erhalten.
+
+**Recherche am 15.12.2026:**
+
+- Der [DWD-Seewetterbericht Nord- und Ostsee](https://opendata.dwd.de/weather/maritime/forecast/german/FQEN50_EDZW_LATEST)
+  nennt neun Gebiete, enthält aber keine Referenzkoordinaten.
+- Die bereits vorliegende DWD-Karte
+  `tests\fixtures\dwd\dwd-seewettergebiete.jpg` (Stand 10/2025) zeigt
+  dieselben Berichtsgebiete und deren räumliche Einteilung. Sie stellt
+  „SW-Nordsee“ als Humber und Themse dar; eine einfache Zuordnung eines
+  einzelnen gleichnamigen Zeitreihenpunkts genügt hier nicht.
+- Die unten dokumentierten Referenzpunkte der Nordsee- und Ostsee-Zeitreihen
+  bieten Anhaltspunkte, etwa für Fischer, Skagerrak und Kattegat. Andere
+  Berichtsteile fassen mehrere Zeitreihen-Teilgebiete zusammen oder verwenden
+  abweichende Namen. Die Zuordnung ist für jedes Gebiet anhand der DWD-Karte
+  fachlich zu prüfen; die Punkte stammen aus anderen DWD-Produkten und dürfen
+  nicht als vom Textbericht gelieferte Positionen bezeichnet werden.
+- Die DWD-Karte enthält Kartendaten Dritter. Ihre technische Übernahme,
+  Nachzeichnung oder Veröffentlichung und eine etwaige Darstellung von
+  Gebietsflächen setzen eine gesonderte Prüfung von Herkunft und
+  Nutzungsrechten voraus. Bis dahin keine ungeprüften Grenzen darstellen.
+
+**Vor Umsetzung klären:** Geeignete, nachvollziehbar zugeordnete
+Orientierungspunkte je Berichtsteil und ihr Umgang mit zusammengefassten
+Gebieten; Verhalten bei fehlender oder veränderter Zuordnung. Nicht zuordenbare
+Gebiete müssen vollständig in der Liste bedienbar bleiben. Die vorhandene
+Kartenlogik geht derzeit von höchstens einem Punkt pro Berichtseintrag aus.
+
 ## 🗺️ Geografische Auswahl für Seegebiete
 
 **Weiterführende Idee außerhalb US-054:** Historische Bordwetter- und

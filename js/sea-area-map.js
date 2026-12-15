@@ -70,6 +70,14 @@
       error.code = 'OUTSIDE_COAST'
       throw error
     }
+    const xs = points.map(point => point.lon)
+    const ys = points.map(point => point.y)
+    const minX = Math.min(...xs)
+    const maxX = Math.max(...xs)
+    const minY = Math.min(...ys)
+    const maxY = Math.max(...ys)
+    const spanX = Math.max((maxX - minX) * 1.2, 9)
+    const spanY = Math.max((maxY - minY) * 1.2, 6)
 
     container.innerHTML = [
       '<div class="sea-area-map__surface" role="region" tabindex="0" aria-label="Karte mit DWD-Referenzpositionen, keine Gebietsgrenzen. Pfeiltasten verschieben, Plus und Minus zoomen. Doppeltipp auf eine freie Kartenstelle vergrößert.">',
@@ -97,6 +105,7 @@
     let openerKey = ''
     let lastBlankTap = null
     let destroyed = false
+    let dialogFrame = 0
 
     function constrainCenter () {
       function constrain (center, min, max, half, fitCenter) {
@@ -118,19 +127,13 @@
 
     function fit () {
       if (!surface.clientWidth || !surface.clientHeight) return
-      const xs = points.map(point => point.lon)
-      const ys = points.map(point => point.y)
-      const minX = Math.min(...xs)
-      const maxX = Math.max(...xs)
-      const minY = Math.min(...ys)
-      const maxY = Math.max(...ys)
       centerX = (minX + maxX) / 2
       centerY = (minY + maxY) / 2
       fitCenterX = centerX
       fitCenterY = centerY
       scale = Math.min(
-        (surface.clientWidth - 60) / Math.max((maxX - minX) * 1.2, 9),
-        (surface.clientHeight - 60) / Math.max((maxY - minY) * 1.2, 6)
+        (surface.clientWidth - 60) / spanX,
+        (surface.clientHeight - 60) / spanY
       )
       initialScale = scale
       constrainCenter()
@@ -286,6 +289,28 @@
       }
     }
 
+    function positionDialog () {
+      if (!dialog.open) return
+      const mapBounds = surface.getBoundingClientRect()
+      const dialogBounds = dialog.getBoundingClientRect()
+      const left = Math.max(0, mapBounds.left)
+      const right = Math.min(window.innerWidth, mapBounds.right)
+      const top = Math.max(0, mapBounds.top)
+      const bottom = Math.min(window.innerHeight, mapBounds.bottom)
+      const centerX = (left + Math.max(left, right)) / 2
+      const centerY = (top + Math.max(top, bottom)) / 2
+      const x = Math.max(8, Math.min(window.innerWidth - dialogBounds.width - 8, centerX - dialogBounds.width / 2))
+      const y = Math.max(8, Math.min(window.innerHeight - dialogBounds.height - 8, centerY - dialogBounds.height / 2))
+      if (Math.abs(dialogBounds.left - x) > 0.5) dialog.style.left = `${x}px`
+      if (Math.abs(dialogBounds.top - y) > 0.5) dialog.style.top = `${y}px`
+    }
+
+    function trackDialog () {
+      if (!dialog.open) return
+      positionDialog()
+      dialogFrame = requestAnimationFrame(trackDialog)
+    }
+
     function activateGroup (id) {
       const group = groupsForScreen().find(item => groupKey(item) === id)
       if (!group) return
@@ -310,6 +335,7 @@
         dialogOptions.append(label)
       })
       dialog.showModal()
+      trackDialog()
     }
 
     function zoom (factor, x = surface.clientWidth / 2, y = surface.clientHeight / 2) {
@@ -427,19 +453,25 @@
     })
     container.querySelector('.sea-area-map__dialog-close').addEventListener('click', () => dialog.close())
     dialog.addEventListener('close', () => {
+      cancelAnimationFrame(dialogFrame)
       const opener = [...markerLayer.querySelectorAll('button')].find(button => button.dataset.group === openerKey)
       ;(opener || surface).focus({ preventScroll: true })
     })
-    const observer = new ResizeObserver(() => fit())
+    const observer = new ResizeObserver(() => {
+      fit()
+      positionDialog()
+    })
     observer.observe(surface)
     fit()
     status.textContent = ''
     return {
       render,
       fit,
+      preferredWidth: height => 60 + Math.max(0, height - 60) * spanX / spanY,
       destroy () {
         destroyed = true
         observer.disconnect()
+        cancelAnimationFrame(dialogFrame)
         if (dialog.open) dialog.close()
       }
     }

@@ -3265,6 +3265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const scrollViewport = page?.closest('.page')
     const bounds = (scrollViewport || page || reportElement).getBoundingClientRect()
     const panel = filter.querySelector('.sea-area-filter__panel')
+    if (!panel.classList.contains('is-map')) panel.style.width = ''
     const below = Math.max(0, bounds.bottom - toggleBounds.bottom)
     const above = Math.max(0, toggleBounds.top - bounds.top)
     const opensUp = above > below
@@ -3284,7 +3285,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const mapSurface = panel.querySelector('.sea-area-map__surface')
     if (mapSurface && panel.classList.contains('is-map')) {
       mapSurface.style.height = ''
-      const overflow = panel.scrollHeight - panel.clientHeight
+      let overflow = panel.scrollHeight - panel.clientHeight
+      if (overflow > 0) {
+        mapSurface.style.height = `${Math.max(120, mapSurface.clientHeight - overflow - 1)}px`
+      }
+      const panelStyle = getComputedStyle(panel)
+      const horizontalEdges = parseFloat(panelStyle.paddingLeft) + parseFloat(panelStyle.paddingRight) +
+        parseFloat(panelStyle.borderLeftWidth) + parseFloat(panelStyle.borderRightWidth)
+      const desiredWidth = Math.max(320, filter.seaAreaMap.preferredWidth(mapSurface.clientHeight) + horizontalEdges)
+      panel.style.width = `min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)), ${desiredWidth}px)`
+      overflow = panel.scrollHeight - panel.clientHeight
       if (overflow > 0) {
         mapSurface.style.height = `${Math.max(120, mapSurface.clientHeight - overflow - 1)}px`
       }
