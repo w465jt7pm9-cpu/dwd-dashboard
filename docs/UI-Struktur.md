@@ -14,6 +14,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
 - Navigation per Swipe, Pfeiltasten und Edge-Tap; Aktualisierung über den
   automatischen Datenzyklus (Seegangskarten gemeinsam ~07/~19 UTC) und
   Pull-to-Refresh.
+- Der Positionsbutton öffnet eine Thumbnail-Leiste zur direkten Seitenauswahl.
+  Sie zeigt die aktuelle Seite an und enthält am Ende den GitHub-Sponsors-Link.
 - Lightbox für Karten außerhalb der Inline-Zoom-Seiten Nordatlantik und der
   vier regionalen Seegangseiten: Karten werden anhand ihrer intrinsischen
   Abmessungen in den Viewport eingepasst und
@@ -22,6 +24,11 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Bildnavigation.
 - Gezoomte Bodenanalyse: Wetterlage-Overlay mit scrollbarem DWD-Text und
   Stand-Hinweis.
+- Auf Wetterlage & Seewetter schwebt eine aufklappbare Legende über der
+  Bodenanalyse. Sie erklärt Hoch- und Tiefdruck, Isobaren, Wind, Fronten,
+  Stationsmeldungen und die Kartenzeit anhand von Text und Skizzen.
+  Daneben startet das Daumenkino für die vier Bodenluftdruck-Prognosekarten;
+  Horizont und Modelllauf bleiben in der Steuerung erkennbar.
 - Die Gezeitenphase (Sp/Mt/Np auf schmalen Displays) erscheint in der
   integrierten Nordsee-Zeitreihe.
 - Seite Seegang Nordatlantik: vier Seegangskarten (+00/+36/+60/+84h) und ein
@@ -58,6 +65,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Auslaufempfehlung. Escape schließt sie mit Fokusrückgabe; Gesten und
   Pfeiltasten innerhalb der Legende wechseln nicht die Seite. Sie ersetzt die
   bisherigen Long-Press-Informationen auf den Höhenwetterkarten.
+- Die Seite „DWD-Quellen“ verlinkt den Küstenseewetterbericht sowie
+  Beobachtungen zu Küstenwind und Seewettermeldungen. Die externen
+  DWD-Seiten benötigen eine Internetverbindung und öffnen in einem neuen Tab
+  beziehungsweise Fenster.
 - Nordatlantik- und regionale Seegangskarten unterstützen einen eigenen
   Inline-Zoom bis 3× mit Verschieben und Tastaturbedienung; sichtbare Zoom-
   Steuerelemente werden nicht eingeblendet. Bei 1× wird die Karte vollständig und zentriert

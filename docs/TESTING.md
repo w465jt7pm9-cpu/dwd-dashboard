@@ -1,5 +1,9 @@
 # Tests und Qualitätssicherung
 
+Die folgenden Release-Einträge dokumentieren historische Prüfstände zum
+jeweiligen Zeitpunkt. Aktuelle Testverfahren und offene Abnahmen stehen in
+den folgenden Abschnitten und im [Backlog](backlog.md).
+
 > v1.16.0: US-053 prüft DWD-Linkziele, Reihenfolge, Messwert-Hinweis,
 > Offline-Kennzeichnung und Darstellung auf 320×568 in Chromium und WebKit.
 > Der Daumenkino-Smoke-Test sichert die Rückkehr des Seitenwechslers zum
