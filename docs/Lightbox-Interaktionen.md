@@ -3,7 +3,7 @@
 > Geltungsbereich: Diese Datei beschreibt die Lightbox für Karten außerhalb
 > der Nordatlantik- und vier regionalen Seegangseiten mit Inline-Zoom. Deren
 > Interaktion ist in [UI-Struktur](UI-Struktur.md) sowie US-033 und US-035 im
-> [Backlog](backlog.md) beschrieben.
+> [Backlog-Archiv](backlog.md) historisch beschrieben.
 
 ## Grundverhalten
 

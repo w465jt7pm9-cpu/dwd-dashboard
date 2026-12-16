@@ -104,7 +104,11 @@ Implementierung, Dokumentation und Qualitätssicherung.
 
 - Architektur, Oberfläche und Interaktionen sind im Ordner [docs](docs/README.md)
   beschrieben.
-- User Stories und ihren Umsetzungsstand findest du im [Backlog](docs/backlog.md).
+- User Stories und Akzeptanzkriterien stehen in den
+  [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues),
+  ihr Planungsstand im
+  [Product Backlog](https://github.com/users/w465jt7pm9-cpu/projects/1).
+  Der frühere [Datei-Backlog](docs/backlog.md) ist ein historisches Archiv.
 
 ## Lizenz
 

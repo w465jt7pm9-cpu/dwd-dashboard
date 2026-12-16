@@ -3,7 +3,10 @@
 Dieser Plan steuert den Sitzungsablauf. Die
 [Checkliste](copilot-checklist.md) enthält Abnahmekriterien, die
 [Prompt-Sammlung](copilot-prompts.md) enthält konkrete Arbeitsaufträge. Der
-[Backlog](backlog.md) ist maßgeblich für Story-Status.
+[GitHub-Issue-Tracker](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues)
+ist maßgeblich für Stories und Akzeptanzkriterien; das
+[Product Backlog](https://github.com/users/w465jt7pm9-cpu/projects/1) zeigt
+den Planungsstatus. Der frühere [Datei-Backlog](backlog.md) ist ein Archiv.
 
 ## Arbeitsablauf
 
@@ -13,9 +16,12 @@ Dieser Plan steuert den Sitzungsablauf. Die
 - **Dokumentation:** betroffene Aussagen und Verweise aktualisieren.
 - **Verhaltensänderung:** Codepfad und Umfang vor der Umsetzung klären.
 
-Bei User Stories die Status-Icons und die Kanban-Übersicht gemäß
-[Backlog-Regel](backlog.md#status-icons-der-story-überschriften) mit dem
-maßgeblichen Statusfeld synchron halten.
+Bei User Stories das zugehörige Issue und seinen Project-Status prüfen und
+bei Fortschritt aktualisieren. Auto-Add ist aktiviert; bei neuen Issues
+prüfen, ob sie dem Project hinzugefügt und auf `Backlog` gesetzt wurden.
+Release-Milestones dienen der Zuordnung zu einer geplanten oder
+veröffentlichten Version; der archivierte Datei-Backlog wird nicht parallel
+gepflegt.
 
 ### 2. Kleinste Änderung umsetzen
 

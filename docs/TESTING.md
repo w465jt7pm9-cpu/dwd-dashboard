@@ -1,8 +1,9 @@
 # Tests und Qualitätssicherung
 
 Die folgenden Release-Einträge dokumentieren historische Prüfstände zum
-jeweiligen Zeitpunkt. Aktuelle Testverfahren und offene Abnahmen stehen in
-den folgenden Abschnitten und im [Backlog](backlog.md).
+jeweiligen Zeitpunkt. Aktuelle Testverfahren stehen in den folgenden
+Abschnitten; offene Story-Abnahmen stehen in den zugehörigen
+[GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues).
 
 > v1.17.0: Die Höhenwetter-Legende wurde in Chromium und WebKit auf Desktop,
 > Smartphone und Tablet sowie offline geprüft. Responsive Darstellung und
@@ -54,8 +55,9 @@ den folgenden Abschnitten und im [Backlog](backlog.md).
 ## Zweck
 
 Diese Datei beschreibt, wie das DWD Dashboard geprüft wird. Sie ergänzt die
-fachlichen Akzeptanzkriterien im [Backlog](backlog.md) und die Arbeitsregeln in
-der [Copilot-Checklist](copilot-checklist.md).
+fachlichen Akzeptanzkriterien in den
+[GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues) und
+die Arbeitsregeln in der [Copilot-Checklist](copilot-checklist.md).
 
 ## Automatisierte Tests
 

@@ -1,17 +1,27 @@
 ## Gesamtarchitektur
 
-Das DWD Dashboard ist eine leichte, browserbasierte Web-App für Desktop- und Touch-Nutzung. Sie kombiniert Wetterkarten, Seewettertexte, Seegangsvorhersagen und ergänzende Zeitreihen-Ansichten in einem single-pageartigen Carousel-Workflow. Die Architektur ist bewusst minimal-invasiv, ohne Framework, und orientiert sich an einer robusten, offline-fähigen Nutzung im maritimen Einsatzkontext.
+Das DWD Dashboard bringt Wetterkarten, Seewettertexte, Seegangsvorhersagen
+und Zeitreihen in einer übersichtlichen Web-App zusammen. Ob am Desktop,
+Tablet oder Smartphone: Ein Carousel verbindet die Ansichten und macht den
+Wechsel zwischen ihnen einfach.
+
+Die Anwendung verwendet HTML, CSS und JavaScript ohne UI-Framework. Ein
+Service Worker und lokal gespeicherte Daten helfen, bereits geladene Inhalte
+auch bei wechselnder Verbindung verfügbar zu halten – besonders praktisch
+unterwegs.
 
 ### Ziel und Grundprinzipien
 
-- Single-page Aufbau mit Carousel, Lightbox und regionalem Inline-Zoom
-- Vanilla JavaScript statt Frameworks
-- Touch-first Bedienung mit Keyboard-, Swipe- und Edge-Tap-Unterstützung
-- Robuste Offline-Funktionalität über Service Worker und lokale Persistenz
-- Minimaler Wartungsaufwand bei Erweiterungen wie neuen Seiten oder Overlays
-- Erhaltung von Accessibility-Attributen und bestehender Bild-/Badge-Logik
-- Responsive Safe-Area-Unterstützung für mobile Landscape-Viewports ohne
-  gerätespezifische Layoutwerte
+- Eine zusammenhängende Seite mit Carousel, Lightbox und Inline-Zoom
+- JavaScript und Browser-APIs statt eines UI-Frameworks
+- Für Touch ausgelegte Bedienung, ergänzt um Tastatur, Wischgesten und
+  Tippen am Bildschirmrand
+- Bereits geladene Inhalte dank Service Worker und lokalem Speicher auch
+  offline nutzen
+- Beschriftungen für assistive Technologien und sichtbare Statusanzeigen
+- Inhalte auch im mobilen Querformat gut sichtbar halten – mit ausreichend
+  Abstand zu Kamera-Aussparungen, abgerundeten Ecken und Systemleisten,
+  ohne gerätespezifische Layoutwerte
 
 ### Architekturübersicht
 
@@ -51,36 +61,32 @@ flowchart LR
 
 #### 1. UI Layer
 
-Die Struktur der Anwendung lebt in [index.html](../index.html). Sie definiert die Seitenstruktur, die Kartencontainer, den Carousel-Viewport, die Lightbox-Elemente sowie die für die UI relevanten semantischen Bereiche.
-
-Wichtige Rollen:
-
-- Bereitstellung der Seiten- und Kartenstruktur
-- Trennung von sichtbarer UI-Logik und semantischer Seitenstruktur
-- Bereitstellung der Ankerpunkte für JS-Interaktionen
+Die [index.html](../index.html) definiert die Seiten- und Kartenstruktur,
+die Lightbox sowie semantische Bereiche und Anknüpfungspunkte für
+JavaScript-Interaktionen.
 
 #### 2. App Controller
 
-Die eigentliche Anwendungslogik liegt in [js/app.js](../js/app.js). Sie steuert:
+In [js/app.js](../js/app.js) laufen Zustand und Bedienung der Anwendung
+zusammen. Die Datei steuert unter anderem:
 
 - Seitennavigation und Gestensteuerung
 - Lightbox-Interaktionen wie Zoom, Pan, Peek und Bildwechsel für Karten
   außerhalb der Inline-Zoom-Karten von Nordatlantik und den vier regionalen
   Seegangseiten
-- eigenständiger Inline-Zoom der Nordatlantik- und regionalen Seegangskarten: Pinch,
-  Mausrad, Doppeltipp bzw. Doppelklick, Pan und Tastatur; jede Karte hat einen
-  unabhängigen Zustand, und beim Seitenwechsel werden die Zoomzustände
-  zurückgesetzt
+- eigenständigen Inline-Zoom der Nordatlantik- und regionalen Seegangskarten:
+  per Pinch, Mausrad, Doppeltipp bzw. Doppelklick, Verschieben und Tastatur;
+  jede Karte hat einen unabhängigen Zustand, und beim Seitenwechsel werden
+  die Zoomzustände zurückgesetzt
 - Refresh- und Zykluslogik für Karteninhalte
 - Theme-Logik basierend auf dem System-Theme
 - Offline- und Statuszustände pro Karte
 - Zeitreihen-Overlays und spezielle Feature-Integrationen wie Gezeitenphasenindikatoren
 
-Die App ist bewusst als zentrale Zustands- und Interaktionsschicht aufgebaut, damit neue Features ohne Framework-Einbindung ergänzt werden können.
-
 #### 3. Styling-Schicht
 
-Die Darstellung ist über die CSS-Dateien in [css/](../css) organisiert:
+Die CSS-Dateien in [css/](../css) gestalten die Anwendung und teilen sich
+ihre Aufgaben:
 
 - [css/tokens.css](../css/tokens.css) für Design-Tokens
 - [css/base.css](../css/base.css) für Basis- und Reset-Regeln
@@ -88,21 +94,21 @@ Die Darstellung ist über die CSS-Dateien in [css/](../css) organisiert:
 - [css/components.css](../css/components.css) für UI-Komponenten wie Cards, Lightbox und Zeitreihen-Elemente
 - [css/utilities.css](../css/utilities.css) für Hilfsklassen
 
-Diese Aufteilung ermöglicht eine saubere Trennung von Designsystem, Layout und Komponenten.
-Die Lightbox-Zeitreihen berücksichtigen dabei horizontale und vertikale
-Safe-Area-Inset-Werte; kompakte Landscape-Regeln erweitern den verfügbaren
-Bereich, ohne das bestehende iPad-Layout zu verändern.
+Die Lightbox-Zeitreihen halten horizontal und vertikal Abstand zu Kamera-
+Aussparungen, abgerundeten Ecken und Systemleisten. Für kompakte Querformate
+nutzen sie den verfügbaren Platz besser, während das bestehende iPad-Layout
+erhalten bleibt.
 
 #### 4. Service Worker und Caching
 
-Die Offline-Funktionalität wird über [sw.js](../sw.js) im Wurzelverzeichnis
-gesteuert; nur dort erhält der Service Worker den Gültigkeitsbereich `/` und
-kontrolliert das Dashboard. Der Service Worker:
+Der Service Worker in [sw.js](../sw.js) unterstützt die Offline-Nutzung. Im
+Wurzelverzeichnis erhält er den Gültigkeitsbereich `/` und kann so das
+Dashboard steuern. Er:
 
-- precacht die App-Shell unter ihren tatsächlichen URLs (`/` statt
-  `/index.html`, da das Hosting `/index.html` auf `/` umleitet) und bricht die
-  Installation ab, wenn eine Ressource umgeleitet oder als HTML-Fallback statt
-  mit dem erwarteten Inhaltstyp geliefert wird
+- speichert die App-Shell vorab unter ihren tatsächlichen URLs (`/` statt
+  `/index.html`, da das Hosting `/index.html` auf `/` umleitet). Bei einer
+  Umleitung oder einem HTML-Fallback anstelle des erwarteten
+  Inhaltstyps wird die Installation nicht abgeschlossen
 - lädt DWD-Karten per CORS zuerst aus dem Netz und speichert je Karte nur die
   letzte erfolgreiche Bildantwort (Cache-Schlüssel ohne `t`-Parameter) in
   einem eigenen, versionsunabhängigen Karten-Cache
@@ -126,47 +132,53 @@ Ablaufzeit und wird durch Cache-Versionierungen nicht gelöscht. Sie bleibt bis
 zum Löschen der Website-Daten erhalten.
 
 Übernimmt der Service Worker eine bereits geladene Seite erstmals, ruft die App
-die schon angezeigten Karten einmal über den Service Worker ab, damit sie ohne
-erneuten Seitenaufruf offline verfügbar sind.
-
-Das Ziel ist eine zuverlässige Nutzung auch in schwankenden Netzwerkbedingungen.
+die angezeigten Karten einmal über ihn ab. So stehen sie auch ohne erneuten
+Seitenaufruf offline bereit.
 
 #### 5. Datenquellen und externe Abhängigkeiten
 
-Die Anwendung bezieht Inhalte aus DWD-Produktquellen, insbesondere:
+Die Anwendung macht Inhalte aus DWD-Produktquellen gemeinsam zugänglich,
+insbesondere:
 
 - Wetterkarten und Seegangsbilder
 - Seewettertexte und Vorhersageinhalte
 - Zeitreihen- und Prognoseinformationen
 
 Für Nordsee, Ostsee sowie das westliche und östliche Mittelmeer verwendet die
-App eine gemeinsame, regionskonfigurierte Berichtsdarstellung und Zuordnung der
-Kartenhorizonte zu den UTC-Zeitreihen. Die regionalen Berichte werden je Gebiet
-im lokalen Speicher vorgehalten; der Service Worker fängt diese DWD-
-Vorhersageseiten nicht ab (siehe Abschnitt 4), damit die App ihren eigenen
-regionalen Offline-Stand kontrolliert anzeigen kann.
+App eine gemeinsame, regionskonfigurierte Berichtsdarstellung. Sie ordnet die
+Kartenhorizonte den UTC-Zeitreihen zu und hält die regionalen Berichte je
+Gebiet im lokalen Speicher vor. Die App verwaltet deren Offline-Stand selbst;
+der Service Worker leitet diese DWD-Vorhersageseiten ans Netz weiter (siehe
+Abschnitt 4).
 
-Die fachliche Darstellung bleibt dabei bewusst an die verfügbaren DWD-Produkte gekoppelt; die App transformiert diese Inhalte überwiegend nur für die Anzeige. Eine begrenzte eigene Ableitung ist die Gezeitenphase, die aus astronomischen Mondphasen und BSH-Referenzdaten berechnet und als Orientierungshilfe dargestellt wird. Eine Wind-gegen-Strom-Bewertung ist derzeit nicht implementiert.
+Die fachliche Darstellung orientiert sich an den verfügbaren DWD-Produkten;
+die App bereitet deren Inhalte überwiegend für die Anzeige auf. Eine eigene
+Ergänzung ist die Gezeitenphase: Sie wird aus astronomischen Mondphasen und
+BSH-Referenzdaten berechnet und als Orientierungshilfe dargestellt.
 
 ### Datenfluss im Überblick
 
 #### Start und Initialisierung
 
-1. Die Seite wird geladen und die HTML-Struktur wird aufgebaut.
-2. Die App initialisiert Navigation, Gesten, Theme-Handling und Refresh-Mechanik.
-3. Bereits vorhandene Daten werden geladen oder auf gecachte Inhalte zurückgegriffen.
+1. Die Seite wird geladen und ihre HTML-Struktur aufgebaut.
+2. Die App bereitet Navigation, Gesten, Darstellung und Aktualisierung vor.
+3. Vorhandene Daten werden geladen oder gespeicherte Inhalte genutzt.
 
 #### Karten- und Seitenwechsel
 
-1. Der Benutzer navigiert durch den Carousel über Swipe, Keyboard oder Edge-Tap.
-2. Die App aktualisiert den aktiven Seitenindex und lädt die relevanten Inhalte neu oder nutzt gecachte Zustände.
-3. Die Lightbox bleibt unabhängig von der Seitennavigation funktionsfähig.
+1. Nutzer wechseln per Wischgeste, Tastatur oder Tipp am Bildschirmrand
+   durch das Carousel.
+2. Die App aktualisiert die aktive Seite und lädt relevante Inhalte oder nutzt
+   gespeicherte Daten.
+3. Die Lightbox funktioniert unabhängig von der Seitennavigation.
 
 #### Offline-Fall
 
-1. Wenn das Netzwerk fehlt, greift die App auf gecachte Inhalte zurück.
-2. Der letzte erfolgreiche Bildstand bleibt pro Karte erhalten.
-3. Ein sichtbarer Offline-Status bleibt erhalten, ohne dass die Navigation verloren geht.
+1. Ohne Netzwerk greift die App auf verfügbare gespeicherte Inhalte zurück.
+2. Pro Karte kann der letzte erfolgreich gespeicherte Bildstand angezeigt
+   werden.
+3. Ein sichtbarer Offline-Status informiert über den Zustand; die Navigation
+   bleibt nutzbar.
 
 #### Lightbox-Interaktion
 
@@ -181,23 +193,9 @@ bestehenden Kartenfeld vergrößert und verschoben. Dieser Pfad ist von der
 Lightbox getrennt: Die Karte öffnet keine Lightbox, behält ihren eigenen
 Zoom-/Pan-Zustand und wird beim Seitenwechsel zurückgesetzt.
 
-### Qualitätsprinzipien
-
-- Minimal-invasive Erweiterbarkeit statt großer Refaktories
-- Hohe Robustheit bei Touch- und Mobilnutzung
-- Keine neue Framework-Abhängigkeit
-- Schutz der getrennten Lightbox- und Inline-Zoom-Logik sowie der Badge-Logik
-- Konservative, nachvollziehbare Daten- und Cache-Strategie
-
 ### Erweiterbarkeit
 
-Die aktuelle Architektur ist bewusst so aufgebaut, dass neue Funktionalitäten sich leicht ergänzen lassen, zum Beispiel:
-
-- zusätzliche Karten- oder Seitenkonzepte
-- weitere Overlays und Zeitreihen-Ansichten
-- zusätzliche Datenquellen oder Kontextinformationen
-- weitere Zustandsindikatoren oder fachliche Bewertungsschichten
-
-### Fazit
-
-Die Architektur ist als schlanke, browserbasierte Frontend-Architektur mit klarer Trennung zwischen Struktur, Logik, Styling und Offline-Strategie aufgebaut. Sie erfüllt den aktuellen Anwendungsfall zuverlässig und bleibt flexibel genug für weitere DWD- oder Wetterkarten-Funktionen.
+Die vier regionalen Seegangberichte nutzen eine gemeinsame Darstellung mit
+regionsspezifischer Konfiguration. Änderungen an Seiten und Overlays können
+je nach Umfang die HTML-Struktur, die Anwendungslogik und das Styling
+betreffen. Lightbox und Inline-Zoom besitzen getrennte Interaktionslogik.

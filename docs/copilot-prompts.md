@@ -162,9 +162,11 @@ berührt.
 
 ```text
 US-006 ist laut aktuellem Projektstand eine fachliche Idee und nicht
-implementiert. Prüfe den Backlog, bevor du diesen Status in einer späteren
-Sitzung wiederholst. Erstelle zunächst nur eine technische Analyse; schreibe
-keinen Produktionscode und integriere keine Mock-Bewertung.
+implementiert. Prüfe das Issue unter
+https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/22, bevor du diesen
+Status in einer späteren Sitzung wiederholst. Erstelle zunächst nur eine
+technische Analyse; schreibe keinen Produktionscode und integriere keine
+Mock-Bewertung.
 
 Untersuche verlässliche Datenquellen für Wind und Strömung und bewerte:
 - Verfügbarkeit und räumliche Abdeckung der Nordsee
@@ -189,11 +191,11 @@ Nenne Prüfungen und offene Risiken wahrheitsgemäß.
 
 ## Pflege dieser Sammlung
 
-- Vor einer inhaltlichen Aktualisierung Sessionplan, Checkliste, Backlog,
-  Testleitfaden und betroffene Implementierung abgleichen.
+- Vor einer inhaltlichen Aktualisierung Sessionplan, Checkliste, zugehörige
+  GitHub Issues, Testleitfaden und betroffene Implementierung abgleichen.
 - Geänderte Produktregeln, Codepfade oder Testbefehle in allen direkt
   betroffenen Vorlagen konsistent nachführen.
 - Überholte Release-Stände, Termine oder bereits erledigte Umsetzungsschritte
   entfernen, statt sie als dauerhafte Arbeitsanweisung stehen zu lassen.
-- Story- oder Release-Status nur nennen, wenn er in der maßgeblichen Quelle
-  bestätigt ist; der Backlog ist für Story-Status maßgeblich.
+- Story- oder Release-Status nur nennen, wenn er im GitHub-Issue bzw. Project
+  oder in den Release-Angaben bestätigt ist.

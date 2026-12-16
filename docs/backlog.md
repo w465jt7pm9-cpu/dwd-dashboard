@@ -1,5 +1,14 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> **Historisches Archiv, Stand 16.12.2026:** Dieser Backlog wird nicht mehr
+> als aktive Planungsquelle gepflegt. Maßgeblich für Stories,
+> Akzeptanzkriterien und Status sind die
+> [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues)
+> und das [Product Backlog](https://github.com/users/w465jt7pm9-cpu/projects/1).
+> Die [unsortierten Ideen](#-ideen-unsortiert) und fachlichen Notizen unten
+> bleiben als historische Vorarbeit erhalten; sie sind nicht automatisch
+> geplante Issues. Angaben und Status in diesem Archiv können veralten.
+
 > v1.18.0 (2026-12-16): US-054 ergänzt eine Kartenansicht zur Auswahl von
 > Seegebieten in allen fünf integrierten Berichten. Küstenlinien und
 > Referenzpunkte sind offline verfügbar; die vollständige Liste bleibt nutzbar.
@@ -43,9 +52,8 @@
 
 Das Icon vor der US-Nummer zeigt den Status im Story-Detail:
 🟥 TODO, 🟨 ZUR ABSTIMMUNG, 🔄 IN ARBEIT, ✅ DONE, 🚫 ENTFALLEN.
-Das ausgeschriebene Statusfeld ist maßgeblich; bei Statusänderungen Icon,
-Statusfeld und Kanban-Übersicht gemeinsam aktualisieren. Neue Statuswerte
-erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
+Das ausgeschriebene Statusfeld war für diesen archivierten Stand maßgeblich;
+die aktuelle Planung und der aktuelle Status stehen auf GitHub.
 
 ## 🟥 TODO
 
@@ -53,6 +61,8 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-017 – UI-Texte für Internationalisierung strukturieren
 - US-049 – Carousel-Seiten ein- und ausblenden
 - US-055 – DWD-Quellen nach Produktart einordnen und externe Navigation kennzeichnen
+- US-057 – Wünsche und Fehler strukturiert melden
+- US-058 – Seegebiete im Nord- und Ostsee-Textbericht auf einer Karte auswählen
 
 ## ✅ DONE
 
@@ -108,7 +118,6 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
 - US-054 – Seegebiete auf einer Karte auswählen
 - US-056 – Höhenwetter-Karten als Planungshilfe verstehen
-- US-057 – Wünsche und Fehler strukturiert melden
 
 ---
 
@@ -4971,15 +4980,50 @@ auswertbar beim Projekt ankommen.
 
 ---
 
-# 💡 IDEEN (UNSORTIERT)
+## 🟥 US-058 – Seegebiete im Nord- und Ostsee-Textbericht auf einer Karte auswählen
 
-## Kartenansicht für den Nord- und Ostsee-Textbericht
+**Status:** TODO
+**Priorität:** Noch festzulegen
+**Bezug:** Gebietsauswahl aus US-047 und Kartenansicht aus US-054.
 
-**Erweiterung außerhalb des bisherigen Umfangs von US-054:** Die
-Gebietsauswahl des aktuellen Seewetterberichts auf „Wetterlage & Seewetter“
-soll ebenfalls eine Kartenalternative erhalten. Karten- und Listenansicht
-filtern dieselben Berichtsteile; die bestehende Auswahl, Gruppierung,
-Speicherung und Offline-Nutzung bleiben erhalten.
+### Beschreibung
+
+Als Nutzer möchte ich die Gebiete des aktuellen Nord- und Ostsee-
+Seewetterberichts wahlweise auf einer Karte oder in der bestehenden Liste
+auswählen, damit ich ihre räumliche Lage besser einordnen und dieselben
+Berichtsteile gezielt ein- oder ausblenden kann.
+
+### Akzeptanzkriterien
+
+- [ ] Im Filter des aktuellen Seewetterberichts auf „Wetterlage & Seewetter“
+  kann zwischen Karten- und Listenansicht gewechselt werden. Beide Ansichten
+  schalten dieselben Berichtsteile und zeigen denselben Auswahlzustand.
+- [ ] Die Karte unterstützt mehrere Orientierungspunkte für denselben
+  Berichtsteil. Jeder zugehörige Punkt schaltet genau diesen Berichtsteil;
+  das ist insbesondere für „SW-Nordsee“ mit Humber und Themse zu prüfen.
+- [ ] Orientierungspunkte sind für jeden Berichtsteil anhand nachvollziehbarer
+  Quellen fachlich geprüft und zugeordnet. Ihre Herkunft wird dokumentiert;
+  Koordinaten aus anderen DWD-Produkten werden nicht als Angaben des
+  Textberichts ausgegeben.
+- [ ] Fehlende oder ungeklärte Zuordnungen erzeugen keinen erfundenen
+  Kartenpunkt. Der betreffende Berichtsteil bleibt vollständig in der Liste
+  auswählbar und die fehlende Kartenverfügbarkeit wird verständlich erklärt.
+- [ ] Es werden keine ungeprüften Gebietsgrenzen dargestellt. Die Übernahme,
+  Nachzeichnung oder Veröffentlichung von DWD-Kartenmaterial oder
+  Drittanbieter-Geometrien erfolgt nur nach geklärter Herkunft und
+  Nutzungsberechtigung; Quellen und Lizenzen sind dokumentiert.
+- [ ] Die bestehende Auswahl, Gruppierung, Speicherung und Offline-Nutzung
+  bleiben erhalten. Die Karte verwendet lokale Daten und lädt keine externen
+  Kartenkacheln; die Listenansicht bleibt bei fehlenden Kartendaten nutzbar.
+- [ ] Karte und Marker sind auf Smartphone, Tablet und Desktop bedienbar;
+  Touch-, Maus- und Tastaturbedienung lösen dieselben Auswahlzustände aus.
+  Namen, Auswahlzustand und fehlende Zuordnungen sind zugänglich beschrieben.
+- [ ] Automatisierte Tests prüfen die Zuordnung aller Berichtsteile,
+  Mehrfachpunkte für einen Berichtsteil, Synchronisierung mit Liste und
+  Gruppen, fehlende Koordinaten sowie Offline-Verhalten ohne Live-DWD-
+  Abhängigkeit.
+
+### Fachliche Grundlagen und Vorarbeit
 
 **Recherche am 15.12.2026:**
 
@@ -5006,6 +5050,8 @@ Orientierungspunkte je Berichtsteil und ihr Umgang mit zusammengefassten
 Gebieten; Verhalten bei fehlender oder veränderter Zuordnung. Nicht zuordenbare
 Gebiete müssen vollständig in der Liste bedienbar bleiben. Die vorhandene
 Kartenlogik geht derzeit von höchstens einem Punkt pro Berichtseintrag aus.
+
+# 💡 IDEEN (UNSORTIERT)
 
 ## 🗺️ Geografische Auswahl für Seegebiete
 

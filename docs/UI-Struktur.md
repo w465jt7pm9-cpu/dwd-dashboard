@@ -1,6 +1,7 @@
 ## UI-Struktur
 
-> Die Story-Historie steht im [Backlog](backlog.md).
+> Die Story-Historie steht im [Backlog-Archiv](backlog.md); aktuelle Stories
+> und ihr Status stehen auf [GitHub](https://github.com/users/w465jt7pm9-cpu/projects/1).
 
 Die Oberfläche zeigt ruhige, bildschirmfüllende Wetterkarten ohne sichtbares
 Menü mit natürlicher Navigation und automatischem Dark Mode.

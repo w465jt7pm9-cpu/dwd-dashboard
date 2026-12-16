@@ -21,7 +21,8 @@ anpassen, deren Aussagen betroffen sind.
 
 | Dokument | Zuständigkeit | Aktualisieren, wenn … |
 | --- | --- | --- |
-| [backlog.md](backlog.md) | User Stories, fachliche Anforderungen, Akzeptanzkriterien und Story-Status; maßgebliche Quelle für den Umsetzungsstatus | Anforderungen, Akzeptanzkriterien oder Story-Status sich ändern |
+| [backlog.md](backlog.md) | Historischer Backlog-Snapshot mit Story-Historie, Ideen und fachlicher Vorarbeit; nicht maßgeblich für die aktuelle Planung | Archivhinweise oder historische Verweise korrigiert werden müssen |
+| [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues) und [Product Backlog](https://github.com/users/w465jt7pm9-cpu/projects/1) | Maßgebliche Stories und Akzeptanzkriterien sowie Planungsstatus | Stories, Akzeptanzkriterien oder Planungsstatus sich ändern |
 | [Gesamtarchitektur.md](Gesamtarchitektur.md) | Komponenten, Verantwortlichkeiten und übergreifende Datenflüsse | Architektur, Zuständigkeiten oder systemweite Datenflüsse sich ändern |
 | [UI-Struktur.md](UI-Struktur.md) | Seiten, Ansichten und deren Navigations-/Strukturbeziehungen | Seiten, UI-Hierarchie oder Navigationsstruktur sich ändern |
 | [Lightbox-Interaktionen.md](Lightbox-Interaktionen.md) | Lightbox-Gesten, Zoom, Pan, Navigation und zugehörige Overlays | Lightbox-Interaktionen oder Overlay-Verhalten sich ändern |
@@ -34,7 +35,7 @@ anpassen, deren Aussagen betroffen sind.
 
 ## 🧠 Empfohlener Workflow
 
-1. Auftrag einordnen und den aktuellen Story-Status im Backlog prüfen, falls relevant.
+1. Auftrag einordnen und das zugehörige Issue sowie seinen Project-Status prüfen, falls relevant.
 2. In der Tabelle die für den betroffenen Codepfad zuständigen Dokumente auswählen.
 3. Passenden Prompt und die betroffenen Checklisten-Kriterien heranziehen.
 4. Kleinste notwendige Änderung umsetzen; nur fachlich betroffene Dokumente aktualisieren.
@@ -85,7 +86,7 @@ Der `docs/`-Ordner ist dein persönliches **Operations-Handbuch für die Weitere
 Er hält die Anwendung selbst schlank und trennt klar zwischen:
 
 - 🟢 produktivem Code (`index.html`, `js/app.js`, CSS)
-- 🔵 Entwicklungslogik (Backlog, Architektur, UI-Struktur, Copilot-Prompts und Planung)
+- 🔵 Entwicklungslogik (Backlog-Archiv, Architektur, UI-Struktur und Copilot-Prompts)
 
 ---
 
@@ -93,4 +94,4 @@ Er hält die Anwendung selbst schlank und trennt klar zwischen:
 Wenn sich dein Projekt weiterentwickelt, kannst du hier zusätzlich ablegen:
 
 - UI-Skizzen
-- zukünftige Backlog-Ideen
+- fachliche Vorarbeit zu zukünftigen Backlog-Ideen

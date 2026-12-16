@@ -22,7 +22,7 @@ Auftrag betroffen sind.
 
 - [ ] **Parser geändert:** Mit einer lokalen Fixture prüfen, dass der Parser die erwarteten Felder und den vollständigen relevanten Text liefert. Auch für einen fehlenden oder veränderten Marker das erwartete Ergebnis prüfen, ohne Live-Abruf.
 - [ ] **Zeitreihe geändert:** Nordsee und Ostsee zeigen jeweils ihre eigenen Gebiete. Wind, Böen, Wellenhöhe und Wetterereignisse stehen in der richtigen Zeitspalte; Wetterlage und Zeitreihe beziehen sich auf denselben Datenstand. Die Zeitreihe startet eingeklappt und bleibt nach dem Öffnen separat scrollbar.
-- [ ] **Gezeitenphase geändert:** Nur die Nordsee zeigt Spring-, Mitt- und Nipp-Phase, mobil als Sp/Mt/Np. Die Phasen passen zu den Zeitspalten und den BSH-Referenzdaten. Daraus keine Wind-gegen-Strom-Bewertung ableiten; für US-006 gilt der [Backlog](backlog.md).
+- [ ] **Gezeitenphase geändert:** Nur die Nordsee zeigt Spring-, Mitt- und Nipp-Phase, mobil als Sp/Mt/Np. Die Phasen passen zu den Zeitspalten und den BSH-Referenzdaten. Daraus keine Wind-gegen-Strom-Bewertung ableiten; für US-006 gilt das [Issue](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/22).
 
 ### Oberfläche und Interaktion
 
