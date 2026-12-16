@@ -3290,6 +3290,15 @@ document.addEventListener('DOMContentLoaded', () => {
       let overflow = panel.scrollHeight - panel.clientHeight
       if (overflow > 0) {
         mapSurface.style.height = `${Math.max(120, mapSurface.clientHeight - overflow - 1)}px`
+      } else if (isMobileWidth && !overlayPanel) {
+        const panelBounds = panel.getBoundingClientRect()
+        const mapBounds = mapSurface.getBoundingClientRect()
+        const panelStyle = getComputedStyle(panel)
+        const unusedHeight = panelBounds.bottom - mapBounds.bottom -
+          parseFloat(panelStyle.borderBottomWidth) - parseFloat(panelStyle.paddingBottom)
+        if (unusedHeight > 0) {
+          mapSurface.style.height = `${mapSurface.clientHeight + unusedHeight}px`
+        }
       }
       if (!isMobileWidth && !overlayPanel) {
         const panelStyle = getComputedStyle(panel)
