@@ -1,0 +1,26 @@
+name: Verbesserung vorschlagen
+description: Ein Problem oder Nutzerziel und das gewünschte Ergebnis beschreiben.
+title: "[Wunsch] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte keine persönlichen oder vertraulichen Daten eintragen.
+  - type: textarea
+    id: problem_or_goal
+    attributes:
+      label: Welches Problem oder Nutzerziel hast du?
+      description: In welcher Situation soll die App dich besser unterstützen?
+    validations:
+      required: true
+  - type: textarea
+    id: desired_result
+    attributes:
+      label: Was wäre das gewünschte Ergebnis?
+    validations:
+      required: true
+  - type: textarea
+    id: solution_idea
+    attributes:
+      label: Hast du eine Lösungsidee? (optional)
+      description: Eine konkrete Lösungsidee ist nicht erforderlich.

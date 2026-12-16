@@ -1,0 +1,74 @@
+name: Fehler melden
+description: Einen Fehler mit den nötigen Angaben nachvollziehbar melden.
+title: "[Fehler] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte keine persönlichen oder vertraulichen Daten eintragen.
+        Screenshots sind freiwillig. Prüfe sie vor dem Teilen auf persönliche
+        oder vertrauliche Inhalte.
+  - type: dropdown
+    id: page
+    attributes:
+      label: Betroffene Seite
+      options:
+        - Wetterlage & Seewetter
+        - Nordsee
+        - Ostsee
+        - Nordatlantik
+        - Mittelmeer West
+        - Mittelmeer Ost
+        - Höhenwetter
+        - DWD-Quellen
+        - Land
+        - Andere oder unbekannt
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe das beobachtete Verhalten.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Schritte zur Reproduktion
+      description: Welche Schritte führen zum Fehler?
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: device_browser
+    attributes:
+      label: Gerät und Browser
+      description: Zum Beispiel iPhone / Safari oder Windows / Firefox.
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Verbindungszustand
+      options:
+        - Online
+        - Offline
+        - Unsicher
+    validations:
+      required: true
+  - type: textarea
+    id: optional_details
+    attributes:
+      label: Weitere Details oder Screenshot (optional)
+      description: |
+        Teile nur, was zur Analyse nötig ist. Screenshots sind optional;
+        entferne vorher persönliche oder vertrauliche Inhalte.
