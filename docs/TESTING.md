@@ -93,6 +93,7 @@ ohne `python3`-Alias läuft.
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
 | `us033-browser-smoke-test.js`         | Zyklische Carousel-Navigation in Chromium sowie Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel und lesbare Wetterlage-Vorschau (US-050); schwebende, 22-rem-breite Höhenwetter-Legende samt Kartenhintergrund auf Desktop, Smartphone und Tablet (US-056) |
 | `us048-page-overview-smoke-test.js`   | Seitenübersicht, Direktnavigation, Mittelmeer-Fallbacks, Sponsors-Link und Linkseitenhinweis in Chromium und WebKit (`npm run test:us048`) |
+| `us055-dwd-links-smoke-test.js` | DWD-Vorhersage und Beobachtungen, externe Linkkennzeichnung, Zieladressen sowie Touch-Trefferflächen und Rückkehrzustand in Chromium und WebKit (`npm run test:us055`) |
 | `us054-browser-smoke-test.js` | Gebietskarte der fünf Berichte in Chromium und WebKit: Auswahl, Gruppen, Ansichtspeicherung, Offline-Neustart und Listen-Fallback (`node scripts/us054-browser-smoke-test.js`) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |

@@ -431,6 +431,11 @@
   font-size: 1rem;
 }
 
+.links-page__section a[target='_blank']::after {
+  content: ' ↗';
+  white-space: nowrap;
+}
+
 .links-page__online,
 .links-page__description {
   max-width: 46rem;

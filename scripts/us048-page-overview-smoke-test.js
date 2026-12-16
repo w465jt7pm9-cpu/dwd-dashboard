@@ -112,8 +112,22 @@ async function runBrowserChecks (browserType) {
       await page.locator('.page[data-page-id="seewetter-texte"] .links-page__online').innerText(),
       'Externe DWD-Seiten · Internetverbindung erforderlich'
     )
+    assert.equal(
+      await page.locator('#dwdForecastHeading').innerText(),
+      'Vorhersage'
+    )
     assert.match(
-      (await page.locator('.page[data-page-id="seewetter-texte"] .links-page__description').textContent())
+      (await page.locator('#dwdForecastHeading').locator('..').locator('.links-page__description').innerText())
+        .replace(/\s+/g, ' ')
+        .trim(),
+      /Nord- und Ostseeküste.*Küstenabschnitten.*etwa 48 Stunden.*integrierten Seegebietsberichte/s
+    )
+    assert.equal(
+      await page.locator('#dwdObservationsHeading').innerText(),
+      'Beobachtungen'
+    )
+    assert.match(
+      (await page.locator('#dwdObservationsHeading').locator('..').locator('.links-page__description').textContent())
         .replace(/\s+/g, ' ')
         .trim(),
       /letzten drei Stunden.*stündlich aktualisiert.*Windrichtung, Mittelwind und Böen in Beaufort.*keine Vorhersage.*keine Messung am eigenen Standort/s
@@ -123,29 +137,39 @@ async function runBrowserChecks (browserType) {
         links.map(link => ({
           target: link.target,
           rel: link.rel,
-          href: link.href
+          href: link.href,
+          label: link.getAttribute('aria-label'),
+          externalCue: getComputedStyle(link, '::after').content.includes('↗')
         }))
       ),
       [
         {
           target: '_blank',
           rel: 'noopener noreferrer',
-          href: 'https://www.dwd.de/DE/leistungen/kuestenseewetterbericht/kuestenseewetterbericht.html'
+          href: 'https://www.dwd.de/DE/leistungen/kuestenseewetterbericht/kuestenseewetterbericht.html',
+          label: 'Küstenseewetterbericht für Nord- und Ostsee (öffnet in neuem Tab)',
+          externalCue: true
         },
         {
           target: '_blank',
           rel: 'noopener noreferrer',
-          href: 'https://www.dwd.de/DE/leistungen/windmeldungen/windmeldungen.html'
+          href: 'https://www.dwd.de/DE/leistungen/windmeldungen/windmeldungen.html',
+          label: 'Aktuelle Windmeldungen – deutsche Nord- und Ostseeküste (öffnet in neuem Tab)',
+          externalCue: true
         },
         {
           target: '_blank',
           rel: 'noopener noreferrer',
-          href: 'https://www.wettergefahren.de/wetter/seewetter/meldung_nord_ostsee.html'
+          href: 'https://www.wettergefahren.de/wetter/seewetter/meldung_nord_ostsee.html',
+          label: 'Seewettermeldungen – Nord- und Ostsee (öffnet in neuem Tab)',
+          externalCue: true
         },
         {
           target: '_blank',
           rel: 'noopener noreferrer',
-          href: 'https://www.wettergefahren.de/wetter/seewetter/meldung_mittelmeer_ostatlantik.html'
+          href: 'https://www.wettergefahren.de/wetter/seewetter/meldung_mittelmeer_ostatlantik.html',
+          label: 'Seewettermeldungen – Mittelmeer und Ostatlantik (öffnet in neuem Tab)',
+          externalCue: true
         }
       ]
     )
