@@ -846,6 +846,16 @@
                     >Seewettermeldungen – Mittelmeer und Ostatlantik</a
                   >
                 </section>
+                <footer class="links-page__footer">
+                  <button
+                    class="link-btn"
+                    type="button"
+                    data-feedback-open
+                    aria-haspopup="dialog"
+                  >
+                    Hilfe &amp; Feedback
+                  </button>
+                </footer>
               </div>
             </main>
           </section>
@@ -957,6 +967,14 @@
       hidden
     >
       <div class="page-overview__support">
+        <button
+          class="page-overview__feedback"
+          type="button"
+          data-feedback-open
+          aria-haspopup="dialog"
+        >
+          Hilfe &amp; Feedback
+        </button>
         <a
           href="https://github.com/sponsors/w465jt7pm9-cpu"
           target="_blank"
@@ -972,6 +990,45 @@
         <p id="projectSupportNote">Unabhängiges Projekt · nicht mit dem DWD verbunden</p>
       </div>
     </nav>
+    <dialog
+      class="feedback-dialog"
+      id="feedbackDialog"
+      aria-labelledby="feedbackDialogTitle"
+      aria-describedby="feedbackDialogIntro"
+    >
+      <h2 id="feedbackDialogTitle">Hilfe &amp; Feedback</h2>
+      <p id="feedbackDialogIntro">
+        Die Formulare werden auf GitHub geöffnet, einem externen Dienst. Zum
+        Einreichen brauchst du eine Internetverbindung und ein GitHub-Konto.
+        Die App überträgt nichts automatisch. Du kannst alle Angaben im
+        GitHub-Formular prüfen, bevor du sie absendest. Bitte keine persönlichen
+        oder vertraulichen Daten eintragen. Screenshots sind freiwillig; prüfe
+        sie vor dem Teilen auf persönliche oder vertrauliche Inhalte.
+      </p>
+      <div class="feedback-dialog__links">
+        <a
+          class="link-btn"
+          href="https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=bug_report.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fehler melden auf GitHub (öffnet in neuem Tab)"
+        >
+          Fehler melden
+        </a>
+        <a
+          class="link-btn"
+          href="https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=feature_request.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Verbesserung vorschlagen auf GitHub (öffnet in neuem Tab)"
+        >
+          Verbesserung vorschlagen
+        </a>
+      </div>
+      <button class="feedback-dialog__close" id="feedbackDialogClose" type="button">
+        Schließen
+      </button>
+    </dialog>
     <div class="lightbox" id="lightbox" aria-hidden="true">
       <img
         class="lightbox-peek lightbox-peek--prev"

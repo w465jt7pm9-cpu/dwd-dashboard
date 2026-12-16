@@ -512,8 +512,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const pageSwitcherToggle = document.getElementById('pageSwitcherToggle')
   const pageSwitcherPosition = document.getElementById('pageSwitcherPosition')
   const pageOverviewElement = document.getElementById('pageOverview')
+  const feedbackDialogElement = document.getElementById('feedbackDialog')
+  const feedbackDialogCloseButton = document.getElementById('feedbackDialogClose')
   let pageOverviewPositionFrameId = null
   let pageOverviewPreviewGeneration = 0
+  let feedbackDialogOpener = null
   let pageOverviewIsOpen = false
   const pageOverviewPreviewElements = new Map()
   const PAGE_OVERVIEW_FALLBACK_SVGS = [
@@ -1042,13 +1045,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })
 
+  document.querySelectorAll('[data-feedback-open]').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      feedbackDialogOpener = trigger
+      feedbackDialogElement.showModal()
+    })
+  })
+  feedbackDialogCloseButton.addEventListener('click', () => {
+    feedbackDialogElement.close()
+  })
+  feedbackDialogElement.addEventListener('close', () => {
+    const opener = feedbackDialogOpener
+    feedbackDialogOpener = null
+    if (opener?.isConnected) {
+      window.requestAnimationFrame(() => opener.focus({ preventScroll: true }))
+    }
+  })
+
   document.addEventListener(
     'click',
     event => {
       if (
         pageOverviewIsOpen &&
         !pageOverviewElement?.contains(event.target) &&
-        !pageSwitcherToggle?.contains(event.target)
+        !pageSwitcherToggle?.contains(event.target) &&
+        !feedbackDialogElement.contains(event.target)
       ) {
         closePageOverview({ restoreFocus: false })
       }
