@@ -11,6 +11,12 @@ den folgenden Abschnitten und im [Backlog](backlog.md).
 > Der Service-Worker-Test simuliert zusätzlich den Wechsel von 1.16.0 auf
 > 1.17.0 mit Erhalt des Karten-Caches und Offline-Aufruf der neuen App-Shell.
 >
+> v1.18.0: US-054 prüft die kartenbasierte Gebietsauswahl für alle fünf
+> integrierten Berichte, einschließlich Synchronisierung mit der Liste,
+> Offline-Küstenlinien, Referenzpunkten und zugänglicher Bedienung.
+> Die responsive Touch-Bedienung wurde auf iPhone und iPad abgenommen;
+> GitHub Actions für den Release-Commit war erfolgreich.
+>
 > v1.16.0: US-053 prüft DWD-Linkziele, Reihenfolge, Messwert-Hinweis,
 > Offline-Kennzeichnung und Darstellung auf 320×568 in Chromium und WebKit.
 > Der Daumenkino-Smoke-Test sichert die Rückkehr des Seitenwechslers zum

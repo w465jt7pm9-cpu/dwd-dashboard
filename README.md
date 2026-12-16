@@ -6,9 +6,9 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`v1.17.0` ergänzt eine schwebende Höhenwetter-Legende: Sie erklärt die drei
-Druckflächen und unterstützt ihre Einordnung für die Törnplanung. Die
-Lesehilfe ist auch offline verfügbar.
+`v1.18.0` ergänzt eine Kartenansicht zur Auswahl von Seegebieten in allen fünf
+integrierten Berichten. Die Karte zeigt offline verfügbare Küstenlinien und
+DWD-Referenzpunkte; die vollständige Liste bleibt als Alternative verfügbar.
 
 ## Live-Version
 

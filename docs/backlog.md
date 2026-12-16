@@ -1,5 +1,9 @@
 # 📊 DWD Dashboard – Mini Backlog
 
+> v1.18.0 (2026-12-16): US-054 ergänzt eine Kartenansicht zur Auswahl von
+> Seegebieten in allen fünf integrierten Berichten. Küstenlinien und
+> Referenzpunkte sind offline verfügbar; die vollständige Liste bleibt nutzbar.
+>
 > v1.17.0 (2026-12-15): US-056 ergänzt die schwebende Höhenwetter-Legende
 > als Planungshilfe. Die responsive Darstellung und Touch-Bedienung sind auf
 > iPhone und iPad abgenommen; die Preview ist freigegeben.
@@ -104,6 +108,7 @@ erhalten vor Verwendung ein eindeutig zugeordnetes Icon in dieser Legende.
 - US-053 – Seewetter-Linkseite auf ergänzende DWD-Quellen ausrichten
 - US-054 – Seegebiete auf einer Karte auswählen
 - US-056 – Höhenwetter-Karten als Planungshilfe verstehen
+- US-057 – Wünsche und Fehler strukturiert melden
 
 ---
 
@@ -4916,6 +4921,53 @@ iPhone und iPad abgenommen. Die Preview-Freigabe wurde am selben Tag erteilt.
 - [DWD: Polarfrontjetstream – ein Starkwindband in der Höhe](https://www.dwd.de/DE/wetter/thema_des_tages/2015/3/29.html)
 - [DLR: Klimawirkung des Luftverkehrs, typische Reiseflughöhen](https://www.dlr.de/de/forschung-und-transfer/themen/emissionsfreies-fliegen/klimawirkung-luftverkehr)
 - [SKYbrary: Altitude, Flight Level and Height](https://skybrary.aero/articles/altitude-flight-level-and-height)
+
+---
+
+## 🟥 US-057 – Wünsche und Fehler strukturiert melden
+
+**Status:** TODO
+**Priorität:** Noch festzulegen
+
+### Beschreibung
+
+Als Nutzer möchte ich aus dem Dashboard heraus einen Fehler melden oder eine
+Verbesserung vorschlagen können, damit Rückmeldungen verständlich und
+auswertbar beim Projekt ankommen.
+
+### Zielbild
+
+- Ein gut auffindbarer Einstieg „Hilfe & Feedback“ führt zu den getrennten
+  Wegen „Fehler melden“ und „Verbesserung vorschlagen“.
+- Beide Wege verwenden strukturierte GitHub-Issue-Formulare. Dafür ist kein
+  zusätzliches Backend und keine Nutzerregistrierung in der App nötig.
+- Vor dem Wechsel wird klar erklärt, dass GitHub extern ist, eine
+  Internetverbindung benötigt und zum Einreichen ein GitHub-Konto verlangt.
+- Es werden keine Logs, Screenshots, Standort- oder sonstigen Nutzungsdaten
+  automatisch übertragen. Screenshots sind freiwillig und mit einem
+  Datenschutzhinweis versehen.
+
+### Akzeptanzkriterien
+
+- [ ] Der Einstieg „Hilfe & Feedback“ ist in der Seitenübersicht und im Footer
+  erreichbar und auf Smartphone, Tablet und Desktop auffindbar.
+- [ ] Nutzer können klar zwischen „Fehler melden“ und
+  „Verbesserung vorschlagen“ wählen. Beide Ziele öffnen die passende
+  GitHub-Issue-Vorlage.
+- [ ] Das Fehlerformular fragt die betroffene Seite, beobachtetes und
+  erwartetes Verhalten, Schritte zur Reproduktion, Gerät/Browser sowie den
+  Online-/Offline-Zustand ab. Screenshot oder weitere Details sind optional.
+- [ ] Das Wunschformular fragt nach dem Problem bzw. Nutzerziel und dem
+  gewünschten Ergebnis. Eine konkrete Lösungsidee ist optional.
+- [ ] Vor dem externen Wechsel werden GitHub, der Kontozwang und die nötige
+  Internetverbindung verständlich angekündigt. Blank Issues sind deaktiviert
+  oder werden in die passenden Vorlagen gelenkt.
+- [ ] Die App sendet nichts automatisch. Nutzer sehen und bestätigen alle
+  Inhalte, die sie an GitHub übermitteln; Formulare fordern dazu auf, keine
+  persönlichen oder vertraulichen Daten einzutragen.
+- [ ] Links sind per Tastatur und Screenreader bedienbar, haben sichtbaren
+  Fokus und kennzeichnen den externen Wechsel. Das Layout bleibt auch bei
+  schmalen Viewports gut bedienbar.
 
 ---
 
