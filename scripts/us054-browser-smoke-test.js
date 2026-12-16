@@ -172,6 +172,21 @@ async function runBrowserChecks (engine, name, url) {
         assert.ok(allVisible, 'reset includes southern areas even near the coastline extent')
         await page.setViewportSize({ width: 393, height: 852 })
         await page.waitForTimeout(100)
+        await page.setViewportSize({ width: 375, height: 667 })
+        await page.waitForTimeout(100)
+        const compactLayout = await filter.locator('.sea-area-filter__panel').evaluate(panel => {
+          const panelBounds = panel.getBoundingClientRect()
+          const mapBounds = panel.querySelector('.sea-area-map__surface').getBoundingClientRect()
+          return {
+            bottomGap: panelBounds.bottom - mapBounds.bottom,
+            leftGap: mapBounds.left - panelBounds.left,
+            rightGap: panelBounds.right - mapBounds.right
+          }
+        })
+        assert.ok(compactLayout.bottomGap <= 16,
+          `iPhone SE map should use panel height without empty background: ${JSON.stringify(compactLayout)}`)
+        assert.ok(compactLayout.leftGap <= 16 && compactLayout.rightGap <= 16,
+          `iPhone SE map should use panel width without empty background: ${JSON.stringify(compactLayout)}`)
       }
       if (key === 'nordsee') {
         const single = filter.getByRole('button', { name: /^Dogger: ausgewählt$/ })
