@@ -127,6 +127,22 @@ async function runBrowserChecks (browserType) {
     assert.match(notice, /keine persönlichen oder vertraulichen Daten/)
     assert.match(notice, /Screenshots sind freiwillig/)
 
+    for (const viewport of [
+      { width: 919, height: 988 },
+      { width: 375, height: 667 }
+    ]) {
+      await page.setViewportSize(viewport)
+      const noticeGap = await dialog.evaluate(element => {
+        const intro = element.querySelector('#feedbackDialogIntro')
+        const links = element.querySelector('.feedback-dialog__links')
+        return links.getBoundingClientRect().top - intro.getBoundingClientRect().bottom
+      })
+      assert.ok(
+        noticeGap >= 8,
+        `Feedback notice must be separated from its controls at ${viewport.width}x${viewport.height}; got ${noticeGap}px`
+      )
+    }
+
     const formLinks = dialog.locator('.feedback-dialog__links a')
     assert.deepEqual(await formLinks.evaluateAll(links => links.map(link => ({
       text: link.innerText,

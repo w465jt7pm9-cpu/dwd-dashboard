@@ -516,6 +516,11 @@
   margin: 0 0 var(--space-3);
 }
 
+.feedback-dialog > p {
+  margin: 0 0 var(--space-5);
+  line-height: 1.45;
+}
+
 .feedback-dialog__links {
   display: grid;
   gap: var(--space-2);
