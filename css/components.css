@@ -521,19 +521,15 @@
   line-height: 1.45;
 }
 
-.feedback-dialog__links {
-  display: grid;
+.feedback-dialog .link-btn {
+  display: flex;
   gap: var(--space-2);
-}
-
-.feedback-dialog__links .link-btn {
   width: 100%;
-  max-width: none;
   font: inherit;
 }
 
-.feedback-dialog__links .link-btn[target='_blank']::after {
-  content: ' ↗';
+.feedback-dialog .link-btn[target='_blank']::after {
+  content: '↗';
   white-space: nowrap;
 }
 

@@ -7,8 +7,7 @@ const { chromium, webkit } = require('playwright')
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US057_TEST_PORT || 4178)
 const githubOrigin = 'https://github.com'
-const bugFormUrl = `${githubOrigin}/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=bug_report.yml`
-const featureFormUrl = `${githubOrigin}/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=feature_request.yml`
+const feedbackFormUrl = `${githubOrigin}/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=feedback.yml`
 
 const mimeTypes = {
   '.css': 'text/css',
@@ -44,35 +43,34 @@ function createServer () {
   })
 }
 
-function assertRequiredField (template, id) {
-  const fieldStart = template.indexOf(`id: ${id}`)
-  assert.notEqual(fieldStart, -1, `GitHub form field ${id} exists`)
-  const nextField = template.indexOf('\n  - type:', fieldStart)
-  const field = template.slice(fieldStart, nextField === -1 ? undefined : nextField)
-  assert.match(field, /required:\s*true/, `GitHub form field ${id} is required`)
-}
-
-function checkIssueForms () {
+function checkFeedbackForm () {
   const directory = path.join(root, '.github', 'ISSUE_TEMPLATE')
   const config = fs.readFileSync(path.join(directory, 'config.yml'), 'utf8')
-  const bugForm = fs.readFileSync(path.join(directory, 'bug_report.yml'), 'utf8')
-  const featureForm = fs.readFileSync(path.join(directory, 'feature_request.yml'), 'utf8')
-
   assert.match(config, /blank_issues_enabled:\s*false/)
-  for (const id of ['page', 'observed', 'expected', 'reproduction', 'device_browser', 'connection']) {
-    assertRequiredField(bugForm, id)
-  }
-  assert.match(bugForm, /Weitere Details oder Screenshot \(optional\)/)
-  assert.match(bugForm, /keine persönlichen[\s\S]*vertraulichen Daten/)
-  for (const id of ['problem_or_goal', 'desired_result']) {
-    assertRequiredField(featureForm, id)
-  }
-  assert.match(featureForm, /id: solution_idea/)
-  assert.doesNotMatch(
-    featureForm.slice(featureForm.indexOf('id: solution_idea')),
-    /required:\s*true/,
-    'A proposed solution remains optional'
-  )
+  const forms = fs.readdirSync(directory).filter(name => /\.ya?ml$/.test(name) && name !== 'config.yml')
+  assert.deepEqual(forms, ['feedback.yml'], 'Feedback needs no choice of issue type')
+  const form = fs.readFileSync(path.join(directory, forms[0]), 'utf8')
+  assert.match(form, /keine persönlichen oder vertraulichen Daten/)
+  assert.match(form, /Screenshots sind freiwillig/)
+  const fields = form.split(/^  - type: /m).slice(1).filter(field => !field.startsWith('markdown'))
+  assert.deepEqual(fields.map(field => ({
+    id: field.match(/id: (\w+)/)?.[1],
+    required: /required:\s*true/.test(field)
+  })), [
+    { id: 'feedback', required: true },
+    { id: 'expectation', required: false },
+    { id: 'details', required: false }
+  ])
+}
+
+async function checkFeedbackLink (page, link) {
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    link.click()
+  ])
+  await popup.waitForLoadState('domcontentloaded')
+  assert.equal(popup.url(), feedbackFormUrl)
+  await popup.close()
 }
 
 async function runBrowserChecks (browserType) {
@@ -112,16 +110,17 @@ async function runBrowserChecks (browserType) {
     const overview = page.locator('#pageOverview')
     await toggle.click()
     await overview.waitFor({ state: 'visible' })
-    const overviewEntry = overview.locator('.page-overview__feedback')
+    const overviewEntry = overview.getByRole('button', { name: 'Feedback geben', exact: true })
     assert.ok((await overviewEntry.boundingBox()).height >= 44)
     await overviewEntry.focus()
     await page.keyboard.press('Enter')
 
-    const dialog = page.getByRole('dialog', { name: 'Hilfe & Feedback' })
+    const dialog = page.getByRole('dialog', { name: 'Feedback geben', exact: true })
     await dialog.waitFor({ state: 'visible' })
     const notice = await dialog.locator('#feedbackDialogIntro').innerText()
     assert.match(notice, /GitHub.*externen Dienst/)
     assert.match(notice, /Internetverbindung.*GitHub-Konto/)
+    assert.match(notice, /öffentlich/)
     assert.match(notice, /überträgt nichts automatisch/)
     assert.match(notice, /vor.*absendest/)
     assert.match(notice, /keine persönlichen oder vertraulichen Daten/)
@@ -134,8 +133,8 @@ async function runBrowserChecks (browserType) {
       await page.setViewportSize(viewport)
       const noticeGap = await dialog.evaluate(element => {
         const intro = element.querySelector('#feedbackDialogIntro')
-        const links = element.querySelector('.feedback-dialog__links')
-        return links.getBoundingClientRect().top - intro.getBoundingClientRect().bottom
+        const link = element.querySelector('a')
+        return link.getBoundingClientRect().top - intro.getBoundingClientRect().bottom
       })
       assert.ok(
         noticeGap >= 8,
@@ -143,41 +142,26 @@ async function runBrowserChecks (browserType) {
       )
     }
 
-    const formLinks = dialog.locator('.feedback-dialog__links a')
-    assert.deepEqual(await formLinks.evaluateAll(links => links.map(link => ({
+    const formLink = dialog.getByRole('link')
+    assert.equal(await formLink.count(), 1)
+    assert.deepEqual(await formLink.evaluate(link => ({
       text: link.innerText,
       label: link.getAttribute('aria-label'),
       href: link.href,
       target: link.target,
       rel: link.rel,
       externalCue: getComputedStyle(link, '::after').content.includes('↗')
-    }))), [
-      {
-        text: 'Fehler melden',
-        label: 'Fehler melden auf GitHub (öffnet in neuem Tab)',
-        href: bugFormUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        externalCue: true
-      },
-      {
-        text: 'Verbesserung vorschlagen',
-        label: 'Verbesserung vorschlagen auf GitHub (öffnet in neuem Tab)',
-        href: featureFormUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        externalCue: true
-      }
-    ])
+    })), {
+      text: 'Formular auf GitHub öffnen',
+      label: 'Formular auf GitHub öffnen (öffnet in neuem Tab)',
+      href: feedbackFormUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      externalCue: true
+    })
     assert.deepEqual(githubRequests, [], 'Opening the notice must not contact GitHub')
 
-    const [bugPopup] = await Promise.all([
-      page.waitForEvent('popup'),
-      formLinks.first().click()
-    ])
-    await bugPopup.waitForLoadState('domcontentloaded')
-    assert.equal(bugPopup.url(), bugFormUrl)
-    await bugPopup.close()
+    await checkFeedbackLink(page, formLink)
     assert.equal(await overview.isVisible(), true)
     assert.equal(await page.locator('.page[data-page="0"]').evaluate(element => element.inert), false)
     await dialog.getByRole('button', { name: 'Schließen' }).click()
@@ -197,7 +181,7 @@ async function runBrowserChecks (browserType) {
     )
     await page.waitForTimeout(300)
 
-    const footerEntry = page.locator('.links-page__footer [data-feedback-open]')
+    const footerEntry = page.locator('.links-page__footer').getByRole('button', { name: 'Feedback geben', exact: true })
     for (const viewport of [
       { width: 320, height: 568 },
       { width: 768, height: 1024 },
@@ -224,13 +208,7 @@ async function runBrowserChecks (browserType) {
     assert.ok(dialogBounds.y + dialogBounds.height <= 568)
     assert.equal(await page.locator('.page[data-page="7"]').evaluate(element => element.inert), false)
 
-    const [featurePopup] = await Promise.all([
-      page.waitForEvent('popup'),
-      formLinks.nth(1).click()
-    ])
-    await featurePopup.waitForLoadState('domcontentloaded')
-    assert.equal(featurePopup.url(), featureFormUrl)
-    await featurePopup.close()
+    await checkFeedbackLink(page, formLink)
     assert.equal(await page.locator('.page[data-page="7"]').evaluate(element => element.inert), false)
     console.log(`US-057 feedback checks passed (${browserType.name()})`)
   } finally {
@@ -240,7 +218,7 @@ async function runBrowserChecks (browserType) {
 }
 
 async function main () {
-  checkIssueForms()
+  checkFeedbackForm()
   const server = createServer()
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
   try {
