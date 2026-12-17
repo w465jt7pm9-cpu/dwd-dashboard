@@ -225,7 +225,8 @@ async function testPrecacheRejectsRedirectedShell () {
 
 async function testActivateRemovesOutdatedCachesButKeepsMaps () {
   const sw = loadServiceWorker()
-  const oldCache = await sw.caches.open('dwd-dashboard-us054-10-1.17.0')
+  const oldCacheName = 'dwd-dashboard-us054-10-1.18.0'
+  const oldCache = await sw.caches.open(oldCacheName)
   await oldCache.put(`${APP_ORIGIN}/`, textResponse('old shell', 'text/html'))
   await (await getMapCache(sw)).put(MAP_URL, textResponse('png', 'image/png'))
   await sw.install()
@@ -233,7 +234,7 @@ async function testActivateRemovesOutdatedCachesButKeepsMaps () {
 
   const keys = await sw.caches.keys()
   assert.strictEqual(keys.length, 2)
-  assert.ok(!keys.includes('dwd-dashboard-us054-10-1.17.0'))
+  assert.ok(!keys.includes(oldCacheName))
   assert.ok((await getMapCache(sw)).entries.has(MAP_URL))
   sw.setFetch(offlineFetch)
   const response = await sw.dispatchFetch({

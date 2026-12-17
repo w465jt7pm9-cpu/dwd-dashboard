@@ -161,10 +161,21 @@ async function runBrowserChecks (browserType) {
     })
     assert.deepEqual(githubRequests, [], 'Opening the notice must not contact GitHub')
 
+    const close = dialog.getByRole('button', { name: 'Schließen' })
+    await close.focus()
+    await page.keyboard.press('Shift+Tab')
+    assert.equal(await formLink.evaluate(link => link === document.activeElement), true)
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.equal(await overview.isVisible(), true, 'Escape closes only the feedback dialog')
+    await page.waitForFunction(() => document.activeElement.matches('.page-overview__feedback'))
+    await page.keyboard.press('Enter')
+    await dialog.waitFor({ state: 'visible' })
+
     await checkFeedbackLink(page, formLink)
     assert.equal(await overview.isVisible(), true)
     assert.equal(await page.locator('.page[data-page="0"]').evaluate(element => element.inert), false)
-    await dialog.getByRole('button', { name: 'Schließen' }).click()
+    await close.click()
     await dialog.waitFor({ state: 'hidden' })
     await page.waitForFunction(() =>
       document.activeElement.matches('.page-overview__feedback')

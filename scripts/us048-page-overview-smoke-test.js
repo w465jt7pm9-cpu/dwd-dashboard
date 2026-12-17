@@ -260,8 +260,10 @@ async function runBrowserChecks (browserType) {
     await items.last().focus()
     await page.keyboard.press('ArrowRight')
     assert.equal(await items.last().evaluate(item => item === document.activeElement), true)
-    // WebKit's default Safari keyboard setting skips links on plain Tab.
-    await page.keyboard.press(browserType.name() === 'webkit' ? 'Alt+Tab' : 'Tab')
+    const feedback = overview.getByRole('button', { name: 'Feedback geben' })
+    await page.keyboard.press('Tab')
+    assert.equal(await feedback.evaluate(button => button === document.activeElement), true)
+    await page.keyboard.press('Tab')
     assert.equal(await support.evaluate(link => link === document.activeElement), true)
     const [sponsors] = await Promise.all([
       page.waitForEvent('popup'),
@@ -293,7 +295,7 @@ async function runBrowserChecks (browserType) {
         header = document.createElement('header')
         header.className = 'sea-region-report__header'
         header.innerHTML = '<div class="page-switcher-heading"><h2>Testbericht</h2></div>'
-        pageElement.append(header)
+        pageElement.querySelector('.sea-region-report').prepend(header)
       }
       window.dispatchEvent(new Event('resize'))
     })
@@ -545,22 +547,21 @@ async function runBrowserChecks (browserType) {
     )
     await page.waitForTimeout(400)
     assert.equal(await toggle.getAttribute('aria-label'), 'Seitenübersicht öffnen, DWD-Quellen, Seite 8 von 9')
-    const sourceLinkBounds = await page
-      .locator('.page[data-page="7"] a.link-btn')
-      .evaluateAll(links => links.map(link => {
-        const { x, y, width, height } = link.getBoundingClientRect()
-        return { x, y, width, height }
-      }))
-    assert.ok(
-      sourceLinkBounds.every(bounds =>
+    const sourceLinks = page.locator('.page[data-page="7"] a.link-btn')
+    await page.locator('.links-page__footer [data-feedback-open]').focus()
+    for (const link of (await sourceLinks.all()).reverse()) {
+      await page.keyboard.press('Shift+Tab')
+      assert.equal(await link.evaluate(element => element === document.activeElement), true)
+      const bounds = await link.boundingBox()
+      assert.ok(
         bounds.x >= 0 &&
         bounds.x + bounds.width <= 320 &&
         bounds.y >= 0 &&
         bounds.y + bounds.height <= 568 &&
-        bounds.height >= 44
-      ),
-      `The DWD links should remain visible and touch-sized on a 320x568 viewport: ${JSON.stringify(sourceLinkBounds)}`
-    )
+        bounds.height >= 44,
+        `The focused DWD link should be visible and touch-sized on a 320x568 viewport: ${JSON.stringify(bounds)}`
+      )
+    }
 
     console.log(`US-048 page overview checks passed (${browserType.name()})`)
   } finally {
