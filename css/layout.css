@@ -220,6 +220,7 @@
 
 .upperair-controls .page-switcher__toggle {
   flex: 0 0 auto;
+  margin-right: 26px; /* Rand-Tippzone freihalten, ohne das Legendenpanel zu verschieben. */
 }
 
 .upperair-legend {

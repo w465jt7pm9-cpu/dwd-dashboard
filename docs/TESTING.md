@@ -5,6 +5,13 @@ jeweiligen Zeitpunkt. Aktuelle Testverfahren stehen in den folgenden
 Abschnitten; offene Story-Abnahmen stehen in den zugehörigen
 [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues).
 
+> v1.19.0: Die Seegebietskarte wurde auf dem iPhone SE abgenommen (#81).
+> Chromium und WebKit prüfen die DWD-Quellen (US-055), beide Einstiege zum
+> gemeinsamen Feedback-Formular (US-057) und die Tab-Reihenfolge. Escape
+> schließt nur den Dialog und gibt den Fokus an „Feedback geben“ zurück.
+> Der Service-Worker-Test simuliert den Wechsel von 1.18.0 auf 1.19.0:
+> Die neue App-Shell startet offline und gespeicherte Karten bleiben erhalten.
+>
 > v1.17.0: Die Höhenwetter-Legende wurde in Chromium und WebKit auf Desktop,
 > Smartphone und Tablet sowie offline geprüft. Responsive Darstellung und
 > Touch-Bedienung wurden auf iPhone und iPad abgenommen; die Preview wurde

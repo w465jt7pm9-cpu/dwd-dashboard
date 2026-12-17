@@ -6,9 +6,10 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`v1.18.0` ergänzt eine Kartenansicht zur Auswahl von Seegebieten in allen fünf
-integrierten Berichten. Die Karte zeigt offline verfügbare Küstenlinien und
-DWD-Referenzpunkte; die vollständige Liste bleibt als Alternative verfügbar.
+`v1.19.0` nutzt auf kleinen Bildschirmen den Platz für die Seegebietskarte
+besser aus. „DWD-Quellen“ trennt Vorhersage und Beobachtungen und kennzeichnet
+externe Links. Über „Feedback geben“ kannst du uns direkt schreiben, ohne
+deine Rückmeldung als Fehler oder Wunsch einordnen zu müssen.
 
 ## Live-Version
 
@@ -55,6 +56,12 @@ Internetverbindung.
 Per Wischen oder Pfeiltasten wechselst du die Seite. Die Positionsanzeige
 (z. B. „1/9“) öffnet die Seitenübersicht zur Direktwahl. Beim nächsten Start
 öffnet sich die zuletzt aktive Seite, auch offline.
+
+**Feedback geben** findest du in der Seitenübersicht und unten auf der Seite
+„DWD-Quellen“. Erst wenn du im Dialog das Formular öffnest, wechselst du zu
+GitHub. Dafür brauchst du eine Internetverbindung und zum Absenden ein
+GitHub-Konto. Deine Rückmeldung ist öffentlich. Bitte teile keine persönlichen
+oder vertraulichen Daten, auch nicht in Screenshots.
 
 Auf den Seegangseiten und bei der Bodenanalyse kannst du direkt in die Karte
 zoomen. Das **Daumenkino** spielt Prognosekarten ab; bei reduzierter Bewegung

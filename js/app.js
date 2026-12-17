@@ -7591,6 +7591,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }, true)
 
   document.addEventListener('keydown', event => {
+    if (feedbackDialogElement.open) {
+      return
+    }
+
     if (event.key === 'Escape' && isLightboxOpen) {
       closeLightbox()
       return
