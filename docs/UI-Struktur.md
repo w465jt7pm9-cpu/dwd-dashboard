@@ -16,7 +16,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   automatischen Datenzyklus (Seegangskarten gemeinsam ~07/~19 UTC) und
   Pull-to-Refresh.
 - Der Positionsbutton öffnet eine Thumbnail-Leiste zur direkten Seitenauswahl.
-  Sie zeigt die aktuelle Seite an und enthält am Ende den GitHub-Sponsors-Link.
+  Sie zeigt die aktuelle Seite an und enthält am Ende „Feedback geben“ und
+  den GitHub-Sponsors-Link.
 - Lightbox für Karten außerhalb der Inline-Zoom-Seiten Nordatlantik und der
   vier regionalen Seegangseiten: Karten werden anhand ihrer intrinsischen
   Abmessungen in den Viewport eingepasst und
@@ -76,10 +77,13 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Auslaufempfehlung. Escape schließt sie mit Fokusrückgabe; Gesten und
   Pfeiltasten innerhalb der Legende wechseln nicht die Seite. Sie ersetzt die
   bisherigen Long-Press-Informationen auf den Höhenwetterkarten.
-- Die Seite „DWD-Quellen“ verlinkt den Küstenseewetterbericht sowie
-  Beobachtungen zu Küstenwind und Seewettermeldungen. Die externen
-  DWD-Seiten benötigen eine Internetverbindung und öffnen in einem neuen Tab
-  beziehungsweise Fenster.
+- „DWD-Quellen“ trennt den Küstenseewetterbericht („Vorhersage“) von
+  Küstenwind- und Seewettermeldungen („Beobachtungen“). Die mit ↗ markierten
+  Links benötigen eine Internetverbindung und öffnen in einem neuen Tab.
+- „Feedback geben“ öffnet in der Seitenübersicht und im Footer der
+  DWD-Quellen denselben Dialog. Er erklärt vor dem Wechsel zu GitHub, dass
+  die Rückmeldung öffentlich ist. Schließen oder Escape führt zum jeweiligen
+  Einstieg zurück, ohne die Seite zu wechseln.
 - Nordatlantik- und regionale Seegangskarten unterstützen einen eigenen
   Inline-Zoom bis 3× mit Verschieben und Tastaturbedienung; sichtbare Zoom-
   Steuerelemente werden nicht eingeblendet. Bei 1× wird die Karte vollständig und zentriert
@@ -124,6 +128,10 @@ flowchart TD
   Pages --> Hoehenwetter[Höhenwetter]
   Pages --> Texte[DWD-Quellen]
   Pages --> Land[Landkarte]
+  App --> Uebersicht[Seitenübersicht]
+  Uebersicht --> Feedback[Feedback geben]
+  Texte --> Feedback
+  Feedback --> Formular[Gemeinsames GitHub-Formular]
   Nordatlantik --> NaKarten[Seegangskarten +00/+36/+60/+84h]
   Nordatlantik --> NaBericht[Streckenwetterbericht-Panel]
   NordseeBericht --> RegionaleZeitreihe[DWD-Zeitreihe und Kartenabgleich]

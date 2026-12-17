@@ -4,10 +4,12 @@
   "scripts": {
     "test": "bash scripts/run-tests.sh",
     "test:us033": "node scripts/us033-browser-smoke-test.js && node scripts/sea-map-playback-smoke-test.js",
-    "test:us048": "node scripts/us048-page-overview-smoke-test.js"
+    "test:us048": "node scripts/us048-page-overview-smoke-test.js",
+    "test:us055": "node scripts/us055-dwd-links-smoke-test.js",
+    "test:us057": "node scripts/us057-feedback-smoke-test.js"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
   },
-  "version": "1.18.0"
+  "version": "1.19.0"
 }

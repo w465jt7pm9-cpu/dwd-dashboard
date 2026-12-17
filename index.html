@@ -809,20 +809,33 @@
                 <p class="links-page__online">
                   Externe DWD-Seiten · Internetverbindung erforderlich
                 </p>
-                <a
-                  class="link-btn"
-                  href="https://www.dwd.de/DE/leistungen/kuestenseewetterbericht/kuestenseewetterbericht.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >Küstenseewetterbericht für Nord- und Ostsee</a
-                >
+                <section class="links-page__section" aria-labelledby="dwdForecastHeading">
+                  <h2 id="dwdForecastHeading">Vorhersage</h2>
+                  <p class="links-page__description">
+                    Küstennahe Vorhersage für Nord- und Ostseeküste, nach
+                    Küstenabschnitten gegliedert, für etwa 48 Stunden. Sie
+                    ergänzt die integrierten Seegebietsberichte um diese
+                    küstenspezifische Perspektive.
+                  </p>
+                  <a
+                    class="link-btn"
+                    href="https://www.dwd.de/DE/leistungen/kuestenseewetterbericht/kuestenseewetterbericht.html"
+                    tabindex="0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Küstenseewetterbericht für Nord- und Ostsee (öffnet in neuem Tab)"
+                    >Küstenseewetterbericht für Nord- und Ostsee</a
+                  >
+                </section>
                 <section class="links-page__section" aria-labelledby="dwdObservationsHeading">
                   <h2 id="dwdObservationsHeading">Beobachtungen</h2>
                   <a
                     class="link-btn"
                     href="https://www.dwd.de/DE/leistungen/windmeldungen/windmeldungen.html"
+                    tabindex="0"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="Aktuelle Windmeldungen – deutsche Nord- und Ostseeküste (öffnet in neuem Tab)"
                     >Aktuelle Windmeldungen – deutsche Nord- und Ostseeküste</a
                   >
                   <p class="links-page__description">
@@ -834,18 +847,32 @@
                   <a
                     class="link-btn"
                     href="https://www.wettergefahren.de/wetter/seewetter/meldung_nord_ostsee.html"
+                    tabindex="0"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="Seewettermeldungen – Nord- und Ostsee (öffnet in neuem Tab)"
                     >Seewettermeldungen – Nord- und Ostsee</a
                   >
                   <a
                     class="link-btn"
                     href="https://www.wettergefahren.de/wetter/seewetter/meldung_mittelmeer_ostatlantik.html"
+                    tabindex="0"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="Seewettermeldungen – Mittelmeer und Ostatlantik (öffnet in neuem Tab)"
                     >Seewettermeldungen – Mittelmeer und Ostatlantik</a
                   >
                 </section>
+                <footer class="links-page__footer">
+                  <button
+                    class="link-btn"
+                    type="button"
+                    data-feedback-open
+                    aria-haspopup="dialog"
+                  >
+                    Feedback geben
+                  </button>
+                </footer>
               </div>
             </main>
           </section>
@@ -957,8 +984,17 @@
       hidden
     >
       <div class="page-overview__support">
+        <button
+          class="page-overview__feedback"
+          type="button"
+          data-feedback-open
+          aria-haspopup="dialog"
+        >
+          Feedback geben
+        </button>
         <a
           href="https://github.com/sponsors/w465jt7pm9-cpu"
+          tabindex="0"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Projekt unterstützen auf GitHub Sponsors (öffnet in neuem Fenster)"
@@ -972,6 +1008,34 @@
         <p id="projectSupportNote">Unabhängiges Projekt · nicht mit dem DWD verbunden</p>
       </div>
     </nav>
+    <dialog
+      class="feedback-dialog"
+      id="feedbackDialog"
+      aria-labelledby="feedbackDialogTitle"
+      aria-describedby="feedbackDialogIntro"
+    >
+      <h2 id="feedbackDialogTitle">Feedback geben</h2>
+      <p id="feedbackDialogIntro">
+        Das Formular öffnet sich auf GitHub, einem externen Dienst. Du brauchst
+        eine Internetverbindung und ein GitHub-Konto. Die App überträgt nichts
+        automatisch. Dein Feedback ist nach dem Absenden öffentlich. Bitte
+        keine persönlichen oder vertraulichen Daten eintragen. Screenshots sind
+        freiwillig. Prüfe deine Angaben und Bilder, bevor du sie absendest.
+      </p>
+      <a
+        class="link-btn"
+        href="https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=feedback.yml"
+        tabindex="0"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Formular auf GitHub öffnen (öffnet in neuem Tab)"
+      >
+        Formular auf GitHub öffnen
+      </a>
+      <button class="feedback-dialog__close" id="feedbackDialogClose" type="button">
+        Schließen
+      </button>
+    </dialog>
     <div class="lightbox" id="lightbox" aria-hidden="true">
       <img
         class="lightbox-peek lightbox-peek--prev"

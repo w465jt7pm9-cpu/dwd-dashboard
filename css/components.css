@@ -81,7 +81,9 @@
 
 .page-switcher__toggle:focus-visible,
 .page-overview__item:focus-visible,
-.page-overview__support a:focus-visible {
+.page-overview__support a:focus-visible,
+.page-overview__feedback:focus-visible,
+.feedback-dialog :focus-visible {
   outline: 3px solid #ffd45a;
   outline-offset: 2px;
 }
@@ -220,6 +222,21 @@
   gap: 4px;
   min-height: 44px;
   color: #d9e8f6;
+  touch-action: pan-x;
+}
+
+.page-overview__feedback {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
   touch-action: pan-x;
 }
 
@@ -431,6 +448,22 @@
   font-size: 1rem;
 }
 
+.links-page__section a[target='_blank']::after {
+  content: ' ↗';
+  white-space: nowrap;
+}
+
+.links-page__footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.links-page__footer .link-btn {
+  font: inherit;
+  cursor: pointer;
+}
+
 .links-page__online,
 .links-page__description {
   max-width: 46rem;
@@ -455,6 +488,61 @@
   font-size: var(--font-size-links-title);
   font-weight: 700;
   letter-spacing: 0.03em;
+}
+
+.feedback-dialog {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 24px));
+  max-width: 32rem;
+  max-height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 24px);
+  overflow: auto;
+  margin: auto;
+  padding: var(--space-4);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-lg);
+  background: #101b29;
+  color: #fff;
+}
+
+.feedback-dialog[open] {
+  display: block;
+}
+
+.feedback-dialog::backdrop {
+  background: #102333cc;
+}
+
+.feedback-dialog h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.feedback-dialog > p {
+  margin: 0 0 var(--space-5);
+  line-height: 1.45;
+}
+
+.feedback-dialog .link-btn {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  font: inherit;
+}
+
+.feedback-dialog .link-btn[target='_blank']::after {
+  content: '↗';
+  white-space: nowrap;
+}
+
+.feedback-dialog__close {
+  min-height: 44px;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  background: #243d57;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
 }
 
 .link-btn {

@@ -5,6 +5,13 @@ jeweiligen Zeitpunkt. Aktuelle Testverfahren stehen in den folgenden
 Abschnitten; offene Story-Abnahmen stehen in den zugehörigen
 [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues).
 
+> v1.19.0: Die Seegebietskarte wurde auf dem iPhone SE abgenommen (#81).
+> Chromium und WebKit prüfen die DWD-Quellen (US-055), beide Einstiege zum
+> gemeinsamen Feedback-Formular (US-057) und die Tab-Reihenfolge. Escape
+> schließt nur den Dialog und gibt den Fokus an „Feedback geben“ zurück.
+> Der Service-Worker-Test simuliert den Wechsel von 1.18.0 auf 1.19.0:
+> Die neue App-Shell startet offline und gespeicherte Karten bleiben erhalten.
+>
 > v1.17.0: Die Höhenwetter-Legende wurde in Chromium und WebKit auf Desktop,
 > Smartphone und Tablet sowie offline geprüft. Responsive Darstellung und
 > Touch-Bedienung wurden auf iPhone und iPad abgenommen; die Preview wurde
@@ -93,6 +100,8 @@ ohne `python3`-Alias läuft.
 | `us032-service-worker.test.js`        | Service-Worker-Scope, App-Shell-Precache, Karten-Cache, DWD-Datenrouten und Offline-Badge bei SW-Cache-Karten |
 | `us033-browser-smoke-test.js`         | Zyklische Carousel-Navigation in Chromium sowie Chromium- und WebKit/iPhone-Profil-Browserprüfung für Seegangskarten, Datenstand, Gebietsauswahl-Button und Offline-Neustart (US-036), Zeitreihen-Scrollhinweise (US-030/037), Pull-to-Refresh mit veraltetem Fallback, kompaktes Gebietsfilterpanel und lesbare Wetterlage-Vorschau (US-050); schwebende, 22-rem-breite Höhenwetter-Legende samt Kartenhintergrund auf Desktop, Smartphone und Tablet (US-056) |
 | `us048-page-overview-smoke-test.js`   | Seitenübersicht, Direktnavigation, Mittelmeer-Fallbacks, Sponsors-Link und Linkseitenhinweis in Chromium und WebKit (`npm run test:us048`) |
+| `us055-dwd-links-smoke-test.js` | DWD-Vorhersage und Beobachtungen, externe Linkkennzeichnung, Zieladressen sowie Touch-Trefferflächen und Rückkehrzustand in Chromium und WebKit (`npm run test:us055`) |
+| `us057-feedback-smoke-test.js` | „Feedback geben“ in Seitenübersicht und Footer, Datenschutz, gemeinsames GitHub-Formular ohne Kategorie, Pflichtfelder, Fokus und responsive Dialogdarstellung in Chromium und WebKit (`npm run test:us057`) |
 | `us054-browser-smoke-test.js` | Gebietskarte der fünf Berichte in Chromium und WebKit: Auswahl, Gruppen, Ansichtspeicherung, Offline-Neustart und Listen-Fallback (`node scripts/us054-browser-smoke-test.js`) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
@@ -103,6 +112,11 @@ Seitenübersicht nach dem Öffnen des Links mit simulierter Sponsors-Seite.
 Auf einem installierten iPhone und iPad zusätzlich den Wechsel in den
 Systembrowser und zurück prüfen, auch offline: Die Seitenübersicht bleibt
 offen, die aktive Seite unverändert und die App bedienbar.
+
+Für US-057 simuliert der Browser-Test GitHub und prüft die lokale Vorlage.
+GitHub verwendet die Vorlage erst auf dem Standardbranch. Nach dem Merge
+beide Einstiege bis zum Formular prüfen: Neben dem Titel ist nur die
+Rückmeldung erforderlich. Zum Testen kein öffentliches Issue absenden.
 
 Der Browser-Smoke-Test prüft in Chromium und WebKit auch US-041:
 Wiederherstellung anhand eindeutiger Seiten-IDs, Umordnung, Rückfälle,

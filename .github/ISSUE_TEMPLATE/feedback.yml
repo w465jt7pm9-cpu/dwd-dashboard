@@ -1,0 +1,23 @@
+name: Feedback geben
+description: Teile uns mit, was dir gefällt, was dich stört oder was dir fehlt.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dein Feedback ist öffentlich. Bitte keine persönlichen oder vertraulichen Daten eintragen.
+        Screenshots sind freiwillig. Prüfe sie vor dem Teilen auf persönliche oder vertrauliche Inhalte.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Was möchtest du uns mitteilen?
+    validations:
+      required: true
+  - type: textarea
+    id: expectation
+    attributes:
+      label: Was hast du erwartet oder was würde dir helfen? (optional)
+  - type: textarea
+    id: details
+    attributes:
+      label: Falls etwas nicht funktioniert hat (optional)
+      description: Auf welcher Seite ist es passiert? Was hast du davor gemacht? Welches Gerät und welchen Browser hast du verwendet?
