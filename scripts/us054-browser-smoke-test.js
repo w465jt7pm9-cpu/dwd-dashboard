@@ -360,6 +360,14 @@ async function runBrowserChecks (engine, name, url) {
         const desktopGroup = filter.locator('.sea-area-map__marker').filter({ hasText: /^[2-9][0-9]*$/ }).first()
         await desktopGroup.focus()
         await page.keyboard.press('Enter')
+        await page.waitForFunction(element => {
+          const box = element.getBoundingClientRect()
+          const map = element.parentElement.querySelector('.sea-area-map__surface').getBoundingClientRect()
+          return element.open && box.left >= 0 && box.top >= 0 &&
+            box.right <= innerWidth && box.bottom <= innerHeight &&
+            Math.abs((box.left + box.right - map.left - map.right) / 2) < 2 &&
+            Math.abs((box.top + box.bottom - map.top - map.bottom) / 2) < 2
+        }, await dialog.elementHandle())
         const desktopLayout = await dialog.evaluate(element => {
           const box = element.getBoundingClientRect()
           const map = element.parentElement.querySelector('.sea-area-map__surface').getBoundingClientRect()
@@ -535,6 +543,15 @@ async function runBodenMapCheck (engine, name, url) {
   try {
     await page.addInitScript(report => {
       const originalFetch = window.fetch
+      // This test covers report and app-shell caching, not external weather images.
+      const imageSource = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+      Object.defineProperty(HTMLImageElement.prototype, 'src', {
+        ...imageSource,
+        set (value) {
+          const url = new URL(value, location.href)
+          imageSource.set.call(this, url.hostname === 'www.dwd.de' ? '/images/icon-192.png' : value)
+        }
+      })
       window.fetch = (input, options) => {
         const requestUrl = typeof input === 'string' ? input : input.url
         if (requestUrl.includes('seewetternordostsee')) {
@@ -856,6 +873,11 @@ async function runPrototypeCheck (engine, name, url) {
     assert.equal(await page.locator('#areas input').count(), 9)
     await page.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }).uncheck()
     assert.equal(await page.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }).isChecked(), false)
+    await page.unroute('**/js/sea-area-map.js')
+    await page.route('**/js/boden-seewetter-positionen.js', route => route.fulfill({ status: 503, body: 'unavailable' }))
+    await page.reload()
+    await page.getByRole('status').filter({ hasText: 'Karte und Liste sind nicht verfügbar' }).waitFor()
+    assert.equal(await page.locator('#areas input').count(), 0)
     assert.deepEqual(errors, [])
     console.log(`${name}: US-058 prototype mapping and selection passed`)
   } finally {

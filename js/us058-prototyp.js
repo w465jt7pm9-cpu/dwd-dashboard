@@ -1,6 +1,13 @@
 ;(function () {
   'use strict'
 
+  const mapStatus = document.getElementById('map-status')
+  if (!window.BodenSeewetterPositions) {
+    console.error('Prototypauswahl konnte nicht geladen werden: Zuordnungen fehlen.')
+    mapStatus.textContent = 'Die Gebietszuordnungen konnten nicht geladen werden. Karte und Liste sind nicht verfügbar.'
+    return
+  }
+
   const areas = window.BodenSeewetterPositions.areas
   const selected = new Set(areas.map(area => area.name))
   const mapAvailable = Boolean(window.SeaAreaMap?.parsePosition && window.SeaAreaMap?.create)
@@ -10,7 +17,6 @@
   }))
   const list = document.getElementById('areas')
   const selectionStatus = document.getElementById('selection-status')
-  const mapStatus = document.getElementById('map-status')
   let controller
 
   areas.forEach((area, index) => {
