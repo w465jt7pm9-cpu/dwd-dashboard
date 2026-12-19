@@ -1356,6 +1356,14 @@
   display: none;
 }
 
+.sea-area-filter__map-source {
+  margin: var(--space-1) 0;
+}
+
+.sea-area-filter__map-source summary {
+  cursor: pointer;
+}
+
 .sea-area-map__surface {
   position: relative;
   height: clamp(240px, 45vh, 440px);

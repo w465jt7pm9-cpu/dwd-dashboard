@@ -64,6 +64,10 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   Verschieben und Zoomen funktionieren per Touch, Maus und Tastatur. Der
   Ausschnitt ist auf die lokalen Natural-Earth-Küsten begrenzt; bei fehlenden
   Kartendaten bleibt die Liste verfügbar.
+- Auch der aktuelle Nord- und Ostsee-Seewetterbericht bietet diese
+  Kartenansicht. Die Orientierungspunkte stammen aus DWD-Zeitreihen oder
+  daraus berechneten Mittelwerten, nicht aus dem Textbericht. Unbekannte
+  Berichtsteile bleiben mit einem Hinweis in der Liste auswählbar.
 - Vier regionale Integrationsseiten zeigen je vier Seegangskarten
   (+00/+24/+48/+72h) sowie die zugehörige DWD-Zeitreihe mit Wetterlage,
   Ausgabestand und dynamischem Vorhersagebeginn.

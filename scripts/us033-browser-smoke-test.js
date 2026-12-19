@@ -1524,6 +1524,12 @@ async function runLargeSeaAreaFilterCheck (browser) {
       if (columns < 2 || labelLines !== 1) {
         throw new Error(`Desktop filter should use multiple columns without wrapping long names: ${columns} columns, ${labelLines} lines`)
       }
+      const listWidth = (await panel.boundingBox()).width
+      await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+      await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+      assert.ok(Math.abs((await panel.boundingBox()).width - listWidth) <= 1, 'Map must preserve the large list panel width')
+      await filter.getByRole('button', { name: 'Liste', exact: true }).click()
+      assert.ok(Math.abs((await panel.boundingBox()).width - listWidth) <= 1, 'Returning to the list must preserve its width')
       await filter.locator('.sea-area-filter__only').last().focus()
       await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')

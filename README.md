@@ -68,8 +68,11 @@ zoomen. Das **Daumenkino** spielt Prognosekarten ab; bei reduzierter Bewegung
 startet es pausiert. Unter „Gebiete auswählen“ lassen sich einzelne Seegebiete
 oder Gruppen ein- und ausblenden. Die Auswahl bleibt je Bericht gespeichert.
 Für die fünf Zeitreihen steht alternativ eine Kartenansicht mit den
-Referenzpositionen aus dem jeweiligen Bericht zur Verfügung. Punkte sind
-keine Gebietsgrenzen; die Liste bleibt vollständig nutzbar.
+Referenzpositionen aus dem jeweiligen Bericht zur Verfügung. Auch der aktuelle
+Nord- und Ostsee-Seewetterbericht bietet eine Karte: Ihre Orientierungspunkte
+stammen aus DWD-Zeitreihen oder daraus berechneten Mittelwerten, nicht aus dem
+Textbericht. Punkte sind keine Gebietsgrenzen; die Liste bleibt vollständig
+nutzbar.
 
 Die **Legende** auf der Höhenwetter-Seite erklärt die drei Kartenzeilen:
 oben lenkt (500 hPa), Mitte befeuchtet (700 hPa), unten zeigt die Luftmasse

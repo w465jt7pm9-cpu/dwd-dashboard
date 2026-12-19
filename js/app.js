@@ -3317,7 +3317,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const preferredWidth = filter.preferredMapWidth(mapHeight)
       if (preferredWidth !== null) {
         const desiredWidth = Math.max(384, preferredWidth + horizontalEdges)
-        panel.style.width = `min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)), ${desiredWidth}px)`
+        const listWidth = window.matchMedia('(min-width: 56rem)').matches
+          ? `calc(44rem + var(--space-4) + ${horizontalEdges}px)`
+          : '0px'
+        panel.style.width = `min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)), max(${listWidth}, ${desiredWidth}px))`
       }
     }
     const mapSurface = panel.querySelector('.sea-area-map__surface')
@@ -3486,7 +3489,9 @@ document.addEventListener('DOMContentLoaded', () => {
       '</button>',
       `<div class="sea-area-filter__panel" id="sea-area-filter-panel-${key}"${previousView.open ? '' : ' hidden'}>`,
       '<div class="sea-area-filter__heading"><h3>Sichtbare Seegebiete</h3><button type="button" class="sea-area-filter__all">Alle anzeigen</button></div>',
-      '<div class="sea-area-filter__views"><button type="button" class="sea-area-filter__list-view" aria-pressed="true">Liste</button><button type="button" class="sea-area-filter__map-view" aria-pressed="false">Karte</button><button type="button" class="sea-area-filter__map-close" aria-label="Gebietsauswahl schließen" hidden>×</button></div><p class="sea-area-filter__map-status" role="status"></p><div class="sea-area-filter__map" hidden></div>',
+      '<div class="sea-area-filter__views"><button type="button" class="sea-area-filter__list-view" aria-pressed="true">Liste</button><button type="button" class="sea-area-filter__map-view" aria-pressed="false">Karte</button><button type="button" class="sea-area-filter__map-close" aria-label="Gebietsauswahl schließen" hidden>×</button></div>',
+      isBodenMap ? '<details class="sea-area-filter__map-source" hidden><summary>Herkunft der Orientierungspunkte</summary><p>Die Punkte stammen aus DWD-Zeitreihen oder sind daraus berechnete Mittelwerte. Sie sind keine Koordinaten des Textberichts und zeigen keine Gebietsgrenzen.</p></details>' : '',
+      '<p class="sea-area-filter__map-status" role="status"></p><div class="sea-area-filter__map" hidden></div>',
       '<div class="sea-area-filter__list">',
       groups ? '<p class="sea-area-filter__group-note">Sammelgruppen zur Auswahl, keine offiziellen DWD-Gebietsgrenzen.</p>' : '',
       `<fieldset><legend class="sea-area-filter__legend">Sichtbare Seegebiete</legend><p class="sea-area-filter__help" role="status"></p><div class="sea-area-filter__options">${options}</div></fieldset>`,
@@ -3508,6 +3513,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const list = filter.querySelector('.sea-area-filter__list')
       const map = filter.querySelector('.sea-area-filter__map')
       const mapStatus = filter.querySelector('.sea-area-filter__map-status')
+      const mapSource = filter.querySelector('.sea-area-filter__map-source')
       const listButton = filter.querySelector('.sea-area-filter__list-view')
       const mapButton = filter.querySelector('.sea-area-filter__map-view')
       const mapClose = filter.querySelector('.sea-area-filter__map-close')
@@ -3573,7 +3579,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestedView !== 'map') return
             if (isBodenMap) {
               map.querySelector('.sea-area-map__surface').setAttribute('aria-label',
-                'Karte mit Orientierungspunkten aus DWD-Zeitreihen, teilweise Mittelwerte, keine Gebietsgrenzen. Küstenlinien: Natural Earth. Pfeiltasten verschieben, Plus und Minus zoomen. Doppeltipp auf eine freie Kartenstelle vergrößert.')
+                'Karte mit Orientierungspunkten aus DWD-Zeitreihen, teilweise Mittelwerte, keine Koordinaten des Textberichts oder Gebietsgrenzen. Küstenlinien: Natural Earth. Pfeiltasten verschieben, Plus und Minus zoomen. Doppeltipp auf eine freie Kartenstelle vergrößert.')
             }
           } catch (error) {
             controllerPromise = null
@@ -3589,6 +3595,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         list.hidden = view === 'map'
         map.hidden = view !== 'map'
+        if (mapSource) mapSource.hidden = view !== 'map'
         panel.classList.toggle('is-map', view === 'map')
         listButton.setAttribute('aria-pressed', String(view === 'list'))
         mapButton.setAttribute('aria-pressed', String(view === 'map'))
@@ -3617,6 +3624,12 @@ document.addEventListener('DOMContentLoaded', () => {
       listButton.addEventListener('click', () => { void showView('list') })
       mapButton.addEventListener('click', () => { void showView('map') })
       mapClose.addEventListener('click', () => closeSeaAreaFilter(toggle))
+      mapSource?.addEventListener('toggle', () => {
+        if (panel.classList.contains('is-map')) {
+          positionSeaAreaFilter(reportElement)
+          filter.seaAreaMap?.fit()
+        }
+      })
     }
     toggle.addEventListener('click', () => {
       if (!panel.hidden) {
