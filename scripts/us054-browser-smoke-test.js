@@ -657,6 +657,8 @@ async function runBodenMapLayoutCheck (engine, name, url) {
     await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
     assert.equal(await filter.locator('.sea-area-filter__map-status').innerText(), '')
     assert.equal(await filter.locator('.sea-area-filter__map-status').isVisible(), false)
+    assert.notEqual(await filter.locator('.sea-area-filter__map-status').evaluate(element =>
+      getComputedStyle(element).display), 'none')
     await page.setViewportSize({ width: 1032, height: 1376 })
     await checkStableViewSwitch(filter, `${name} iPad`)
     const labels = await filter.locator('.sea-area-map__label').allTextContents()
@@ -848,6 +850,12 @@ async function runPrototypeCheck (engine, name, url) {
     await page.reload()
     await page.getByRole('status').filter({ hasText: 'Die Karte konnte nicht geladen werden' }).waitFor()
     assert.equal(await page.locator('#areas input').count(), 9)
+    await page.route('**/js/sea-area-map.js', route => route.fulfill({ status: 503, body: 'unavailable' }))
+    await page.reload()
+    await page.getByRole('status').filter({ hasText: 'Die Karte konnte nicht geladen werden' }).waitFor()
+    assert.equal(await page.locator('#areas input').count(), 9)
+    await page.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }).uncheck()
+    assert.equal(await page.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }).isChecked(), false)
     assert.deepEqual(errors, [])
     console.log(`${name}: US-058 prototype mapping and selection passed`)
   } finally {

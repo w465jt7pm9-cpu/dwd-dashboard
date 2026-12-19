@@ -1285,6 +1285,10 @@
   .sea-area-filter__options {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   }
+
+  .sea-area-filter__panel {
+    scrollbar-gutter: stable;
+  }
 }
 
 .sea-area-filter__option {
@@ -1353,7 +1357,7 @@
 }
 
 .sea-area-filter__map-status:empty {
-  display: none;
+  margin: 0;
 }
 
 .sea-area-filter__map-source {

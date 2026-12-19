@@ -3,9 +3,10 @@
 
   const areas = window.BodenSeewetterPositions.areas
   const selected = new Set(areas.map(area => area.name))
+  const mapAvailable = Boolean(window.SeaAreaMap?.parsePosition && window.SeaAreaMap?.create)
   const points = areas.map(area => ({
     areaName: area.name,
-    position: window.BodenSeewetterPositions.positionFor(area.name)
+    position: mapAvailable ? window.BodenSeewetterPositions.positionFor(area.name) : null
   }))
   const list = document.getElementById('areas')
   const selectionStatus = document.getElementById('selection-status')
@@ -23,8 +24,10 @@
     input.addEventListener('change', () => toggle(area.name))
     label.append(input, document.createTextNode(area.name))
     const coordinates = document.createElement('p')
-    coordinates.textContent = `Kartenpunkt (gerundet): ${points[index].position}` +
-      (area.points.length > 1 ? ` · Mittel aus ${area.points.length} Punkten` : '')
+    coordinates.textContent = points[index].position
+      ? `Kartenpunkt (gerundet): ${points[index].position}` +
+        (area.points.length > 1 ? ` · Mittel aus ${area.points.length} Punkten` : '')
+      : 'Kartenpunkt nicht verfügbar.'
     const details = document.createElement('details')
     const summary = document.createElement('summary')
     summary.textContent = `Ausgangspunkte (${area.points.length})`
@@ -57,6 +60,12 @@
     else selected.add(name)
     selectionStatus.textContent = ''
     render()
+  }
+
+  if (!mapAvailable) {
+    console.error('Prototypkarte konnte nicht geladen werden: Kartenmodul fehlt.')
+    mapStatus.textContent = 'Die Karte konnte nicht geladen werden. Die Liste bleibt verfügbar.'
+    return
   }
 
   window.SeaAreaMap.create({

@@ -3314,11 +3314,13 @@ document.addEventListener('DOMContentLoaded', () => {
         parseFloat(getComputedStyle(views).marginBottom) - panel.scrollTop
       const horizontalEdges = parseFloat(panelStyle.paddingLeft) + parseFloat(panelStyle.paddingRight) +
         parseFloat(panelStyle.borderLeftWidth) + parseFloat(panelStyle.borderRightWidth)
+      const scrollbarWidth = panel.offsetWidth - panel.clientWidth -
+        parseFloat(panelStyle.borderLeftWidth) - parseFloat(panelStyle.borderRightWidth)
       const preferredWidth = filter.preferredMapWidth(mapHeight)
       if (preferredWidth !== null) {
         const desiredWidth = Math.max(384, preferredWidth + horizontalEdges)
         const listWidth = window.matchMedia('(min-width: 56rem)').matches
-          ? `calc(44rem + var(--space-4) + ${horizontalEdges}px)`
+          ? `calc(44rem + var(--space-4) + ${horizontalEdges + scrollbarWidth}px)`
           : '0px'
         panel.style.width = `min(64rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)), max(${listWidth}, ${desiredWidth}px))`
       }
