@@ -324,6 +324,7 @@ async function runLastCarouselPageCheck (browser) {
   const offlineContext = await browser.newContext()
   const onlinePage = await offlineContext.newPage()
   try {
+    await offlineContext.route('https://**', route => route.abort())
     await onlinePage.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' })
     await onlinePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
     await onlinePage.keyboard.press('ArrowRight')
@@ -1449,6 +1450,9 @@ async function runLargeSeaAreaFilterCheck (browser) {
     )
     await page.route('https://opendata.dwd.de/**', route => route.abort())
     await navigateToRegionalPage(page, 2)
+    if (viewport.width === 1200) {
+      await page.addStyleTag({ content: '.sea-area-filter__panel::-webkit-scrollbar { width: 18px; }' })
+    }
     const report = page.locator('#regionalSeaReport-ostsee')
     const filter = report.locator('.sea-area-filter')
     const filterToggle = filter.getByRole('button', { name: /Gebiete auswählen/ })
@@ -1518,12 +1522,24 @@ async function runLargeSeaAreaFilterCheck (browser) {
       return range.getClientRects().length
     })
     if (viewport.width === 1200) {
+      const gutter = await panel.evaluate(element => {
+        const style = getComputedStyle(element)
+        return element.offsetWidth - element.clientWidth -
+          parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+      })
+      assert.ok(gutter >= 18, `Desktop filter must reserve scrollbar width: ${gutter}px`)
       const columns = await filter.locator('.sea-area-filter__options').evaluate(element =>
         getComputedStyle(element).gridTemplateColumns.split(' ').length
       )
       if (columns < 2 || labelLines !== 1) {
         throw new Error(`Desktop filter should use multiple columns without wrapping long names: ${columns} columns, ${labelLines} lines`)
       }
+      const listWidth = (await panel.boundingBox()).width
+      await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+      await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+      assert.ok(Math.abs((await panel.boundingBox()).width - listWidth) <= 1, 'Map must preserve the large list panel width')
+      await filter.getByRole('button', { name: 'Liste', exact: true }).click()
+      assert.ok(Math.abs((await panel.boundingBox()).width - listWidth) <= 1, 'Returning to the list must preserve its width')
       await filter.locator('.sea-area-filter__only').last().focus()
       await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')

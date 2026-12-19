@@ -68,8 +68,11 @@ zoomen. Das **Daumenkino** spielt Prognosekarten ab; bei reduzierter Bewegung
 startet es pausiert. Unter „Gebiete auswählen“ lassen sich einzelne Seegebiete
 oder Gruppen ein- und ausblenden. Die Auswahl bleibt je Bericht gespeichert.
 Für die fünf Zeitreihen steht alternativ eine Kartenansicht mit den
-Referenzpositionen aus dem jeweiligen Bericht zur Verfügung. Punkte sind
-keine Gebietsgrenzen; die Liste bleibt vollständig nutzbar.
+Referenzpositionen aus dem jeweiligen Bericht zur Verfügung. Auch der aktuelle
+Nord- und Ostsee-Seewetterbericht bietet eine Karte: Ihre Orientierungspunkte
+stammen aus DWD-Zeitreihen oder daraus berechneten Mittelwerten, nicht aus dem
+Textbericht. Punkte sind keine Gebietsgrenzen; die Liste bleibt vollständig
+nutzbar.
 
 Die **Legende** auf der Höhenwetter-Seite erklärt die drei Kartenzeilen:
 oben lenkt (500 hPa), Mitte befeuchtet (700 hPa), unten zeigt die Luftmasse
@@ -88,9 +91,9 @@ Die offline verfügbaren Küstenlinien stammen aus
 [Natural Earth, 1:10m Coastline](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/).
 Natural Earth stellt seine Vektordaten als
 [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/) bereit.
-Die Datei `data/ne-10m-coastline-us054.json` ist ein auf 30° W–42° O und
-25°–72° N zugeschnittener, auf fünf Nachkommastellen gerundeter Ausschnitt;
-der Abruf der Ausgangsdaten erfolgte am 15.12.2026. Sie enthält keine
+Die Datei `data/ne-10m-coastline-us054.json` ist ein auf 70° W–70° O und
+10° S–83° N zugeschnittener, auf fünf Nachkommastellen gerundeter Ausschnitt;
+der Abruf der Ausgangsdaten erfolgte am 19.12.2026. Sie enthält keine
 DWD-Gebietsgrenzen oder gespeicherten DWD-Referenzpositionen.
 
 ## Technischer Rahmen
