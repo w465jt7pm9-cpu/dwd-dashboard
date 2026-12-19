@@ -570,17 +570,21 @@ async function runBodenMapCheck (engine, name, url) {
     assert.match(await source.innerText(), /DWD-Zeitreihen.*Mittelwerte/s)
     assert.match(await source.innerText(), /keine Koordinaten des Textberichts.*keine Gebietsgrenzen/s)
     await source.locator('summary').click()
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))))
     assert.match(await filter.locator('.sea-area-filter__map-status').innerText(), /Unbekanntes Gebiet/)
     assert.match(await filter.locator('.sea-area-map__surface').getAttribute('aria-label'), /Mittelwerte/)
     const markers = filter.locator('.sea-area-map__marker')
     const groups = await markers.evaluateAll(buttons => buttons.map(button => JSON.parse(button.dataset.group)))
     assert.equal(groups.flat().length, 9)
     assert.equal(groups.flat().includes('Unbekanntes Gebiet'), false)
-    const marker = markers.nth(groups.findIndex(group => group.includes('Deutsche Bucht')))
+    const bightGroup = groups.find(group => group.includes('Deutsche Bucht'))
+    const marker = filter.locator('.sea-area-map__surface').getByRole('button', { name: /Deutsche Bucht/ })
     await marker.focus()
     await page.keyboard.press('Enter')
     const dialog = filter.locator('.sea-area-map__dialog[open]')
-    if (await dialog.isVisible()) {
+    if (bightGroup.length > 1) {
+      await dialog.waitFor({ state: 'visible' })
       await dialog.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }).uncheck()
       await dialog.getByRole('button', { name: 'Schließen' }).click()
     }
