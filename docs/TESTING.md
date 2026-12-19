@@ -5,6 +5,11 @@ jeweiligen Zeitpunkt. Aktuelle Testverfahren stehen in den folgenden
 Abschnitten; offene Story-Abnahmen stehen in den zugehörigen
 [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues).
 
+> v1.20.0: Die Karten- und Listenauswahl für den aktuellen Nord- und
+> Ostsee-Seewetterbericht sowie die Nordatlantik-Kartendarstellung wurden auf
+> physischen Touch-Geräten abgenommen. Automatisierte Tests prüfen unter anderem
+> Auswahl, Offline-Verhalten und Kartenabdeckung.
+>
 > v1.19.0: Die Seegebietskarte wurde auf dem iPhone SE abgenommen (#81).
 > Chromium und WebKit prüfen die DWD-Quellen (US-055), beide Einstiege zum
 > gemeinsamen Feedback-Formular (US-057) und die Tab-Reihenfolge. Escape

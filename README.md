@@ -6,10 +6,9 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`v1.19.0` nutzt auf kleinen Bildschirmen den Platz für die Seegebietskarte
-besser aus. „DWD-Quellen“ trennt Vorhersage und Beobachtungen und kennzeichnet
-externe Links. Über „Feedback geben“ kannst du uns direkt schreiben, ohne
-deine Rückmeldung als Fehler oder Wunsch einordnen zu müssen.
+`v1.20.0` ergänzt eine Kartenansicht zur Gebietsauswahl im aktuellen Nord- und
+Ostsee-Seewetterbericht. Die Liste bleibt als Alternative verfügbar. Außerdem
+füllt die Nordatlantik-Karte ihren Anzeigebereich ohne graue Randflächen aus.
 
 ## Live-Version
 
