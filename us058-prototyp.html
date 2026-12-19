@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seegebiete – Prototyp US-058</title>
+  <link rel="stylesheet" href="css/us058-prototyp.css">
+  <script defer src="js/sea-area-map.js"></script>
+  <script defer src="js/boden-seewetter-positionen.js"></script>
+  <script defer src="js/us058-prototyp.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">US-058 · Fachliche Prüfung</p>
+      <h1>Seegebiete auf der Karte</h1>
+      <p>Prototyp zur Prüfung von Zuordnung und Bedienung – keine produktive Gebietsauswahl.</p>
+      <p class="notice">Pro Berichtsteil erscheint ein Orientierungspunkt. Bei mehreren Ausgangspunkten ist er das auf zwei Nachkommastellen gerundete arithmetische Mittel ihrer geografischen Breiten und Längen. Der Punkt ist weder eine Gebietsgrenze noch eine Koordinate des Textberichts.</p>
+    </header>
+    <div class="workspace">
+      <section class="map-section" aria-labelledby="map-title">
+        <h2 id="map-title">Karte</h2>
+        <p>Ein Marker schaltet den zugehörigen Berichtsteil. Zahlen fassen nahe Marker verschiedener Berichtsteile zusammen. Zoomen: Mausrad, Pinch oder + / −; Verschieben: Ziehen oder Pfeiltasten.</p>
+        <p id="map-status" role="status">Karte wird geladen …</p>
+        <div class="sea-area-filter__panel">
+          <div id="map"></div>
+        </div>
+        <button id="fit" type="button" disabled>Gesamtansicht</button>
+        <p class="source">Küstenlinien: Natural Earth. Die Referenzkarte des DWD wird hier nicht eingebunden.</p>
+      </section>
+      <section class="areas" aria-labelledby="areas-title">
+        <h2 id="areas-title">Berichtsteile und Orientierungspunkte</h2>
+        <p>Auswahl in der Liste und auf der Karte ist synchronisiert. Die Auswahl wird nicht gespeichert.</p>
+        <div id="areas"></div>
+        <p id="selection-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

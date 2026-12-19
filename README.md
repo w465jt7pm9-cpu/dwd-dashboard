@@ -88,9 +88,9 @@ Die offline verfügbaren Küstenlinien stammen aus
 [Natural Earth, 1:10m Coastline](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/).
 Natural Earth stellt seine Vektordaten als
 [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/) bereit.
-Die Datei `data/ne-10m-coastline-us054.json` ist ein auf 30° W–42° O und
-25°–72° N zugeschnittener, auf fünf Nachkommastellen gerundeter Ausschnitt;
-der Abruf der Ausgangsdaten erfolgte am 15.12.2026. Sie enthält keine
+Die Datei `data/ne-10m-coastline-us054.json` ist ein auf 70° W–70° O und
+10° S–83° N zugeschnittener, auf fünf Nachkommastellen gerundeter Ausschnitt;
+der Abruf der Ausgangsdaten erfolgte am 19.12.2026. Sie enthält keine
 DWD-Gebietsgrenzen oder gespeicherten DWD-Referenzpositionen.
 
 ## Technischer Rahmen

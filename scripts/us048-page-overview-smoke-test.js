@@ -349,6 +349,9 @@ async function runBrowserChecks (browserType) {
     })
     const filterPanel = activePage.locator('#test-area-panel')
     const coveredButton = await toggle.boundingBox()
+    assert.equal(await toggle.isHidden(), true, 'An open area filter hides the page button')
+    await toggle.evaluate(element => element.focus())
+    assert.equal(await toggle.evaluate(element => element === document.activeElement), false)
     const buttonHitTarget = await page.evaluate(({ x, y }) =>
       document.elementFromPoint(x, y)?.closest('.sea-area-filter__panel') !== null,
     {
@@ -360,6 +363,7 @@ async function runBrowserChecks (browserType) {
     assert.equal(await filterPanel.isVisible(), true)
     await page.keyboard.press('Escape')
     assert.equal(await filterPanel.isHidden(), true)
+    assert.equal(await toggle.isVisible(), true)
     assert.equal(
       await activePage.locator('.sea-area-filter__toggle')
         .evaluate(element => element === document.activeElement),

@@ -38,6 +38,10 @@
   display: none;
 }
 
+body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .page-switcher__toggle {
+  visibility: hidden;
+}
+
 .page-switcher__toggle:focus-visible,
 .page-switcher__toggle[aria-expanded='true'] {
   background: #314e6d;

@@ -80,6 +80,17 @@ Pakete werden nicht benötigt. Der Python-Interpreter wird in der Reihenfolge
 `python3` → `py` → `python` ermittelt, damit die Suite auch unter Windows
 ohne `python3`-Alias läuft.
 
+### Prototyp US-058
+
+Im Repository-Verzeichnis `python -m http.server 8000 --bind 127.0.0.1`
+starten und `http://127.0.0.1:8000/us058-prototyp.html` öffnen. Der
+eigenständige Prototyp dient zur Sichtprüfung der Zuordnungen und der
+Kartenbedienung; er verwendet dieselben lokalen Positionen wie der Filter
+des aktuellen Seewetterberichts. Ausgangspunkte und Mittelwerte stehen in
+[Issue #27](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/27).
+Die DWD-Referenzkarte wird nicht eingebunden. Der Browser-Smoke-Test
+`node scripts/us054-browser-smoke-test.js` prüft auch den Prototyp.
+
 ### Testbereiche
 
 | Testdatei                             | Prüft                                                                      |
@@ -102,7 +113,7 @@ ohne `python3`-Alias läuft.
 | `us048-page-overview-smoke-test.js`   | Seitenübersicht, Direktnavigation, Mittelmeer-Fallbacks, Sponsors-Link und Linkseitenhinweis in Chromium und WebKit (`npm run test:us048`) |
 | `us055-dwd-links-smoke-test.js` | DWD-Vorhersage und Beobachtungen, externe Linkkennzeichnung, Zieladressen sowie Touch-Trefferflächen und Rückkehrzustand in Chromium und WebKit (`npm run test:us055`) |
 | `us057-feedback-smoke-test.js` | „Feedback geben“ in Seitenübersicht und Footer, Datenschutz, gemeinsames GitHub-Formular ohne Kategorie, Pflichtfelder, Fokus und responsive Dialogdarstellung in Chromium und WebKit (`npm run test:us057`) |
-| `us054-browser-smoke-test.js` | Gebietskarte der fünf Berichte in Chromium und WebKit: Auswahl, Gruppen, Ansichtspeicherung, Offline-Neustart und Listen-Fallback (`node scripts/us054-browser-smoke-test.js`) |
+| `us054-browser-smoke-test.js` | Gebietskarten der fünf Zeitreihenberichte und des aktuellen Seewetterberichts in Chromium und WebKit: Auswahl, Gruppen, Ansichtspeicherung, Offline-Neustart, Kartengrenzen bei Zoom und Verschieben sowie Listen-Fallback (`node scripts/us054-browser-smoke-test.js`) |
 | `smoke_nordsee_tide_test.py`          | Smoke-Prüfung des Nordsee-Gezeiten-Markups                                 |
 | `dwd-source-format-contracts.test.js` | DWD-Quellformat-Verträge und Regressionen bei geänderten Markern           |
 

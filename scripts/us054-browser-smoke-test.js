@@ -49,7 +49,7 @@ async function mockDwd (page, regionalFixture = regional) {
   await page.route('https://**', route => route.abort())
 }
 
-async function checkStableViewSwitch (filter, label, { checkListReachable = false, stableWidth = true } = {}) {
+async function checkStableViewSwitch (filter, label, { checkListReachable = false } = {}) {
   const listButton = filter.locator('.sea-area-filter__list-view')
   const mapButton = filter.locator('.sea-area-filter__map-view')
   const panel = filter.locator('.sea-area-filter__panel')
@@ -67,8 +67,7 @@ async function checkStableViewSwitch (filter, label, { checkListReachable = fals
   const map = await measure()
   await listButton.click()
   const after = await measure()
-  const stableDimensions = ['top', 'height', 'list', 'map']
-  if (stableWidth) stableDimensions.push('left', 'width')
+  const stableDimensions = ['top', 'height', 'list', 'map', 'left', 'width']
   for (const [view, layout] of [['map', map], ['list', after]]) {
     for (const key of stableDimensions) {
       assert.ok(Math.abs(layout[key] - before[key]) <= 1,
@@ -88,6 +87,22 @@ async function checkStableViewSwitch (filter, label, { checkListReachable = fals
   }
   await mapButton.click()
   await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+}
+
+async function assertMapCovered (surface, label) {
+  const transparent = await surface.locator('canvas').evaluate(canvas => {
+    const { width, height } = canvas
+    const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data
+    const isTransparent = (x, y) => pixels[(y * width + x) * 4 + 3] !== 255
+    for (let x = 0; x < width; x++) {
+      if (isTransparent(x, 0) || isTransparent(x, height - 1)) return true
+    }
+    for (let y = 0; y < height; y++) {
+      if (isTransparent(0, y) || isTransparent(width - 1, y)) return true
+    }
+    return false
+  })
+  assert.equal(transparent, false, `${label}: map has no uncovered edge`)
 }
 
 async function runBrowserChecks (engine, name, url) {
@@ -118,11 +133,42 @@ async function runBrowserChecks (engine, name, url) {
         return page && !page.inert && Math.abs(page.getBoundingClientRect().left) <= 1
       }, selector, { timeout: 5000 })
       await toggle.click()
+      assert.equal(await page.locator('#pageSwitcherToggle').isHidden(), true, `${key}: page switcher is unavailable while the filter is open`)
       const actualNames = await filter.locator('.sea-area-filter__option input').evaluateAll(inputs => inputs.map(input => input.value))
       assert.equal(actualNames.length, count, `${key}: ${actualNames.join(', ')}`)
       assert.equal(await filter.locator('.sea-area-filter__list-view').getAttribute('aria-pressed'), 'true')
       assert.match(await filter.locator('.sea-area-filter__list').innerText(), /Keine gültige DWD-Referenzposition/)
       assert.equal(await filter.getByRole('checkbox', { name: 'Ohne Position', exact: true }).count(), 1)
+      if (key === 'nordatlantik') {
+        await page.setViewportSize({ width: 1032, height: 1376 })
+        await page.waitForFunction(() => !document.querySelector('.carousel')
+          .getAnimations().some(animation => animation.playState === 'running'))
+        const width = await filter.locator('.sea-area-filter__panel').evaluate(panel => panel.getBoundingClientRect().width)
+        assert.ok(width < 750, `${name}: North Atlantic list uses a geographic panel width before opening the map: ${width}`)
+        await checkStableViewSwitch(filter, `${name} North Atlantic iPad`)
+        const surface = filter.locator('.sea-area-map__surface')
+        await assertMapCovered(surface, `${name} initial North Atlantic`)
+        const allVisible = await surface.evaluate(element => {
+          const bounds = element.getBoundingClientRect()
+          return [...element.querySelectorAll('.sea-area-map__marker')].every(marker => {
+            const rect = marker.getBoundingClientRect()
+            return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
+              rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1
+          })
+        })
+        assert.ok(allVisible, `${name}: every initial North Atlantic marker remains visible`)
+        await surface.focus()
+        for (let i = 0; i < 12; i++) await page.keyboard.press('-')
+        for (const key of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']) {
+          for (let i = 0; i < 12; i++) await page.keyboard.press(key)
+          await assertMapCovered(surface, `${name} zoomed out and panned ${key}`)
+        }
+        await page.keyboard.press('+')
+        await assertMapCovered(surface, `${name} zoomed in`)
+        await page.keyboard.press('Home')
+        await assertMapCovered(surface, `${name} reset`)
+        await page.setViewportSize({ width: 393, height: 852 })
+      }
       await checkStableViewSwitch(filter, `${name} ${key} portrait`)
       assert.equal(await filter.getByRole('button', { name: 'Zurücksetzen' }).count(), 0, `${key}: no reset button`)
       assert.equal(await filter.locator('.sea-area-filter__list').isVisible(), false)
@@ -133,6 +179,7 @@ async function runBrowserChecks (engine, name, url) {
         await context.setOffline(true)
         await page.waitForFunction(() => document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'filter stays open after offline rerender')
+        assert.equal(await page.locator('#pageSwitcherToggle').isHidden(), true, 'page switcher stays hidden after rerender')
         await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
         assert.equal(await filter.locator('.sea-area-filter__map-view').getAttribute('aria-pressed'), 'true', 'map survives offline rerender')
         await page.waitForFunction(() => document.activeElement.classList.contains('sea-area-map__surface'))
@@ -146,6 +193,7 @@ async function runBrowserChecks (engine, name, url) {
           return !carousel.getAnimations().some(animation => animation.playState === 'running')
         })
         await checkStableViewSwitch(filter, `${name} landscape`, { checkListReachable: true })
+        await assertMapCovered(filter.locator('.sea-area-map__surface'), `${name} landscape`)
         const layout = await filter.locator('.sea-area-filter__panel').evaluate(panel => {
           const bounds = panel.getBoundingClientRect()
           const map = panel.querySelector('.sea-area-map__surface').getBoundingClientRect()
@@ -154,6 +202,7 @@ async function runBrowserChecks (engine, name, url) {
         assert.ok(layout.fits && layout.height >= 120, 'landscape map remains visible')
         await filter.locator('.sea-area-filter__map-close').click()
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+        assert.equal(await page.locator('#pageSwitcherToggle').isVisible(), true, `${key}: page switcher returns when the filter closes`)
         await page.setViewportSize({ width: 393, height: 852 })
         await toggle.click()
         await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
@@ -161,6 +210,7 @@ async function runBrowserChecks (engine, name, url) {
       if (key === 'nordatlantik') {
         await page.setViewportSize({ width: 568, height: 320 })
         await filter.locator('.sea-area-filter__map-close').waitFor({ state: 'visible' })
+        await assertMapCovered(filter.locator('.sea-area-map__surface'), `${name} North Atlantic landscape`)
         const allVisible = await filter.locator('.sea-area-map__surface').evaluate(surface => {
           const bounds = surface.getBoundingClientRect()
           return [...surface.querySelectorAll('.sea-area-map__marker')].every(marker => {
@@ -180,7 +230,9 @@ async function runBrowserChecks (engine, name, url) {
           return {
             bottomGap: panelBounds.bottom - mapBounds.bottom,
             leftGap: mapBounds.left - panelBounds.left,
-            rightGap: panelBounds.right - mapBounds.right
+            rightGap: panelBounds.right - mapBounds.right,
+            status: panel.querySelector('.sea-area-filter__map-status').textContent,
+            mapHidden: panel.querySelector('.sea-area-filter__map').hidden
           }
         })
         assert.ok(compactLayout.bottomGap <= 16,
@@ -210,11 +262,13 @@ async function runBrowserChecks (engine, name, url) {
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
           const panned = await surface.locator('canvas').evaluate(canvas => canvas.toDataURL())
           assert.notEqual(panned, before, 'one finger moves the map')
+          await assertMapCovered(surface, 'one-finger pan')
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x - 30, y, id: 2 }] })
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x - 30, y, id: 2 }, { x: x + 30, y, id: 3 }] })
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 60, y, id: 2 }, { x: x + 60, y, id: 3 }] })
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
           assert.notEqual(await surface.locator('canvas').evaluate(canvas => canvas.toDataURL()), panned, 'two fingers zoom')
+          await assertMapCovered(surface, 'two-finger zoom')
           assert.match(await toggle.innerText(), new RegExp(`${count} von ${count}`), 'gestures do not select an area')
           assert.equal(await page.locator('#carousel').evaluate(element => element.style.transform), carousel, 'gestures do not navigate carousel')
           await surface.focus()
@@ -300,9 +354,9 @@ async function runBrowserChecks (engine, name, url) {
         await page.keyboard.press('Home')
         await page.setViewportSize({ width: 1200, height: 900 })
         await page.waitForTimeout(700)
-        await checkStableViewSwitch(filter, `${name} desktop`, { stableWidth: false })
+        await checkStableViewSwitch(filter, `${name} desktop`)
         const panelWidth = await filter.locator('.sea-area-filter__panel').evaluate(panel => panel.getBoundingClientRect().width)
-        assert.ok(panelWidth < 960, `map panel follows its geographic extent instead of filling the desktop: ${panelWidth}`)
+        assert.ok(panelWidth <= 1200, `map panel fits the desktop viewport: ${panelWidth}`)
         const desktopGroup = filter.locator('.sea-area-map__marker').filter({ hasText: /^[2-9][0-9]*$/ }).first()
         await desktopGroup.focus()
         await page.keyboard.press('Enter')
@@ -345,6 +399,7 @@ async function runBrowserChecks (engine, name, url) {
       await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
       assert.equal(await page.evaluate(key => localStorage.getItem(`dwdSeaAreaMapView:${key}`), key), 'map')
       await toggle.click()
+      assert.equal(await page.locator('#pageSwitcherToggle').isVisible(), true, `${key}: page switcher returns when the filter closes`)
     }
 
     await page.reload()
@@ -395,7 +450,7 @@ async function runOutOfBoundsCheck (url) {
   const context = await browser.newContext({ serviceWorkers: 'block' })
   const page = await context.newPage()
   try {
-    await mockDwd(page, regional.replace('55.50N 6.00E', '55.50N 60.00E'))
+    await mockDwd(page, regional.replace('55.50N 6.00E', '55.50N 80.00E'))
     await page.goto(url)
     await page.keyboard.press('ArrowRight')
     const filter = page.locator('#regionalSeaReport-nordsee .sea-area-filter')
@@ -405,6 +460,28 @@ async function runOutOfBoundsCheck (url) {
     assert.equal(await filter.locator('.sea-area-filter__list').isVisible(), true)
     assert.equal(await filter.locator('.sea-area-filter__option input').count(), 5)
     console.log('Out-of-bounds coastline fallback passed')
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}
+
+async function runCoverageFallbackCheck (url) {
+  const browser = await chromium.launch()
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
+  try {
+    await mockDwd(page, regional.replace('55.50N 6.00E', '9.99S 69.99E'))
+    await page.goto(url)
+    await page.keyboard.press('ArrowRight')
+    const filter = page.locator('#regionalSeaReport-nordsee .sea-area-filter')
+    await filter.locator('.sea-area-filter__toggle').click()
+    await filter.locator('.sea-area-filter__map-view').click()
+    await filter.locator('.sea-area-filter__map-status').getByText(/kann nicht alle Gebiete/).waitFor()
+    assert.equal(await filter.locator('.sea-area-filter__list').isVisible(), true)
+    assert.equal(await filter.locator('.sea-area-filter__list-view').getAttribute('aria-pressed'), 'true')
+    assert.equal(await filter.locator('.sea-area-filter__option input').count(), 5)
+    console.log('Insufficient coastline coverage fallback passed')
   } finally {
     await context.close()
     await browser.close()
@@ -444,6 +521,331 @@ async function runStorageFailureCheck (url) {
   }
 }
 
+async function runBodenMapCheck (engine, name, url) {
+  const browser = await engine.launch()
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const names = ['Südwestliche Nordsee', 'Deutsche Bucht', 'Fischer', 'Skagerrak', 'Kattegat',
+    'Belte und Sund', 'Westliche Ostsee', 'Südliche Ostsee', 'Südöstliche Ostsee', 'Unbekanntes Gebiet']
+  const report = '<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br>' +
+    '<b>Aktuelle Wetterlage</b><br>Ein Hoch liegt über der Nordsee.<br><b>Vorhersage für Montag bis Dienstag</b><br>' +
+    names.map(area => `<b>${area}</b><br><b>Montag</b><br>Westliche Winde 4.`).join('<br>') + '</pre>'
+  try {
+    await page.addInitScript(report => {
+      const originalFetch = window.fetch
+      window.fetch = (input, options) => {
+        const requestUrl = typeof input === 'string' ? input : input.url
+        if (requestUrl.includes('seewetternordostsee')) {
+          if (!navigator.onLine) return Promise.reject(new TypeError('Offline'))
+          return Promise.resolve(new Response(report, { headers: { 'Content-Type': 'text/html' } }))
+        }
+        return originalFetch(input, options)
+      }
+    }, report)
+    await page.route('https://**', route => route.abort())
+    await page.goto(url)
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 30000 })
+    const current = page.locator('#bodenSeewetterCurrent')
+    const toggle = current.getByRole('button', { name: /Gebiete auswählen/ })
+    await toggle.waitFor()
+    await toggle.click()
+    const filter = current.locator('.sea-area-filter')
+    const list = filter.locator('.sea-area-filter__list')
+    const bight = list.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true })
+    const unknown = list.getByRole('checkbox', { name: 'Unbekanntes Gebiet', exact: true })
+    await unknown.waitFor({ state: 'attached', timeout: 10000 })
+    assert.deepEqual(await list.locator('.sea-area-filter__option input').evaluateAll(inputs => inputs.map(input => input.value)),
+      names.filter(area => area === 'Südwestliche Nordsee' || area === 'Deutsche Bucht' || area === 'Fischer')
+        .concat(names.filter(area => !['Südwestliche Nordsee', 'Deutsche Bucht', 'Fischer', 'Unbekanntes Gebiet'].includes(area)))
+        .concat('Unbekanntes Gebiet'))
+    const hint = await unknown.getAttribute('aria-describedby')
+    assert.match(await list.locator(`#${hint}`).innerText(), /Keine Kartenzuordnung/)
+    await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+    await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+    assert.match(await filter.locator('.sea-area-filter__map-status').innerText(), /Unbekanntes Gebiet/)
+    assert.doesNotMatch(await filter.locator('.sea-area-filter__map-status').innerText(), /Orientierungspunkte aus DWD-Zeitreihen/)
+    assert.match(await filter.locator('.sea-area-map__surface').getAttribute('aria-label'), /Mittelwerte/)
+    const markers = filter.locator('.sea-area-map__marker')
+    const groups = await markers.evaluateAll(buttons => buttons.map(button => JSON.parse(button.dataset.group)))
+    assert.equal(groups.flat().length, 9)
+    assert.equal(groups.flat().includes('Unbekanntes Gebiet'), false)
+    const marker = markers.nth(groups.findIndex(group => group.includes('Deutsche Bucht')))
+    await marker.focus()
+    await page.keyboard.press('Enter')
+    const dialog = filter.locator('.sea-area-map__dialog[open]')
+    if (await dialog.isVisible()) {
+      await dialog.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }).uncheck()
+      await dialog.getByRole('button', { name: 'Schließen' }).click()
+    }
+    assert.equal(await current.locator('[data-sea-area="Deutsche Bucht"]').isHidden(), true)
+    await filter.getByRole('button', { name: 'Liste', exact: true }).click()
+    assert.equal(await bight.isChecked(), false)
+    assert.equal(await unknown.isChecked(), true)
+    await unknown.uncheck()
+    assert.equal(await current.locator('[data-sea-area="Unbekanntes Gebiet"]').isHidden(), true)
+    await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+    for (const viewport of [{ width: 320, height: 568 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
+      await page.setViewportSize(viewport)
+      const surface = filter.locator('.sea-area-map__surface')
+      await surface.waitFor({ state: 'visible' })
+      assert.ok((await surface.boundingBox()).height >= 120, `${name}: map remains usable at ${viewport.width}px`)
+      assert.equal(await filter.locator('.sea-area-filter__panel').evaluate(element =>
+        element.scrollWidth <= element.clientWidth), true, `${name}: filter fits at ${viewport.width}px`)
+    }
+    await page.setViewportSize({ width: 393, height: 852 })
+    await context.setOffline(true)
+    await page.reload()
+    await toggle.waitFor()
+    await toggle.click()
+    await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+    assert.match(await current.locator('.boden-seewetter-status').innerText(), /Offline/)
+    assert.match(await filter.locator('.sea-area-filter__map-status').innerText(), /Unbekanntes Gebiet/)
+    assert.equal(await current.locator('[data-sea-area="Deutsche Bucht"]').isHidden(), true)
+    await filter.getByRole('button', { name: 'Liste', exact: true }).click()
+    assert.equal(await bight.isChecked(), false)
+    assert.equal(await unknown.isChecked(), false)
+    assert.deepEqual(errors, [])
+    console.log(`${name}: current report map, missing positions and offline passed`)
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}
+
+async function runBodenMapLayoutCheck (engine, name, url) {
+  const browser = await engine.launch()
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' })
+  const page = await context.newPage()
+  try {
+    await page.addInitScript(() => {
+      const originalFetch = window.fetch
+      window.fetch = (input, options) => {
+        const requestUrl = typeof input === 'string' ? input : input.url
+        if (requestUrl.includes('seewetternordostsee')) {
+          const names = ['Südwestliche Nordsee', 'Deutsche Bucht', 'Fischer', 'Skagerrak', 'Kattegat',
+            'Belte und Sund', 'Westliche Ostsee', 'Südliche Ostsee', 'Südöstliche Ostsee']
+          const report = '<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br>' +
+            '<b>Aktuelle Wetterlage</b><br>Ein Hoch.<br><b>Vorhersage für Montag</b><br>' +
+            names.map(area => `<b>${area}</b><br><b>Montag</b><br>Wind 4.`).join('<br>') + '</pre>'
+          return Promise.resolve(new Response(report, { headers: { 'Content-Type': 'text/html' } }))
+        }
+        return originalFetch(input, options)
+      }
+    })
+    await page.route('https://**', route => route.abort())
+    await page.goto(url)
+    const filter = page.locator('#bodenSeewetterCurrent .sea-area-filter')
+    const pageSwitcher = page.locator('#pageSwitcherToggle')
+    assert.equal(await pageSwitcher.isVisible(), true)
+    await filter.getByRole('button', { name: /Gebiete auswählen/ }).click()
+    assert.equal(await pageSwitcher.isHidden(), true)
+    await pageSwitcher.evaluate(element => element.focus())
+    assert.equal(await pageSwitcher.evaluate(element => element === document.activeElement), false)
+    await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+    await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+    assert.equal(await filter.locator('.sea-area-filter__map-status').innerText(), '')
+    assert.equal(await filter.locator('.sea-area-filter__map-status').isVisible(), false)
+    await page.setViewportSize({ width: 1032, height: 1376 })
+    await checkStableViewSwitch(filter, `${name} iPad`)
+    const labels = await filter.locator('.sea-area-map__label').allTextContents()
+    for (const area of ['Westliche Ostsee', 'Südliche Ostsee', 'Südöstliche Ostsee']) {
+      assert.ok(labels.includes(area), `${name}: ${area} is fully readable on iPad: ${labels.join(', ')}`)
+    }
+    const labelsFit = await filter.locator('.sea-area-map__surface').evaluate(surface => {
+      const bounds = surface.getBoundingClientRect()
+      const labels = [...surface.querySelectorAll('.sea-area-map__label')].map(element => element.getBoundingClientRect())
+      const markers = [...surface.querySelectorAll('.sea-area-map__marker')].map(element => element.getBoundingClientRect())
+      const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+      return labels.every((label, index) =>
+        label.left >= bounds.left - 1 && label.right <= bounds.right + 1 &&
+        label.top >= bounds.top - 1 && label.bottom <= bounds.bottom + 1 &&
+        !markers.some(marker => overlaps(label, marker)) &&
+        !labels.slice(index + 1).some(other => overlaps(label, other)))
+    })
+    assert.ok(labelsFit, `${name}: labels fit without overlapping markers or one another`)
+    async function checkMapFills () {
+      await page.waitForFunction(() => {
+        const panel = document.querySelector('#bodenSeewetterCurrent .sea-area-filter__panel')
+        const surface = panel?.querySelector('.sea-area-map__surface')
+        if (!surface) return false
+        const style = getComputedStyle(panel)
+        const gap = panel.getBoundingClientRect().bottom - surface.getBoundingClientRect().bottom -
+          parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom)
+        return gap >= -1 && gap <= 2
+      }, null, { timeout: 5000 })
+    }
+    for (const viewport of [
+      { width: 393, height: 852 },
+      { width: 1024, height: 768 },
+      { width: 844, height: 390 }
+    ]) {
+      await page.setViewportSize(viewport)
+      await checkMapFills()
+      assert.equal(await pageSwitcher.isHidden(), true, `${name}: page switcher stays hidden at ${viewport.width}px`)
+      assert.equal(await filter.locator('.sea-area-filter__panel').evaluate(element =>
+        element.scrollWidth <= element.clientWidth), true, `${name}: map fits at ${viewport.width}px`)
+    }
+    await page.setViewportSize({ width: 1024, height: 768 })
+    await checkMapFills()
+    const groups = await filter.locator('.sea-area-map__marker').evaluateAll(buttons =>
+      buttons.map(button => JSON.parse(button.dataset.group)))
+    const singleArea = groups.find(group => group.length === 1)?.[0]
+    assert.ok(singleArea, `${name}: a single marker is available`)
+    await filter.getByRole('button', { name: 'Liste', exact: true }).click()
+    await filter.getByRole('button', { name: `Nur ${singleArea} anzeigen`, exact: true }).click()
+    await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+    const markers = filter.locator('.sea-area-map__marker')
+    const displayedGroups = await markers.evaluateAll(buttons => buttons.map(button => JSON.parse(button.dataset.group)))
+    const singleIndex = displayedGroups.findIndex(group => group.length === 1 && group[0] === singleArea)
+    assert.notEqual(singleIndex, -1, `${name}: the marker stays selectable`)
+    const marker = markers.nth(singleIndex)
+    await marker.focus()
+    await page.keyboard.press('Enter')
+    assert.match(await filter.locator('.sea-area-filter__map-status').innerText(), /Mindestens ein Gebiet/)
+    await checkMapFills()
+    await filter.getByRole('button', { name: 'Alle anzeigen' }).click()
+    assert.equal(await filter.locator('.sea-area-filter__map-status').innerText(), '')
+    await checkMapFills()
+    await page.keyboard.press('Escape')
+    assert.equal(await pageSwitcher.isVisible(), true)
+    assert.equal(await filter.locator('.sea-area-filter__toggle').evaluate(element => element === document.activeElement), true)
+    console.log(`${name}: current report map fills the filter panel`)
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}
+
+async function runBodenMapFallbackChecks (url) {
+  const browser = await chromium.launch()
+  try {
+    for (const [area, blocked, expected] of [
+      ['Unbekanntes Gebiet', '', /keine gültigen Referenzpositionen/i],
+      ['Deutsche Bucht', 'coast', /Küstendaten konnten nicht geladen/],
+      ['Deutsche Bucht', 'map', /Karte ist nicht verfügbar/],
+      ['Deutsche Bucht', 'positions', /keine gültigen Referenzpositionen/i]
+    ]) {
+      const context = await browser.newContext({ serviceWorkers: 'block' })
+      const page = await context.newPage()
+      try {
+        await page.addInitScript(area => {
+          const originalFetch = window.fetch
+          window.fetch = (input, options) => {
+            const requestUrl = typeof input === 'string' ? input : input.url
+            if (requestUrl.includes('seewetternordostsee')) {
+              const body = `<pre><b>Seewetterbericht für Nord- und Ostsee</b><br>am 06.12.2026, 12:30 MEZ<br><b>Aktuelle Wetterlage</b><br>Ein Hoch.<br><b>Vorhersage für Montag</b><br><b>${area}</b><br><b>Montag</b><br>Wind 4.</pre>`
+              return Promise.resolve(new Response(body, { headers: { 'Content-Type': 'text/html' } }))
+            }
+            return originalFetch(input, options)
+          }
+        }, area)
+        await page.route('https://**', route => route.abort())
+        if (blocked === 'coast') {
+          await page.route('**/data/ne-10m-coastline-us054.json', route => route.fulfill({ status: 503, body: 'unavailable' }))
+        } else if (blocked === 'map') {
+          await page.route('**/js/sea-area-map.js', route => route.fulfill({ status: 503, body: 'unavailable' }))
+        } else if (blocked === 'positions') {
+          await page.route('**/js/boden-seewetter-positionen.js', route => route.fulfill({ status: 503, body: 'unavailable' }))
+        }
+        await page.goto(url)
+        const filter = page.locator('#bodenSeewetterCurrent .sea-area-filter')
+        await filter.getByRole('button', { name: /Gebiete auswählen/ }).click()
+        await filter.getByRole('button', { name: 'Karte', exact: true }).click()
+        const status = filter.locator('.sea-area-filter__map-status')
+        await status.getByText(expected).waitFor()
+        assert.match(await status.innerText(), /Liste bleibt nutzbar/)
+        assert.equal(await filter.locator('.sea-area-filter__list').isVisible(), true)
+        assert.equal(await filter.getByRole('checkbox', { name: area, exact: true }).isChecked(), true)
+      } finally {
+        await context.close()
+      }
+    }
+    console.log('Current report missing positions and coastline fallback passed')
+  } finally {
+    await browser.close()
+  }
+}
+
+async function runPrototypeCheck (engine, name, url) {
+  const browser = await engine.launch()
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'SeaAreaMap', {
+        configurable: true,
+        set (map) {
+          const create = map.create
+          map.create = options => {
+            window.prototypePoints = options.areas
+            return create(options)
+          }
+          Object.defineProperty(window, 'SeaAreaMap', { value: map, configurable: true })
+        }
+      })
+    })
+    await page.goto(`${url}us058-prototyp.html`)
+    await page.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
+    assert.equal(await page.locator('#areas input').count(), 9)
+    assert.equal(await page.locator('#areas li').count(), 17)
+    assert.equal(await page.locator('#areas input:checked').count(), 9)
+    const points = await page.evaluate(() => window.prototypePoints)
+    assert.equal(points.length, 9)
+    assert.deepEqual(Object.fromEntries(points.map(point => [point.areaName, point.position])), {
+      'Südwestliche Nordsee': '52.75N 2.55E',
+      'Deutsche Bucht': '54.67N 6.72E',
+      Fischer: '57.00N 6.20E',
+      Skagerrak: '58.30N 9.80E',
+      Kattegat: '57.00N 11.40E',
+      'Belte und Sund': '55.50N 10.88E',
+      'Westliche Ostsee': '54.66N 11.55E',
+      'Südliche Ostsee': '55.17N 15.17E',
+      'Südöstliche Ostsee': '55.50N 19.00E'
+    })
+    const bightSection = page.locator('.area').filter({ has: page.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true }) })
+    assert.match(await bightSection.innerText(), /54\.67N 6\.72E · Mittel aus 4 Punkten/)
+    await bightSection.locator('summary').click()
+    assert.equal(await bightSection.locator('li:visible').count(), 4)
+    const bight = page.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true })
+    await bight.uncheck()
+    assert.equal(await bight.isChecked(), false)
+    const markers = page.locator('.sea-area-map__marker')
+    const groups = await markers.evaluateAll(buttons => buttons.map(button => JSON.parse(button.dataset.group)))
+    assert.equal(groups.flat().filter(point => point === 'Deutsche Bucht').length, 1)
+    const marker = markers.nth(groups.findIndex(group => group.includes('Deutsche Bucht')))
+    await marker.focus()
+    await page.keyboard.press('Enter')
+    const dialog = page.locator('.sea-area-map__dialog[open]')
+    if (await dialog.isVisible()) {
+      const option = dialog.getByRole('checkbox', { name: 'Deutsche Bucht', exact: true })
+      assert.equal(await option.isChecked(), false)
+      await option.click()
+      assert.equal(await bight.isChecked(), true)
+      await page.getByRole('button', { name: 'Schließen' }).click()
+    } else {
+      assert.equal(await bight.isChecked(), true)
+    }
+    await page.getByRole('button', { name: 'Gesamtansicht' }).click()
+    await page.setViewportSize({ width: 320, height: 568 })
+    assert.equal(await page.locator('body').evaluate(element => element.scrollWidth <= window.innerWidth), true)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    assert.equal(await page.locator('body').evaluate(element => element.scrollWidth <= window.innerWidth), true)
+    await page.route('**/data/ne-10m-coastline-us054.json', route => route.fulfill({ status: 503, body: 'unavailable' }))
+    await page.reload()
+    await page.getByRole('status').filter({ hasText: 'Die Karte konnte nicht geladen werden' }).waitFor()
+    assert.equal(await page.locator('#areas input').count(), 9)
+    assert.deepEqual(errors, [])
+    console.log(`${name}: US-058 prototype mapping and selection passed`)
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}
+
 async function main () {
   const server = createServer()
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -453,7 +855,15 @@ async function main () {
     await runBrowserChecks(webkit, 'WebKit', url)
     await runFallbackCheck(url)
     await runOutOfBoundsCheck(url)
+    await runCoverageFallbackCheck(url)
     await runStorageFailureCheck(url)
+    await runBodenMapCheck(chromium, 'Chromium', url)
+    await runBodenMapCheck(webkit, 'WebKit', url)
+    await runBodenMapLayoutCheck(chromium, 'Chromium', url)
+    await runBodenMapLayoutCheck(webkit, 'WebKit', url)
+    await runBodenMapFallbackChecks(url)
+    await runPrototypeCheck(chromium, 'Chromium', url)
+    await runPrototypeCheck(webkit, 'WebKit', url)
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
   }

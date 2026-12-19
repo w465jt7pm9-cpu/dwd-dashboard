@@ -1182,6 +1182,7 @@
   z-index: 3;
 }
 
+.boden-seewetter__forecast-heading:has(.sea-area-filter__toggle[aria-expanded='true']),
 .sea-region-report__header:has(.sea-area-filter__toggle[aria-expanded='true']),
 .nordatlantik-report__header:has(.sea-area-filter__toggle[aria-expanded='true']) {
   z-index: 13; /* Geöffnetes Filterpanel vor der Daumenkino-Steuerung. */
@@ -1349,6 +1350,10 @@
 .sea-area-filter__views button[aria-pressed='true'] {
   background: #4b7f9f;
   font-weight: 700;
+}
+
+.sea-area-filter__map-status:empty {
+  display: none;
 }
 
 .sea-area-map__surface {

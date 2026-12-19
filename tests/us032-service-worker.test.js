@@ -194,6 +194,7 @@ async function testPrecacheUsesRealShellUrls () {
   assert.ok(keys.includes(`${APP_ORIGIN}/css/layout.css`))
   assert.ok(keys.includes(`${APP_ORIGIN}/js/app.js`))
   assert.ok(keys.includes(`${APP_ORIGIN}/js/sea-area-map.js`))
+  assert.ok(keys.includes(`${APP_ORIGIN}/js/boden-seewetter-positionen.js`))
   assert.ok(keys.includes(`${APP_ORIGIN}/data/ne-10m-coastline-us054.json`))
   assert.ok(!keys.some(key => key.includes('/js/index.html')))
   assert.ok(!keys.includes(`${APP_ORIGIN}/index.html`))
@@ -225,7 +226,7 @@ async function testPrecacheRejectsRedirectedShell () {
 
 async function testActivateRemovesOutdatedCachesButKeepsMaps () {
   const sw = loadServiceWorker()
-  const oldCacheName = 'dwd-dashboard-us054-10-1.18.0'
+  const oldCacheName = 'dwd-dashboard-us054-10-1.19.0'
   const oldCache = await sw.caches.open(oldCacheName)
   await oldCache.put(`${APP_ORIGIN}/`, textResponse('old shell', 'text/html'))
   await (await getMapCache(sw)).put(MAP_URL, textResponse('png', 'image/png'))

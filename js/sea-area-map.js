@@ -18,6 +18,38 @@
     return Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)) * 180 / Math.PI
   }
 
+  function mapPoints (areas) {
+    return areas.flatMap(area => {
+      const position = parsePosition(area.position)
+      return position ? [{ name: area.areaName, ...position, y: mercator(position.lat) }] : []
+    })
+  }
+
+  function mapExtent (points) {
+    const xs = points.map(point => point.lon)
+    const ys = points.map(point => point.y)
+    const minX = Math.min(...xs)
+    const maxX = Math.max(...xs)
+    const minY = Math.min(...ys)
+    const maxY = Math.max(...ys)
+    return {
+      minX,
+      maxX,
+      minY,
+      maxY,
+      spanX: Math.max((maxX - minX) * 1.2, 9),
+      spanY: Math.max((maxY - minY) * 1.2, 6)
+    }
+  }
+
+  function preferredWidth (areas, height) {
+    const points = mapPoints(areas)
+    if (!points.length) return null
+    const { spanX, spanY } = mapExtent(points)
+    const width = 60 + Math.max(0, height - 60) * spanX / spanY
+    return Number.isFinite(width) ? width : null
+  }
+
   function loadCoastline () {
     if (!coastlinePromise) {
       coastlinePromise = fetch(COAST_URL).then(response => {
@@ -53,13 +85,10 @@
     return coastlinePromise
   }
 
-  async function create ({ container, areas, isSelected, onToggle, status }) {
+  async function create ({ container, areas, isSelected, onToggle, status, onCoverageFailure }) {
     const coast = await loadCoastline()
     const [west, south, east, north] = coast.bounds
-    const points = areas.flatMap(area => {
-      const position = parsePosition(area.position)
-      return position ? [{ name: area.areaName, ...position, y: mercator(position.lat) }] : []
-    })
+    const points = mapPoints(areas)
     if (!points.length) {
       const error = new Error('Keine gültigen DWD-Referenzpositionen vorhanden')
       error.code = 'NO_POSITIONS'
@@ -70,14 +99,7 @@
       error.code = 'OUTSIDE_COAST'
       throw error
     }
-    const xs = points.map(point => point.lon)
-    const ys = points.map(point => point.y)
-    const minX = Math.min(...xs)
-    const maxX = Math.max(...xs)
-    const minY = Math.min(...ys)
-    const maxY = Math.max(...ys)
-    const spanX = Math.max((maxX - minX) * 1.2, 9)
-    const spanY = Math.max((maxY - minY) * 1.2, 6)
+    const { minX, maxX, minY, maxY, spanX, spanY } = mapExtent(points)
 
     container.innerHTML = [
       '<div class="sea-area-map__surface" role="region" tabindex="0" aria-label="Karte mit DWD-Referenzpositionen, keine Gebietsgrenzen. Küstenlinien: Natural Earth. Pfeiltasten verschieben, Plus und Minus zoomen. Doppeltipp auf eine freie Kartenstelle vergrößert.">',
@@ -95,8 +117,6 @@
     const northY = mercator(north)
     let centerX = 0
     let centerY = 0
-    let fitCenterX = 0
-    let fitCenterY = 0
     let scale = 1
     let initialScale = 1
     let moved = false
@@ -105,16 +125,21 @@
     let lastBlankTap = null
     let destroyed = false
     let dialogFrame = 0
+    const coverageMessage = 'Der Kartenausschnitt kann nicht alle Gebiete innerhalb der Küstendaten anzeigen. Die Liste bleibt verfügbar.'
+
+    function minimumCoverageScale () {
+      return Math.max(
+        surface.clientWidth / (east - west),
+        surface.clientHeight / (northY - southY)
+      ) * 1.000001
+    }
 
     function constrainCenter () {
-      function constrain (center, min, max, half, fitCenter) {
-        if (2 * half >= max - min) return fitCenter
-        const lower = Math.min(min + half, fitCenter)
-        const upper = Math.max(max - half, fitCenter)
-        return Math.max(lower, Math.min(upper, center))
+      function constrain (center, min, max, half) {
+        return Math.max(min + half, Math.min(max - half, center))
       }
-      centerX = constrain(centerX, west, east, surface.clientWidth / (2 * scale), fitCenterX)
-      centerY = constrain(centerY, southY, northY, surface.clientHeight / (2 * scale), fitCenterY)
+      centerX = constrain(centerX, west, east, surface.clientWidth / (2 * scale))
+      centerY = constrain(centerY, southY, northY, surface.clientHeight / (2 * scale))
     }
 
     function project (x, y) {
@@ -125,18 +150,32 @@
     }
 
     function fit () {
-      if (!surface.clientWidth || !surface.clientHeight) return
-      centerX = (minX + maxX) / 2
-      centerY = (minY + maxY) / 2
-      fitCenterX = centerX
-      fitCenterY = centerY
-      scale = Math.min(
+      if (!surface.clientWidth || !surface.clientHeight) return true
+      scale = Math.max(minimumCoverageScale(), Math.min(
         (surface.clientWidth - 60) / spanX,
         (surface.clientHeight - 60) / spanY
-      )
+      ))
+      const halfWidth = surface.clientWidth / (2 * scale)
+      const halfHeight = surface.clientHeight / (2 * scale)
+      const markerHalfWidth = Math.max(0, surface.clientWidth / 2 - 22) / scale
+      const markerHalfHeight = Math.max(0, surface.clientHeight / 2 - 22) / scale
+      const left = Math.max(west + halfWidth, maxX - markerHalfWidth)
+      const right = Math.min(east - halfWidth, minX + markerHalfWidth)
+      const bottom = Math.max(southY + halfHeight, maxY - markerHalfHeight)
+      const top = Math.min(northY - halfHeight, minY + markerHalfHeight)
+      if (left > right || bottom > top) {
+        surface.style.visibility = 'hidden'
+        status.textContent = coverageMessage
+        onCoverageFailure?.(coverageMessage)
+        return false
+      }
+      surface.style.visibility = ''
+      if (status.textContent === coverageMessage) status.textContent = ''
+      centerX = Math.max(left, Math.min(right, (minX + maxX) / 2))
+      centerY = Math.max(bottom, Math.min(top, (minY + maxY) / 2))
       initialScale = scale
-      constrainCenter()
       render()
+      return true
     }
 
     function groupsForScreen () {
@@ -177,15 +216,8 @@
       ;(marker || surface).focus({ preventScroll: true })
     }
 
-    function labelForWidth (point, available, ctx) {
-      function fittingSize (text) {
-        return [14, 13, 12].find(size => {
-          ctx.font = `${size}px system-ui`
-          return ctx.measureText(text).width + 9 <= available
-        })
-      }
-      const fullSize = fittingSize(point.name)
-      if (fullSize) return { text: point.name, size: fullSize }
+    function labelTexts (point) {
+      const texts = [point.name]
       const characters = Array.from(point.name)
       const otherNames = areas.filter(area => area.areaName !== point.name)
         .map(area => area.areaName.toLocaleLowerCase('de'))
@@ -193,12 +225,12 @@
         const prefix = characters.slice(0, length).join('').replace(/[^\p{L}\p{N}]+$/u, '')
         if ((prefix.match(/\p{L}/gu) || []).length < 3) break
         if (otherNames.some(name => name.startsWith(prefix.toLocaleLowerCase('de')))) continue
-        const text = `${prefix}…`
-        const size = fittingSize(text)
-        if (size) return { text, size }
+        texts.push(`${prefix}…`)
       }
-      return null
+      return [...new Set(texts)]
     }
+
+    const labelOptions = new Map(points.map(point => [point.name, labelTexts(point)]))
 
     function render () {
       if (destroyed || !surface.clientWidth || !surface.clientHeight) return
@@ -254,34 +286,41 @@
         })
         markerLayer.append(button)
         if (group.points.length !== 1) return
-        const left = group.x + 24
-        const top = group.y - 10
-        let available = surface.clientWidth - left
-        if (left < 0 || top < 0 || top + 18 > surface.clientHeight) return
-        occupied.forEach(other => {
-          if (top < other.bottom && top + 18 > other.top && other.right > left) {
-            available = Math.min(available, Math.max(0, other.left - left))
-          }
-        })
         const label = document.createElement('span')
         label.className = 'sea-area-map__label'
-        label.style.left = `${left}px`
-        label.style.top = `${top}px`
         markerLayer.append(label)
-        let candidateWidth = available
+        const labelStyle = getComputedStyle(label)
+        const fontFamily = labelStyle.fontFamily
+        const fontWeight = labelStyle.fontWeight
+        const horizontalEdges = parseFloat(labelStyle.paddingLeft) + parseFloat(labelStyle.paddingRight) +
+          parseFloat(labelStyle.borderLeftWidth) + parseFloat(labelStyle.borderRightWidth)
+        const height = label.offsetHeight
         let fits = false
-        while (candidateWidth > 0) {
-          const content = labelForWidth(group.points[0], candidateWidth, ctx)
-          if (!content) break
-          label.textContent = content.text
-          label.style.fontSize = `${content.size}px`
-          const actualWidth = label.getBoundingClientRect().width
-          if (actualWidth <= available) {
-            occupied.push({ left, right: left + actualWidth, top, bottom: top + label.offsetHeight })
-            fits = true
-            break
+        outer: for (const text of labelOptions.get(group.points[0].name)) {
+          for (const size of [14, 13, 12]) {
+            ctx.font = `${fontWeight} ${size}px ${fontFamily}`
+            const width = Math.ceil(ctx.measureText(text).width + horizontalEdges)
+            const positions = [
+              [group.x + 24, group.y - height / 2],
+              [group.x - 24 - width, group.y - height / 2],
+              [group.x - width / 2, group.y + 24],
+              [group.x - width / 2, group.y - 24 - height]
+            ]
+            for (const [left, top] of positions) {
+              const rect = { left, right: left + width, top, bottom: top + height }
+              if (rect.left < 0 || rect.top < 0 ||
+                  rect.right > surface.clientWidth || rect.bottom > surface.clientHeight ||
+                  occupied.some(other => rect.left < other.right && rect.right > other.left &&
+                    rect.top < other.bottom && rect.bottom > other.top)) continue
+              label.textContent = text
+              label.style.fontSize = `${size}px`
+              label.style.left = `${left}px`
+              label.style.top = `${top}px`
+              occupied.push(rect)
+              fits = true
+              break outer
+            }
           }
-          candidateWidth -= Math.max(1, actualWidth - available + 1)
         }
         if (!fits) label.remove()
       })
@@ -342,7 +381,8 @@
     }
 
     function zoom (factor, x = surface.clientWidth / 2, y = surface.clientHeight / 2) {
-      const next = Math.min(initialScale * 16, Math.max(initialScale * 0.6, scale * factor))
+      const next = Math.min(initialScale * 16,
+        Math.max(minimumCoverageScale(), initialScale * 0.6, scale * factor))
       const worldX = centerX + (x - surface.clientWidth / 2) / scale
       const worldY = centerY - (y - surface.clientHeight / 2) / scale
       centerX = worldX - (x - surface.clientWidth / 2) / next
@@ -464,12 +504,11 @@
       positionDialog()
     })
     observer.observe(surface)
-    fit()
     status.textContent = ''
+    fit()
     return {
       render,
       fit,
-      preferredWidth: height => 60 + Math.max(0, height - 60) * spanX / spanY,
       destroy () {
         destroyed = true
         observer.disconnect()
@@ -479,5 +518,5 @@
     }
   }
 
-  window.SeaAreaMap = { parsePosition, create }
+  window.SeaAreaMap = { parsePosition, preferredWidth, create }
 })()

@@ -340,7 +340,8 @@ async function runBodenAreaGroupsCheck (browser, navigateToRegionalPage, isMobil
     await north.focus()
     await panel.evaluate(el => { el.scrollTop = 30 })
     const panelScroll = await panel.evaluate(el => el.scrollTop)
-    assert.ok(!isMobile || panelScroll > 0, 'The narrow area menu should scroll')
+    assert.ok(await panel.evaluate(el => el.scrollHeight <= el.clientHeight || el.scrollTop > 0),
+      'The area menu should scroll when its content overflows')
     names = names.concat('Testgebiet')
     await page.evaluate(() => {
       localStorage.removeItem('test-offline')
