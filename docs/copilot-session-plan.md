@@ -19,6 +19,12 @@ den Planungsstatus. Der frühere [Datei-Backlog](backlog.md) ist ein Archiv.
 Bei User Stories das zugehörige Issue und seinen Project-Status prüfen und
 bei Fortschritt aktualisieren. Auto-Add ist aktiviert; bei neuen Issues
 prüfen, ob sie dem Project hinzugefügt und auf `Backlog` gesetzt wurden.
+Bei der Vorbereitung neuer Issues die
+[Definition of Done](copilot-checklist.md#definition-of-done-für-issues)
+in das Issue übernehmen, auch bei programmatisch erstellten Issues. Öffentliches
+Feedback bleibt bei der Eingabe einfach; bei der Einordnung in ein umsetzbares
+Issue die DoD ergänzen. Für UI-Änderungen die erforderlichen Geräte-,
+Bedienungs- und Zugänglichkeitsprüfungen vorab im Issue vereinbaren.
 Release-Milestones dienen der Zuordnung zu einer geplanten oder
 veröffentlichten Version; der archivierte Datei-Backlog wird nicht parallel
 gepflegt.
@@ -45,8 +51,11 @@ pflegen.
 ### 5. Abschluss und Übergabe
 
 Die passende Abschlussprüfung aus der [Checkliste](copilot-checklist.md)
-anwenden. Ausgeführte Tests und sonstige Prüfungen sowie offene Punkte
-transparent nennen.
+anwenden. Vor `Done` die DoD im Issue durchgehen, erfüllte Punkte abhaken
+und nicht zutreffende Punkte begründet als „n. a.“ kennzeichnen. Bei
+nutzersichtbaren Änderungen die Abnahme durch die Projektinhaberin oder den
+Projektinhaber abwarten; nicht selbst annehmen. Ausgeführte Tests und sonstige
+Prüfungen sowie offene Punkte transparent nennen.
 
 ## Praktischer Einsatz in VS Code
 

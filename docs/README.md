@@ -28,7 +28,7 @@ anpassen, deren Aussagen betroffen sind.
 | [Lightbox-Interaktionen.md](Lightbox-Interaktionen.md) | Lightbox-Gesten, Zoom, Pan, Navigation und zugehörige Overlays | Lightbox-Interaktionen oder Overlay-Verhalten sich ändern |
 | [TESTING.md](TESTING.md) | Testbefehle, Testabdeckung, manuelle Prüfverfahren und bekannte Testgrenzen | Tests, Skripte, Voraussetzungen oder Prüfverfahren sich ändern |
 | [copilot-session-plan.md](copilot-session-plan.md) | Ablauf und Übergaben einer Copilot-Arbeitssitzung | Arbeitsablauf oder Zuständigkeiten zwischen den Prozessdokumenten sich ändern |
-| [copilot-checklist.md](copilot-checklist.md) | Abnahmekriterien für betroffene Verhaltensbereiche | Dauerhafte fachliche oder technische Prüfkriterien sich ändern |
+| [copilot-checklist.md](copilot-checklist.md) | Definition of Done für Issues und Prüfkriterien für betroffene Verhaltensbereiche | Die Definition of Done oder dauerhafte fachliche bzw. technische Prüfkriterien sich ändern |
 | [copilot-prompts.md](copilot-prompts.md) | Wiederverwendbare Aufträge für Analyse, Umsetzung und Review | Wiederkehrende Aufgaben, relevante Codepfade oder Arbeitsregeln sich ändern |
 
 ---

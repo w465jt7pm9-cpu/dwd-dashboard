@@ -1,9 +1,40 @@
 # Copilot-Checkliste für das DWD Dashboard
 
-Diese Checkliste enthält Abnahmekriterien. Den Ablauf beschreibt der
+Diese Checkliste enthält die Definition of Done und fachliche Prüfkriterien.
+Den Ablauf beschreibt der
 [Sessionplan](copilot-session-plan.md); konkrete Arbeitsaufträge stehen in der
 [Prompt-Sammlung](copilot-prompts.md). Nur die Kriterien anwenden, die vom
 Auftrag betroffen sind.
+
+## Definition of Done für Issues
+
+Ein Issue ist `Done`, wenn es umgesetzt beziehungsweise bearbeitet und
+abgenommen ist; eine Veröffentlichung ist dafür nicht erforderlich. Bei der
+Vorbereitung eines Issues die folgende Liste in das Issue übernehmen und bei
+Abschluss dort bearbeiten. Bei UI-Änderungen die erforderlichen Geräte-,
+Bedienungs- und Zugänglichkeitsprüfungen vorab im Issue vereinbaren.
+
+Zutreffende Punkte erst nach Erfüllung abhaken. Nicht zutreffende Punkte
+ungehakt lassen und im Issue mit kurzer Begründung als „n. a.“ kennzeichnen.
+Prüfungen und Ergebnisse im Issue oder im verlinkten Pull Request dokumentieren;
+offene, für den Abschluss notwendige Prüfungen verhindern `Done`.
+
+### Vorlage
+
+```markdown
+### Definition of Done
+
+- [ ] Alle vereinbarten Akzeptanzkriterien sind erfüllt und abgehakt.
+- [ ] Relevante Tests und Regressionstests sind erfolgreich; Ergebnisse sind dokumentiert.
+- [ ] Bei UI-Änderungen sind die vorab festgelegten Geräte-, Bedienungs- und Zugänglichkeitsprüfungen erfolgreich.
+- [ ] Bei betroffenen Änderungen sind Offline-, Cache- und Fehlerverhalten geprüft.
+- [ ] Betroffene Dokumentation ist aktuell.
+- [ ] Nutzerseitig sichtbare Änderungen sind von der Projektinhaberin oder dem Projektinhaber abgenommen.
+- [ ] Keine für den Abschluss relevanten Punkte sind offen; vereinbarte Folgearbeiten sind als Issues erfasst.
+```
+
+Für konkrete fachliche und technische Prüfungen gelten zusätzlich die
+betroffenen Punkte dieser Checkliste und der [Testleitfaden](TESTING.md).
 
 ## Dokumentation und Nutzerkontakt
 
