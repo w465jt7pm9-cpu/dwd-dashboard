@@ -576,6 +576,137 @@ async function runDesktopCheck (browser) {
   console.log('US-033 and US-035 desktop Playwright smoke checks passed')
 }
 
+async function runMapFocusIndicatorCheck (browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 }
+  })
+  try {
+    await page.route('https://**', route => route.abort())
+    await navigateToNordsee(page)
+
+    for (const pageIndex of [1, 2, 3, 4, 5]) {
+      if (pageIndex > 1) {
+        await page.evaluate(() => document.activeElement?.blur())
+        await page.keyboard.press('ArrowRight')
+        await page.waitForTimeout(300)
+      }
+
+      const card = seaCard(page, pageIndex)
+      await card.click({ position: { x: 1, y: 40 } })
+      const pointerState = await readCardFocusIndicator(card)
+      if (
+        pointerState.focusVisible ||
+        pointerState.outlineStyle !== 'none'
+      ) {
+        throw new Error(
+          `Pointer focus indicator on sea page ${pageIndex} should be hidden: ${JSON.stringify(pointerState)}`
+        )
+      }
+
+      await card.dblclick({ position: { x: 40, y: 40 } })
+      const zoomState = await readCardFocusIndicator(card)
+      if (!zoomState.zoomed || zoomState.outlineStyle !== 'none') {
+        throw new Error(
+          `Double-click zoom on sea page ${pageIndex} should not show a pointer focus frame: ${JSON.stringify(zoomState)}`
+        )
+      }
+      await card.focus()
+      await page.keyboard.press('Escape')
+      await page
+        .locator(`.page[data-page="${pageIndex}"] .sea-region-playback__open`)
+        .focus()
+      await page.keyboard.press('Tab')
+      const keyboardState = await readCardFocusIndicator(card)
+      if (
+        !keyboardState.focused ||
+        !keyboardState.focusVisible ||
+        keyboardState.outlineStyle !== 'solid'
+      ) {
+        throw new Error(
+          `Keyboard focus indicator on sea page ${pageIndex} should remain visible: ${JSON.stringify(keyboardState)}`
+        )
+      }
+
+      const secondCard = page.locator(
+        `.page[data-page="${pageIndex}"] :is(.nordatlantik-grid, .sea-region-grid) .card`
+      ).nth(1)
+      await secondCard.hover()
+      await page.mouse.wheel(0, -500)
+      await page.waitForTimeout(50)
+      const wheelFocus = await readCardFocusIndicator(secondCard)
+      if (!wheelFocus.focused || !wheelFocus.zoomed || wheelFocus.outlineStyle !== 'none') {
+        throw new Error(
+          `Wheel zoom on sea page ${pageIndex} should focus the second card without a pointer frame: ${JSON.stringify(wheelFocus)}`
+        )
+      }
+      const beforeWheelKeyboardZoom = await getCardZoom(page, secondCard)
+      await page.keyboard.press('+')
+      const afterWheelKeyboard = await readCardFocusIndicator(secondCard)
+      const afterWheelKeyboardZoom = await getCardZoom(page, secondCard)
+      if (
+        !afterWheelKeyboard.focused ||
+        afterWheelKeyboard.outlineStyle !== 'solid' ||
+        afterWheelKeyboardZoom.scale <= beforeWheelKeyboardZoom.scale
+      ) {
+        throw new Error(
+          `Keyboard use after wheel zoom on sea page ${pageIndex} should zoom the second card and show its focus indicator: ${JSON.stringify({ afterWheelKeyboard, beforeWheelKeyboardZoom, afterWheelKeyboardZoom })}`
+        )
+      }
+      await page.keyboard.press('Escape')
+      if ((await getCardZoom(page, secondCard)).zoomed) {
+        throw new Error(`Escape after wheel zoom on sea page ${pageIndex} must reset the second card`)
+      }
+
+      await secondCard.focus()
+      await page.keyboard.press('+')
+      await card.focus()
+      await page.keyboard.press('+')
+      const bounds = await secondCard.boundingBox()
+      await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5)
+      await page.mouse.down()
+      await page.mouse.move(bounds.x + bounds.width * 0.65, bounds.y + bounds.height * 0.55)
+      await page.mouse.up()
+      const panFocus = await readCardFocusIndicator(secondCard)
+      if (!panFocus.focused || panFocus.outlineStyle !== 'none') {
+        throw new Error(
+          `Panning the second card on sea page ${pageIndex} should focus it without a pointer frame: ${JSON.stringify(panFocus)}`
+        )
+      }
+      const beforeKeyboardZoom = await getCardZoom(page, secondCard)
+      await page.keyboard.press('+')
+      const afterKeyboard = await readCardFocusIndicator(secondCard)
+      const afterKeyboardZoom = await getCardZoom(page, secondCard)
+      if (
+        !afterKeyboard.focused ||
+        afterKeyboard.outlineStyle !== 'solid' ||
+        afterKeyboardZoom.scale <= beforeKeyboardZoom.scale
+      ) {
+        throw new Error(
+          `Keyboard use after panning on sea page ${pageIndex} should zoom the second card and show its focus indicator: ${JSON.stringify({ afterKeyboard, beforeKeyboardZoom, afterKeyboardZoom })}`
+        )
+      }
+      await page.keyboard.press('Escape')
+      if ((await getCardZoom(page, secondCard)).zoomed || !(await getCardZoom(page, card)).zoomed) {
+        throw new Error(`Escape after panning on sea page ${pageIndex} must reset the second card only`)
+      }
+      await card.focus()
+      await page.keyboard.press('Escape')
+    }
+  } finally {
+    await page.close()
+  }
+  console.log(`Map focus indicator checks passed (${browser.browserType().name()})`)
+}
+
+async function readCardFocusIndicator (card) {
+  return card.evaluate(element => ({
+    focused: document.activeElement === element,
+    focusVisible: element.matches(':focus-visible'),
+    outlineStyle: getComputedStyle(element).outlineStyle,
+    zoomed: element.classList.contains('is-inline-zoomed')
+  }))
+}
+
 async function runMobileCheck (browser) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -1850,6 +1981,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
       if (!groupsOnly) {
         await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
         await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
+        await attempt('chromium map focus indicators', () => runMapFocusIndicatorCheck(browser))
         await attempt('chromium desktop', () => runDesktopCheck(browser))
         await attempt('chromium mobile', () => runMobileCheck(browser))
         await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
@@ -1869,6 +2001,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
       await attempt('webkit Nordatlantik groups', () => runNordatlantikAreaGroupsCheck(webkitBrowser))
       if (!groupsOnly) {
         await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
+        await attempt('webkit map focus indicators', () => runMapFocusIndicatorCheck(webkitBrowser))
         const iphone = devices['iPhone 13']
         await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
           webkitBrowser,

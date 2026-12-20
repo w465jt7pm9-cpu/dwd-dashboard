@@ -1046,6 +1046,22 @@
   box-shadow: none;
 }
 
+.nordatlantik-grid .card:focus:not(:focus-visible),
+.sea-region-grid .card:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.nordatlantik-grid .card:focus-visible,
+.sea-region-grid .card:focus-visible {
+  outline: 3px solid #ffd45a;
+  outline-offset: 2px;
+}
+
+.nordatlantik-grid .card.is-inline-pointer-focus:focus,
+.sea-region-grid .card.is-inline-pointer-focus:focus {
+  outline: none;
+}
+
 .nordatlantik-grid .card:hover,
 .sea-region-grid .card:hover {
   transform: none;

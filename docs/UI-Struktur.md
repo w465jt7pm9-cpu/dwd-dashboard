@@ -95,7 +95,8 @@ Menü mit natürlicher Navigation und automatischem Dark Mode.
   1,5×; das Bild darf beim Zoom über sein Kartenfeld hinausragen.
   Kartenhorizont-Indikatoren werden während des Zooms ausgeblendet. Ein Tap
   oder Klick öffnet dort keine Lightbox; beim Seitenwechsel werden die
-  Zoom-Zustände zurückgesetzt.
+  Zoom-Zustände zurückgesetzt. Pointerbedingter Fokus zeigt keinen Rahmen;
+  bei Tastaturfokus bleibt ein sichtbarer Fokusindikator erhalten.
 - Nordatlantik und die vier regionalen Seiten bieten ein optionales Daumenkino
   der vorhandenen Karten. Jede Karte bleibt zwei Sekunden sichtbar, auch bei
   den ungleichen Nordatlantik-Prognoseabständen. Eine kompakte Symbolsteuerung

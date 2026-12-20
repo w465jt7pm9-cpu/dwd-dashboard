@@ -6161,6 +6161,7 @@ document.addEventListener('DOMContentLoaded', () => {
       event => {
         event.preventDefault()
         event.stopPropagation()
+        cardElement.classList.add('is-inline-pointer-focus')
         cardElement.focus({ preventScroll: true })
         const zoomDelta =
           event.deltaY < 0
@@ -6323,10 +6324,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.pointerType === 'touch') {
         return
       }
-      cardElement.focus({ preventScroll: true })
       if (state.scale <= 1) {
         return
       }
+      cardElement.classList.add('is-inline-pointer-focus')
+      cardElement.focus({ preventScroll: true })
       state.pointers.set(event.pointerId, {
         x: event.clientX,
         y: event.clientY
@@ -6375,7 +6377,6 @@ document.addEventListener('DOMContentLoaded', () => {
     cardElement.addEventListener('dblclick', event => {
       event.preventDefault()
       event.stopPropagation()
-      cardElement.focus({ preventScroll: true })
       if (state.scale > REGIONAL_INLINE_ZOOM_MIN_SCALE) {
         resetRegionalSeaInlineZoom(cardElement)
       } else {
@@ -6387,7 +6388,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     })
 
+    cardElement.addEventListener('blur', () => {
+      cardElement.classList.remove('is-inline-pointer-focus')
+    })
+
     cardElement.addEventListener('keydown', event => {
+      cardElement.classList.remove('is-inline-pointer-focus')
       if (event.key === '+' || event.key === '=') {
         event.preventDefault()
         event.stopPropagation()
