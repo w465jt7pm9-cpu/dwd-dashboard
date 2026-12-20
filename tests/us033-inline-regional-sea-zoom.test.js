@@ -57,6 +57,14 @@ assert.match(
 )
 assert.match(
   css,
+  /\.nordatlantik-grid \.card:focus:not\(:focus-visible\),\s*\.sea-region-grid \.card:focus:not\(:focus-visible\)\s*\{[^}]*outline:\s*none;/s
+)
+assert.match(
+  css,
+  /\.nordatlantik-grid \.card:focus-visible,\s*\.sea-region-grid \.card:focus-visible\s*\{[^}]*outline:\s*3px solid #ffd45a;[^}]*outline-offset:\s*2px;/s
+)
+assert.match(
+  css,
   /\.nordatlantik-grid \.card\.is-inline-zoomed,\s*\.sea-region-grid \.card\.is-inline-zoomed/
 )
 assert.match(

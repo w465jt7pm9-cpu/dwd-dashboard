@@ -6323,7 +6323,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.pointerType === 'touch') {
         return
       }
-      cardElement.focus({ preventScroll: true })
       if (state.scale <= 1) {
         return
       }
@@ -6375,7 +6374,6 @@ document.addEventListener('DOMContentLoaded', () => {
     cardElement.addEventListener('dblclick', event => {
       event.preventDefault()
       event.stopPropagation()
-      cardElement.focus({ preventScroll: true })
       if (state.scale > REGIONAL_INLINE_ZOOM_MIN_SCALE) {
         resetRegionalSeaInlineZoom(cardElement)
       } else {
