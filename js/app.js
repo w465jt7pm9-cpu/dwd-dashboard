@@ -6161,6 +6161,7 @@ document.addEventListener('DOMContentLoaded', () => {
       event => {
         event.preventDefault()
         event.stopPropagation()
+        cardElement.classList.add('is-inline-pointer-focus')
         cardElement.focus({ preventScroll: true })
         const zoomDelta =
           event.deltaY < 0

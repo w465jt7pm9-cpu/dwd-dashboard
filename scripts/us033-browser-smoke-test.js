@@ -630,6 +630,33 @@ async function runMapFocusIndicatorCheck (browser) {
       const secondCard = page.locator(
         `.page[data-page="${pageIndex}"] :is(.nordatlantik-grid, .sea-region-grid) .card`
       ).nth(1)
+      await secondCard.hover()
+      await page.mouse.wheel(0, -500)
+      await page.waitForTimeout(50)
+      const wheelFocus = await readCardFocusIndicator(secondCard)
+      if (!wheelFocus.focused || !wheelFocus.zoomed || wheelFocus.outlineStyle !== 'none') {
+        throw new Error(
+          `Wheel zoom on sea page ${pageIndex} should focus the second card without a pointer frame: ${JSON.stringify(wheelFocus)}`
+        )
+      }
+      const beforeWheelKeyboardZoom = await getCardZoom(page, secondCard)
+      await page.keyboard.press('+')
+      const afterWheelKeyboard = await readCardFocusIndicator(secondCard)
+      const afterWheelKeyboardZoom = await getCardZoom(page, secondCard)
+      if (
+        !afterWheelKeyboard.focused ||
+        afterWheelKeyboard.outlineStyle !== 'solid' ||
+        afterWheelKeyboardZoom.scale <= beforeWheelKeyboardZoom.scale
+      ) {
+        throw new Error(
+          `Keyboard use after wheel zoom on sea page ${pageIndex} should zoom the second card and show its focus indicator: ${JSON.stringify({ afterWheelKeyboard, beforeWheelKeyboardZoom, afterWheelKeyboardZoom })}`
+        )
+      }
+      await page.keyboard.press('Escape')
+      if ((await getCardZoom(page, secondCard)).zoomed) {
+        throw new Error(`Escape after wheel zoom on sea page ${pageIndex} must reset the second card`)
+      }
+
       await secondCard.focus()
       await page.keyboard.press('+')
       await card.focus()
