@@ -626,6 +626,44 @@ async function runMapFocusIndicatorCheck (browser) {
           `Keyboard focus indicator on sea page ${pageIndex} should remain visible: ${JSON.stringify(keyboardState)}`
         )
       }
+
+      const secondCard = page.locator(
+        `.page[data-page="${pageIndex}"] :is(.nordatlantik-grid, .sea-region-grid) .card`
+      ).nth(1)
+      await secondCard.focus()
+      await page.keyboard.press('+')
+      await card.focus()
+      await page.keyboard.press('+')
+      const bounds = await secondCard.boundingBox()
+      await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5)
+      await page.mouse.down()
+      await page.mouse.move(bounds.x + bounds.width * 0.65, bounds.y + bounds.height * 0.55)
+      await page.mouse.up()
+      const panFocus = await readCardFocusIndicator(secondCard)
+      if (!panFocus.focused || panFocus.outlineStyle !== 'none') {
+        throw new Error(
+          `Panning the second card on sea page ${pageIndex} should focus it without a pointer frame: ${JSON.stringify(panFocus)}`
+        )
+      }
+      const beforeKeyboardZoom = await getCardZoom(page, secondCard)
+      await page.keyboard.press('+')
+      const afterKeyboard = await readCardFocusIndicator(secondCard)
+      const afterKeyboardZoom = await getCardZoom(page, secondCard)
+      if (
+        !afterKeyboard.focused ||
+        afterKeyboard.outlineStyle !== 'solid' ||
+        afterKeyboardZoom.scale <= beforeKeyboardZoom.scale
+      ) {
+        throw new Error(
+          `Keyboard use after panning on sea page ${pageIndex} should zoom the second card and show its focus indicator: ${JSON.stringify({ afterKeyboard, beforeKeyboardZoom, afterKeyboardZoom })}`
+        )
+      }
+      await page.keyboard.press('Escape')
+      if ((await getCardZoom(page, secondCard)).zoomed || !(await getCardZoom(page, card)).zoomed) {
+        throw new Error(`Escape after panning on sea page ${pageIndex} must reset the second card only`)
+      }
+      await card.focus()
+      await page.keyboard.press('Escape')
     }
   } finally {
     await page.close()

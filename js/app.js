@@ -6326,6 +6326,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.scale <= 1) {
         return
       }
+      cardElement.classList.add('is-inline-pointer-focus')
+      cardElement.focus({ preventScroll: true })
       state.pointers.set(event.pointerId, {
         x: event.clientX,
         y: event.clientY
@@ -6385,7 +6387,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     })
 
+    cardElement.addEventListener('blur', () => {
+      cardElement.classList.remove('is-inline-pointer-focus')
+    })
+
     cardElement.addEventListener('keydown', event => {
+      cardElement.classList.remove('is-inline-pointer-focus')
       if (event.key === '+' || event.key === '=') {
         event.preventDefault()
         event.stopPropagation()

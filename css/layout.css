@@ -1057,6 +1057,11 @@
   outline-offset: 2px;
 }
 
+.nordatlantik-grid .card.is-inline-pointer-focus:focus,
+.sea-region-grid .card.is-inline-pointer-focus:focus {
+  outline: none;
+}
+
 .nordatlantik-grid .card:hover,
 .sea-region-grid .card:hover {
   transform: none;
