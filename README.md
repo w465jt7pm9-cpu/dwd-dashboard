@@ -6,9 +6,8 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`v1.20.0` ergänzt eine Kartenansicht zur Gebietsauswahl im aktuellen Nord- und
-Ostsee-Seewetterbericht. Die Liste bleibt als Alternative verfügbar. Außerdem
-füllt die Nordatlantik-Karte ihren Anzeigebereich ohne graue Randflächen aus.
+`v1.20.1` behebt den unbeabsichtigten blauen Fokusrahmen bei der Mausbedienung
+von Seegangskarten. Bei Tastaturbedienung bleibt der Fokus sichtbar.
 
 ## Live-Version
 
