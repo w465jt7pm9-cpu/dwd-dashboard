@@ -71,6 +71,20 @@ fachlichen Akzeptanzkriterien in den
 [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues) und
 die Arbeitsregeln in der [Copilot-Checklist](copilot-checklist.md).
 
+## Lokal in VS Code debuggen
+
+Voraussetzungen sind Google Chrome und Python 3 (`python3` unter macOS,
+`py -3` unter Windows). Unter **Run and Debug** das Profil
+**DWD Dashboard (Chrome)** wählen und auf den grünen Startpfeil klicken.
+VS Code startet den lokalen Server und öffnet `http://127.0.0.1:8000/` in
+Chrome mit verbundenem Debugger. Breakpoints lassen sich direkt in `js/app.js`
+setzen. Der Playwright-Browser wird dafür nicht benötigt.
+
+Der rote Stopp-Knopf beendet die Debug-Sitzung. Der Server bleibt für den
+nächsten Start aktiv. Zum Beenden in der Befehlspalette
+**Tasks: Terminate Task** und dann **DWD Dashboard: Lokalen Server starten**
+wählen.
+
 ## Automatisierte Tests
 
 Die zentrale Testsuite wird mit folgendem Befehl ausgeführt:

@@ -5,7 +5,9 @@
 Thumbs.db
 
 # Editor
-.vscode/
+/.vscode/*
+!/.vscode/launch.json
+!/.vscode/tasks.json
 
 # Logs / temporär
 *.log

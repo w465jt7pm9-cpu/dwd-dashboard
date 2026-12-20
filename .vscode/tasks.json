@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "DWD Dashboard: Lokalen Server starten",
+      "type": "process",
+      "command": "python3",
+      "args": ["-u", "-m", "http.server", "8000", "--bind", "127.0.0.1"],
+      "windows": {
+        "command": "py",
+        "args": ["-3", "-u", "-m", "http.server", "8000", "--bind", "127.0.0.1"]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^(.+):(\\d+): (error): (.+)$",
+          "file": 1,
+          "line": 2,
+          "severity": 3,
+          "message": 4
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\s*\\*\\s+Executing task:",
+          "endsPattern": "^Serving HTTP on 127\\.0\\.0\\.1 port 8000 "
+        }
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

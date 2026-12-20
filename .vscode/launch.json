@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "DWD Dashboard (Chrome)",
+      "url": "http://127.0.0.1:8000/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "DWD Dashboard: Lokalen Server starten"
+    }
+  ]
+}
