@@ -422,6 +422,42 @@ async function getCardZoom (page, card) {
   }))
 }
 
+async function runInlineImageSelectionCheck (browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 }
+  })
+  try {
+    await page.route('https://**', route => route.abort())
+    await navigateToRegionalPage(page, 2)
+    const image = page.locator(
+      '.page[data-page="2"] .sea-region-grid img[data-path="ostsa_72.png"]'
+    )
+    await image.evaluate(async element => {
+      element.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200">' +
+        '<rect width="320" height="200" fill="white"/>' +
+        '<circle cx="160" cy="100" r="60" fill="teal"/></svg>'
+      )
+      await element.decode()
+      element.classList.add('image-loaded')
+    })
+    const before = await image.screenshot({ animations: 'disabled' })
+    await image.evaluate(element => {
+      const selection = window.getSelection()
+      const range = document.createRange()
+      range.selectNode(element)
+      selection.removeAllRanges()
+      selection.addRange(range)
+    })
+    const selected = await image.screenshot({ animations: 'disabled' })
+    if (!before.equals(selected)) {
+      throw new Error('Selecting the +72h image should not tint the map')
+    }
+  } finally {
+    await page.close()
+  }
+}
+
 async function dispatchTouch (session, type, points) {
   await session.send('Input.dispatchTouchEvent', {
     type,
@@ -1982,6 +2018,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
         await attempt('chromium carousel navigation', () => runCarouselNavigationCheck(browser))
         await attempt('chromium last carousel page', () => runLastCarouselPageCheck(browser))
         await attempt('chromium map focus indicators', () => runMapFocusIndicatorCheck(browser))
+        await attempt('chromium inline image selection', () => runInlineImageSelectionCheck(browser))
         await attempt('chromium desktop', () => runDesktopCheck(browser))
         await attempt('chromium mobile', () => runMobileCheck(browser))
         await attempt('chromium Nordatlantik mobile', () => runNorthAtlanticMobileCheck(browser))
@@ -2002,6 +2039,7 @@ async function runNordatlantikAreaGroupsCheck (browser) {
       if (!groupsOnly) {
         await attempt('webkit last carousel page', () => runLastCarouselPageCheck(webkitBrowser))
         await attempt('webkit map focus indicators', () => runMapFocusIndicatorCheck(webkitBrowser))
+        await attempt('webkit inline image selection', () => runInlineImageSelectionCheck(webkitBrowser))
         const iphone = devices['iPhone 13']
         await attempt('webkit iPhone sea-area filter', () => runSeaAreaFilterCheck(
           webkitBrowser,

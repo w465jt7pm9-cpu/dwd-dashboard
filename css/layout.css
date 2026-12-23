@@ -1074,6 +1074,14 @@
   object-position: center center;
 }
 
+.nordatlantik-grid .card img,
+.sea-region-grid .card img,
+.boden-seewetter-grid .card img,
+.boden-seewetter-analysis-card img {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .nordatlantik-grid .card,
 .sea-region-grid .card,
 .boden-seewetter-analysis-card {
