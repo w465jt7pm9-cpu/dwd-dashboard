@@ -5,6 +5,11 @@ jeweiligen Zeitpunkt. Aktuelle Testverfahren stehen in den folgenden
 Abschnitten; offene Story-Abnahmen stehen in den zugehörigen
 [GitHub Issues](https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues).
 
+> v1.21.0: Der Fix gegen die Auswahlfärbung nach dem Inline-Zoom (#91) wurde
+> in Safari unter macOS abgenommen; das Web-App-Manifest (#90) wurde in der
+> Cloudflare-Preview abgenommen. Automatisierte Tests prüfen Manifest, Icons und
+> Mobile-Metadaten sowie in Chromium und Playwright-WebKit die Bildauswahl.
+>
 > v1.20.1: Der Kartenfokus-Fix (#86) wurde in Safari und Chrome unter macOS
 > einschließlich Tastaturbedienung sowie auf dem iPhone 17e abgenommen.
 > Automatisierte Tests in Chromium und Playwright-WebKit prüfen Kartenfokus,

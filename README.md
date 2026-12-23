@@ -6,8 +6,9 @@ noch dabei, wenn auf See das Mobilfunknetz endet.
 
 ## Letztes Release
 
-`v1.20.1` behebt den unbeabsichtigten blauen Fokusrahmen bei der Mausbedienung
-von Seegangskarten. Bei Tastaturbedienung bleibt der Fokus sichtbar.
+`v1.21.0` behebt die bläuliche Auswahlfärbung von Seegangskarten nach dem
+Inline-Zoom in Safari unter macOS. Außerdem liefert das Dashboard ein gültiges
+Web-App-Manifest für die Installation auf dem Home-Bildschirm aus.
 
 ## Live-Version
 
