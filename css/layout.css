@@ -1098,6 +1098,7 @@
 .sea-region-grid .card img,
 .boden-seewetter-analysis-card img {
   position: absolute;
+  will-change: auto;
   top: 0;
   left: 0;
   transform: translate(0, 0);
