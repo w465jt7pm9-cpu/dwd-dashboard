@@ -63,7 +63,9 @@ flowchart LR
 
 Die [index.html](../index.html) definiert die Seiten- und Kartenstruktur,
 die Lightbox sowie semantische Bereiche und Anknüpfungspunkte für
-JavaScript-Interaktionen.
+JavaScript-Interaktionen. Das verlinkte [Web App Manifest](../manifest.webmanifest)
+legt den Namen, die Icons und den Start im Standalone-Modus fest. Die
+Apple-Metadaten und das Touch-Icon bleiben für iOS im HTML-Kopf erhalten.
 
 #### 2. App Controller
 

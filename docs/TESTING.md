@@ -119,6 +119,7 @@ Die DWD-Referenzkarte wird nicht eingebunden. Der Browser-Smoke-Test
 
 | Testdatei                             | Prüft                                                                      |
 | ------------------------------------- | -------------------------------------------------------------------------- |
+| `web-app-manifest.test.js`            | Manifest-Link, JSON, Start-URL, Standalone-Modus, PNG-Icons samt Bildmaßen und mobile Metadaten einschließlich iOS |
 | `boden-refresh-cycle.test.js`         | Veröffentlichungs- und Modelllauf-Zyklen für Bodenwetterkarten             |
 | `us015-forecast-maps.test.js`         | Boden-Prognosekarten: DWD-Dateien, Beschriftungen und Reihenfolge          |
 | `us030-streckenwetter.test.js`        | Streckenwetter-Parsing, Quellverträge, Karten und responsive Seite         |
@@ -540,6 +541,13 @@ Deploy aus. Die Cloudflare-Git-Integration veröffentlicht die Projektdateien
 gemäß ihrer Build- und Branch-Konfiguration. Die Service-Worker-Cache-Version
 wird mit dem Release angehoben, damit installierte App-Shells die neuen Assets
 übernehmen.
+
+Bei Änderungen am [Web App Manifest](../manifest.webmanifest) auf der
+Cloudflare-Preview in den Entwicklertools prüfen: `/manifest.webmanifest`
+liefert HTTP 200 und `application/manifest+json`, kein HTML. Unter
+„Application → Manifest“ müssen Name, Start-URL und beide Icons ohne
+Parser- oder MIME-Fehler erscheinen. Beide Icon-URLs müssen HTTP 200 und
+`image/png` liefern.
 
 Optional können die versionierten Hooks aktiviert werden:
 
