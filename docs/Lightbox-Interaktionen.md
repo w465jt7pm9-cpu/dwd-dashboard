@@ -1,15 +1,13 @@
 # Lightbox-Interaktionen
 
-> Geltungsbereich: Diese Datei beschreibt die Lightbox für Karten außerhalb
-> der Nordatlantik- und vier regionalen Seegangseiten mit Inline-Zoom. Deren
-> Interaktion ist in [UI-Struktur](UI-Struktur.md) sowie US-033 und US-035 im
-> [Backlog-Archiv](backlog.md) historisch beschrieben.
+> Diese Datei beschreibt die Großansicht für Karten ohne Inline-Zoom.
+> Karten mit Inline-Zoom sind in der [UI-Struktur](UI-Struktur.md) beschrieben.
 
 ## Grundverhalten
 
 Die Lightbox öffnet ein ausgewähltes, lightboxfähiges Kartenbild über dem
-Dashboard. Die Nordatlantik- und vier regionalen Seegangseiten öffnen keine
-Lightbox; ihre Karten werden direkt im Kartenfeld per Inline-Zoom bedient.
+Dashboard. Bodenanalyse, Bodenluftdruck-Prognosekarten und Seegangskarten
+werden direkt im Kartenfeld gezoomt und öffnen keine Lightbox.
 Normale Seitennavigation, Inline-Zoom und Lightbox-Navigation bleiben getrennte
 Interaktionen.
 
@@ -35,13 +33,6 @@ Das gemeinsame Overlay im Lightbox-Fenster wird abhängig von der geöffneten
 Karte befüllt. Es ist scrollbar, halbtransparent und darf die Bildinteraktion
 nicht unnötig beeinträchtigen.
 
-### Bodenwetterkarte
-
-- Wetterlage wird nur bei der relevanten Bodenwetterkarte im Zoom-Modus angezeigt
-- der gecachte oder online geladene Seewettertext bleibt offline verfügbar
-- `Stand:` und ein möglicher Veraltet-Hinweis werden sichtbar dargestellt
-- Textstruktur, Seegebiete, Wochentage und Windwarnungen bleiben lesbar
-
 ## Scroll- und Gestenregeln
 
 - Text- und Zeitreihenbereiche bleiben unabhängig scrollbar
@@ -62,7 +53,6 @@ flowchart TD
   Image --> Switch[Zyklischer Bildwechsel]
   Switch --> Controls[Pfeile / Swipe L-R / Arrow L-R]
   Zoom --> Overlay[Kontext-Overlay]
-  Overlay --> Weather[Wetterlage-Text]
   Overlay --> Scroll[Unabhängiges Scrollen]
   Pan --> Snap[Soft Snap-Back]
   Background[Hintergrund-Tap] --> Close[Schließen]

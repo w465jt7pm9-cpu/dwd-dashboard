@@ -34,7 +34,7 @@ flowchart LR
     App[App Controller<br/>app.js]
     Nav[Navigation & Gesten<br/>Swipe / Keyboard / Edge-Tap]
     Lightbox[Lightbox<br/>Zoom / Pan / Peek / Zyklische Navigation]
-    InlineZoom[Inline-Zoom Nordatlantik und Regionen<br/>Pinch / Mausrad / Doppeltipp / Pan / Tastatur]
+    InlineZoom[Inline-Zoom für Bodenwetter- und Seegangskarten<br/>Pinch / Mausrad / Doppeltipp / Pan / Tastatur]
     Refresh[Refresh & Zykluslogik<br/>Auto-Refresh / Pull-to-Refresh]
     Theme[Theme-Manager<br/>System Dark Mode]
     Offline[Offline & Cache-Handling<br/>Banner / letzter Stand / Cache-Fallback]
@@ -74,9 +74,8 @@ zusammen. Die Datei steuert unter anderem:
 
 - Seitennavigation und Gestensteuerung
 - Lightbox-Interaktionen wie Zoom, Pan, Peek und Bildwechsel für Karten
-  außerhalb der Inline-Zoom-Karten von Nordatlantik und den vier regionalen
-  Seegangseiten
-- eigenständigen Inline-Zoom der Nordatlantik- und regionalen Seegangskarten:
+  ohne Inline-Zoom
+- eigenständigen Inline-Zoom für Bodenwetter- und Seegangskarten:
   per Pinch, Mausrad, Doppeltipp bzw. Doppelklick, Verschieben und Tastatur;
   jede Karte hat einen unabhängigen Zustand, und beim Seitenwechsel werden
   die Zoomzustände zurückgesetzt
@@ -155,8 +154,9 @@ Abschnitt 4).
 
 Die fachliche Darstellung orientiert sich an den verfügbaren DWD-Produkten;
 die App bereitet deren Inhalte überwiegend für die Anzeige auf. Eine eigene
-Ergänzung ist die Gezeitenphase: Sie wird aus astronomischen Mondphasen und
-BSH-Referenzdaten berechnet und als Orientierungshilfe dargestellt.
+Ergänzung ist die Gezeitenphase: Sie wird aus astronomischen Mondphasen
+berechnet und als Orientierungshilfe dargestellt. Tests gleichen die
+Berechnung mit BSH-Referenzdaten ab.
 
 ### Datenfluss im Überblick
 
@@ -185,13 +185,13 @@ BSH-Referenzdaten berechnet und als Orientierungshilfe dargestellt.
 #### Lightbox-Interaktion
 
 Die Lightbox übernimmt Zoom, Pan, Peek und zyklischen Bildwechsel für die
-Karten, die nicht zum regionalen Inline-Zoom gehören. Ihre Gesten- und
+Karten ohne Inline-Zoom. Ihre Gesten- und
 Navigationslogik bleibt von der normalen Seitennavigation getrennt.
 
-#### Regionaler Inline-Zoom
+#### Inline-Zoom
 
-Die Karten der Nordatlantik- und vier regionalen Seegangseiten werden direkt im
-bestehenden Kartenfeld vergrößert und verschoben. Dieser Pfad ist von der
+Die Bodenwetter- und Seegangskarten werden direkt im bestehenden Kartenfeld
+vergrößert und verschoben. Dieser Pfad ist von der
 Lightbox getrennt: Die Karte öffnet keine Lightbox, behält ihren eigenen
 Zoom-/Pan-Zustand und wird beim Seitenwechsel zurückgesetzt.
 
