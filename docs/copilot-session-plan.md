@@ -26,8 +26,13 @@ Feedback bleibt bei der Eingabe einfach; bei der Einordnung in ein umsetzbares
 Issue die DoD ergänzen. Für UI-Änderungen die erforderlichen Geräte-,
 Bedienungs- und Zugänglichkeitsprüfungen vorab im Issue vereinbaren.
 Release-Milestones dienen der Zuordnung zu einer geplanten oder
-veröffentlichten Version; der archivierte Datei-Backlog wird nicht parallel
-gepflegt.
+veröffentlichten Version. Vor ihrer Anlage die letzte veröffentlichte Version
+und alle geplanten Änderungen prüfen und die höchste erforderliche Stufe nach
+[Semantic Versioning](https://semver.org/lang/de/) wählen: **Patch** für
+abwärtskompatible Fehlerkorrekturen, **Minor** für abwärtskompatible neue
+Funktionen und **Major** für inkompatible Änderungen. Die Wahl im Meilenstein
+kurz begründen und vor der Veröffentlichung bei geändertem Umfang erneut
+prüfen. Der archivierte Datei-Backlog wird nicht parallel gepflegt.
 
 ### 2. Kleinste Änderung umsetzen
 

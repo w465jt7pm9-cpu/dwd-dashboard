@@ -2397,15 +2397,23 @@ document.addEventListener('DOMContentLoaded', () => {
       .trim()
 
     if (/\bTS\b|THUNDER|TSTORM/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Gewitterwarnung" aria-label="Gewitterwarnung">⛈⚠</span>'
+      return [
+        '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" role="img" title="Gewitterwarnung" aria-label="Gewitterwarnung">',
+        '<svg class="ostsee-ts-thunder-icon" aria-hidden="true" focusable="false" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">',
+        '<path d="M4.6 12.6a3.1 3.1 0 0 1-.2-6.2A5.2 5.2 0 0 1 14.5 6a3.3 3.3 0 0 1 .2 6.6h-1.6"/>',
+        '<path d="m9.7 11-2 3.3h3.1l-1.4 3.5 4-5h-3l1-1.8"/>',
+        '<path d="M27.3 3.6a1.3 1.3 0 0 1 2.3 0l6.1 10.8a1.3 1.3 0 0 1-1.1 1.9H22.3a1.3 1.3 0 0 1-1.1-1.9z"/>',
+        '<path d="M28.5 8v3.7m0 2.2h.01"/>',
+        '</svg></span>'
+      ].join('')
     }
 
     if (/\bFOG\b/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Nebel" aria-label="Nebel">☰⚠</span>'
+      return '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Nebel" aria-label="Nebel">☰⚠</span>'
     }
 
     if (/\bMIST\b|\bBR\b/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
+      return '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
     }
 
     return `<span class="ostsee-ts-weather">${escapeHtml(

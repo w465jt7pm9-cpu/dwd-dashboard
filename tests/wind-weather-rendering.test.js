@@ -87,18 +87,19 @@ assert.strictEqual(getWeatherDisplayValue('SH'), '🌦')
 assert.strictEqual(getWeatherDisplayValue('TS'), '⛈')
 assert.strictEqual(getWeatherDisplayValue(''), '·')
 
-// Warning-badge weather codes (backlog US-020 table: TS/FOG/MIST get a red-warning glyph).
-assert.strictEqual(
-  renderWeatherValueMarkup('TS'),
-  '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Gewitterwarnung" aria-label="Gewitterwarnung">⛈⚠</span>'
-)
+// Thunderstorms and visibility warnings retain their distinct presentation and labels.
+const thunderMarkup = renderWeatherValueMarkup('TS')
+assert.match(thunderMarkup, /role="img" title="Gewitterwarnung" aria-label="Gewitterwarnung"/)
+assert.match(thunderMarkup, /<svg class="ostsee-ts-thunder-icon" aria-hidden="true" focusable="false"/)
+assert.match(thunderMarkup, /stroke="currentColor"/)
+assert.doesNotMatch(thunderMarkup, /⛈/)
 assert.strictEqual(
   renderWeatherValueMarkup('FOG'),
-  '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Nebel" aria-label="Nebel">☰⚠</span>'
+  '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Nebel" aria-label="Nebel">☰⚠</span>'
 )
 assert.strictEqual(
   renderWeatherValueMarkup('MIST'),
-  '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
+  '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
 )
 assert.strictEqual(
   renderWeatherValueMarkup('RAIN'),
