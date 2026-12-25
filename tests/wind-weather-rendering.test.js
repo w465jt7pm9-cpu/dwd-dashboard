@@ -88,10 +88,11 @@ assert.strictEqual(getWeatherDisplayValue('TS'), '⛈')
 assert.strictEqual(getWeatherDisplayValue(''), '·')
 
 // Thunderstorms and visibility warnings retain their distinct presentation and labels.
-assert.strictEqual(
-  renderWeatherValueMarkup('TS'),
-  '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Gewitterwarnung" aria-label="Gewitterwarnung">⛈⚠</span>'
-)
+const thunderMarkup = renderWeatherValueMarkup('TS')
+assert.match(thunderMarkup, /role="img" title="Gewitterwarnung" aria-label="Gewitterwarnung"/)
+assert.match(thunderMarkup, /<svg class="ostsee-ts-thunder-icon" aria-hidden="true" focusable="false"/)
+assert.match(thunderMarkup, /stroke="currentColor"/)
+assert.doesNotMatch(thunderMarkup, /⛈/)
 assert.strictEqual(
   renderWeatherValueMarkup('FOG'),
   '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Nebel" aria-label="Nebel">☰⚠</span>'

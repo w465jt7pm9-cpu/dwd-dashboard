@@ -97,6 +97,12 @@ async function runSeaWeatherColorsCheck (browser, deviceOptions = {}) {
     await fog.waitFor({ state: 'attached' })
     await text.waitFor({ state: 'attached' })
     assert.equal(await thunder.getAttribute('aria-label'), 'Gewitterwarnung')
+    assert.equal(await thunder.getAttribute('role'), 'img')
+    const thunderIcon = thunder.locator('svg.ostsee-ts-thunder-icon')
+    assert.equal(await thunderIcon.getAttribute('aria-hidden'), 'true')
+    assert.equal(await thunderIcon.getAttribute('focusable'), 'false')
+    assert.equal(await thunderIcon.locator('path').count(), 4)
+    assert.ok(await thunderIcon.isVisible(), 'The thunderstorm icon should be visible')
     assert.equal(await fog.getAttribute('aria-label'), 'Nebel')
     assert.equal(await report.locator('.ostsee-ts-tide-segment').count(), 2)
 
@@ -150,6 +156,11 @@ async function runSeaWeatherColorsCheck (browser, deviceOptions = {}) {
       assert.deepEqual(textColors, ['rgb(215, 184, 255)', 'rgb(0, 18, 29)'])
       assert.ok(contrast(...thunderColors) >= 4.5)
       assert.ok(contrast(...textColors) >= 4.5)
+      const strokeColors = await thunderIcon.locator('path').evaluateAll(paths =>
+        paths.map(path => getComputedStyle(path).stroke)
+      )
+      assert.deepEqual(strokeColors, Array(4).fill('rgb(36, 19, 54)'))
+      assert.ok(strokeColors.every(stroke => contrast(thunderColors[0], stroke) >= 4.5))
       assert.equal(await thunder.evaluate(element => getComputedStyle(element).boxShadow), 'none')
       assert.equal((await colors(fog))[0], 'rgba(166, 28, 28, 0.95)')
       assert.match(

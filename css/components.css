@@ -1170,6 +1170,13 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   box-shadow: none;
 }
 
+.ostsee-ts-thunder-icon {
+  display: inline-block;
+  width: 2.5em;
+  height: 1.15em;
+  vertical-align: middle;
+}
+
 .lightbox-weatherlage.is-hidden {
   display: none;
 }
