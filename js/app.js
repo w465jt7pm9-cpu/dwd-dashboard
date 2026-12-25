@@ -2401,11 +2401,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (/\bFOG\b/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Nebel" aria-label="Nebel">☰⚠</span>'
+      return '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Nebel" aria-label="Nebel">☰⚠</span>'
     }
 
     if (/\bMIST\b|\bBR\b/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
+      return '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
     }
 
     return `<span class="ostsee-ts-weather">${escapeHtml(

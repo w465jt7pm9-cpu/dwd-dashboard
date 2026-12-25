@@ -1051,29 +1051,36 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
 }
 
 .ostsee-ts-tide--spring {
-  background: linear-gradient(
-    180deg,
-    rgba(102, 222, 134, 0.98),
-    rgba(48, 182, 98, 0.98)
-  );
+  background: #365940;
+  color: #f3f9f3;
+  text-shadow: none;
 }
 
 .ostsee-ts-tide--mid {
-  background: linear-gradient(
-    180deg,
-    rgba(248, 217, 114, 0.98),
-    rgba(229, 186, 70, 0.98)
-  );
+  background: #b7c8ac;
+  color: #14251a;
+  text-shadow: none;
 }
 
 .ostsee-ts-tide--neap {
-  background: linear-gradient(
-    180deg,
-    rgba(116, 186, 255, 0.98),
-    rgba(72, 138, 241, 0.98)
-  );
-  color: rgba(245, 250, 255, 0.98);
-  text-shadow: 0 1px 0 rgba(10, 36, 82, 0.4);
+  background: #75917c;
+  color: #14251a;
+  text-shadow: none;
+}
+
+:root[data-theme='day'] .ostsee-ts-tide--spring {
+  background: #d8e6cf;
+  color: #14251a;
+}
+
+:root[data-theme='day'] .ostsee-ts-tide--mid {
+  background: #a6bea1;
+  color: #14251a;
+}
+
+:root[data-theme='day'] .ostsee-ts-tide--neap {
+  background: #456551;
+  color: #f3f9f3;
 }
 
 .ostsee-ts-tide--unknown {
@@ -1145,7 +1152,8 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   font-weight: 700;
 }
 
-.ostsee-ts-weather--thunderstorm {
+.ostsee-ts-weather--thunderstorm,
+.ostsee-ts-weather--visibility {
   min-width: 2.25em;
   padding: 1px 4px;
   border-radius: 4px;
@@ -1153,6 +1161,13 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   background: rgba(166, 28, 28, 0.95);
   border: 1px solid rgba(255, 196, 92, 0.95);
   box-shadow: 0 0 10px rgba(226, 76, 76, 0.45);
+}
+
+.ostsee-ts-weather--thunderstorm {
+  color: #241336;
+  background: #d7b8ff;
+  border-color: #e5d1ff;
+  box-shadow: none;
 }
 
 .lightbox-weatherlage.is-hidden {

@@ -18,6 +18,7 @@ function loadTidePhaseHelpers () {
     Math,
     Number,
     console,
+    escapeHtml: value => String(value),
     getTidePhaseByKey: phaseKey => {
       if (phaseKey === 'spring') {
         return { key: 'spring', label: 'Springzeit', className: 'spring' }
@@ -33,12 +34,18 @@ function loadTidePhaseHelpers () {
   })
 
   vm.runInContext(match[0], context)
+  const markupMatch = source.match(
+    /function formatUtcSlotLabel \(date\) \{[\s\S]*?(?=\n  function getSeaReferencePositionWarning)/
+  )
+  assert.ok(markupMatch, 'Could not extract tide indicator markup helpers')
+  vm.runInContext(markupMatch[0], context)
 
   return {
     getTideAgeDays: context.getTideAgeDays,
     getAstronomicalTidePhaseForDate: context.getAstronomicalTidePhaseForDate,
     inferUtcDatesForTimeseriesSlots: context.inferUtcDatesForTimeseriesSlots,
-    buildMoonPhaseEventsForYear: context.buildMoonPhaseEventsForYear
+    buildMoonPhaseEventsForYear: context.buildMoonPhaseEventsForYear,
+    buildNordseeTideIndicatorHeaderRowMarkup: context.buildNordseeTideIndicatorHeaderRowMarkup
   }
 }
 
@@ -46,8 +53,14 @@ const {
   getTideAgeDays,
   getAstronomicalTidePhaseForDate,
   inferUtcDatesForTimeseriesSlots,
-  buildMoonPhaseEventsForYear
+  buildMoonPhaseEventsForYear,
+  buildNordseeTideIndicatorHeaderRowMarkup
 } = loadTidePhaseHelpers()
+
+const unknownTideMarkup = buildNordseeTideIndicatorHeaderRowMarkup([{ label: 'ungültig' }])
+assert.match(unknownTideMarkup, /ostsee-ts-tide-segment ostsee-ts-tide--unknown/)
+assert.match(unknownTideMarkup, /Phase: Unbekannt/)
+assert.match(unknownTideMarkup, /data-label-full="·" data-label-compact="·">·<\/span>/)
 
 const fixturePhaseMap = {
   Mt: 'mid',

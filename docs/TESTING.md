@@ -83,7 +83,7 @@ einzelne Prüffälle können auf eine Engine beschränkt sein.
 
 | Bereich | Befehl | Eigener Schritt in GitHub Actions |
 | --- | --- | --- |
-| Carousel, Fokus, Inline-Zoom, Gebietsfilter, Höhenwetter-Legende, mobile Berichte und Offline-Wiederherstellung | `node scripts/us033-browser-smoke-test.js` | Ja |
+| Carousel, Fokus, Inline-Zoom, Gebietsfilter, Gewitter- und Gezeitenfarben, Höhenwetter-Legende, mobile Berichte und Offline-Wiederherstellung | `node scripts/us033-browser-smoke-test.js` | Ja |
 | Kartenbasierte Gebietsauswahl der fünf Zeitreihenberichte, aktueller Seewetterbericht und US-058-Prototyp | `node scripts/us054-browser-smoke-test.js` | Ja |
 | Daumenkino, Safe Areas und Wetterlage-/Seewetter-Layout | `node scripts/sea-map-playback-smoke-test.js` | Ja |
 | Seitenübersicht, Direktnavigation und Sponsors-Link | `npm run test:us048` | Nein |
@@ -96,6 +96,7 @@ aber nicht den Gebietskarten-Smoke. Für eine engere Prüfung:
 ```bash
 node scripts/us033-browser-smoke-test.js --groups-only
 node scripts/us033-browser-smoke-test.js --upperair-only
+node scripts/us033-browser-smoke-test.js --colors-only
 node scripts/sea-map-playback-smoke-test.js --boden-seewetter-only
 ```
 

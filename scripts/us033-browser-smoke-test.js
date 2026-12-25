@@ -67,6 +67,102 @@ async function navigateToNordsee (page) {
   await navigateToRegionalPage(page, 1)
 }
 
+async function runSeaWeatherColorsCheck (browser, deviceOptions = {}) {
+  const fixture = fs.readFileSync(
+    path.join(root, 'tests', 'fixtures', 'dwd', 'regional-ostsee-forecast.html'),
+    'utf8'
+  )
+    .replace('Ein Hoch &uuml;ber der Ukraine wandert unter Abschw&auml;chung nach Ungarn.', 'Gewitterböen und starker Wind.')
+    .replace('<td> &#160;</td>', '<td>TS</td>')
+    .replace('<td>RAIN</td>', '<td>FOG</td>')
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    serviceWorkers: 'block',
+    ...deviceOptions
+  })
+  const page = await context.newPage()
+  try {
+    await page.route('https://**', route => route.abort())
+    await page.route('https://www.dwd.de/**', route =>
+      route.request().url().includes('seevorhersage')
+        ? route.fulfill({ contentType: 'text/html', body: fixture })
+        : route.abort()
+    )
+    await navigateToNordsee(page)
+    const report = page.locator('#regionalSeaReport-nordsee')
+    const thunder = report.locator('.ostsee-ts-weather--thunderstorm').first()
+    const fog = report.locator('.ostsee-ts-weather--visibility').first()
+    const text = report.locator('.weatherlage-thunderstorm').first()
+    await thunder.waitFor({ state: 'attached' })
+    await fog.waitFor({ state: 'attached' })
+    await text.waitFor({ state: 'attached' })
+    assert.equal(await thunder.getAttribute('aria-label'), 'Gewitterwarnung')
+    assert.equal(await fog.getAttribute('aria-label'), 'Nebel')
+    assert.equal(await report.locator('.ostsee-ts-tide-segment').count(), 2)
+
+    await page.evaluate(() => {
+      const sample = document.createElement('div')
+      sample.id = 'test-tide-colors'
+      for (const phase of ['spring', 'mid', 'neap', 'unknown']) {
+        const segment = document.createElement('span')
+        segment.className = `ostsee-ts-tide-segment ostsee-ts-tide--${phase}`
+        sample.append(segment)
+      }
+      document.body.append(sample)
+    })
+    const expected = {
+      light: {
+        spring: ['rgb(216, 230, 207)', 'rgb(20, 37, 26)'],
+        mid: ['rgb(166, 190, 161)', 'rgb(20, 37, 26)'],
+        neap: ['rgb(69, 101, 81)', 'rgb(243, 249, 243)']
+      },
+      dark: {
+        spring: ['rgb(54, 89, 64)', 'rgb(243, 249, 243)'],
+        mid: ['rgb(183, 200, 172)', 'rgb(20, 37, 26)'],
+        neap: ['rgb(117, 145, 124)', 'rgb(20, 37, 26)']
+      }
+    }
+    const contrast = (background, foreground) => {
+      const luminance = value => {
+        const rgb = value.match(/\d+/g).slice(0, 3).map(Number)
+          .map(channel => channel / 255)
+          .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722
+      }
+      const values = [luminance(background), luminance(foreground)].sort((a, b) => b - a)
+      return (values[0] + 0.05) / (values[1] + 0.05)
+    }
+    const colors = locator => locator.evaluate(element => {
+      const style = getComputedStyle(element)
+      return [style.backgroundColor, style.color]
+    })
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, scheme === 'light' ? 'day' : 'night')
+      for (const phase of ['spring', 'mid', 'neap']) {
+        const actual = await colors(page.locator(`#test-tide-colors .ostsee-ts-tide--${phase}`))
+        assert.deepEqual(actual, expected[scheme][phase], `${scheme}: ${phase}`)
+        assert.ok(contrast(...actual) >= 4.5, `${scheme}: ${phase} must have 4.5:1 contrast`)
+      }
+      const thunderColors = await colors(thunder)
+      const textColors = await colors(text)
+      assert.deepEqual(thunderColors, ['rgb(215, 184, 255)', 'rgb(36, 19, 54)'])
+      assert.deepEqual(textColors, ['rgb(215, 184, 255)', 'rgb(0, 18, 29)'])
+      assert.ok(contrast(...thunderColors) >= 4.5)
+      assert.ok(contrast(...textColors) >= 4.5)
+      assert.equal(await thunder.evaluate(element => getComputedStyle(element).boxShadow), 'none')
+      assert.equal((await colors(fog))[0], 'rgba(166, 28, 28, 0.95)')
+      assert.match(
+        await page.locator('#test-tide-colors .ostsee-ts-tide--unknown').evaluate(element => getComputedStyle(element).backgroundImage),
+        /repeating-linear-gradient/
+      )
+    }
+    console.log(`Sea weather colors passed (${browser.browserType().name()})`)
+  } finally {
+    await context.close()
+  }
+}
+
 async function assertRegionalMapsAreUncropped (page, pageIndex) {
   const imageStyles = await page
     .locator(
@@ -1994,8 +2090,9 @@ async function runNordatlantikAreaGroupsCheck (browser) {
 
   const browsers = []
   const failures = []
-  const groupsOnly = process.argv.includes('--groups-only')
-  const upperAirOnly = process.argv.includes('--upperair-only')
+  const colorsOnly = process.argv.includes('--colors-only')
+  const groupsOnly = colorsOnly || process.argv.includes('--groups-only')
+  const upperAirOnly = colorsOnly || process.argv.includes('--upperair-only')
   const attempt = async (name, check) => {
     try {
       await check()
@@ -2007,6 +2104,9 @@ async function runNordatlantikAreaGroupsCheck (browser) {
   try {
     const browser = await chromium.launch({ headless: true })
     browsers.push(browser)
+    if (colorsOnly || (!groupsOnly && !upperAirOnly)) {
+      await attempt('chromium sea weather colors', () => runSeaWeatherColorsCheck(browser))
+    }
     if (!groupsOnly) {
       await attempt('chromium upper-air legend', () => runUpperAirLegendCheck(browser, navigateToRegionalPage))
     }
@@ -2029,6 +2129,9 @@ async function runNordatlantikAreaGroupsCheck (browser) {
 
     const webkitBrowser = await webkit.launch({ headless: true })
     browsers.push(webkitBrowser)
+    if (colorsOnly || (!groupsOnly && !upperAirOnly)) {
+      await attempt('webkit sea weather colors', () => runSeaWeatherColorsCheck(webkitBrowser, devices['iPhone 13']))
+    }
     if (!groupsOnly) {
       await attempt('webkit upper-air legend', () => runUpperAirLegendCheck(webkitBrowser, navigateToRegionalPage))
     }
