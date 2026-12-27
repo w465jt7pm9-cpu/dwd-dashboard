@@ -93,6 +93,24 @@ Lesehilfe ist keine aktuelle Wetterbewertung oder Auslaufempfehlung.
 Escape schließt sie und gibt den Fokus zurück. Gesten und Pfeiltasten
 innerhalb der Legende wechseln nicht die Seite.
 
+### Seewetter-Legende
+
+In den Zeitreihen für Nordsee, Ostsee, Nordatlantik und beide Mittelmeer-
+Regionen bleiben Wetterzeichen einfarbig; Farbe hebt nur Warnungen hervor.
+Die Legende erklärt den Strich als „Keine Angabe“, nicht als „kein
+Niederschlag“. Fehlt die ganze Zeitzeile, bleibt die Wetterzelle leer und
+wird nicht in der Legende aufgeführt. Screenreader unterscheiden die Zellen
+als „Keine Wetterangabe“ bzw. „Kein Datensatz“. Unbekannte Kürzel bleiben als
+Text sichtbar.
+
+„Legende“ steht rechts neben „Gebiete auswählen“. Sie erklärt die Zeichen
+und zeigt am Beispiel Westwind, dass der Pfeil dorthin zeigt, wohin der Wind
+weht. Bei ausreichend Platz steht die Legende neben der Zeitreihe, sonst
+öffnet sie sich als intern scrollbare Fläche. Der Knopf „×“ (für Screenreader
+„Legende schließen“) bleibt
+erreichbar. Auch ein erneuter Tipp auf „Legende“ oder Escape schließt sie,
+ohne die Zeitreihe zu verschieben. Escape gibt den Fokus an „Legende“ zurück.
+
 ### Feedback
 
 „Feedback geben“ in der Seitenübersicht und im Footer der DWD-Quellen öffnet

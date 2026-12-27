@@ -22,7 +22,6 @@ function loadWindWeatherHelpers () {
     getWindDirectionSymbol: context.getWindDirectionSymbol,
     renderBftValueMarkup: context.renderBftValueMarkup,
     renderGustBftValueMarkup: context.renderGustBftValueMarkup,
-    getWeatherDisplayValue: context.getWeatherDisplayValue,
     renderWeatherValueMarkup: context.renderWeatherValueMarkup
   }
 }
@@ -31,7 +30,6 @@ const {
   getWindDirectionSymbol,
   renderBftValueMarkup,
   renderGustBftValueMarkup,
-  getWeatherDisplayValue,
   renderWeatherValueMarkup
 } = loadWindWeatherHelpers()
 
@@ -81,11 +79,26 @@ assert.strictEqual(
   '<span class="ostsee-ts-value weatherlage-bft weatherlage-bft--storm">B9</span>'
 )
 
-// Weather symbols/codes (backlog US-020 AK5).
-assert.strictEqual(getWeatherDisplayValue('RAIN'), '🌧')
-assert.strictEqual(getWeatherDisplayValue('SH'), '🌦')
-assert.strictEqual(getWeatherDisplayValue('TS'), '⛈')
-assert.strictEqual(getWeatherDisplayValue(''), '·')
+// Each ordinary sign has a distinct shape and a name, but no warning badge.
+const ordinaryWeather = [
+  [' RAIN ', 'Regen', /<circle[^>]*\/><\/svg>/],
+  ['SH', 'Regenschauer', /<circle[^>]*cy="4"[^>]*\/><path[^>]*z"\/>/],
+  ['DZ', 'Nieselregen', /<path[^>]*c0 3\.6/],
+  ['SN', 'Schnee', /<path[^>]*stroke="currentColor"/],
+  ['RASN', 'Schneeregen', /<circle[^>]*cx="5"[^>]*\/><path[^>]*M17/],
+  ['', 'Keine Wetterangabe', /<path[^>]*h16/]
+]
+for (const [code, name, shape] of ordinaryWeather) {
+  const markup = renderWeatherValueMarkup(code)
+  assert.match(markup, new RegExp(`class="ostsee-ts-weather" role="img" title="${name}" aria-label="${name}"`))
+  assert.match(markup, /<svg[^>]*aria-hidden="true" focusable="false"[^>]*fill="currentColor"/)
+  assert.match(markup, shape)
+}
+assert.equal(renderWeatherValueMarkup(null), '<span class="ostsee-ts-weather-missing">Kein Datensatz</span>')
+for (const code of ['TRACER', 'RA', 'SNOW', 'RAIN/SH', 'NOTHUNDER', 'FOG+TS', 'DRIZZLE']) {
+  assert.equal(renderWeatherValueMarkup(code), `<span class="ostsee-ts-weather">${code}</span>`)
+}
+assert.equal(renderWeatherValueMarkup('R<A'), '<span class="ostsee-ts-weather">R&lt;A</span>')
 
 // Thunderstorms and visibility warnings retain their distinct presentation and labels.
 const thunderMarkup = renderWeatherValueMarkup('TS')
@@ -93,17 +106,10 @@ assert.match(thunderMarkup, /role="img" title="Gewitterwarnung" aria-label="Gewi
 assert.match(thunderMarkup, /<svg class="ostsee-ts-thunder-icon" aria-hidden="true" focusable="false"/)
 assert.match(thunderMarkup, /stroke="currentColor"/)
 assert.doesNotMatch(thunderMarkup, /⛈/)
-assert.strictEqual(
-  renderWeatherValueMarkup('FOG'),
-  '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Nebel" aria-label="Nebel">☰⚠</span>'
-)
-assert.strictEqual(
-  renderWeatherValueMarkup('MIST'),
-  '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
-)
-assert.strictEqual(
-  renderWeatherValueMarkup('RAIN'),
-  '<span class="ostsee-ts-weather">🌧</span>'
-)
+const fogMarkup = renderWeatherValueMarkup('FOG')
+assert.match(fogMarkup, /ostsee-ts-weather--visibility" role="img" title="Nebel" aria-label="Nebel"/)
+assert.match(fogMarkup, /M4 4h16M4 9h16M4 14h16[^>]*\/><\/svg>⚠/)
+assert.match(renderWeatherValueMarkup('MIST'), /ostsee-ts-weather--visibility[^>]*aria-label="Dunst \/ Leichter Nebel">⚌⚠/)
+assert.equal(renderWeatherValueMarkup('BR'), renderWeatherValueMarkup('MIST'))
 
 console.log('Wind/weather rendering regression checks passed')

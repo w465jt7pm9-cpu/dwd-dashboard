@@ -785,7 +785,8 @@
 }
 
 .sea-region-playback button,
-.sea-area-filter__toggle {
+.sea-area-filter__toggle,
+.sea-weather-legend-button {
   color: #fff;
   background: #243d57;
   border: 1px solid #71849a;
@@ -794,7 +795,9 @@
 .sea-region-playback button:hover,
 .sea-region-playback button:focus-visible,
 .sea-area-filter__toggle:hover,
-.sea-area-filter__toggle:focus-visible {
+.sea-area-filter__toggle:focus-visible,
+.sea-weather-legend-button:hover,
+.sea-weather-legend-button:focus-visible {
   background: #314e6d;
 }
 
@@ -1625,6 +1628,140 @@
   position: relative;
   min-height: 0;
   overflow: hidden;
+}
+
+.sea-timeseries-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sea-weather-legend-button {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sea-weather-legend__close {
+  flex-shrink: 0;
+  min-width: 2rem;
+  border-radius: var(--radius-md);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+@media (pointer: coarse) {
+  .sea-timeseries-controls .sea-area-filter__toggle,
+  .sea-weather-legend-button {
+    min-height: 44px;
+  }
+
+  .sea-weather-legend__close {
+    min-width: 44px;
+  }
+}
+
+.has-side-legend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(19rem, 34%, 26rem);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.has-side-legend .sea-report__scroll-hint {
+  grid-column: 1;
+}
+
+.sea-weather-legend {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  color: var(--color-fg);
+  background: var(--color-bg);
+  border: 1px solid #71849a;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  overflow: hidden;
+}
+
+.sea-weather-legend[hidden] {
+  display: none;
+}
+
+.sea-weather-legend.is-overlay {
+  position: fixed;
+  inset: auto var(--safe-right) auto var(--safe-left);
+  top: calc(var(--legend-anchor) + var(--space-2));
+  width: min(26rem, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--space-3)));
+  max-height: max(0px, calc(var(--legend-room) - var(--safe-bottom) - 2 * var(--space-2)));
+  margin: 0 auto;
+  padding: 0;
+  z-index: 16;
+}
+
+.sea-weather-legend.is-overlay.is-above {
+  top: auto;
+  bottom: calc(var(--legend-anchor) + var(--space-2));
+  max-height: max(0px, calc(var(--legend-room) - var(--safe-top) - 2 * var(--space-2)));
+}
+
+.sea-weather-legend__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid #71849a;
+}
+
+.sea-weather-legend__heading h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sea-weather-legend__body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+}
+
+.sea-weather-legend__body:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.sea-weather-legend__body ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sea-weather-legend__body li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sea-weather-legend__symbol {
+  flex: 0 0 3.25rem;
+  text-align: center;
+}
+
+.sea-weather-legend__wind {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid #71849a;
 }
 
 .sea-report__scroll-hint {

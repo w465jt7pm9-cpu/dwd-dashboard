@@ -252,6 +252,8 @@ regionalReportContext.getCompactSeaReportStatusLabel = () => 'DWD-Ausgabestand'
 regionalReportContext.captureSeaAreaView = () => ({ open: false, scrollTop: 0, scrollLeft: 0 })
 regionalReportContext.NORDATLANTIK_AREA_GROUPS = []
 regionalReportContext.setupSeaAreaFilter = () => {}
+regionalReportContext.activeSeaWeatherLegend = null
+regionalReportContext.setupSeaWeatherLegend = () => {}
 regionalReportContext.setupSeaRegionWeatherText = () => {}
 regionalReportContext.setupSeaTimeseriesScrollHint = () => {}
 regionalReportContext.updatePageSwitcherLocation = () => {}

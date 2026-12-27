@@ -984,8 +984,12 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   width: 100%;
   min-width: 640px;
   table-layout: fixed;
-  font-size: 0.72rem;
   border-collapse: collapse;
+}
+
+.ostsee-ts-table,
+.sea-weather-legend__wind .ostsee-ts-wind {
+  font-size: 0.72rem;
 }
 
 .ostsee-ts-table th,
@@ -1150,6 +1154,21 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
 .ostsee-ts-weather {
   display: inline-block;
   font-weight: 700;
+}
+
+.ostsee-ts-weather-icon {
+  width: 1.65em;
+  height: 1.24em;
+  vertical-align: middle;
+}
+
+.ostsee-ts-weather-missing {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .ostsee-ts-weather--thunderstorm,
