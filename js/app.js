@@ -3742,8 +3742,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = timeseries.querySelector('.sea-weather-legend')
     const closeButton = panel.querySelector('button')
     const supportsPopover = typeof panel.showPopover === 'function'
-    let scrollLeft
-    let scrollTop
 
     function layout () {
       const sideBySide = timeseries.clientWidth >= 960 && timeseries.clientHeight >= 220 && window.innerHeight >= 560
@@ -3782,6 +3780,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function close (restoreFocus = true) {
+      const { scrollLeft, scrollTop } = wrap
       activeSeaWeatherLegend = null
       if (panel.hasAttribute('popover')) {
         panel.hidePopover()
@@ -3805,8 +3804,6 @@ document.addEventListener('DOMContentLoaded', () => {
       activeSeaWeatherLegend?.close(false)
       const filterToggle = getOpenSeaAreaFilterToggle()
       if (filterToggle) closeSeaAreaFilter(filterToggle)
-      scrollLeft = wrap.scrollLeft
-      scrollTop = wrap.scrollTop
       panel.hidden = false
       toggle.setAttribute('aria-expanded', 'true')
       activeSeaWeatherLegend = { report, close, layout }
