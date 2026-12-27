@@ -278,12 +278,19 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
       assert.equal(await panel.isVisible(), false)
       assert.equal(await toggle.getAttribute('aria-controls'), await panel.getAttribute('id'))
-      const aligned = await report.evaluate(element => {
+      const buttons = await report.evaluate(element => {
         const filter = element.querySelector('.sea-area-filter__toggle').getBoundingClientRect()
         const legend = element.querySelector('.sea-weather-legend-button').getBoundingClientRect()
-        return filter.right <= legend.left && Math.abs(filter.y + filter.height / 2 - legend.y - legend.height / 2) < 2
+        return {
+          aligned: filter.right <= legend.left && Math.abs(filter.top - legend.top) < 1,
+          heights: [filter.height, legend.height]
+        }
       })
-      assert.ok(aligned, 'Legend button must be to the right of the area selector')
+      assert.ok(Math.abs(buttons.heights[0] - buttons.heights[1]) < 1, `Buttons must match in height: ${buttons.heights}`)
+      assert.ok(buttons.aligned, 'Legend button must be to the right of the area selector')
+      if (deviceOptions.hasTouch) {
+        assert.ok(buttons.heights.every(height => height >= 44), 'Both touch targets must be at least 44 px high')
+      }
 
       const scrollPosition = () => wrap.evaluate(element => [element.scrollLeft, element.scrollTop])
       await wrap.evaluate(element => element.scrollTo(64, 55))
