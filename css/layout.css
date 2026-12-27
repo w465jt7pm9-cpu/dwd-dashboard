@@ -1650,6 +1650,7 @@
 .sea-weather-legend__close {
   flex-shrink: 0;
   min-width: 2rem;
+  border-radius: var(--radius-md);
   font-size: 1.35rem;
   line-height: 1;
 }
