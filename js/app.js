@@ -2275,6 +2275,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return directionParts.map(part => directionMap[part] || '•').join('')
   }
 
+  function renderWindDirectionMarkup (windDirection) {
+    return `<span class="ostsee-ts-dir">${getWindDirectionSymbol(windDirection)}</span>`
+  }
+
   function getBeaufortLevelClassName (value) {
     const values = String(value || '')
       .match(/\d+/g)
@@ -3046,7 +3050,6 @@ document.addEventListener('DOMContentLoaded', () => {
               return `<td${slotAttributes}>·</td>`
             }
 
-            const directionSymbol = getWindDirectionSymbol(row.windDirection)
             const windValueMarkup = renderBftValueMarkup(row.windBft)
             const gustMarkup = separateGustRow
               ? ''
@@ -3055,7 +3058,7 @@ document.addEventListener('DOMContentLoaded', () => {
               ? `${windValueMarkup}${gustMarkup}`
               : windValueMarkup
 
-            return `<td${slotAttributes}><span class="ostsee-ts-wind"><span class="ostsee-ts-dir">${directionSymbol}</span>${combinedValueMarkup}</span></td>`
+            return `<td${slotAttributes}><span class="ostsee-ts-wind">${renderWindDirectionMarkup(row.windDirection)}${combinedValueMarkup}</span></td>`
           })
           .join('')
 
@@ -3730,7 +3733,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `<header class="sea-weather-legend__heading"><h4 id="${id}-heading">Seewetter-Legende</h4>`,
       '<button type="button" class="sea-weather-legend-button sea-weather-legend__close" aria-label="Legende schließen">×</button></header>',
       '<div class="sea-weather-legend__body" tabindex="0" role="region" aria-label="Legendeninhalt">',
-      `<ul>${items}</ul><p>→ Westwind – kommt aus Westen und weht nach Osten.</p>`,
+      `<ul>${items}</ul><p class="sea-weather-legend__wind"><span class="ostsee-ts-wind">${renderWindDirectionMarkup('W')}</span> Westwind – kommt aus Westen und weht nach Osten.</p>`,
       '</div></section>'
     ].join(''))
     const panel = timeseries.querySelector('.sea-weather-legend')

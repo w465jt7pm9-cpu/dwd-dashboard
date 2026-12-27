@@ -315,6 +315,12 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       ])
       const wind = body.getByText('→ Westwind – kommt aus Westen und weht nach Osten.', { exact: true })
       assert.equal(await wind.count(), 1)
+      const arrowAppearance = arrow => arrow.evaluate(element => {
+        const { fontFamily, fontSize, fontWeight, letterSpacing } = getComputedStyle(element)
+        return [element.textContent, fontFamily, fontSize, fontWeight, letterSpacing]
+      })
+      const tableArrow = wrap.locator('.ostsee-ts-wind-row .ostsee-ts-dir').first()
+      assert.deepEqual(await arrowAppearance(wind.locator('.ostsee-ts-dir')), await arrowAppearance(tableArrow))
       const panelBox = await panel.boundingBox()
       const tableBox = await wrap.boundingBox()
       assert.equal(await panel.evaluate(element => element.closest('.has-side-legend') !== null), sideBySide)
