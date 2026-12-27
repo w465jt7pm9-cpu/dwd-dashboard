@@ -319,7 +319,7 @@ const rendererContext = vm.createContext({
   Map,
   String,
   escapeHtml: value => String(value).replace(/[&<>"']/g, ''),
-  getWindDirectionSymbol: () => '→',
+  renderWindDirectionMarkup: () => '<span class="ostsee-ts-dir">→</span>',
   renderBftValueMarkup: value => `<wind>${value}</wind>`,
   renderGustBftValueMarkup: value => value ? `<gust>B${value}</gust>` : '',
   renderWeatherValueMarkup: () => '·',

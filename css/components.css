@@ -984,8 +984,12 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   width: 100%;
   min-width: 640px;
   table-layout: fixed;
-  font-size: 0.72rem;
   border-collapse: collapse;
+}
+
+.ostsee-ts-table,
+.sea-weather-legend__wind .ostsee-ts-wind {
+  font-size: 0.72rem;
 }
 
 .ostsee-ts-table th,
