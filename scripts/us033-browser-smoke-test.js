@@ -364,6 +364,20 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       await touchOrClick(toggle)
       assert.equal(await panel.isVisible(), false)
       assert.deepEqual(await scrollPosition(), before)
+
+      if (sideBySide) {
+        for (const dismiss of [() => close.click(), () => toggle.click(), () => page.keyboard.press('Escape')]) {
+          await wrap.evaluate(element => element.scrollTo(64, 55))
+          const beforeOpen = await scrollPosition()
+          await toggle.click()
+          await wrap.evaluate(element => element.scrollTo(20, 12))
+          const beforeClose = await scrollPosition()
+          assert.ok(beforeClose.every((offset, axis) => offset !== beforeOpen[axis]))
+          await dismiss()
+          assert.equal(await panel.isVisible(), false)
+          assert.deepEqual(await scrollPosition(), beforeClose, 'Keep the position reached while the legend was open')
+        }
+      }
     }
 
     await checkLegend(!deviceOptions.hasTouch)
