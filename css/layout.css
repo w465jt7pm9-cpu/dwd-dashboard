@@ -1647,10 +1647,21 @@
   font-weight: 600;
 }
 
+.sea-weather-legend__close {
+  flex-shrink: 0;
+  min-width: 2rem;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
 @media (pointer: coarse) {
   .sea-timeseries-controls .sea-area-filter__toggle,
   .sea-weather-legend-button {
     min-height: 44px;
+  }
+
+  .sea-weather-legend__close {
+    min-width: 44px;
   }
 }
 

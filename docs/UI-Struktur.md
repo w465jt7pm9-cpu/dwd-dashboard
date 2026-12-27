@@ -104,7 +104,8 @@ Text sichtbar.
 „Legende“ steht rechts neben „Gebiete auswählen“. Sie erklärt die Zeichen
 und zeigt am Beispiel Westwind, dass der Pfeil dorthin zeigt, wohin der Wind
 weht. Bei ausreichend Platz steht die Legende neben der Zeitreihe, sonst
-öffnet sie sich als intern scrollbare Fläche. Der Knopf „Schließen“ bleibt
+öffnet sie sich als intern scrollbare Fläche. Der Knopf „×“ (für Screenreader
+„Legende schließen“) bleibt
 erreichbar. Auch ein erneuter Tipp auf „Legende“ oder Escape schließt sie,
 ohne die Zeitreihe zu verschieben. Escape gibt den Fokus an „Legende“ zurück.
 
