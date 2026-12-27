@@ -2279,6 +2279,19 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<span class="ostsee-ts-dir">${getWindDirectionSymbol(windDirection)}</span>`
   }
 
+  function renderWindValueMarkup (windDirection, windBft) {
+    const strengthMarkup = renderBftValueMarkup(windBft)
+    if (String(windDirection || '').trim().toUpperCase() !== 'VAR') {
+      return `${renderWindDirectionMarkup(windDirection)}${strengthMarkup}`
+    }
+
+    const strength = String(windBft ?? '').trim()
+    const label = strength
+      ? `Windrichtung wechselnd, ${strength} Beaufort`
+      : 'Windrichtung wechselnd'
+    return `<span class="ostsee-ts-wind" role="img" aria-label="${escapeHtml(label)}"><span class="ostsee-ts-dir">VAR</span> ${strengthMarkup}</span>`
+  }
+
   function getBeaufortLevelClassName (value) {
     const values = String(value || '')
       .match(/\d+/g)
@@ -3050,15 +3063,12 @@ document.addEventListener('DOMContentLoaded', () => {
               return `<td${slotAttributes}>·</td>`
             }
 
-            const windValueMarkup = renderBftValueMarkup(row.windBft)
+            const windMarkup = renderWindValueMarkup(row.windDirection, row.windBft)
             const gustMarkup = separateGustRow
               ? ''
               : renderGustBftValueMarkup(row.gustBft)
-            const combinedValueMarkup = gustMarkup
-              ? `${windValueMarkup}${gustMarkup}`
-              : windValueMarkup
 
-            return `<td${slotAttributes}><span class="ostsee-ts-wind">${renderWindDirectionMarkup(row.windDirection)}${combinedValueMarkup}</span></td>`
+            return `<td${slotAttributes}><span class="ostsee-ts-wind">${windMarkup}${gustMarkup}</span></td>`
           })
           .join('')
 
@@ -3737,6 +3747,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '<p class="sea-weather-legend__wind">',
       `<span class="sea-weather-legend__symbol"><span class="ostsee-ts-wind">${renderWindDirectionMarkup('W')}</span></span>`,
       '<span><strong>Westwind</strong><br><span>Kommt aus Westen und weht nach Osten.</span></span></p>',
+      '<p class="sea-weather-legend__variable-wind"><strong>VAR</strong> – Windrichtung wechselnd.</p>',
       '</div></section>'
     ].join(''))
     const panel = timeseries.querySelector('.sea-weather-legend')

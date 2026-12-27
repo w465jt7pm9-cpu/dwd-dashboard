@@ -12,19 +12,21 @@ const weatherPreviewPath = 'weather-legend-preview'
 
 function seaWeatherLegendFixture () {
   const hours = ['00', '04', '08', '12', '16', '20']
-  const area = (name, weather, extraDays = false) => `
+  const defaultWind = ['W', '6', '8']
+  const exampleWinds = [defaultWind, ['VAR', '3', ''], ['VAR', '8', '9'], ['', '3', ''], ['XX', '3', ''], ['VAR', '', '']]
+  const area = (name, weather, extraDays = false, winds = []) => `
     <tr><td colspan="7">${name} (54.00N 8.00E) WT: 9 C</td></tr>
-    ${[...hours.map((hour, index) => ['So', hour, weather[index]]),
+    ${[...hours.map((hour, index) => ['So', hour, weather[index], winds[index]]),
       ...(extraDays ? ['Mo', 'Di'].flatMap(day => hours.map(hour => [day, hour, ''])) : [])]
       .filter(([, , code]) => code !== null)
-      .map(([day, hour, code]) => `<tr><td>${day}</td><td>${hour}</td><td>W</td><td>6</td><td>8</td><td>2.5</td><td>${code}</td></tr>`)
+      .map(([day, hour, code, [direction, strength, gust] = defaultWind]) => `<tr><td>${day}</td><td>${hour}</td><td>${direction}</td><td>${strength}</td><td>${gust}</td><td>2.5</td><td>${code}</td></tr>`)
       .join('')}`
   return `<h2>Streckenwetter – Beispieldaten, am 29.11.2026, 11.00 UTC</h2>
     <b>Wetterlage:</b><br>Feste Beispieldaten, kein aktueller Wetterbericht.
     <table>
       <caption>Vorhersagen von So, 29.11.2026 00 UTC</caption>
       <summary>Vorhersagen von So, 29.11.2026 00 UTC</summary>
-      ${area('Beispielgebiet 1', ['', 'RAIN', 'SH', 'RAIN', 'RASN', 'SN'], true)}
+      ${area('Beispielgebiet 1', ['', 'RAIN', 'SH', 'RAIN', 'RASN', 'SN'], true, exampleWinds)}
       ${area('Beispielgebiet 2', ['', 'DZ', 'RAIN', 'FOG', 'TS', null])}
       ${area('Beispielgebiet 3', ['TRACER', '', '', '', '', ''])}
       ${area('Beispielgebiet 4', ['', '', '', '', '', ''])}
@@ -256,6 +258,28 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
         ['So 00', 'So 04', 'So 08', 'So 12', 'So 16', 'So 20'])
     }
 
+    async function checkWindExamples (report) {
+      const cells = report.locator('.ostsee-ts-wind-row').first().getByRole('cell')
+      assert.deepEqual((await cells.allTextContents()).slice(0, 6).map(text => text.trim()),
+        ['→6', 'VAR 3', 'VAR 8', '•3', '•3', 'VAR'])
+      for (const [index, strength] of [[1, '3'], [2, '8'], [5, '']]) {
+        const cell = cells.nth(index)
+        const label = strength ? `Windrichtung wechselnd, ${strength} Beaufort` : 'Windrichtung wechselnd'
+        assert.equal(await cell.getByRole('img', { name: label, exact: true }).count(), 1)
+        assert.ok(await cell.locator('.ostsee-ts-dir').evaluate(element => {
+          const bounds = element.closest('td').getBoundingClientRect()
+          const wind = element.parentElement.getBoundingClientRect()
+          return wind.left >= bounds.left && wind.right <= bounds.right
+        }), 'VAR and its wind strength fit inside the same cell')
+        assert.ok(await cell.locator('.ostsee-ts-dir').evaluate(element =>
+          getComputedStyle(element).color === getComputedStyle(element.closest('td')).color
+        ), 'VAR has no warning accent of its own')
+      }
+      assert.equal(await cells.nth(1).locator('.weatherlage-bft').count(), 0)
+      assert.equal(await cells.nth(2).locator('.weatherlage-bft--storm').innerText(), '8')
+      assert.equal(await report.locator('.ostsee-ts-gust-row').first().getByRole('cell').nth(2).innerText(), 'B9')
+    }
+
     const report = activeReport()
     const toggle = report.getByRole('button', { name: 'Legende', exact: true })
     const panel = report.locator('.sea-weather-legend')
@@ -267,6 +291,7 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
     for (const scheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, scheme === 'light' ? 'day' : 'night')
+      await checkWindExamples(report)
       assert.ok(await ordinary.evaluateAll(icons => icons.length > 0 && icons.every(icon => {
         const badge = getComputedStyle(icon.parentElement)
         const cellColor = getComputedStyle(icon.closest('td')).color
@@ -314,6 +339,8 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
         'Gewitterwarnung', 'Keine Angabe'
       ])
       const wind = body.locator('.sea-weather-legend__wind')
+      const variableWind = body.getByText('VAR – Windrichtung wechselnd.', { exact: true })
+      assert.ok(await variableWind.isVisible())
       assert.equal(await wind.locator('strong').innerText(), 'Westwind')
       const explanation = wind.getByText('Kommt aus Westen und weht nach Osten.', { exact: true })
       assert.ok(await explanation.isVisible())
@@ -345,6 +372,8 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       const bodyBox = await body.boundingBox()
       const windBox = await wind.boundingBox()
       assert.ok(windBox.y + windBox.height <= bodyBox.y + bodyBox.height + 1)
+      const variableWindBox = await variableWind.boundingBox()
+      assert.ok(variableWindBox.y + variableWindBox.height <= bodyBox.y + bodyBox.height + 1)
       const titleBox = await wind.locator('strong').boundingBox()
       const arrowBox = await wind.locator('.ostsee-ts-dir').boundingBox()
       assert.ok(arrowBox.x + arrowBox.width <= titleBox.x)
@@ -394,6 +423,7 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       await page.keyboard.press('ArrowRight')
       await page.locator(`.page[data-page-id="${key}"]:not([inert])`).waitFor()
       await checkWeatherExamples(activeReport())
+      await checkWindExamples(activeReport())
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     }
     console.log(`Sea weather legend passed (${browser.browserType().name()})`)
