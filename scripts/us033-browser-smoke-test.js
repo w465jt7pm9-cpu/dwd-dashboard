@@ -311,7 +311,7 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       }
       assert.deepEqual(await body.getByRole('listitem').allTextContents(), [
         'Regen', 'Regenschauer', 'Nieselregen', 'Schnee', 'Schneeregen', '⚠Nebel',
-        'Gewitterwarnung', 'Keine Wetterangabe', 'Kein Datensatz'
+        'Gewitterwarnung', 'Keine Angabe'
       ])
       const wind = body.getByText('→ Westwind – kommt aus Westen und weht nach Osten.', { exact: true })
       assert.equal(await wind.count(), 1)
@@ -363,6 +363,9 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
     if (deviceOptions.hasTouch) {
       await page.setViewportSize({ width: 844, height: 390 })
       await page.waitForFunction(() => innerWidth === 844 && matchMedia('(orientation: landscape)').matches)
+      await checkLegend(false)
+      await page.setViewportSize({ width: 844, height: 320 })
+      await page.waitForFunction(() => innerHeight === 320)
       await checkLegend(false, true)
     }
     for (const key of ['ostsee', 'nordatlantik', 'mittelmeer-west', 'mittelmeer-ost']) {

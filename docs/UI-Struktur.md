@@ -97,8 +97,10 @@ innerhalb der Legende wechseln nicht die Seite.
 
 In den Zeitreihen für Nordsee, Ostsee, Nordatlantik und beide Mittelmeer-
 Regionen bleiben Wetterzeichen einfarbig; Farbe hebt nur Warnungen hervor.
-Ein Strich heißt „Keine Wetterangabe“, nicht „kein Niederschlag“. Fehlt die
-ganze Zeitzeile, bleibt die Wetterzelle leer; unbekannte Kürzel bleiben als
+Die Legende erklärt den Strich als „Keine Angabe“, nicht als „kein
+Niederschlag“. Fehlt die ganze Zeitzeile, bleibt die Wetterzelle leer und
+wird nicht in der Legende aufgeführt. Screenreader unterscheiden die Zellen
+als „Keine Wetterangabe“ bzw. „Kein Datensatz“. Unbekannte Kürzel bleiben als
 Text sichtbar.
 
 „Legende“ steht rechts neben „Gebiete auswählen“. Sie erklärt die Zeichen

@@ -3724,9 +3724,9 @@ document.addEventListener('DOMContentLoaded', () => {
       `<button type="button" class="sea-weather-legend-button" aria-expanded="false" aria-controls="${id}">Legende</button>`
     )
     const toggle = controls.querySelector('.sea-weather-legend-button')
-    const items = ['RAIN', 'SH', 'DZ', 'SN', 'RASN', 'FOG', 'TS', '', null].map(code => {
-      const name = code === null ? 'Kein Datensatz' : SEA_WEATHER_SIGNS.get(code)[0]
-      return `<li><span class="sea-weather-legend__symbol" aria-hidden="true">${code === null ? '' : renderWeatherValueMarkup(code)}</span>${name}</li>`
+    const items = ['RAIN', 'SH', 'DZ', 'SN', 'RASN', 'FOG', 'TS', ''].map(code => {
+      const name = code ? SEA_WEATHER_SIGNS.get(code)[0] : 'Keine Angabe'
+      return `<li><span class="sea-weather-legend__symbol" aria-hidden="true">${renderWeatherValueMarkup(code)}</span>${name}</li>`
     }).join('')
     timeseries.insertAdjacentHTML('beforeend', [
       `<section class="sea-weather-legend" id="${id}" aria-labelledby="${id}-heading" hidden>`,
