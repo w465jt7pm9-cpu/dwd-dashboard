@@ -1764,6 +1764,12 @@
   border-top: 1px solid #71849a;
 }
 
+.sea-weather-legend__wind + .sea-weather-legend__wind {
+  margin: var(--space-2) 0 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .sea-report__scroll-hint {
   position: absolute;
   right: var(--space-2);

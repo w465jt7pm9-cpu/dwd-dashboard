@@ -146,6 +146,14 @@ Zeitreihe prüfen. Mit VoiceOver am iPhone insbesondere „Keine Wetterangabe“
 und „Kein Datensatz“ unterscheiden. Nebel- und Gewitterwarnung auf ihre
 Lesbarkeit nebeneinander prüfen.
 
+Für wechselnden Wind in „Beispielgebiet 1“ `VAR 3` (04 UTC), `VAR 8` mit
+Sturmwarnung (08 UTC) und `VAR` ohne Stärke (20 UTC) prüfen. Bei 12 und 16 UTC
+steht jeweils der Ersatzpunkt für eine fehlende bzw. unbekannte Richtung.
+In Hell und Dunkel müssen Kürzel und Stärke zusammen in die Zelle passen.
+In der Legende unter Westwind prüfen: `VAR` links in der Symbolspalte,
+„Windrichtung wechselnd.“ rechts in der Erklärungsspalte.
+Mit VoiceOver z. B. bei 04 UTC „Windrichtung wechselnd, 3 Beaufort“ prüfen.
+
 ### Offline, Cache und Refresh
 
 1. Die App online öffnen und die betroffenen Karten und Berichte vorladen.

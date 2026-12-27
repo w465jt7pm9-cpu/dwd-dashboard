@@ -101,11 +101,14 @@ Die Legende erklärt den Strich als „Keine Angabe“, nicht als „kein
 Niederschlag“. Fehlt die ganze Zeitzeile, bleibt die Wetterzelle leer und
 wird nicht in der Legende aufgeführt. Screenreader unterscheiden die Zellen
 als „Keine Wetterangabe“ bzw. „Kein Datensatz“. Unbekannte Kürzel bleiben als
-Text sichtbar.
+Text sichtbar. Bei wechselnder Windrichtung steht `VAR` vor der vorhandenen
+Windstärke (z. B. `VAR 3`). Fehlende und unbekannte Richtungen behalten den
+Ersatzpunkt. Die Warnfarben richten sich weiterhin nach Windstärke und Böen.
 
 „Legende“ steht rechts neben „Gebiete auswählen“. Sie erklärt die Zeichen
 und zeigt am Beispiel Westwind, dass der Pfeil dorthin zeigt, wohin der Wind
-weht. Bei ausreichend Platz steht die Legende neben der Zeitreihe, sonst
+weht. Der Windabschnitt erklärt auch `VAR` als wechselnde Windrichtung.
+Bei ausreichend Platz steht die Legende neben der Zeitreihe, sonst
 öffnet sie sich als intern scrollbare Fläche. Der Knopf „×“ (für Screenreader
 „Legende schließen“) bleibt
 erreichbar. Auch ein erneuter Tipp auf „Legende“ oder Escape schließt sie,

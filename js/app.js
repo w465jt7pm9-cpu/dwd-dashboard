@@ -2247,8 +2247,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getWindDirectionSymbol (windDirection) {
-    const normalizedDirection = String(windDirection || '')
-      .toUpperCase()
+    const direction = String(windDirection || '').trim().toUpperCase()
+    if (direction === 'VAR') return 'VAR'
+
+    const normalizedDirection = direction
       .replace(/\s+/g, '')
       .replace('O', 'E')
 
@@ -2275,8 +2277,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return directionParts.map(part => directionMap[part] || '•').join('')
   }
 
-  function renderWindDirectionMarkup (windDirection) {
-    return `<span class="ostsee-ts-dir">${getWindDirectionSymbol(windDirection)}</span>`
+  function renderWindDirectionMarkup (symbol) {
+    return `<span class="ostsee-ts-dir">${symbol}</span>`
+  }
+
+  function renderWindValueMarkup (windDirection, windBft) {
+    const symbol = getWindDirectionSymbol(windDirection)
+    const directionMarkup = renderWindDirectionMarkup(symbol)
+    const strengthMarkup = renderBftValueMarkup(windBft)
+    if (symbol !== 'VAR') {
+      return `${directionMarkup}${strengthMarkup}`
+    }
+
+    const strength = String(windBft ?? '').trim()
+    const label = strength
+      ? `Windrichtung wechselnd, ${strength} Beaufort`
+      : 'Windrichtung wechselnd'
+    return `<span class="ostsee-ts-wind" role="img" aria-label="${escapeHtml(label)}">${directionMarkup} ${strengthMarkup}</span>`
   }
 
   function getBeaufortLevelClassName (value) {
@@ -3050,15 +3067,12 @@ document.addEventListener('DOMContentLoaded', () => {
               return `<td${slotAttributes}>·</td>`
             }
 
-            const windValueMarkup = renderBftValueMarkup(row.windBft)
+            const windMarkup = renderWindValueMarkup(row.windDirection, row.windBft)
             const gustMarkup = separateGustRow
               ? ''
               : renderGustBftValueMarkup(row.gustBft)
-            const combinedValueMarkup = gustMarkup
-              ? `${windValueMarkup}${gustMarkup}`
-              : windValueMarkup
 
-            return `<td${slotAttributes}><span class="ostsee-ts-wind">${renderWindDirectionMarkup(row.windDirection)}${combinedValueMarkup}</span></td>`
+            return `<td${slotAttributes}><span class="ostsee-ts-wind">${windMarkup}${gustMarkup}</span></td>`
           })
           .join('')
 
@@ -3735,8 +3749,11 @@ document.addEventListener('DOMContentLoaded', () => {
       '<div class="sea-weather-legend__body" tabindex="0" role="region" aria-label="Legendeninhalt">',
       `<ul>${items}</ul>`,
       '<p class="sea-weather-legend__wind">',
-      `<span class="sea-weather-legend__symbol"><span class="ostsee-ts-wind">${renderWindDirectionMarkup('W')}</span></span>`,
+      `<span class="sea-weather-legend__symbol"><span class="ostsee-ts-wind">${renderWindDirectionMarkup(getWindDirectionSymbol('W'))}</span></span>`,
       '<span><strong>Westwind</strong><br><span>Kommt aus Westen und weht nach Osten.</span></span></p>',
+      '<p class="sea-weather-legend__wind">',
+      `<span class="sea-weather-legend__symbol"><span class="ostsee-ts-wind">${renderWindDirectionMarkup('VAR')}</span></span>`,
+      ' <span>Windrichtung wechselnd.</span></p>',
       '</div></section>'
     ].join(''))
     const panel = timeseries.querySelector('.sea-weather-legend')

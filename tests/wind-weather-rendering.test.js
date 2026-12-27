@@ -20,6 +20,7 @@ function loadWindWeatherHelpers () {
 
   return {
     getWindDirectionSymbol: context.getWindDirectionSymbol,
+    renderWindValueMarkup: context.renderWindValueMarkup,
     renderBftValueMarkup: context.renderBftValueMarkup,
     renderGustBftValueMarkup: context.renderGustBftValueMarkup,
     renderWeatherValueMarkup: context.renderWeatherValueMarkup
@@ -28,6 +29,7 @@ function loadWindWeatherHelpers () {
 
 const {
   getWindDirectionSymbol,
+  renderWindValueMarkup,
   renderBftValueMarkup,
   renderGustBftValueMarkup,
   renderWeatherValueMarkup
@@ -71,6 +73,19 @@ assert.strictEqual(
   '<span class="ostsee-ts-value weatherlage-bft weatherlage-bft--storm">8</span>'
 )
 assert.strictEqual(renderBftValueMarkup(''), '')
+
+assert.equal(
+  renderWindValueMarkup(' var ', '3'),
+  '<span class="ostsee-ts-wind" role="img" aria-label="Windrichtung wechselnd, 3 Beaufort"><span class="ostsee-ts-dir">VAR</span> <span class="ostsee-ts-value">3</span></span>'
+)
+assert.match(renderWindValueMarkup('VAR', '8'), /aria-label="Windrichtung wechselnd, 8 Beaufort".*weatherlage-bft--storm">8/)
+assert.match(renderWindValueMarkup('VAR', ''), /aria-label="Windrichtung wechselnd".*>VAR<\/span> <\/span>$/)
+for (const [direction, symbol] of [['W', '→'], ['', '•'], ['XX', '•'], ['VAR-W', '•→']]) {
+  assert.equal(
+    renderWindValueMarkup(direction, '3'),
+    `<span class="ostsee-ts-dir">${symbol}</span><span class="ostsee-ts-value">3</span>`
+  )
+}
 
 // Gust cells get a "B" prefix and use the same thresholds.
 assert.strictEqual(renderGustBftValueMarkup('5'), '<span class="ostsee-ts-value">B5</span>')
