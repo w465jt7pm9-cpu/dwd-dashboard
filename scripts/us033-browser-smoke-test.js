@@ -8,6 +8,55 @@ const { runUpperAirLegendCheck } = require('./upperair-legend-check')
 
 const root = path.resolve(__dirname, '..')
 const port = Number(process.env.US033_TEST_PORT || 4173)
+const weatherPreviewPath = 'weather-legend-preview'
+
+function seaWeatherLegendFixture () {
+  const hours = ['00', '04', '08', '12', '16', '20']
+  const area = (name, weather, extraDays = false) => `
+    <tr><td colspan="7">${name} (54.00N 8.00E) WT: 9 C</td></tr>
+    ${[...hours.map((hour, index) => ['So', hour, weather[index]]),
+      ...(extraDays ? ['Mo', 'Di'].flatMap(day => hours.map(hour => [day, hour, ''])) : [])]
+      .filter(([, , code]) => code !== null)
+      .map(([day, hour, code]) => `<tr><td>${day}</td><td>${hour}</td><td>W</td><td>6</td><td>8</td><td>2.5</td><td>${code}</td></tr>`)
+      .join('')}`
+  return `<h2>Streckenwetter – Beispieldaten, am 29.11.2026, 11.00 UTC</h2>
+    <b>Wetterlage:</b><br>Feste Beispieldaten, kein aktueller Wetterbericht.
+    <table>
+      <caption>Vorhersagen von So, 29.11.2026 00 UTC</caption>
+      <summary>Vorhersagen von So, 29.11.2026 00 UTC</summary>
+      ${area('Beispielgebiet 1', ['', 'RAIN', 'SH', 'RAIN', 'RASN', 'SN'], true)}
+      ${area('Beispielgebiet 2', ['', 'DZ', 'RAIN', 'FOG', 'TS', null])}
+      ${area('Beispielgebiet 3', ['TRACER', '', '', '', '', ''])}
+      ${area('Beispielgebiet 4', ['', '', '', '', '', ''])}
+    </table>`
+}
+
+function createSeaWeatherLegendPreview (html) {
+  const fixture = JSON.stringify(seaWeatherLegendFixture()).replace(/</g, '\\u003c')
+  return html
+    .replace('<head>', `<head>
+    <!-- Generated for a dedicated preview branch. Do not merge into production. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; worker-src 'none'" />
+    <script>
+      ;(() => {
+        const storage = new Map([['dwdLastCarouselPage', 'nordsee']])
+        Object.defineProperty(window, 'localStorage', { value: {
+          getItem: key => storage.get(key) ?? null,
+          setItem: (key, value) => storage.set(key, String(value))
+        } })
+        const originalFetch = window.fetch.bind(window)
+        window.fetch = (resource, options) => {
+          if (typeof resource === 'string' && /^https:\\/\\/www\\.dwd\\.de\\/DE\\/leistungen\\/(seevorhersage|streckenseewetterbericht)/.test(resource)) {
+            return Promise.resolve(new Response(${fixture}, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
+          }
+          return originalFetch(resource, options)
+        }
+      })()
+    </script>`)
+    .replace('<title>DWD Wetterkarten – Dashboard</title>', '<title>Testdaten – DWD Seewetter-Legende</title>')
+    .replace('    <link rel="manifest" href="manifest.webmanifest" />\n', '')
+}
 
 const mimeTypes = {
   '.html': 'text/html',
@@ -24,7 +73,8 @@ function createServer () {
     const pathname = decodeURIComponent(
       new URL(request.url, `http://${request.headers.host}`).pathname
     )
-    const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1)
+    const isWeatherPreview = pathname === `/${weatherPreviewPath}`
+    const relativePath = pathname === '/' || isWeatherPreview ? 'index.html' : pathname.slice(1)
     const filePath = path.resolve(root, relativePath)
 
     if (!filePath.startsWith(root + path.sep)) {
@@ -41,13 +91,13 @@ function createServer () {
         'Content-Type':
           mimeTypes[path.extname(filePath)] || 'application/octet-stream'
       })
-      response.end(content)
+      response.end(isWeatherPreview ? createSeaWeatherLegendPreview(content.toString('utf8')) : content)
     })
   })
 }
 
-async function navigateToRegionalPage (page, pageIndex) {
-  await page.goto(`http://127.0.0.1:${port}/index.html`, {
+async function navigateToRegionalPage (page, pageIndex, pagePath = 'index.html') {
+  await page.goto(`http://127.0.0.1:${port}/${pagePath}`, {
     waitUntil: 'domcontentloaded'
   })
   await page.waitForTimeout(750)
@@ -169,6 +219,142 @@ async function runSeaWeatherColorsCheck (browser, deviceOptions = {}) {
       )
     }
     console.log(`Sea weather colors passed (${browser.browserType().name()})`)
+  } finally {
+    await context.close()
+  }
+}
+
+async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    serviceWorkers: 'block',
+    ...deviceOptions
+  })
+  const page = await context.newPage()
+  try {
+    await page.route('https://**', route => route.abort())
+    await navigateToRegionalPage(page, 1, weatherPreviewPath)
+    const activeReport = () => page.locator('.page:not([inert])').locator('.sea-region-report, .nordatlantik-report')
+    const weatherRows = report => report.locator('tbody tr').filter({
+      has: page.getByRole('rowheader', { name: '☀', exact: true })
+    })
+    async function checkWeatherExamples (report) {
+      const rows = weatherRows(report)
+      await rows.first().waitFor({ state: 'attached' })
+      const cellLabels = row => row.locator('td').evaluateAll(cells =>
+        cells.slice(0, 6).map(cell => cell.querySelector('[role=img]')?.getAttribute('aria-label') ?? cell.textContent)
+      )
+      assert.deepEqual(await cellLabels(rows.nth(0)), ['Keine Wetterangabe', 'Regen', 'Regenschauer', 'Regen', 'Schneeregen', 'Schnee'])
+      assert.deepEqual(await cellLabels(rows.nth(1)), ['Keine Wetterangabe', 'Nieselregen', 'Regen', 'Nebel', 'Gewitterwarnung', 'Kein Datensatz'])
+      assert.equal(await rows.nth(2).locator('td').first().innerText(), 'TRACER')
+      assert.equal(await rows.nth(2).locator('td').first().locator('svg').count(), 0)
+      assert.equal(await rows.locator('[tabindex]').count(), 0)
+      assert.match(await rows.nth(0).getByRole('cell').first().ariaSnapshot(), /img "Keine Wetterangabe"/)
+      assert.match(await rows.nth(1).getByRole('cell').nth(5).ariaSnapshot(), /Kein Datensatz/)
+      assert.equal(await rows.nth(1).locator('td').nth(5).locator('svg').count(), 0)
+      assert.deepEqual((await report.locator('thead tr').first().locator('th > span:first-child').allTextContents()).slice(0, 6),
+        ['So 00', 'So 04', 'So 08', 'So 12', 'So 16', 'So 20'])
+    }
+
+    const report = activeReport()
+    const toggle = report.getByRole('button', { name: 'Legende', exact: true })
+    const panel = report.locator('.sea-weather-legend')
+    const wrap = report.locator('.ostsee-ts-wrap')
+    const close = panel.getByRole('button', { name: 'Schließen', exact: true })
+    const body = panel.getByRole('region', { name: 'Legendeninhalt' })
+    await checkWeatherExamples(report)
+    const ordinary = weatherRows(report).locator('.ostsee-ts-weather:not([class*="--"]) svg')
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, scheme === 'light' ? 'day' : 'night')
+      assert.ok(await ordinary.evaluateAll(icons => icons.length > 0 && icons.every(icon => {
+        const badge = getComputedStyle(icon.parentElement)
+        const cellColor = getComputedStyle(icon.closest('td')).color
+        return getComputedStyle(icon).fill === cellColor && badge.backgroundColor === 'rgba(0, 0, 0, 0)' && badge.boxShadow === 'none'
+      })))
+    }
+
+    async function checkLegend (sideBySide, mustScroll = false) {
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+      assert.equal(await panel.isVisible(), false)
+      assert.equal(await toggle.getAttribute('aria-controls'), await panel.getAttribute('id'))
+      const aligned = await report.evaluate(element => {
+        const filter = element.querySelector('.sea-area-filter__toggle').getBoundingClientRect()
+        const legend = element.querySelector('.sea-weather-legend-button').getBoundingClientRect()
+        return filter.right <= legend.left && Math.abs(filter.y + filter.height / 2 - legend.y - legend.height / 2) < 2
+      })
+      assert.ok(aligned, 'Legend button must be to the right of the area selector')
+
+      const scrollPosition = () => wrap.evaluate(element => [element.scrollLeft, element.scrollTop])
+      await wrap.evaluate(element => element.scrollTo(64, 55))
+      const before = await scrollPosition()
+      assert.ok(before.every(offset => offset > 0))
+      const touchOrClick = button => deviceOptions.hasTouch ? button.tap() : button.click()
+      if (deviceOptions.hasTouch) await toggle.tap()
+      else {
+        await toggle.focus()
+        await page.keyboard.press('Enter')
+      }
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+      assert.equal(await close.evaluate(element => element === document.activeElement), true)
+      assert.deepEqual(await body.getByRole('listitem').allTextContents(), [
+        'Regen', 'Regenschauer', 'Nieselregen', 'Schnee', 'Schneeregen', '⚠Nebel',
+        'Gewitterwarnung', 'Keine Wetterangabe', 'Kein Datensatz'
+      ])
+      const wind = body.getByText('→ Westwind – kommt aus Westen und weht nach Osten.', { exact: true })
+      assert.equal(await wind.count(), 1)
+      const panelBox = await panel.boundingBox()
+      const tableBox = await wrap.boundingBox()
+      assert.equal(await panel.evaluate(element => element.closest('.has-side-legend') !== null), sideBySide)
+      if (sideBySide) {
+        assert.ok(panelBox.x >= tableBox.x + tableBox.width && Math.abs(panelBox.y - tableBox.y) < 2)
+        assert.ok(tableBox.width >= 600)
+      }
+      const viewport = await page.evaluate(() => ({
+        width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth
+      }))
+      assert.ok(panelBox.x >= 0 && panelBox.y >= 0 && panelBox.x + panelBox.width <= viewport.width &&
+        panelBox.y + panelBox.height <= viewport.height && viewport.documentWidth <= viewport.width,
+      `Legend must fit the visible viewport: ${JSON.stringify({ panelBox, viewport })}`)
+      const closeBefore = await close.boundingBox()
+      const scrolled = await body.evaluate(element => {
+        element.scrollTop = element.scrollHeight
+        return element.scrollTop
+      })
+      if (mustScroll) assert.ok(scrolled > 0, 'Short landscape must scroll inside the legend')
+      const bodyBox = await body.boundingBox()
+      const windBox = await wind.boundingBox()
+      assert.ok(windBox.y + windBox.height <= bodyBox.y + bodyBox.height + 1)
+      assert.deepEqual(await close.boundingBox(), closeBefore, 'Close stays visible while the legend scrolls')
+
+      await page.keyboard.press('Escape')
+      assert.equal(await toggle.evaluate(element => element === document.activeElement), true)
+      assert.equal(await panel.isVisible(), false)
+      assert.deepEqual(await scrollPosition(), before)
+      await touchOrClick(toggle)
+      await touchOrClick(close)
+      assert.equal(await panel.isVisible(), false)
+      assert.deepEqual(await scrollPosition(), before)
+      await touchOrClick(toggle)
+      await touchOrClick(toggle)
+      assert.equal(await panel.isVisible(), false)
+      assert.deepEqual(await scrollPosition(), before)
+    }
+
+    await checkLegend(!deviceOptions.hasTouch)
+    if (deviceOptions.hasTouch) {
+      await page.setViewportSize({ width: 844, height: 390 })
+      await page.waitForFunction(() => innerWidth === 844 && matchMedia('(orientation: landscape)').matches)
+      await checkLegend(false, true)
+    }
+    for (const key of ['ostsee', 'nordatlantik', 'mittelmeer-west', 'mittelmeer-ost']) {
+      await page.evaluate(() => document.activeElement.blur())
+      await page.keyboard.press('ArrowRight')
+      await page.locator(`.page[data-page-id="${key}"]:not([inert])`).waitFor()
+      await checkWeatherExamples(activeReport())
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    }
+    console.log(`Sea weather legend passed (${browser.browserType().name()})`)
   } finally {
     await context.close()
   }
@@ -2096,14 +2282,25 @@ async function runNordatlantikAreaGroupsCheck (browser) {
 }
 
 ;(async () => {
+  if (process.argv.includes('--export-weather-legend-preview')) {
+    process.stdout.write(createSeaWeatherLegendPreview(fs.readFileSync(path.join(root, 'index.html'), 'utf8')))
+    return
+  }
   const server = createServer()
-  await new Promise(resolve => server.listen(port, '127.0.0.1', resolve))
+  const preview = process.argv.includes('--weather-legend-preview')
+  const host = preview ? process.env.US033_TEST_HOST || '127.0.0.1' : '127.0.0.1'
+  await new Promise(resolve => server.listen(port, host, resolve))
+  if (preview) {
+    console.log(`Fixed sea-weather examples: http://${host}:${port}/${weatherPreviewPath}`)
+    return
+  }
 
   const browsers = []
   const failures = []
   const colorsOnly = process.argv.includes('--colors-only')
-  const groupsOnly = colorsOnly || process.argv.includes('--groups-only')
-  const upperAirOnly = colorsOnly || process.argv.includes('--upperair-only')
+  const weatherLegendOnly = process.argv.includes('--weather-legend-only')
+  const groupsOnly = colorsOnly || weatherLegendOnly || process.argv.includes('--groups-only')
+  const upperAirOnly = colorsOnly || weatherLegendOnly || process.argv.includes('--upperair-only')
   const attempt = async (name, check) => {
     try {
       await check()
@@ -2117,6 +2314,9 @@ async function runNordatlantikAreaGroupsCheck (browser) {
     browsers.push(browser)
     if (colorsOnly || (!groupsOnly && !upperAirOnly)) {
       await attempt('chromium sea weather colors', () => runSeaWeatherColorsCheck(browser))
+    }
+    if (weatherLegendOnly || (!groupsOnly && !upperAirOnly)) {
+      await attempt('chromium sea weather legend', () => runSeaWeatherLegendCheck(browser))
     }
     if (!groupsOnly) {
       await attempt('chromium upper-air legend', () => runUpperAirLegendCheck(browser, navigateToRegionalPage))
@@ -2142,6 +2342,9 @@ async function runNordatlantikAreaGroupsCheck (browser) {
     browsers.push(webkitBrowser)
     if (colorsOnly || (!groupsOnly && !upperAirOnly)) {
       await attempt('webkit sea weather colors', () => runSeaWeatherColorsCheck(webkitBrowser, devices['iPhone 13']))
+    }
+    if (weatherLegendOnly || (!groupsOnly && !upperAirOnly)) {
+      await attempt('webkit sea weather legend', () => runSeaWeatherLegendCheck(webkitBrowser, devices['iPhone 13']))
     }
     if (!groupsOnly) {
       await attempt('webkit upper-air legend', () => runUpperAirLegendCheck(webkitBrowser, navigateToRegionalPage))

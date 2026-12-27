@@ -83,7 +83,7 @@ einzelne Prüffälle können auf eine Engine beschränkt sein.
 
 | Bereich | Befehl | Eigener Schritt in GitHub Actions |
 | --- | --- | --- |
-| Carousel, Fokus, Inline-Zoom, Gebietsfilter, Gewittersymbol und Gezeitenfarben, Höhenwetter-Legende, mobile Berichte und Offline-Wiederherstellung | `node scripts/us033-browser-smoke-test.js` | Ja |
+| Carousel, Fokus, Inline-Zoom, Gebietsfilter, Seewetterzeichen und -legende, Gewitterwarnung und Gezeitenfarben, Höhenwetter-Legende, mobile Berichte und Offline-Wiederherstellung | `node scripts/us033-browser-smoke-test.js` | Ja |
 | Kartenbasierte Gebietsauswahl der fünf Zeitreihenberichte, aktueller Seewetterbericht und US-058-Prototyp | `node scripts/us054-browser-smoke-test.js` | Ja |
 | Daumenkino, Safe Areas und Wetterlage-/Seewetter-Layout | `node scripts/sea-map-playback-smoke-test.js` | Ja |
 | Seitenübersicht, Direktnavigation und Sponsors-Link | `npm run test:us048` | Nein |
@@ -97,6 +97,7 @@ aber nicht den Gebietskarten-Smoke. Für eine engere Prüfung:
 node scripts/us033-browser-smoke-test.js --groups-only
 node scripts/us033-browser-smoke-test.js --upperair-only
 node scripts/us033-browser-smoke-test.js --colors-only
+node scripts/us033-browser-smoke-test.js --weather-legend-only
 node scripts/sea-map-playback-smoke-test.js --boden-seewetter-only
 ```
 
@@ -121,6 +122,29 @@ offen ist.
 | Layout oder Zugänglichkeit | Schmale Ansicht, Hoch-/Querformat und Safe Areas; Lesbarkeit bei größerer Schrift, Hell-/Dunkelmodus und reduzierte Transparenz bzw. Bewegung, soweit betroffen. Tastatur, Fokus und bei betroffenen Ansagen Screenreader prüfen. |
 | Sponsors-Link | Auf installiertem iPhone und iPad den Wechsel in den Systembrowser und zurück prüfen, auch offline. Seitenübersicht und aktive Seite bleiben unverändert, die App bleibt bedienbar. |
 | Feedback-Vorlage | Der Browser-Smoke simuliert GitHub. Nach dem Merge auf den Standardbranch beide Einstiege bis zum echten GitHub-Formular prüfen: Neben dem Titel ist nur die Rückmeldung erforderlich. Kein öffentliches Test-Issue absenden. |
+
+### Seewetterzeichen und Legende mit festen Beispieldaten
+
+`node scripts/us033-browser-smoke-test.js --weather-legend-preview` starten und
+`http://127.0.0.1:4173/weather-legend-preview` öffnen. Für ein echtes iPhone im
+gleichen Netzwerk `US033_TEST_HOST` auf die LAN-Adresse des Rechners setzen
+und diese Adresse statt `127.0.0.1` öffnen. Auf einer der fünf Seewetterseiten
+stehen die beiden Beispielreihen in „Beispielgebiet 1“ und „Beispielgebiet 2“
+unter den Uhrzeiten 00–20 UTC. Die Zeitreihe verwendet dort keinen Live-Bericht.
+
+Für die Cloudflare-Abnahme kann `--export-weather-legend-preview` statt
+`--weather-legend-preview` die statische Abnahmeseite ausgeben. Die erzeugte
+Datei `weather-legend-preview.html` gehört ausschließlich auf einen separaten
+Preview-Branch und wird nicht in den Feature- oder Produktionsbranch übernommen.
+
+In Hell und Dunkel erst die Wetterzeichen ohne Legende lesen, dann die Legende
+auf dem Desktop per Tastatur und am iPhone per Touch in Hoch- und Querformat
+bedienen. Im breiten Layout sollen Zeitreihe und Legende gleichzeitig lesbar
+sein; im niedrigen Layout bis zur Westwind-Erklärung scrollen. Alle drei
+Schließwege, die Rückkehr des Fokus nach Escape und beide Scrollachsen der
+Zeitreihe prüfen. Mit VoiceOver am iPhone insbesondere „Keine Wetterangabe“
+und „Kein Datensatz“ unterscheiden. Nebel- und Gewitterwarnung auf ihre
+Lesbarkeit nebeneinander prüfen.
 
 ### Offline, Cache und Refresh
 

@@ -662,6 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPageIndex = 0
   let nordatlantikReportRequest = null
   let nordatlantikReportPayload = null
+  let activeSeaWeatherLegend = null
   const bodenSeewetterReportRequests = new Map()
   const bodenSeewetterReportPayloads = new Map()
   const regionalSeaReportRequests = new Map()
@@ -950,6 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!pageOverviewElement || isLightboxOpen) {
       return
     }
+    activeSeaWeatherLegend?.close(false)
     createPageOverview()
     pageOverviewIsOpen = true
     pageOverviewElement.hidden = false
@@ -2354,71 +2356,43 @@ document.addEventListener('DOMContentLoaded', () => {
     )}</span>`
   }
 
-  function getWeatherDisplayValue (weatherCode) {
-    const normalizedCode = String(weatherCode || '')
-      .toUpperCase()
-      .trim()
-    if (!normalizedCode) {
-      return '·'
-    }
-
-    const tokenList = normalizedCode
-      .split(/[\s,;/|+-]+/)
-      .map(token => token.trim())
-      .filter(Boolean)
-
-    const hasAnyCode = codes =>
-      codes.some(
-        code => tokenList.includes(code) || normalizedCode.includes(code)
-      )
-
-    if (hasAnyCode(['TS', 'TSTORM', 'THUNDER', 'THUNDERSTORM'])) {
-      return '⛈'
-    }
-
-    if (hasAnyCode(['SH', 'SHOWER', 'SHOWERS'])) {
-      return '🌦'
-    }
-
-    if (hasAnyCode(['RAIN', 'RA'])) {
-      return '🌧'
-    }
-
-    if (hasAnyCode(['DZ', 'DRIZZLE'])) {
-      return '💧'
-    }
-
-    return normalizedCode
+  function seaWeatherIcon (shape) {
+    return `<svg class="ostsee-ts-weather-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 18" fill="currentColor">${shape}</svg>`
   }
 
-  function renderWeatherValueMarkup (weatherCode) {
-    const normalizedCode = String(weatherCode || '')
-      .toUpperCase()
-      .trim()
-
-    if (/\bTS\b|THUNDER|TSTORM/.test(normalizedCode)) {
-      return [
-        '<span class="ostsee-ts-weather ostsee-ts-weather--thunderstorm" role="img" title="Gewitterwarnung" aria-label="Gewitterwarnung">',
+  const SEA_WEATHER_SIGNS = new Map([
+    ['RAIN', ['Regen', seaWeatherIcon('<circle cx="12" cy="9" r="2.8"/>')]],
+    ['SH', ['Regenschauer', seaWeatherIcon('<circle cx="12" cy="4" r="2.5"/><path d="M6 9h12l-6 8z"/>')]],
+    ['DZ', ['Nieselregen', seaWeatherIcon('<path d="M12 3a3.3 3.3 0 0 1 3.3 3.3c0 3.6-2.9 7.1-6.4 8.7l-.9-1.5a10 10 0 0 0 3.4-4A3.3 3.3 0 0 1 12 3z"/>')]],
+    ['SN', ['Schnee', seaWeatherIcon('<path d="M12 3v12M6.8 6l10.4 6m0-6L6.8 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')]],
+    ['RASN', ['Schneeregen', seaWeatherIcon('<circle cx="5" cy="9" r="2.8"/><path d="M17 3v12m-5.2-9 10.4 6m0-6-10.4 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')]],
+    ['FOG', ['Nebel', `${seaWeatherIcon('<path d="M4 4h16M4 9h16M4 14h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')}⚠`, 'visibility']],
+    ['TS', ['Gewitterwarnung', [
         '<svg class="ostsee-ts-thunder-icon" aria-hidden="true" focusable="false" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">',
         '<path d="M4.6 12.6a3.1 3.1 0 0 1-.2-6.2A5.2 5.2 0 0 1 14.5 6a3.3 3.3 0 0 1 .2 6.6h-1.6"/>',
         '<path d="m9.7 11-2 3.3h3.1l-1.4 3.5 4-5h-3l1-1.8"/>',
         '<path d="M27.3 3.6a1.3 1.3 0 0 1 2.3 0l6.1 10.8a1.3 1.3 0 0 1-1.1 1.9H22.3a1.3 1.3 0 0 1-1.1-1.9z"/>',
         '<path d="M28.5 8v3.7m0 2.2h.01"/>',
-        '</svg></span>'
-      ].join('')
+        '</svg>'
+    ].join(''), 'thunderstorm']],
+    ['MIST', ['Dunst / Leichter Nebel', '⚌⚠', 'visibility']],
+    ['', ['Keine Wetterangabe', seaWeatherIcon('<path d="M4 9h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>')]]
+  ])
+
+  function renderWeatherValueMarkup (weatherCode) {
+    if (weatherCode === null) {
+      return '<span class="ostsee-ts-weather-missing">Kein Datensatz</span>'
     }
 
-    if (/\bFOG\b/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Nebel" aria-label="Nebel">☰⚠</span>'
+    const code = String(weatherCode ?? '').trim()
+    const normalizedCode = code.toUpperCase()
+    const sign = SEA_WEATHER_SIGNS.get(normalizedCode === 'BR' ? 'MIST' : normalizedCode)
+    if (!sign) {
+      return `<span class="ostsee-ts-weather">${escapeHtml(code)}</span>`
     }
-
-    if (/\bMIST\b|\bBR\b/.test(normalizedCode)) {
-      return '<span class="ostsee-ts-weather ostsee-ts-weather--visibility" title="Dunst / Leichter Nebel" aria-label="Dunst / Leichter Nebel">⚌⚠</span>'
-    }
-
-    return `<span class="ostsee-ts-weather">${escapeHtml(
-      getWeatherDisplayValue(normalizedCode)
-    )}</span>`
+    const [name, icon, warning] = sign
+    const warningClass = warning ? ` ostsee-ts-weather--${warning}` : ''
+    return `<span class="ostsee-ts-weather${warningClass}" role="img" title="${name}" aria-label="${name}">${icon}</span>`
   }
 
   const GEOZEIT_WEEKDAY_TO_UTC = {
@@ -3107,7 +3081,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const weatherCells = slots
           .map((slot, index) => {
             const row = rowsBySlot.get(slot.key)
-            return `<td${getSlotAttributes(index)}>${renderWeatherValueMarkup(row?.weather || '')}</td>`
+            return `<td${getSlotAttributes(index)}>${renderWeatherValueMarkup(row ? (row.weather ?? '') : null)}</td>`
           })
           .join('')
 
@@ -3448,7 +3422,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const mapDescription = missingMapNames.length
       ? `Keine Kartenzuordnung für: ${missingMapNames.join(', ')}. Diese Gebiete bleiben in der Liste auswählbar.`
       : ''
-    const header = reportElement.querySelector(
+    const controls = reportElement.querySelector('.sea-timeseries-controls')
+    const header = controls || reportElement.querySelector(
       '.nordatlantik-report__header, .sea-region-report__header, .boden-seewetter__forecast-heading'
     )
     const areasByName = new Map(
@@ -3492,7 +3467,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!header) {
       throw new Error('Seegebietsauswahl benötigt einen Berichtskopf')
     }
-    header.insertAdjacentHTML('beforeend', [
+    header.insertAdjacentHTML(controls ? 'afterbegin' : 'beforeend', [
       '<div class="sea-area-filter">',
       `<button type="button" class="sea-area-filter__toggle" aria-expanded="${previousView.open}" aria-controls="sea-area-filter-panel-${key}">`,
       `Gebiete auswählen · ${state.known.length - state.excluded.length} von ${state.known.length}`,
@@ -3646,6 +3621,7 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSeaAreaFilter(toggle)
         return
       }
+      activeSeaWeatherLegend?.close(false)
       if (bodenFrontLegendElement?.open) {
         bodenFrontLegendElement.open = false
       }
@@ -3666,6 +3642,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         updateSeaRegionWeatherText(reportElement)
         positionSeaAreaFilter(reportElement)
+        if (activeSeaWeatherLegend?.report === reportElement) activeSeaWeatherLegend.layout()
       }, true)
       seaReportWeatherListeners.add(reportElement)
     }
@@ -3733,6 +3710,107 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSeaRegionWeatherText(reportElement)
   }
 
+  function setupSeaWeatherLegend (report, key) {
+    const timeseries = report.querySelector('.nordatlantik-report__timeseries, .sea-region-report__timeseries')
+    const wrap = timeseries?.querySelector('.ostsee-ts-wrap')
+    if (!wrap) return
+
+    const id = `sea-weather-legend-${key}`
+    const controls = report.querySelector('.sea-timeseries-controls')
+    controls.insertAdjacentHTML('beforeend',
+      `<button type="button" class="sea-weather-legend-button" aria-expanded="false" aria-controls="${id}">Legende</button>`
+    )
+    const toggle = controls.querySelector('.sea-weather-legend-button')
+    const items = ['RAIN', 'SH', 'DZ', 'SN', 'RASN', 'FOG', 'TS', '', null].map(code => {
+      const name = code === null ? 'Kein Datensatz' : SEA_WEATHER_SIGNS.get(code)[0]
+      return `<li><span class="sea-weather-legend__symbol" aria-hidden="true">${code === null ? '' : renderWeatherValueMarkup(code)}</span>${name}</li>`
+    }).join('')
+    timeseries.insertAdjacentHTML('beforeend', [
+      `<section class="sea-weather-legend" id="${id}" aria-labelledby="${id}-heading" hidden>`,
+      `<header class="sea-weather-legend__heading"><h4 id="${id}-heading">Wetterzeichen und Windpfeile</h4>`,
+      '<button type="button" class="sea-weather-legend-button">Schließen</button></header>',
+      '<div class="sea-weather-legend__body" tabindex="0" role="region" aria-label="Legendeninhalt">',
+      `<ul>${items}</ul><p>→ Westwind – kommt aus Westen und weht nach Osten.</p>`,
+      '</div></section>'
+    ].join(''))
+    const panel = timeseries.querySelector('.sea-weather-legend')
+    const closeButton = panel.querySelector('button')
+    const supportsPopover = typeof panel.showPopover === 'function'
+    let scrollLeft
+    let scrollTop
+
+    function layout () {
+      const sideBySide = timeseries.clientWidth >= 960 && timeseries.clientHeight >= 220 && window.innerHeight >= 560
+      const focused = panel.contains(document.activeElement) ? document.activeElement : null
+      timeseries.classList.toggle('has-side-legend', sideBySide)
+      panel.classList.toggle('is-overlay', !sideBySide)
+      if (sideBySide) {
+        if (panel.hasAttribute('popover')) {
+          panel.hidePopover()
+          panel.removeAttribute('popover')
+          focused?.focus({ preventScroll: true })
+        } else if (panel.parentElement !== timeseries) {
+          timeseries.append(panel)
+          focused?.focus({ preventScroll: true })
+        }
+        return
+      }
+
+      // Anchor above or below the opener so it remains available on short screens.
+      const buttonRect = toggle.getBoundingClientRect()
+      const above = buttonRect.top
+      const below = window.innerHeight - buttonRect.bottom
+      const useAbove = above > below
+      panel.classList.toggle('is-above', useAbove)
+      panel.style.setProperty('--legend-anchor', `${useAbove ? below + buttonRect.height : above + buttonRect.height}px`)
+      panel.style.setProperty('--legend-room', `${useAbove ? above : below}px`)
+      if (supportsPopover && !panel.hasAttribute('popover')) {
+        panel.setAttribute('popover', 'manual')
+        panel.showPopover()
+        focused?.focus({ preventScroll: true })
+      } else if (!supportsPopover && panel.parentElement === timeseries) {
+        // Older Safari needs the overlay outside the transformed carousel.
+        document.body.append(panel)
+        focused?.focus({ preventScroll: true })
+      }
+    }
+
+    function close (restoreFocus = true) {
+      activeSeaWeatherLegend = null
+      if (panel.hasAttribute('popover')) {
+        panel.hidePopover()
+        panel.removeAttribute('popover')
+      }
+      panel.hidden = true
+      if (panel.parentElement !== timeseries) timeseries.append(panel)
+      timeseries.classList.remove('has-side-legend')
+      toggle.setAttribute('aria-expanded', 'false')
+      wrap.scrollLeft = scrollLeft
+      wrap.scrollTop = scrollTop
+      updateSeaTimeseriesScrollHint(report)
+      if (restoreFocus) toggle.focus({ preventScroll: true })
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!panel.hidden) {
+        close()
+        return
+      }
+      activeSeaWeatherLegend?.close(false)
+      const filterToggle = getOpenSeaAreaFilterToggle()
+      if (filterToggle) closeSeaAreaFilter(filterToggle)
+      scrollLeft = wrap.scrollLeft
+      scrollTop = wrap.scrollTop
+      panel.hidden = false
+      toggle.setAttribute('aria-expanded', 'true')
+      activeSeaWeatherLegend = { report, close, layout }
+      layout()
+      updateSeaTimeseriesScrollHint(report)
+      closeButton.focus({ preventScroll: true })
+    })
+    closeButton.addEventListener('click', () => close())
+  }
+
   window.addEventListener('resize', () => {
     document.querySelectorAll('.sea-region-report')
       .forEach(updateSeaRegionWeatherText)
@@ -3744,6 +3822,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     document.querySelectorAll('.nordatlantik-report, .sea-region-report')
       .forEach(updateSeaTimeseriesScrollHint)
+    activeSeaWeatherLegend?.layout()
   })
 
   function getSeaReportStatusLabel (payload, status) {
@@ -3755,6 +3834,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    if (activeSeaWeatherLegend?.report === nordatlantikReportElement) activeSeaWeatherLegend.close(false)
     const previousView = captureSeaAreaView(nordatlantikReportElement)
     const existingSituation = nordatlantikReportElement.querySelector(
       '.nordatlantik-report__situation'
@@ -3807,10 +3887,12 @@ document.addEventListener('DOMContentLoaded', () => {
       `<h3 class="nordatlantik-report__period">Vorhersagen von ${escapeHtml(
         payload.forecastPeriod
       )} UTC</h3>`,
+      '<div class="sea-timeseries-controls"></div>',
       '</header>',
       `<section class="nordatlantik-report__timeseries" aria-label="Streckenwetter-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint nordatlantik-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
     updatePageSwitcherLocation()
+    setupSeaWeatherLegend(nordatlantikReportElement, 'nordatlantik')
     setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView, {
       groups: NORDATLANTIK_AREA_GROUPS
     })
@@ -4455,6 +4537,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    if (activeSeaWeatherLegend?.report === reportElement) activeSeaWeatherLegend.close(false)
     const previousView = captureSeaAreaView(reportElement)
     const existingSituation = reportElement.querySelector(
       '.sea-region-report__situation'
@@ -4516,12 +4599,14 @@ document.addEventListener('DOMContentLoaded', () => {
       `<h3 class="sea-region-report__period">Vorhersagen von ${escapeHtml(
         payload.forecastPeriod
       )} UTC</h3>`,
+      '<div class="sea-timeseries-controls"></div>',
       '</header>',
       `<section class="sea-region-report__timeseries" aria-label="${escapeHtml(
         config.label
       )}-Zeitreihe">${tableMarkup}<span class="sea-report__scroll-hint sea-region-report__scroll-hint" aria-hidden="true" hidden>Weitere Zeiten →</span></section>`
     ].join('')
     updatePageSwitcherLocation()
+    setupSeaWeatherLegend(reportElement, config.key)
     setupSeaAreaFilter(reportElement, config.key, payload, previousView, { groups: config.areaGroups })
     setupSeaRegionWeatherText(reportElement)
     setupSeaTimeseriesScrollHint(reportElement)
@@ -4582,6 +4667,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.textContent = expanded ? 'Weiterlesen' : 'Weniger anzeigen'
       updateSeaRegionWeatherText(reportElement)
       positionSeaAreaFilter(reportElement)
+      if (activeSeaWeatherLegend?.report === reportElement) activeSeaWeatherLegend.layout()
     })
     setupSeaRegionWeatherSwipe(button)
     updateSeaRegionWeatherText(reportElement)
@@ -6489,6 +6575,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     if (previousPageIndex !== currentPageIndex) {
+      activeSeaWeatherLegend?.close(false)
       const previousPageElement = document.querySelector(
         `.page[data-page="${previousPageIndex}"]`
       )
@@ -7006,7 +7093,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function isSeaReportInteraction (target) {
     return (
-      target?.closest?.('.upperair-legend') != null ||
+      target?.closest?.('.upperair-legend, .sea-weather-legend, .sea-weather-legend-button') != null ||
       isNordatlantikReportInteraction(target) ||
       isBodenSeewetterReportInteraction(target) ||
       isRegionalSeaReportInteraction(target)
@@ -7703,6 +7790,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (event.key === 'Escape') {
+      if (activeSeaWeatherLegend) {
+        event.preventDefault()
+        activeSeaWeatherLegend.close()
+        return
+      }
       const toggle = getOpenSeaAreaFilterToggle()
       if (toggle) {
         event.preventDefault()
@@ -7714,7 +7806,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (
       event.target.closest(
         'button, input, select, textarea, a, [contenteditable="true"], summary, details'
-      )
+      ) || event.target.closest('.sea-weather-legend')
     ) {
       return
     }

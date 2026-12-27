@@ -1152,6 +1152,21 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   font-weight: 700;
 }
 
+.ostsee-ts-weather-icon {
+  width: 1.65em;
+  height: 1.24em;
+  vertical-align: middle;
+}
+
+.ostsee-ts-weather-missing {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .ostsee-ts-weather--thunderstorm,
 .ostsee-ts-weather--visibility {
   min-width: 2.25em;
