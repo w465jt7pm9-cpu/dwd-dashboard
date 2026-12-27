@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <!-- Generated for a dedicated preview branch. Do not merge into production. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; worker-src 'none'" />
+    <script>
+      ;(() => {
+        const storage = new Map([['dwdLastCarouselPage', 'nordsee']])
+        Object.defineProperty(window, 'localStorage', { value: {
+          getItem: key => storage.get(key) ?? null,
+          setItem: (key, value) => storage.set(key, String(value))
+        } })
+        const originalFetch = window.fetch.bind(window)
+        window.fetch = (resource, options) => {
+          if (typeof resource === 'string' && /^https:\/\/www\.dwd\.de\/DE\/leistungen\/(seevorhersage|streckenseewetterbericht)/.test(resource)) {
+            return Promise.resolve(new Response("\u003ch2>Streckenwetter – Beispieldaten, am 29.11.2026, 11.00 UTC\u003c/h2>\n    \u003cb>Wetterlage:\u003c/b>\u003cbr>Feste Beispieldaten, kein aktueller Wetterbericht.\n    \u003ctable>\n      \u003ccaption>Vorhersagen von So, 29.11.2026 00 UTC\u003c/caption>\n      \u003csummary>Vorhersagen von So, 29.11.2026 00 UTC\u003c/summary>\n      \n    \u003ctr>\u003ctd colspan=\"7\">Beispielgebiet 1 (54.00N 8.00E) WT: 9 C\u003c/td>\u003c/tr>\n    \u003ctr>\u003ctd>So\u003c/td>\u003ctd>00\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>04\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>RAIN\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>08\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>SH\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>12\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>RAIN\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>16\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>RASN\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>20\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>SN\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mo\u003c/td>\u003ctd>00\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mo\u003c/td>\u003ctd>04\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mo\u003c/td>\u003ctd>08\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mo\u003c/td>\u003ctd>12\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mo\u003c/td>\u003ctd>16\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mo\u003c/td>\u003ctd>20\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Di\u003c/td>\u003ctd>00\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Di\u003c/td>\u003ctd>04\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Di\u003c/td>\u003ctd>08\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Di\u003c/td>\u003ctd>12\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Di\u003c/td>\u003ctd>16\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Di\u003c/td>\u003ctd>20\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\n      \n    \u003ctr>\u003ctd colspan=\"7\">Beispielgebiet 2 (54.00N 8.00E) WT: 9 C\u003c/td>\u003c/tr>\n    \u003ctr>\u003ctd>So\u003c/td>\u003ctd>00\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>04\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>DZ\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>08\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>RAIN\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>12\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>FOG\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>16\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>TS\u003c/td>\u003c/tr>\n      \n    \u003ctr>\u003ctd colspan=\"7\">Beispielgebiet 3 (54.00N 8.00E) WT: 9 C\u003c/td>\u003c/tr>\n    \u003ctr>\u003ctd>So\u003c/td>\u003ctd>00\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>TRACER\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>04\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>08\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>12\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>16\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>20\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\n      \n    \u003ctr>\u003ctd colspan=\"7\">Beispielgebiet 4 (54.00N 8.00E) WT: 9 C\u003c/td>\u003c/tr>\n    \u003ctr>\u003ctd>So\u003c/td>\u003ctd>00\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>04\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>08\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>12\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>16\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>So\u003c/td>\u003ctd>20\u003c/td>\u003ctd>W\u003c/td>\u003ctd>6\u003c/td>\u003ctd>8\u003c/td>\u003ctd>2.5\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\n    \u003c/table>", { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
+          }
+          return originalFetch(resource, options)
+        }
+      })()
+    </script>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Wetter" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <script>
+      try {
+        if (localStorage.getItem('dwdLastCarouselPage')) {
+          document.documentElement.classList.add('carousel-restoring')
+        }
+      } catch (error) {
+        console.warn('Carousel-Seite konnte nicht gelesen werden:', error)
+      }
+      window.addEventListener('load', () => {
+        document.documentElement.classList.remove('carousel-restoring')
+      })
+    </script>
+    <title>Testdaten – DWD Seewetter-Legende</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="images/icon-192.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="512x512"
+      href="images/icon-512.png"
+    />
+    <!-- Design tokens – colors, spacing, typography variables -->
+    <link rel="stylesheet" href="css/tokens.css" />
+    <!-- Base styles: resets and global HTML element styles -->
+    <link rel="stylesheet" href="css/base.css" />
+    <!-- Layout: grid, flex, and structural layout classes -->
+    <link rel="stylesheet" href="css/layout.css" />
+    <!-- Components: reusable UI components styles -->
+    <link rel="stylesheet" href="css/components.css" />
+    <!-- Utilities: helper classes for margin, padding, etc. -->
+    <link rel="stylesheet" href="css/utilities.css" />
+  </head>
+  <body>
+    <div
+      class="offline-banner is-hidden"
+      id="offlineBanner"
+      role="status"
+      aria-live="polite"
+    >
+      Offline · letzter Stand <span id="offlineStamp">—</span>
+    </div>
+    <div class="app-shell safe-bottom">
+      <div
+        class="install-hint is-hidden"
+        id="installHint"
+        role="note"
+        aria-live="polite"
+      >
+        <span>Safari → Teilen → Zum Home-Bildschirm</span
+        ><button
+          class="install-hint__close"
+          id="installHintClose"
+          type="button"
+          aria-label="Hinweis schließen"
+        >
+          ×
+        </button>
+      </div>
+      <div class="viewport" id="viewport">
+        <div class="carousel" id="carousel">
+          <section
+            class="page"
+            data-page="0"
+            data-page-id="boden-seewetter"
+            aria-label="Wetterlage &amp; Seewetter"
+          >
+            <main class="boden-seewetter-page" id="bodenSeewetterPage">
+              <div class="boden-seewetter-map-controls">
+                <details class="boden-seewetter-front-legend">
+                  <summary><span>Legende</span><span aria-hidden="true">ⓘ</span></summary>
+                  <div class="boden-seewetter-front-legend__content">
+                    <svg
+                      class="boden-seewetter-front-legend__sketch"
+                      viewBox="0 0 300 132"
+                      role="img"
+                      aria-label="Skizze: Wind um Tief und Hoch. Um das Tief mit engen Linien weht der Wind stärker und gegen den Uhrzeigersinn, um das Hoch mit weiten Linien schwächer und im Uhrzeigersinn."
+                    >
+                      <defs>
+                        <marker id="bodenLegendArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                          <path d="M0 0 10 5 0 10Z" fill="#9fd3ff" />
+                        </marker>
+                      </defs>
+                      <g fill="none" stroke="#c9d6e3" stroke-width="1.5">
+                        <ellipse cx="75" cy="62" rx="16" ry="12" />
+                        <ellipse cx="75" cy="62" rx="32" ry="24" />
+                        <ellipse cx="75" cy="62" rx="48" ry="36" />
+                        <ellipse cx="225" cy="62" rx="22" ry="16" />
+                        <ellipse cx="225" cy="62" rx="62" ry="46" />
+                      </g>
+                      <g fill="none" stroke="#9fd3ff" stroke-width="2.5" marker-end="url(#bodenLegendArrow)">
+                        <path d="M90 38H60" />
+                        <path d="M60 86H90" />
+                        <path d="M210 16H240" />
+                        <path d="M240 108H210" />
+                      </g>
+                      <g fill="#fff" font-size="18" font-weight="700" text-anchor="middle">
+                        <text x="75" y="68">T</text>
+                        <text x="225" y="68">H</text>
+                      </g>
+                      <g fill="#c9d6e3" font-size="11" text-anchor="middle">
+                        <text x="75" y="128">eng = mehr Wind</text>
+                        <text x="225" y="128">weit = weniger Wind</text>
+                      </g>
+                    </svg>
+                    <p class="boden-seewetter-front-legend__heading">Luftdruck und Wind</p>
+                    <ul>
+                      <li><strong>Boden:</strong> Luftdruck auf Meereshöhe umgerechnet</li>
+                      <li><strong>H / T:</strong> Hoch- / Tiefdruckgebiet</li>
+                      <li><strong>Schwarze Linien (Isobaren):</strong> gleicher Luftdruck, alle 5 hPa</li>
+                      <li><strong>Enge Linien:</strong> meist stärkerer Wind</li>
+                      <li>Wind weht um ein Tief gegen den Uhrzeigersinn, um ein Hoch im Uhrzeigersinn.</li>
+                      <li><strong>Rücken zum Wind:</strong> Das Tief liegt links.</li>
+                    </ul>
+                    <p class="boden-seewetter-front-legend__heading">Fronten – was bedeutet das an Bord?</p>
+                    <ul class="boden-seewetter-front-legend__fronts">
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="rote Linie mit Halbkreisen"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#ea3323" stroke-width="2.5" /><path d="M8 12a4 4 0 0 1 8 0ZM26 12a4 4 0 0 1 8 0Z" fill="#ea3323" /></svg>
+                        <span><strong>Warmfront:</strong> vorher oft länger Regen und abnehmende Sicht; danach dreht der Wind nach rechts.</span>
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="blaue Linie mit Dreiecken"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#0000f5" stroke-width="2.5" /><path d="M8 12l4-7 4 7ZM26 12l4-7 4 7Z" fill="#0000f5" /></svg>
+                        <span><strong>Kaltfront:</strong> Böen und Schauer, der Wind dreht nach rechts; danach meist bessere Sicht.</span>
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="pinke Linie mit Dreiecken und Halbkreisen"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 12H42" stroke="#e088e9" stroke-width="2.5" /><path d="M8 12l4-7 4 7ZM26 12a4 4 0 0 1 8 0Z" fill="#e088e9" /></svg>
+                        <span><strong>Okklusion:</strong> Merkmale von Warm- und Kaltfront gemischt.</span>
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 44 16" role="img" aria-label="orange Linie mit Fischgrätmuster"><rect width="44" height="16" rx="3" fill="#8892a2" stroke="#66758a" /><path d="M2 8H42" stroke="#f59a2a" stroke-width="2.5" /><path d="M14 8 8 2M24 8l-6 6M34 8l-6-6" stroke="#f59a2a" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
+                        <span><strong>Konvergenz:</strong> Wind strömt zusammen; Schauer oder Gewitter möglich.</span>
+                      </li>
+                    </ul>
+                    <p class="boden-seewetter-front-legend__note">Halbkreise und Dreiecke zeigen die Zugrichtung der Front.</p>
+                    <p class="boden-seewetter-front-legend__note">Typische Merkmale, keine Vorhersage.</p>
+                    <p class="boden-seewetter-front-legend__heading">Stationen und Zeit</p>
+                    <ul>
+                      <li><strong>Kleine Zahlen und Zeichen:</strong> Stationsmeldungen, u.&nbsp;a. Temperatur, Luftdruck, Wind und Wetter</li>
+                      <li class="boden-seewetter-front-legend__time">Karte UTC · jetzt MEZ: 12&nbsp;UTC = 13&nbsp;Uhr&nbsp;MEZ</li>
+                    </ul>
+                  </div>
+                </details>
+              </div>
+              <figure class="card boden-seewetter-analysis-card">
+                <img
+                  data-base="WX_URL"
+                  data-path="bwk_bodendruck_na_ana.png"
+                  alt="DWD-Bodenluftdruck-Analysekarte; Gültigkeitszeit und Legende auf der Karte"
+                />
+              </figure>
+              <section
+                class="boden-seewetter-grid"
+                aria-label="Bodenluftdruck-Prognosekarten"
+              >
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_v36.png"
+                    alt="Bodenluftdruck H+36, Modelllauf 12 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+36 · Lauf 12 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_036.png"
+                    alt="Bodenluftdruck H+36, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+36 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_060.png"
+                    alt="Bodenluftdruck H+60, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+60 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_084.png"
+                    alt="Bodenluftdruck H+84, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+84 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_tkboden_na_108.png"
+                    alt="Bodenluftdruck H+108, Modelllauf 00 UTC"
+                  />
+                  <figcaption class="boden-seewetter-card__label">
+                    H+108 · Lauf 00 UTC
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="boden-seewetter-report boden-seewetter-current"
+                id="bodenSeewetterCurrent"
+                aria-label="Seewetterbericht Nord- und Ostsee"
+              >
+                <p class="boden-seewetter-status" aria-live="polite">
+                  Seewetterbericht wird geladen ...
+                </p>
+              </section>
+              <section
+                class="boden-seewetter-report boden-seewetter-midterm"
+                id="bodenSeewetterMidterm"
+                aria-label="Mittelfrist-Seewetterbericht Nord- und Ostsee"
+              >
+                <p class="boden-seewetter-status" aria-live="polite">
+                  Mittelfrist-Seewetterbericht wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section
+            class="page"
+            data-page="1"
+            data-page-id="nordsee"
+            aria-label="Seegang Nordsee mit Zeitreihe"
+          >
+            <main class="sea-region-page">
+              <section class="sea-region-grid" aria-label="Nordsee Seegang">
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="nordsa_00.png"
+                    alt="Nordsee Seegang +00"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="0"
+                  >
+                    +00h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="nordsa_24.png"
+                    alt="Nordsee Seegang +24"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="24"
+                  >
+                    +24h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="nordsa_48.png"
+                    alt="Nordsee Seegang +48"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="48"
+                  >
+                    +48h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="nordsa_72.png"
+                    alt="Nordsee Seegang +72"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="72"
+                  >
+                    +72h
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="sea-region-report"
+                id="regionalSeaReport-nordsee"
+                aria-label="Nordsee Seewettervorhersage"
+              >
+                <p class="sea-region-report__status" aria-live="polite">
+                  Nordsee-Zeitreihe wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section
+            class="page"
+            data-page="2"
+            data-page-id="ostsee"
+            aria-label="Seegang Ostsee mit Zeitreihe"
+          >
+            <main class="sea-region-page">
+              <section class="sea-region-grid" aria-label="Ostsee Seegang">
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="ostsa_00.png"
+                    alt="Ostsee Seegang +00"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="0"
+                  >
+                    +00h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="ostsa_24.png"
+                    alt="Ostsee Seegang +24"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="24"
+                  >
+                    +24h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="ostsa_48.png"
+                    alt="Ostsee Seegang +48"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="48"
+                  >
+                    +48h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="ostsa_72.png"
+                    alt="Ostsee Seegang +72"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="72"
+                  >
+                    +72h
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="sea-region-report"
+                id="regionalSeaReport-ostsee"
+                aria-label="Ostsee Seewettervorhersage"
+              >
+                <p class="sea-region-report__status" aria-live="polite">
+                  Ostsee-Zeitreihe wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section class="page" data-page="3" data-page-id="nordatlantik" aria-label="Seegang Nordatlantik">
+            <main class="nordatlantik-page" id="nordatlantikPage">
+              <section class="nordatlantik-grid" aria-label="Nordatlantik Seegang">
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="na_00.png"
+                    alt="Nordatlantik Seegang +00"
+                  />
+                  <figcaption
+                    class="nordatlantik-card__label"
+                    data-horizon="0"
+                  >
+                    +00h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="na_36.png"
+                    alt="Nordatlantik Seegang +36"
+                  />
+                  <figcaption
+                    class="nordatlantik-card__label"
+                    data-horizon="36"
+                  >
+                    +36h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="na_60.png"
+                    alt="Nordatlantik Seegang +60"
+                  />
+                  <figcaption
+                    class="nordatlantik-card__label"
+                    data-horizon="60"
+                  >
+                    +60h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="na_84.png"
+                    alt="Nordatlantik Seegang +84"
+                  />
+                  <figcaption
+                    class="nordatlantik-card__label"
+                    data-horizon="84"
+                  >
+                    +84h
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="nordatlantik-report"
+                id="nordatlantikReport"
+                aria-label="Streckenwetterbericht Englischer Kanal bis Kanarische Inseln"
+              >
+                <p class="nordatlantik-report__status" aria-live="polite">
+                  Streckenwetterbericht wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section
+            class="page"
+            data-page="4"
+            data-page-id="mittelmeer-west"
+            aria-label="Seegang Mittelmeer West mit Zeitreihe"
+          >
+            <main class="sea-region-page">
+              <section
+                class="sea-region-grid"
+                aria-label="Westliches Mittelmeer Seegang"
+              >
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="wmitme_00.png"
+                    alt="Westliches Mittelmeer Seegang +00"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="0"
+                  >
+                    +00h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="wmitme_24.png"
+                    alt="Westliches Mittelmeer Seegang +24"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="24"
+                  >
+                    +24h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="wmitme_48.png"
+                    alt="Westliches Mittelmeer Seegang +48"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="48"
+                  >
+                    +48h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="wmitme_72.png"
+                    alt="Westliches Mittelmeer Seegang +72"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="72"
+                  >
+                    +72h
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="sea-region-report"
+                id="regionalSeaReport-mittelmeer-west"
+                aria-label="Seewettervorhersage Westliches Mittelmeer"
+              >
+                <p class="sea-region-report__status" aria-live="polite">
+                  Westliche Mittelmeer-Zeitreihe wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section
+            class="page"
+            data-page="5"
+            data-page-id="mittelmeer-ost"
+            aria-label="Seegang Mittelmeer Ost mit Zeitreihe"
+          >
+            <main class="sea-region-page">
+              <section
+                class="sea-region-grid"
+                aria-label="Östliches Mittelmeer Seegang"
+              >
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="omitme_00.png"
+                    alt="Östliches Mittelmeer Seegang +00"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="0"
+                  >
+                    +00h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="omitme_24.png"
+                    alt="Östliches Mittelmeer Seegang +24"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="24"
+                  >
+                    +24h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="omitme_48.png"
+                    alt="Östliches Mittelmeer Seegang +48"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="48"
+                  >
+                    +48h
+                  </figcaption>
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_SEE"
+                    data-path="omitme_72.png"
+                    alt="Östliches Mittelmeer Seegang +72"
+                  />
+                  <figcaption
+                    class="sea-region-card__label"
+                    data-horizon="72"
+                  >
+                    +72h
+                  </figcaption>
+                </figure>
+              </section>
+              <section
+                class="sea-region-report"
+                id="regionalSeaReport-mittelmeer-ost"
+                aria-label="Seewettervorhersage Östliches Mittelmeer"
+              >
+                <p class="sea-region-report__status" aria-live="polite">
+                  Östliche Mittelmeer-Zeitreihe wird geladen ...
+                </p>
+              </section>
+            </main>
+          </section>
+          <section class="page" data-page="6" data-page-id="hoehenwetter" aria-label="Höhenwetter">
+            <div class="upperair-page">
+              <div class="upperair-controls">
+              <details class="upperair-legend">
+                <summary>Legende <span aria-hidden="true">ⓘ</span></summary>
+                <div class="upperair-legend__content" tabindex="0" role="region" aria-label="Höhenwetter lesen und für den Törn einordnen">
+                  <h1>Höhenwetter lesen</h1>
+                  <p class="upperair-legend__intro">Oben lenkt · Mitte befeuchtet · Unten zeigt die Luftmasse</p>
+                  <p>Die Karten zeigen das Wetter in verschiedenen Höhen, nicht die Bedingungen direkt an Bord. Die tatsächliche Höhe der Druckflächen schwankt mit der Wetterlage.</p>
+                  <p><strong>Typische Höhen:</strong></p>
+                  <ul class="upperair-legend__height-list">
+                    <li><strong>Verkehrsflugzeuge:</strong> 9–12 km · FL 300–400</li>
+                    <li><strong>500 hPa:</strong> etwa 5,5 km · FL 180</li>
+                    <li><strong>700 hPa:</strong> etwa 3 km · FL 100</li>
+                    <li><strong>850 hPa:</strong> etwa 1,5 km · FL 050</li>
+                    <li><strong>Meer:</strong> Bezugshöhe für die Bedingungen an Bord</li>
+                  </ul>
+                  <figure class="upperair-legend__atmosphere">
+                    <svg viewBox="0 0 320 220" role="img" aria-labelledby="upperairLayersTitle upperairLayersDescription">
+                      <title id="upperairLayersTitle">Höhenvergleich von Meer bis Reiseflughöhe</title>
+                      <desc id="upperairLayersDescription">Schematische, nicht maßstabsgetreue Anordnung: über dem Meer liegen 850 hPa bei ungefähr 1,5 Kilometern und FL 050, 700 hPa bei ungefähr 3 Kilometern und FL 100 sowie 500 hPa bei ungefähr 5,5 Kilometern und FL 180. Ein stilisiertes Verkehrsflugzeug und ein Segelboot veranschaulichen den Höhenvergleich.</desc>
+                      <rect width="320" height="220" rx="10" fill="#354a69" />
+                      <g fill="#edf4ff" font-family="sans-serif" font-size="13">
+                        <text x="16" y="22" font-weight="700">Verkehrsflugzeuge</text>
+                        <text x="16" y="42">Reiseflug oft 9–12 km · FL 300–400</text>
+                      </g>
+                      <g transform="translate(230 7)">
+                        <path d="M78 18 49 16 28 2h-7l11 14-19-2-8-5-3 1 5 10-5 10 3 1 8-5 19-2-11 14h7l21-14 29-2 8-3Z" fill="#edf4ff" />
+                        <path d="m54 18 11 2-11 2" fill="#9fd3ff" />
+                        <path d="m39 16 8 1m-8 5 8-1" fill="none" stroke="#9fd3ff" stroke-linecap="round" stroke-width="1.5" />
+                        <ellipse cx="43" cy="12" rx="3" ry="3.5" fill="#c8e3ff" />
+                        <ellipse cx="43" cy="26" rx="3" ry="3.5" fill="#c8e3ff" />
+                      </g>
+                      <path d="M12 56H308" stroke="#71849a" />
+                      <g fill="none" stroke-width="2">
+                        <path d="M12 94Q88 82 164 94T308 94" stroke="#b8dcff" />
+                        <path d="M12 132Q88 120 164 132T308 132" stroke="#b9dfab" />
+                        <path d="M12 170Q88 158 164 170T308 170" stroke="#ffe0a6" />
+                      </g>
+                      <g font-family="sans-serif" font-size="13" font-weight="700">
+                        <text x="18" y="71" fill="#b8dcff">500 hPa · ≈ 5,5 km · FL 180</text>
+                        <text x="18" y="109" fill="#b9dfab">700 hPa · ≈ 3 km · FL 100</text>
+                        <text x="18" y="147" fill="#ffe0a6">850 hPa · ≈ 1,5 km · FL 050</text>
+                      </g>
+                      <path d="M0 188q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v32H0Z" fill="#447e9e" />
+                      <path d="M8 201q14-5 28 0t28 0m118 0q14-5 28 0t28 0" fill="none" stroke="#8bbbd3" stroke-linecap="round" stroke-width="1.5" opacity=".65" />
+                      <g transform="translate(251 177)" stroke-linejoin="round">
+                        <path d="M28 3v26" fill="none" stroke="#edf4ff" stroke-linecap="round" stroke-width="2.5" />
+                        <path d="m25 7-16 20h16Z" fill="#edf4ff" />
+                        <path d="m31 11 17 16H31Z" fill="#b8dcff" />
+                        <path d="M28 5 35 9H28Z" fill="#f3a65a" />
+                        <path d="M2 29h52l-8 9H11Z" fill="#edf4ff" stroke="#c5e6f7" stroke-width="1" />
+                        <circle cx="18" cy="33" r="1.2" fill="#447e9e" stroke="none" />
+                        <circle cx="26" cy="33" r="1.2" fill="#447e9e" stroke="none" />
+                        <path d="M1 41q12 4 24 0m5 0q12 4 24 0" fill="none" stroke="#b8dcff" stroke-linecap="round" stroke-width="1.5" />
+                      </g>
+                      <text x="16" y="211" fill="#fff" font-family="sans-serif" font-size="13">Meer · Bezug an Bord</text>
+                    </svg>
+                    <figcaption>Skizze nicht maßstabsgetreu. FL (Flight Level) ist Druckhöhe bei Standarddruck 1013,25 hPa: FL 180 entspricht 18.000 Fuß, keiner festen Höhe über dem Meer.</figcaption>
+                  </figure>
+                  <div class="upperair-legend__levels">
+                    <section aria-labelledby="upperair500Heading">
+                      <h2 id="upperair500Heading"><span>Höhenströmung und Wetterentwicklung</span> 500 hPa · etwa 5,5 km über dem Meer</h2>
+                      <p><strong>Ablesen:</strong> Schwarze Linien zeigen die Höhenlage der Druckfläche. Die Zahlen stehen in Zehnermetern (552 = 5.520 m). Farben und gestrichelte Linien zeigen die Temperatur in °C. H/T kennzeichnen Höhenhochs und Höhentiefs, W/K warme und kalte Bereiche.</p>
+                      <svg class="upperair-legend__sketch" viewBox="0 0 300 88" role="img" aria-label="Schematische Höhenlinien: Ein Trog reicht nach Süden, ein Keil nach Norden. Keine aktuelle Wetterlage.">
+                        <g fill="none" stroke="#1b2634" stroke-width="2">
+                          <path d="M5 18C45 18 44 66 90 66S143 12 190 12 246 40 295 40" />
+                          <path d="M5 28C45 28 44 76 90 76S143 22 190 22 246 50 295 50" />
+                        </g>
+                        <g fill="#1b2634" font-size="12" text-anchor="middle">
+                          <text x="90" y="46">Trog</text>
+                          <text x="190" y="47">Keil</text>
+                          <text x="150" y="86" font-size="10">Skizze: oben Norden · unten Süden</text>
+                        </g>
+                      </svg>
+                      <p><strong>Einordnung:</strong> Ein Trog ist ein nach Süden reichender Bereich tieferer Höhenwerte, ein Keil reicht nach Norden. Beide beeinflussen die Höhenströmung und damit die Entwicklung und Zugrichtung von Tiefdruckgebieten.</p>
+                      <p class="upperair-legend__limit"><strong>Grenze:</strong> Die genaue Zugbahn eines Tiefs sowie Wind und Böen an Bord lassen sich nicht direkt ablesen. Der Jetstream verläuft meist höher und ist hier nicht gesondert dargestellt.</p>
+                    </section>
+                    <section aria-labelledby="upperair700Heading">
+                      <h2 id="upperair700Heading"><span>Feuchtigkeit in mittleren Höhen</span> 700 hPa · etwa 3 km über dem Meer</h2>
+                      <p><strong>Ablesen:</strong> Die Karte zeigt die Luftfeuchtigkeit in Prozent. Farben und Linien kennzeichnen feuchte und trockene Bereiche. Werte an der Farbskala ablesen.</p>
+                      <p><strong>Einordnung:</strong> Feuchte Bereiche können auf Wolken und mögliche Niederschläge hinweisen. Mit Bodenwetterkarte und Seewetterbericht abgleichen.</p>
+                      <p class="upperair-legend__limit"><strong>Grenze:</strong> Keine Angaben zu Regenmengen, Böen oder Sicht. Hohe Feuchtigkeit bedeutet nicht automatisch Regen. Auch bei trockener Höhenluft sind tiefe Wolken und Seenebel möglich.</p>
+                    </section>
+                    <section aria-labelledby="upperair850Heading">
+                      <h2 id="upperair850Heading"><span>Temperatur und Luftmassen</span> 850 hPa · etwa 1,5 km über dem Meer</h2>
+                      <p><strong>Ablesen:</strong> Die Karte zeigt Temperatur und Höhenlage der Druckfläche. Farben und Linien kennzeichnen warme und kalte Luftbereiche.</p>
+                      <p><strong>Einordnung:</strong> Temperaturunterschiede und heranströmende warme oder kalte Luft können auf einen Wetterwechsel oder eine nahende Front hinweisen.</p>
+                      <p class="upperair-legend__limit"><strong>Grenze:</strong> Keine direkten Angaben zu Temperatur, Wind oder Böen an der Wasseroberfläche.</p>
+                    </section>
+                  </div>
+                  <section class="upperair-legend__planning" aria-labelledby="upperairPlanningHeading">
+                    <h2 id="upperairPlanningHeading">Für die Törnplanung nutzen</h2>
+                    <ol>
+                      <li><strong>Entwicklung vergleichen:</strong> Analyse und Vorhersagen (+24/+48/+72 Stunden) vergleichen. Modelllauf und Gültigkeitszeit beachten.</li>
+                      <li><strong>Wetterwechsel erkennen:</strong> Herannahende Tiefdrucktröge, feuchte Bereiche und Temperaturänderungen genauer prüfen. Einzelkarten sind keine Entscheidungshilfe zum Auslaufen.</li>
+                      <li><strong>Seewetter prüfen:</strong> Aktuelle Berichte und Warnungen beachten. Wind, Böen, Seegang, Sicht und Gezeiten mit Route, Zeitreserve, Schutzhäfen, Boot und Crew abgleichen.</li>
+                    </ol>
+                    <p class="upperair-legend__limit"><strong>Wichtig:</strong> Die Karten dienen als Lesehilfe, nicht als aktuelle Wetterbewertung. Analysen verbinden Messungen mit Modellberechnungen. Mit zunehmendem Vorhersagezeitraum steigt die Unsicherheit. Gespeicherte Karten können veraltet sein.</p>
+                  </section>
+                </div>
+              </details>
+              </div>
+            <main class="upperair-grid">
+              <section class="upper-row" aria-label="500 hPa">
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_500ht_na_ana.png"
+                    alt="500 hPa Analyse"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_500ht_na_024.png"
+                    alt="500 hPa +24"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_500ht_na_048.png"
+                    alt="500 hPa +48"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_500ht_na_072.png"
+                    alt="500 hPa +72"
+                  />
+                </figure>
+              </section>
+              <section class="upper-row" aria-label="700 hPa">
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_700rf_na_ana.png"
+                    alt="700 hPa Analyse"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_700rf_na_024.png"
+                    alt="700 hPa +24"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_700rf_na_048.png"
+                    alt="700 hPa +48"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_700rf_na_072.png"
+                    alt="700 hPa +72"
+                  />
+                </figure>
+              </section>
+              <section class="upper-row" aria-label="850 hPa">
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_850ht_na_ana.png"
+                    alt="850 hPa Analyse"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_850ht_na_024.png"
+                    alt="850 hPa +24"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_850ht_na_048.png"
+                    alt="850 hPa +48"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="ico_850ht_na_072.png"
+                    alt="850 hPa +72"
+                  />
+                </figure>
+              </section>
+            </main>
+            </div>
+          </section>
+          <section class="page" data-page="7" data-page-id="seewetter-texte" aria-label="DWD-Quellen">
+            <main class="links-page">
+              <div class="links-page__content">
+                <h1 class="links-title">DWD-Quellen</h1>
+                <p class="links-page__online">
+                  Externe DWD-Seiten · Internetverbindung erforderlich
+                </p>
+                <section class="links-page__section" aria-labelledby="dwdForecastHeading">
+                  <h2 id="dwdForecastHeading">Vorhersage</h2>
+                  <p class="links-page__description">
+                    Küstennahe Vorhersage für Nord- und Ostseeküste, nach
+                    Küstenabschnitten gegliedert, für etwa 48 Stunden. Sie
+                    ergänzt die integrierten Seegebietsberichte um diese
+                    küstenspezifische Perspektive.
+                  </p>
+                  <a
+                    class="link-btn"
+                    href="https://www.dwd.de/DE/leistungen/kuestenseewetterbericht/kuestenseewetterbericht.html"
+                    tabindex="0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Küstenseewetterbericht für Nord- und Ostsee (öffnet in neuem Tab)"
+                    >Küstenseewetterbericht für Nord- und Ostsee</a
+                  >
+                </section>
+                <section class="links-page__section" aria-labelledby="dwdObservationsHeading">
+                  <h2 id="dwdObservationsHeading">Beobachtungen</h2>
+                  <a
+                    class="link-btn"
+                    href="https://www.dwd.de/DE/leistungen/windmeldungen/windmeldungen.html"
+                    tabindex="0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Aktuelle Windmeldungen – deutsche Nord- und Ostseeküste (öffnet in neuem Tab)"
+                    >Aktuelle Windmeldungen – deutsche Nord- und Ostseeküste</a
+                  >
+                  <p class="links-page__description">
+                    Beobachtungen der letzten drei Stunden, stündlich
+                    aktualisiert: Windrichtung, Mittelwind und Böen in Beaufort.
+                    Küstenmessungen sind keine Vorhersage und keine Messung am
+                    eigenen Standort.
+                  </p>
+                  <a
+                    class="link-btn"
+                    href="https://www.wettergefahren.de/wetter/seewetter/meldung_nord_ostsee.html"
+                    tabindex="0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Seewettermeldungen – Nord- und Ostsee (öffnet in neuem Tab)"
+                    >Seewettermeldungen – Nord- und Ostsee</a
+                  >
+                  <a
+                    class="link-btn"
+                    href="https://www.wettergefahren.de/wetter/seewetter/meldung_mittelmeer_ostatlantik.html"
+                    tabindex="0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Seewettermeldungen – Mittelmeer und Ostatlantik (öffnet in neuem Tab)"
+                    >Seewettermeldungen – Mittelmeer und Ostatlantik</a
+                  >
+                </section>
+                <footer class="links-page__footer">
+                  <button
+                    class="link-btn"
+                    type="button"
+                    data-feedback-open
+                    aria-haspopup="dialog"
+                  >
+                    Feedback geben
+                  </button>
+                </footer>
+              </div>
+            </main>
+          </section>
+          <section class="page" data-page="8" data-page-id="land" aria-label="Land">
+            <main class="dashboard">
+              <section class="dashboard__top">
+                <figure class="card">
+                  <img
+                    data-base="WX_URL"
+                    data-path="bwk_bodendruck_na_ana.png"
+                    alt="Bodenanalyse Europa"
+                  />
+                </figure>
+                <div class="dashboard__top-right">
+                  <figure class="card">
+                    <img
+                      data-base="WX_URL"
+                      data-path="ico_tkboden_na_v36.png"
+                      alt="Europa +36h (12 Uhr Vortag)"
+                    />
+                  </figure>
+                  <figure class="card">
+                    <img
+                      data-base="WX_URL"
+                      data-path="ico_tkboden_na_036.png"
+                      alt="Europa +36h (00 UTC)"
+                    />
+                  </figure>
+                  <figure class="card">
+                    <img
+                      data-base="WX_URL"
+                      data-path="ico_tkboden_na_060.png"
+                      alt="Europa +60h"
+                    />
+                  </figure>
+                  <figure class="card">
+                    <img
+                      data-base="WX_URL"
+                      data-path="ico_tkboden_na_084.png"
+                      alt="Europa +84h"
+                    />
+                  </figure>
+                </div>
+              </section>
+              <section class="dashboard__bottom">
+                <figure class="card">
+                  <img
+                    data-base="WX_ROOT"
+                    data-path="aktuell/deutschland/bilder/wx_brd_akt.jpg"
+                    alt="Deutschland aktuell"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_ROOT"
+                    data-path="wv_allg/deutschland/bilder/vhs_brd_heutespaet.jpg"
+                    alt="Heute spät"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_ROOT"
+                    data-path="wv_allg/deutschland/bilder/vhs_brd_morgenfrueh.jpg"
+                    alt="Morgen früh"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_ROOT"
+                    data-path="wv_allg/deutschland/bilder/vhs_brd_morgenspaet.jpg"
+                    alt="Morgen spät"
+                  />
+                </figure>
+                <figure class="card">
+                  <img
+                    data-base="WX_ROOT"
+                    data-path="wv_allg/deutschland/bilder/vhs_brd_uebermorgenfrueh.jpg"
+                    alt="Übermorgen früh"
+                  />
+                </figure>
+              </section>
+            </main>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="page-switcher-home" id="pageSwitcherHome">
+      <button
+        class="page-switcher__toggle"
+        id="pageSwitcherToggle"
+        type="button"
+        aria-label="Seitenübersicht öffnen, Wetterlage & Seewetter, Seite 1 von 9"
+        aria-expanded="false"
+        aria-controls="pageOverview"
+      >
+        <svg class="page-switcher__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="6" height="6" rx="1.5" />
+          <rect x="9" y="1" width="6" height="6" rx="1.5" />
+          <rect x="1" y="9" width="6" height="6" rx="1.5" />
+          <rect x="9" y="9" width="6" height="6" rx="1.5" />
+        </svg>
+        <span class="page-switcher__position" id="pageSwitcherPosition">1/9</span>
+      </button>
+    </div>
+    <nav
+      class="page-overview"
+      id="pageOverview"
+      aria-label="Seitenübersicht"
+      hidden
+    >
+      <div class="page-overview__support">
+        <button
+          class="page-overview__feedback"
+          type="button"
+          data-feedback-open
+          aria-haspopup="dialog"
+        >
+          Feedback geben
+        </button>
+        <a
+          href="https://github.com/sponsors/w465jt7pm9-cpu"
+          tabindex="0"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Projekt unterstützen auf GitHub Sponsors (öffnet in neuem Fenster)"
+          aria-describedby="projectSupportNote"
+        >
+          Projekt unterstützen
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+            <path d="M9 2h5v5m0-5-7 7m0-6H3v10h10V9" />
+          </svg>
+        </a>
+        <p id="projectSupportNote">Unabhängiges Projekt · nicht mit dem DWD verbunden</p>
+      </div>
+    </nav>
+    <dialog
+      class="feedback-dialog"
+      id="feedbackDialog"
+      aria-labelledby="feedbackDialogTitle"
+      aria-describedby="feedbackDialogIntro"
+    >
+      <h2 id="feedbackDialogTitle">Feedback geben</h2>
+      <p id="feedbackDialogIntro">
+        Das Formular öffnet sich auf GitHub, einem externen Dienst. Du brauchst
+        eine Internetverbindung und ein GitHub-Konto. Die App überträgt nichts
+        automatisch. Dein Feedback ist nach dem Absenden öffentlich. Bitte
+        keine persönlichen oder vertraulichen Daten eintragen. Screenshots sind
+        freiwillig. Prüfe deine Angaben und Bilder, bevor du sie absendest.
+      </p>
+      <a
+        class="link-btn"
+        href="https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/new?template=feedback.yml"
+        tabindex="0"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Formular auf GitHub öffnen (öffnet in neuem Tab)"
+      >
+        Formular auf GitHub öffnen
+      </a>
+      <button class="feedback-dialog__close" id="feedbackDialogClose" type="button">
+        Schließen
+      </button>
+    </dialog>
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <img
+        class="lightbox-peek lightbox-peek--prev"
+        id="lightboxPeekPrev"
+        alt=""
+        aria-hidden="true"
+      />
+      <img
+        id="lightboxImg"
+        class="lightbox-main"
+        alt="Vergrößerte Wetterkarte"
+      />
+      <div
+        class="lightbox-weatherlage is-hidden"
+        id="lightboxWeatherlage"
+        aria-live="polite"
+      ></div>
+      <img
+        class="lightbox-peek lightbox-peek--next"
+        id="lightboxPeekNext"
+        alt=""
+        aria-hidden="true"
+      /><button
+        class="lb-nav lb-prev"
+        id="lbPrev"
+        type="button"
+        aria-label="Vorheriges Bild"
+      >
+        ‹</button
+      ><button
+        class="lb-nav lb-next"
+        id="lbNext"
+        type="button"
+        aria-label="Nächstes Bild"
+      >
+        ›
+      </button>
+    </div>
+    <div class="dim-overlay" id="dimOverlay" aria-hidden="true"></div>
+    <script src="js/sea-area-map.js"></script>
+    <script src="js/boden-seewetter-positionen.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
