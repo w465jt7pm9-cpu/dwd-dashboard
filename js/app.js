@@ -3727,7 +3727,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('')
     timeseries.insertAdjacentHTML('beforeend', [
       `<section class="sea-weather-legend" id="${id}" aria-labelledby="${id}-heading" hidden>`,
-      `<header class="sea-weather-legend__heading"><h4 id="${id}-heading">Wetterzeichen und Windpfeile</h4>`,
+      `<header class="sea-weather-legend__heading"><h4 id="${id}-heading">Seewetter-Legende</h4>`,
       '<button type="button" class="sea-weather-legend-button">Schließen</button></header>',
       '<div class="sea-weather-legend__body" tabindex="0" role="region" aria-label="Legendeninhalt">',
       `<ul>${items}</ul><p>→ Westwind – kommt aus Westen und weht nach Osten.</p>`,
