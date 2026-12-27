@@ -313,8 +313,10 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
         'Regen', 'Regenschauer', 'Nieselregen', 'Schnee', 'Schneeregen', '⚠Nebel',
         'Gewitterwarnung', 'Keine Angabe'
       ])
-      const wind = body.getByText('→ Westwind – kommt aus Westen und weht nach Osten.', { exact: true })
-      assert.equal(await wind.count(), 1)
+      const wind = body.locator('.sea-weather-legend__wind')
+      assert.equal(await wind.locator('strong').innerText(), 'Westwind')
+      const explanation = wind.getByText('Kommt aus Westen und weht nach Osten.', { exact: true })
+      assert.ok(await explanation.isVisible())
       const arrowAppearance = arrow => arrow.evaluate(element => {
         const { fontFamily, fontSize, fontWeight, letterSpacing } = getComputedStyle(element)
         return [element.textContent, fontFamily, fontSize, fontWeight, letterSpacing]
@@ -343,6 +345,11 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       const bodyBox = await body.boundingBox()
       const windBox = await wind.boundingBox()
       assert.ok(windBox.y + windBox.height <= bodyBox.y + bodyBox.height + 1)
+      const titleBox = await wind.locator('strong').boundingBox()
+      const arrowBox = await wind.locator('.ostsee-ts-dir').boundingBox()
+      assert.ok(arrowBox.x + arrowBox.width <= titleBox.x)
+      const explanationBox = await explanation.boundingBox()
+      assert.ok(explanationBox.y > titleBox.y && Math.abs(explanationBox.x - titleBox.x) < 1)
       assert.deepEqual(await close.boundingBox(), closeBefore, 'Close stays visible while the legend scrolls')
 
       await page.keyboard.press('Escape')

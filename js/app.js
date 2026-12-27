@@ -3733,7 +3733,10 @@ document.addEventListener('DOMContentLoaded', () => {
       `<header class="sea-weather-legend__heading"><h4 id="${id}-heading">Seewetter-Legende</h4>`,
       '<button type="button" class="sea-weather-legend-button sea-weather-legend__close" aria-label="Legende schließen">×</button></header>',
       '<div class="sea-weather-legend__body" tabindex="0" role="region" aria-label="Legendeninhalt">',
-      `<ul>${items}</ul><p class="sea-weather-legend__wind"><span class="ostsee-ts-wind">${renderWindDirectionMarkup('W')}</span> Westwind – kommt aus Westen und weht nach Osten.</p>`,
+      `<ul>${items}</ul>`,
+      '<p class="sea-weather-legend__wind">',
+      `<span class="sea-weather-legend__symbol"><span class="ostsee-ts-wind">${renderWindDirectionMarkup('W')}</span></span>`,
+      '<span><strong>Westwind</strong><br><span>Kommt aus Westen und weht nach Osten.</span></span></p>',
       '</div></section>'
     ].join(''))
     const panel = timeseries.querySelector('.sea-weather-legend')
