@@ -1648,6 +1648,7 @@
 }
 
 @media (pointer: coarse) {
+  .sea-timeseries-controls .sea-area-filter__toggle,
   .sea-weather-legend-button {
     min-height: 44px;
   }
