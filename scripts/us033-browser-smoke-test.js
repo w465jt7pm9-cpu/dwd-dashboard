@@ -260,7 +260,7 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
     const toggle = report.getByRole('button', { name: 'Legende', exact: true })
     const panel = report.locator('.sea-weather-legend')
     const wrap = report.locator('.ostsee-ts-wrap')
-    const close = panel.getByRole('button', { name: 'Schließen', exact: true })
+    const close = panel.getByRole('button', { name: 'Legende schließen', exact: true })
     const body = panel.getByRole('region', { name: 'Legendeninhalt' })
     await checkWeatherExamples(report)
     const ordinary = weatherRows(report).locator('.ostsee-ts-weather:not([class*="--"]) svg')
@@ -304,6 +304,11 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       }
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
       assert.equal(await close.evaluate(element => element === document.activeElement), true)
+      assert.equal(await close.innerText(), '×')
+      if (deviceOptions.hasTouch) {
+        const { width, height } = await close.boundingBox()
+        assert.ok(width >= 44 && height >= 44, 'The close icon must have a 44 × 44 px touch target')
+      }
       assert.deepEqual(await body.getByRole('listitem').allTextContents(), [
         'Regen', 'Regenschauer', 'Nieselregen', 'Schnee', 'Schneeregen', '⚠Nebel',
         'Gewitterwarnung', 'Keine Wetterangabe', 'Kein Datensatz'
