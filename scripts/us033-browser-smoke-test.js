@@ -328,6 +328,10 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
         await page.keyboard.press('Enter')
       }
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+      assert.equal(
+        await body.evaluate(element => getComputedStyle(element).fontSize),
+        await wrap.locator('.ostsee-ts-table').evaluate(element => getComputedStyle(element).fontSize)
+      )
       assert.equal(await close.evaluate(element => element === document.activeElement), true)
       assert.equal(await close.innerText(), '×')
       if (deviceOptions.hasTouch) {
