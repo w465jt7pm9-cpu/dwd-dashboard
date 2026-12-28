@@ -1728,6 +1728,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--space-3);
+  font-size: 0.72rem;
 }
 
 .sea-weather-legend__body:focus-visible {
@@ -1752,22 +1753,56 @@
 
 .sea-weather-legend__symbol {
   flex: 0 0 3.25rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 
-.sea-weather-legend__wind {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+.sea-weather-legend__beaufort {
   margin: var(--space-3) 0 0;
   padding-top: var(--space-3);
   border-top: 1px solid #71849a;
 }
 
-.sea-weather-legend__wind + .sea-weather-legend__wind {
-  margin: var(--space-2) 0 0;
-  padding-top: 0;
-  border-top: 0;
+.sea-weather-legend__thresholds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sea-weather-legend__threshold {
+  min-width: 0;
+  margin: 0;
+}
+
+.sea-weather-legend__body ul.sea-weather-legend__weather {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid #71849a;
+}
+
+.sea-weather-legend__wind-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sea-weather-legend__wind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+
+.sea-weather-legend__wind-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sea-weather-legend__wind-description {
+  display: block;
 }
 
 .sea-report__scroll-hint {

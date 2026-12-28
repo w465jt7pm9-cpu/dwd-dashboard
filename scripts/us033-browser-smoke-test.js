@@ -328,6 +328,10 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
         await page.keyboard.press('Enter')
       }
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+      assert.equal(
+        await body.evaluate(element => getComputedStyle(element).fontSize),
+        await wrap.locator('.ostsee-ts-table').evaluate(element => getComputedStyle(element).fontSize)
+      )
       assert.equal(await close.evaluate(element => element === document.activeElement), true)
       assert.equal(await close.innerText(), '×')
       if (deviceOptions.hasTouch) {
@@ -338,9 +342,46 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
         'Regen', 'Regenschauer', 'Nieselregen', 'Schnee', 'Schneeregen', '⚠Nebel',
         'Gewitterwarnung', 'Keine Angabe'
       ])
+      assert.deepEqual(await body.evaluate(element => Array.from(element.children, child =>
+        child.matches('.sea-weather-legend__wind-grid')
+          ? 'wind'
+          : child.matches('.sea-weather-legend__beaufort')
+            ? 'beaufort'
+            : child.tagName.toLowerCase()
+      )), ['wind', 'beaufort', 'ul'])
+      const beaufortExplanation = body.locator('.sea-weather-legend__beaufort')
+      assert.equal((await beaufortExplanation.evaluate(element => element.textContent)).replace(/\s+/g, ' ').trim(),
+        '6–7 Starkwind ab 8 Sturmwarnung')
+      const windGrid = body.locator('.sea-weather-legend__wind-grid')
+      const thresholdGrid = beaufortExplanation.locator('.sea-weather-legend__thresholds')
+      const columnCount = element => element.evaluate(node =>
+        getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length
+      )
+      assert.equal(await columnCount(windGrid), 2)
+      assert.equal(await columnCount(thresholdGrid), 2)
+      const legendColors = await beaufortExplanation.locator('.weatherlage-bft').evaluateAll(elements =>
+        elements.map(element => {
+          const style = getComputedStyle(element)
+          return [style.backgroundColor, style.color]
+        })
+      )
+      const tableColors = await wrap.evaluate(element =>
+        ['strong', 'storm'].map(severity => {
+          const style = getComputedStyle(element.querySelector(`.weatherlage-bft--${severity}`))
+          return [style.backgroundColor, style.color]
+        })
+      )
+      assert.deepEqual(legendColors, tableColors)
       const windRows = body.locator('.sea-weather-legend__wind')
       const wind = windRows.first()
       const variableWind = windRows.nth(1)
+      const weatherSymbols = body.locator('.sea-weather-legend__weather')
+      assert.deepEqual(await Promise.all([
+        panel.locator('.sea-weather-legend__heading').evaluate(element => getComputedStyle(element).borderBottomStyle),
+        windGrid.evaluate(element => getComputedStyle(element).borderTopStyle),
+        beaufortExplanation.evaluate(element => getComputedStyle(element).borderTopStyle),
+        weatherSymbols.evaluate(element => getComputedStyle(element).borderTopStyle)
+      ]), ['solid', 'none', 'solid', 'solid'])
       const variableExplanation = variableWind.getByText('Windrichtung wechselnd.', { exact: true })
       assert.ok(await variableExplanation.isVisible())
       assert.equal(await wind.locator('strong').innerText(), 'Westwind')
@@ -354,6 +395,16 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       assert.deepEqual(await arrowAppearance(wind.locator('.ostsee-ts-dir')), await arrowAppearance(tableArrow))
       const tableVar = wrap.locator('.ostsee-ts-wind-row .ostsee-ts-dir').nth(1)
       assert.deepEqual(await arrowAppearance(variableWind.locator('.ostsee-ts-dir')), await arrowAppearance(tableVar))
+      const legendRainIcon = body.locator('.sea-weather-legend__symbol .ostsee-ts-weather-icon').first()
+      const tableRainIcon = weatherRows(report).nth(0).locator('td').nth(1).locator('.ostsee-ts-weather-icon')
+      const iconSize = async icon => {
+        const { width, height } = await icon.boundingBox()
+        return [width, height]
+      }
+      assert.deepEqual(await iconSize(legendRainIcon), await iconSize(tableRainIcon))
+      const legendThunderIcon = body.locator('.sea-weather-legend__symbol .ostsee-ts-thunder-icon')
+      const tableThunderIcon = weatherRows(report).nth(1).locator('td').nth(4).locator('.ostsee-ts-thunder-icon')
+      assert.deepEqual(await iconSize(legendThunderIcon), await iconSize(tableThunderIcon))
       const panelBox = await panel.boundingBox()
       const tableBox = await wrap.boundingBox()
       assert.equal(await panel.evaluate(element => element.closest('.has-side-legend') !== null), sideBySide)
@@ -381,14 +432,19 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       const titleBox = await wind.locator('strong').boundingBox()
       const arrowBox = await wind.locator('.ostsee-ts-dir').boundingBox()
       assert.ok(arrowBox.x + arrowBox.width <= titleBox.x)
+      const windHeadingBox = await wind.locator('.sea-weather-legend__wind-heading').boundingBox()
       const explanationBox = await explanation.boundingBox()
-      assert.ok(explanationBox.y > titleBox.y && Math.abs(explanationBox.x - titleBox.x) < 1)
+      assert.ok(explanationBox.y >= windHeadingBox.y + windHeadingBox.height &&
+        Math.abs(explanationBox.x - windBox.x) < 1)
       const variableExplanationBox = await variableExplanation.boundingBox()
-      assert.ok(variableExplanationBox.y >= explanationBox.y + explanationBox.height &&
-        Math.abs(variableExplanationBox.x - titleBox.x) < 1, 'Both wind descriptions share the same column')
+      assert.ok(variableWindBox.x > windBox.x, 'Westwind and VAR explanations occupy separate columns')
+      const variableHeadingBox = await variableWind.locator('.sea-weather-legend__wind-heading').boundingBox()
+      assert.ok(variableExplanationBox.y >= variableHeadingBox.y + variableHeadingBox.height &&
+        Math.abs(variableExplanationBox.x - variableWindBox.x) < 1)
       const arrowColumn = await wind.locator('.sea-weather-legend__symbol').boundingBox()
       const varColumn = await variableWind.locator('.sea-weather-legend__symbol').boundingBox()
-      assert.ok(Math.abs(arrowColumn.x - varColumn.x) < 1 && Math.abs(arrowColumn.width - varColumn.width) < 1)
+      assert.ok(Math.abs(arrowColumn.x - windBox.x) < 1 && Math.abs(varColumn.x - variableWindBox.x) < 1)
+      assert.ok(Math.abs(arrowColumn.width - varColumn.width) < 1)
       assert.deepEqual(await close.boundingBox(), closeBefore, 'Close stays visible while the legend scrolls')
 
       await page.keyboard.press('Escape')
