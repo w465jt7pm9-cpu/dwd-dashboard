@@ -297,6 +297,11 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   will-change: opacity;
 }
 
+.card img[role='button']:focus-visible {
+  outline: 3px solid #ffd45a;
+  outline-offset: -3px;
+}
+
 .card img.image-loaded {
   opacity: 1;
 }
@@ -1235,6 +1240,11 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
   opacity: 0.72;
   background: rgba(255, 255, 255, 0.14);
   transform: translateY(-50%) scale(1.05);
+}
+
+.lb-nav:focus-visible {
+  outline: 3px solid #ffd45a;
+  outline-offset: 2px;
 }
 
 .lightbox.lb-zoomed .lb-nav {

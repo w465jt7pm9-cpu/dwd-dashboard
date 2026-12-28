@@ -672,6 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lightboxImageList = []
   let currentLightboxImageIndex = -1
   let isLightboxOpen = false
+  let lightboxOpenerElement = null
   let lightboxHideTimerId = null
 
   let lightboxScale = 1
@@ -1409,7 +1410,9 @@ document.addEventListener('DOMContentLoaded', () => {
     imageElement.classList.add('image-loaded')
     const loadedImageUrl = imageElement.currentSrc || imageElement.src || null
     setLastKnownImageUrl(imageElement, loadedImageUrl)
-    handledImageLoadUrls.set(imageElement, loadedImageUrl)
+    handledImageLoadUrls.set(imageElement, imageElement.src || loadedImageUrl)
+    updateImageKeyboardAccess(imageElement)
+    refreshOpenLightboxGallery()
     const servedFromServiceWorkerCache =
       serviceWorkerCachedImageUrls.delete(loadedImageUrl)
     setCardState(
@@ -1435,6 +1438,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       )
     })
+  }
+
+  function isLightboxImageAvailable (imageElement) {
+    const currentImageUrl = imageElement.src
+    return Boolean(
+      currentImageUrl &&
+      imageElement.complete &&
+      imageElement.naturalWidth > 0 &&
+      handledImageLoadUrls.get(imageElement) === currentImageUrl
+    )
+  }
+
+  function updateImageKeyboardAccess (imageElement) {
+    if (imageElement.closest('.card')?.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)) {
+      return
+    }
+
+    if (!isLightboxImageAvailable(imageElement)) {
+      imageElement.tabIndex = -1
+      imageElement.removeAttribute('role')
+      imageElement.removeAttribute('aria-label')
+      return
+    }
+
+    imageElement.tabIndex = 0
+    imageElement.setAttribute('role', 'button')
+    imageElement.setAttribute(
+      'aria-label',
+      imageElement.alt
+        ? `${imageElement.alt} vergrößern`
+        : 'Wetterkarte vergrößern'
+    )
   }
 
   async function unregisterLegacyServiceWorker () {
@@ -6075,6 +6110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (persistedImageUrl) {
           setCardState(imageElement, 'offline')
           imageElement.src = persistedImageUrl
+          updateImageKeyboardAccess(imageElement)
           return
         }
 
@@ -6085,6 +6121,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setCardState(imageElement, 'offline')
         imageElement.src = fallbackUrl
+        updateImageKeyboardAccess(imageElement)
         return
       }
 
@@ -6095,6 +6132,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setCardState(imageElement, 'loading')
       imageElement.src = imageUrl
+      updateImageKeyboardAccess(imageElement)
     })
 
     if (navigator.onLine && refreshedImageCount > 0) {
@@ -6657,11 +6695,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getGalleryImagesForPage (imageElement) {
     const pageElement = imageElement.closest('.page')
+    const isAvailable = candidateImageElement =>
+      isLightboxImageAvailable(candidateImageElement)
 
     if (!pageElement) {
+      const availableImages = IMAGE_ELEMENTS.filter(isAvailable)
       return {
-        list: IMAGE_ELEMENTS,
-        index: IMAGE_ELEMENTS.indexOf(imageElement)
+        list: availableImages,
+        index: availableImages.indexOf(imageElement)
       }
     }
 
@@ -6670,16 +6711,36 @@ document.addEventListener('DOMContentLoaded', () => {
       const candidatePageElement = candidateImageElement.closest('.page')
       return (
         candidatePageElement &&
-        Number(candidatePageElement.dataset.page) === pageIndex
+        Number(candidatePageElement.dataset.page) === pageIndex &&
+        isAvailable(candidateImageElement)
       )
     })
 
     const imageIndex = pageImages.indexOf(imageElement)
 
     return {
-      list: pageImages.length ? pageImages : IMAGE_ELEMENTS,
-      index: imageIndex >= 0 ? imageIndex : IMAGE_ELEMENTS.indexOf(imageElement)
+      list: pageImages,
+      index: imageIndex
     }
+  }
+
+  function refreshOpenLightboxGallery () {
+    if (!isLightboxOpen || !lightboxOpenerElement) {
+      return
+    }
+
+    const currentImageElement =
+      lightboxImageList[currentLightboxImageIndex]
+    const gallery = getGalleryImagesForPage(lightboxOpenerElement)
+    const currentImageIndex = gallery.list.indexOf(currentImageElement)
+
+    if (currentImageIndex < 0) {
+      return
+    }
+
+    lightboxImageList = gallery.list
+    currentLightboxImageIndex = currentImageIndex
+    updateLightboxPeekImages()
   }
 
   function resetLightboxZoom () {
@@ -6705,7 +6766,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const imageElement = lightboxImageList[getWrappedLightboxIndex(listIndex)]
     const imageSource = imageElement?.src
 
-    if (!imageSource || lightboxImageList.length < 2) {
+    if (
+      !imageSource ||
+      !isLightboxImageAvailable(imageElement) ||
+      lightboxImageList.length < 2
+    ) {
       peekElement.classList.remove('is-visible')
       peekElement.removeAttribute('src')
       return
@@ -6894,24 +6959,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }, LIGHTBOX_NAV_HIDE_DELAY_MS)
   }
 
-  function showLightboxImageAt (nextIndex, direction = 0) {
+  function showLightboxImageAt (direction) {
+    refreshOpenLightboxGallery()
     if (!lightboxImageList.length) {
       return
     }
 
-    currentLightboxImageIndex =
+    const nextIndex = currentLightboxImageIndex + direction
+    const wrappedIndex =
       (nextIndex + lightboxImageList.length) % lightboxImageList.length
-    const imageElement = lightboxImageList[currentLightboxImageIndex]
+    const imageElement = lightboxImageList[wrappedIndex]
 
-    if (!imageElement || !imageElement.src) {
+    if (!imageElement || !isLightboxImageAvailable(imageElement)) {
       return
     }
 
+    if (lightboxWeatherlageElement?.contains(document.activeElement)) {
+      showLightboxNavigationTemporarily()
+      const focusTarget =
+        direction < 0 ? lightboxPreviousButton : lightboxNextButton
+      ;(focusTarget || lightboxElement).focus({ preventScroll: true })
+    }
+
+    currentLightboxImageIndex = wrappedIndex
     clearTimeout(lightboxAnimationTimerId)
     lightboxImageShiftX = 0
     lightboxElement?.classList.remove('lb-animating')
 
     lightboxImageElement.src = imageElement.src
+    updateLightboxAccessibleName(imageElement)
     resetLightboxZoom()
 
     if (direction !== 0 && lightboxElement) {
@@ -6935,23 +7011,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showPreviousLightboxImage () {
-    showLightboxImageAt(currentLightboxImageIndex - 1, -1)
+    showLightboxImageAt(-1)
   }
 
   function showNextLightboxImage () {
-    showLightboxImageAt(currentLightboxImageIndex + 1, 1)
+    showLightboxImageAt(1)
   }
 
   function openLightboxForImage (imageElement) {
-    if (!imageElement.src) {
+    if (!isLightboxImageAvailable(imageElement)) {
       return
     }
 
+    lightboxOpenerElement = imageElement
     const gallery = getGalleryImagesForPage(imageElement)
     lightboxImageList = gallery.list
     currentLightboxImageIndex = gallery.index
 
     lightboxImageElement.src = imageElement.src
+    updateLightboxAccessibleName(imageElement)
     resetLightboxZoom()
     lightboxElement.classList.add('open', 'lb-show')
     lightboxElement.setAttribute('aria-hidden', 'false')
@@ -6960,9 +7038,48 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLightboxPeekImages()
     showLightboxNavigationTemporarily()
     updateWetterlageOverlayForCurrentLightboxImage()
+    ;(lightboxPreviousButton || lightboxElement).focus({ preventScroll: true })
+  }
+
+  function updateLightboxAccessibleName (imageElement) {
+    lightboxImageElement.alt = imageElement.alt
+    lightboxElement.setAttribute(
+      'aria-label',
+      imageElement.alt ? `Bildansicht: ${imageElement.alt}` : 'Bildansicht'
+    )
+  }
+
+  function getLightboxFocusableElements () {
+    return Array.from(lightboxElement.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+    )).filter(element =>
+      element.tabIndex >= 0 &&
+      !element.closest('[hidden], [inert], [aria-hidden="true"]') &&
+      window.getComputedStyle(element).visibility === 'visible' &&
+      element.getClientRects().length > 0
+    )
+  }
+
+  function trapLightboxTab (event) {
+    const focusableElements = getLightboxFocusableElements()
+    if (!focusableElements.length) {
+      event.preventDefault()
+      lightboxElement.focus({ preventScroll: true })
+      return
+    }
+
+    const activeIndex = focusableElements.indexOf(document.activeElement)
+    const step = event.shiftKey ? -1 : 1
+    const nextIndex = activeIndex < 0
+      ? event.shiftKey ? focusableElements.length - 1 : 0
+      : (activeIndex + step + focusableElements.length) % focusableElements.length
+    event.preventDefault()
+    focusableElements[nextIndex].focus({ preventScroll: true })
   }
 
   function closeLightbox () {
+    const opener = lightboxOpenerElement
+    lightboxOpenerElement = null
     lightboxElement.classList.remove('open', 'lb-show')
     lightboxElement.setAttribute('aria-hidden', 'true')
     lightboxImageElement.src = ''
@@ -6980,6 +7097,9 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLightboxPeekImages()
     renderWetterlageOverlay('', { visible: false })
     resetLightboxZoom()
+    if (opener?.isConnected) {
+      window.requestAnimationFrame(() => opener.focus({ preventScroll: true }))
+    }
   }
 
   function getTouchDistance (touches) {
@@ -7227,11 +7347,19 @@ document.addEventListener('DOMContentLoaded', () => {
   IMAGE_ELEMENTS.forEach(imageElement => {
     setCardState(imageElement, 'loading')
     const cardElement = imageElement.closest('.card')
-    if (
-      cardElement &&
-      cardElement.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)
-    ) {
+    const isInlineZoomCard =
+      cardElement?.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)
+    if (isInlineZoomCard) {
       initRegionalSeaInlineZoomCard(cardElement)
+    } else {
+      updateImageKeyboardAccess(imageElement)
+      imageElement.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+          return
+        }
+        event.preventDefault()
+        openLightboxForImage(imageElement)
+      })
     }
 
     imageElement.addEventListener('load', () => handleImageLoaded(imageElement))
@@ -7245,6 +7373,7 @@ document.addEventListener('DOMContentLoaded', () => {
           Boolean(getLastKnownImageUrl(imageElement))
         setCardState(imageElement, hadPriorLoad ? 'offline' : 'error')
       }
+      updateImageKeyboardAccess(imageElement)
     })
 
     imageElement.addEventListener('click', event => {
@@ -7255,7 +7384,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Preserve edge navigation on desktop even when an image covers the edge.
-      if (!isLightboxOpen && handleEdgeTap(event.clientX)) {
+      if (
+        !isLightboxOpen &&
+        event.detail > 0 &&
+        handleEdgeTap(event.clientX)
+      ) {
         event.preventDefault()
         event.stopPropagation()
         return
@@ -7305,6 +7438,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const imageUrl = buildImageUrl(imageElement, timestamp)
         if (imageUrl) {
           imageElement.src = imageUrl
+          updateImageKeyboardAccess(imageElement)
         }
       }
     })
@@ -7787,6 +7921,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (isLightboxOpen) {
+      if (event.key === 'Tab') {
+        trapLightboxTab(event)
+        return
+      }
+
       if (isArrowLeft(event)) {
         event.preventDefault()
         showPreviousLightboxImage()

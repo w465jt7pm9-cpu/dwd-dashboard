@@ -1037,7 +1037,15 @@
         Schließen
       </button>
     </dialog>
-    <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bildansicht"
+      aria-hidden="true"
+      tabindex="-1"
+    >
       <img
         class="lightbox-peek lightbox-peek--prev"
         id="lightboxPeekPrev"
@@ -1052,7 +1060,10 @@
       <div
         class="lightbox-weatherlage is-hidden"
         id="lightboxWeatherlage"
+        role="region"
+        aria-label="Wetterlage im Kartenbild"
         aria-live="polite"
+        tabindex="0"
       ></div>
       <img
         class="lightbox-peek lightbox-peek--next"

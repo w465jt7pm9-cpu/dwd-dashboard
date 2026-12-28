@@ -400,6 +400,8 @@ async function testAppMarksServiceWorkerCachedImagesOffline () {
     serviceWorkerCachedImageUrls: new Set(),
     handledImageLoadUrls: new WeakMap(),
     navigator: { onLine: true },
+    refreshOpenLightboxGallery: () => {},
+    updateImageKeyboardAccess: () => {},
     setLastKnownImageUrl: () => {},
     setCardState: (imageElement, state) => states.set(imageElement, state)
   })
