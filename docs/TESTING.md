@@ -86,6 +86,7 @@ einzelne Prüffälle können auf eine Engine beschränkt sein.
 | Carousel, Fokus, Inline-Zoom, Gebietsfilter, Seewetterzeichen und -legende, Gewitterwarnung und Gezeitenfarben, Höhenwetter-Legende, mobile Berichte und Offline-Wiederherstellung | `node scripts/us033-browser-smoke-test.js` | Ja |
 | Kartenbasierte Gebietsauswahl der fünf Zeitreihenberichte, aktueller Seewetterbericht und US-058-Prototyp | `node scripts/us054-browser-smoke-test.js` | Ja |
 | Daumenkino, Safe Areas und Wetterlage-/Seewetter-Layout | `node scripts/sea-map-playback-smoke-test.js` | Ja |
+| Lightbox-Tastaturbedienung, modale Semantik und Fokusführung | `npm run test:us088` | Ja |
 | Seitenübersicht, Direktnavigation und Sponsors-Link | `npm run test:us048` | Nein |
 | Externe DWD-Links und Rückkehrzustand | `npm run test:us055` | Nein |
 | Beide Feedback-Einstiege, Dialog und lokale GitHub-Vorlage | `npm run test:us057` | Nein |

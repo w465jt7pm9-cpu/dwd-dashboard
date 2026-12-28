@@ -672,6 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lightboxImageList = []
   let currentLightboxImageIndex = -1
   let isLightboxOpen = false
+  let lightboxOpenerElement = null
   let lightboxHideTimerId = null
 
   let lightboxScale = 1
@@ -6912,6 +6913,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxElement?.classList.remove('lb-animating')
 
     lightboxImageElement.src = imageElement.src
+    updateLightboxAccessibleName(imageElement)
     resetLightboxZoom()
 
     if (direction !== 0 && lightboxElement) {
@@ -6947,11 +6949,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    lightboxOpenerElement = imageElement
     const gallery = getGalleryImagesForPage(imageElement)
     lightboxImageList = gallery.list
     currentLightboxImageIndex = gallery.index
 
     lightboxImageElement.src = imageElement.src
+    updateLightboxAccessibleName(imageElement)
     resetLightboxZoom()
     lightboxElement.classList.add('open', 'lb-show')
     lightboxElement.setAttribute('aria-hidden', 'false')
@@ -6960,9 +6964,48 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLightboxPeekImages()
     showLightboxNavigationTemporarily()
     updateWetterlageOverlayForCurrentLightboxImage()
+    ;(lightboxPreviousButton || lightboxElement).focus({ preventScroll: true })
+  }
+
+  function updateLightboxAccessibleName (imageElement) {
+    lightboxImageElement.alt = imageElement.alt
+    lightboxElement.setAttribute(
+      'aria-label',
+      imageElement.alt ? `Bildansicht: ${imageElement.alt}` : 'Bildansicht'
+    )
+  }
+
+  function getLightboxFocusableElements () {
+    return Array.from(lightboxElement.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+    )).filter(element =>
+      element.tabIndex >= 0 &&
+      !element.closest('[hidden], [inert], [aria-hidden="true"]') &&
+      window.getComputedStyle(element).visibility === 'visible' &&
+      element.getClientRects().length > 0
+    )
+  }
+
+  function trapLightboxTab (event) {
+    const focusableElements = getLightboxFocusableElements()
+    if (!focusableElements.length) {
+      event.preventDefault()
+      lightboxElement.focus({ preventScroll: true })
+      return
+    }
+
+    const activeIndex = focusableElements.indexOf(document.activeElement)
+    const step = event.shiftKey ? -1 : 1
+    const nextIndex = activeIndex < 0
+      ? event.shiftKey ? focusableElements.length - 1 : 0
+      : (activeIndex + step + focusableElements.length) % focusableElements.length
+    event.preventDefault()
+    focusableElements[nextIndex].focus({ preventScroll: true })
   }
 
   function closeLightbox () {
+    const opener = lightboxOpenerElement
+    lightboxOpenerElement = null
     lightboxElement.classList.remove('open', 'lb-show')
     lightboxElement.setAttribute('aria-hidden', 'true')
     lightboxImageElement.src = ''
@@ -6980,6 +7023,9 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLightboxPeekImages()
     renderWetterlageOverlay('', { visible: false })
     resetLightboxZoom()
+    if (opener?.isConnected) {
+      window.requestAnimationFrame(() => opener.focus({ preventScroll: true }))
+    }
   }
 
   function getTouchDistance (touches) {
@@ -7227,11 +7273,26 @@ document.addEventListener('DOMContentLoaded', () => {
   IMAGE_ELEMENTS.forEach(imageElement => {
     setCardState(imageElement, 'loading')
     const cardElement = imageElement.closest('.card')
-    if (
-      cardElement &&
-      cardElement.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)
-    ) {
+    const isInlineZoomCard =
+      cardElement?.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)
+    if (isInlineZoomCard) {
       initRegionalSeaInlineZoomCard(cardElement)
+    } else {
+      imageElement.tabIndex = 0
+      imageElement.setAttribute('role', 'button')
+      imageElement.setAttribute(
+        'aria-label',
+        imageElement.alt
+          ? `${imageElement.alt} vergrößern`
+          : 'Wetterkarte vergrößern'
+      )
+      imageElement.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+          return
+        }
+        event.preventDefault()
+        openLightboxForImage(imageElement)
+      })
     }
 
     imageElement.addEventListener('load', () => handleImageLoaded(imageElement))
@@ -7787,6 +7848,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (isLightboxOpen) {
+      if (event.key === 'Tab') {
+        trapLightboxTab(event)
+        return
+      }
+
       if (isArrowLeft(event)) {
         event.preventDefault()
         showPreviousLightboxImage()
