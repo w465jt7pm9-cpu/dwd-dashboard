@@ -1412,6 +1412,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setLastKnownImageUrl(imageElement, loadedImageUrl)
     handledImageLoadUrls.set(imageElement, imageElement.src || loadedImageUrl)
     updateImageKeyboardAccess(imageElement)
+    refreshOpenLightboxGallery()
     const servedFromServiceWorkerCache =
       serviceWorkerCachedImageUrls.delete(loadedImageUrl)
     setCardState(
@@ -6723,6 +6724,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function refreshOpenLightboxGallery () {
+    if (!isLightboxOpen || !lightboxOpenerElement) {
+      return
+    }
+
+    const currentImageElement =
+      lightboxImageList[currentLightboxImageIndex]
+    const gallery = getGalleryImagesForPage(lightboxOpenerElement)
+    const currentImageIndex = gallery.list.indexOf(currentImageElement)
+
+    if (currentImageIndex < 0) {
+      return
+    }
+
+    lightboxImageList = gallery.list
+    currentLightboxImageIndex = currentImageIndex
+    updateLightboxPeekImages()
+  }
+
   function resetLightboxZoom () {
     lightboxScale = LIGHTBOX_MIN_SCALE
     lightboxOffsetX = 0
@@ -6939,17 +6959,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }, LIGHTBOX_NAV_HIDE_DELAY_MS)
   }
 
-  function showLightboxImageAt (nextIndex, direction = 0) {
+  function showLightboxImageAt (direction) {
+    refreshOpenLightboxGallery()
     if (!lightboxImageList.length) {
       return
     }
 
+    const nextIndex = currentLightboxImageIndex + direction
     const wrappedIndex =
       (nextIndex + lightboxImageList.length) % lightboxImageList.length
     const imageElement = lightboxImageList[wrappedIndex]
 
     if (!imageElement || !isLightboxImageAvailable(imageElement)) {
       return
+    }
+
+    if (lightboxWeatherlageElement?.contains(document.activeElement)) {
+      showLightboxNavigationTemporarily()
+      const focusTarget =
+        direction < 0 ? lightboxPreviousButton : lightboxNextButton
+      ;(focusTarget || lightboxElement).focus({ preventScroll: true })
     }
 
     currentLightboxImageIndex = wrappedIndex
@@ -6982,11 +7011,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showPreviousLightboxImage () {
-    showLightboxImageAt(currentLightboxImageIndex - 1, -1)
+    showLightboxImageAt(-1)
   }
 
   function showNextLightboxImage () {
-    showLightboxImageAt(currentLightboxImageIndex + 1, 1)
+    showLightboxImageAt(1)
   }
 
   function openLightboxForImage (imageElement) {

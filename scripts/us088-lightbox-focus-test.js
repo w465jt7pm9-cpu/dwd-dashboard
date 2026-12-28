@@ -178,6 +178,21 @@ async function runBrowserChecks (browserType) {
       originalLightboxSource,
       `${browserType.name()}: unloaded images stay out of the lightbox gallery`
     )
+    await unloadedNeighbor.evaluate(async element => {
+      element.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="teal"/></svg>'
+      )
+      await element.decode()
+    })
+    await page.waitForFunction(
+      element => element.tabIndex === 0 && element.getAttribute('role') === 'button',
+      unloadedNeighborHandle
+    )
+    assert.equal(
+      await page.locator('#lightboxImg').getAttribute('src'),
+      originalLightboxSource,
+      `${browserType.name()}: loading a sibling preserves the current image`
+    )
     await previous.focus()
     await weatherPanel.evaluate(element => {
       element.textContent = 'Langer Wetterlagebericht. '.repeat(300)
@@ -197,6 +212,18 @@ async function runBrowserChecks (browserType) {
     await page.keyboard.press('PageDown')
     await page.waitForFunction(() =>
       document.querySelector('#lightboxWeatherlage').scrollTop > 0
+    )
+    await page.keyboard.press('ArrowRight')
+    await page.waitForFunction(() =>
+      document.querySelector('#lightboxWeatherlage').classList.contains('is-hidden')
+    )
+    await assertFocus(
+      next,
+      `${browserType.name()}: navigation moves focus before hiding the report`
+    )
+    assert.equal(
+      await page.locator('#lightboxImg').getAttribute('src'),
+      await unloadedNeighbor.evaluate(element => element.src)
     )
     await page.keyboard.press('Escape')
     await waitForLightbox(false)
