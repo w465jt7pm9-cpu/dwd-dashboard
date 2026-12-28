@@ -299,7 +299,7 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
 
 .card img[role='button']:focus-visible {
   outline: 3px solid #ffd45a;
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
 .card img.image-loaded {
