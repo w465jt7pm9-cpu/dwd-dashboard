@@ -156,6 +156,7 @@ const strong7 = '<span class="weatherlage-bft weatherlage-bft--strong">7</span>'
 const storm8 = '<span class="weatherlage-bft weatherlage-bft--storm">8</span>'
 const storm9 = '<span class="weatherlage-bft weatherlage-bft--storm">9</span>'
 const storm11 = '<span class="weatherlage-bft weatherlage-bft--storm">11</span>'
+const storm12 = '<span class="weatherlage-bft weatherlage-bft--storm">12</span>'
 assert.strictEqual(
   highlightSeewetterKeywords('Mittelwinde bis 9 Bft und orkanartigen Böen (Bft 11) erwartet.'),
   `Mittelwinde bis ${storm9} Bft und <span class="weatherlage-wind-severity weatherlage-wind-severity--storm">orkanartigen</span> Böen (Bft ${storm11}) erwartet.`
@@ -165,6 +166,11 @@ for (const [input, expected] of [
   ['Winde 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.', `Winde ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.`],
   ['Strichweise Böen 11.', `Strichweise Böen ${storm11}.`],
   ['Böen 11 Bft.', `Böen ${storm11} Bft.`],
+  ['Böen von 11 oder 12 Bft.', `Böen von ${storm11} oder ${storm12} Bft.`],
+  ['Winde 7 oder 8.', `Winde ${strong7} oder ${storm8}.`],
+  ['Winde (7 bis 8 Bft, aus Südwest).', `Winde (${strong7} bis ${storm8} Bft, aus Südwest).`],
+  ['Mistral mit 7 bis 8 Bft (etwa 30 bis 40 Knoten).', `Mistral mit ${strong7} bis ${storm8} Bft (etwa 30 bis 40 Knoten).`],
+  ['West 7 (30 kn).', `West ${strong7} (30 kn).`],
   ['Winde 7 bis 12.', 'Winde <span class="weatherlage-bft weatherlage-bft--strong">7</span> bis <span class="weatherlage-bft weatherlage-bft--storm">12</span>.'],
   ['Wind von 8.', `Wind von ${storm8}.`],
   ['Winde 6 bis 8 Bft.', `Winde ${strong6} bis ${storm8} Bft.`],
@@ -175,6 +181,8 @@ for (const [input, expected] of [
   ['Wind 6,5 m/s.', 'Wind 6,5 m/s.'],
   ['Wind 6 bis 8 Uhr.', 'Wind 6 bis 8 Uhr.'],
   ['Wind 6 bis 13.', 'Wind 6 bis 13.'],
+  ['West 7 (30 km).', 'West 7 (30 km).'],
+  ['Seegang 7 (30 kn).', 'Seegang 7 (30 kn).'],
   ['Winde am 6. um 8 Uhr.', 'Winde am 6. um 8 Uhr.'],
   ['Seegang 6 bis 8 m und Wassertemperaturen 6 bis 8 Grad.', 'Seegang 6 bis 8 m und Wassertemperaturen 6 bis 8 Grad.']
 ]) {
@@ -193,6 +201,10 @@ for (const [input, expected] of [
   [
     'Wind: West 6 bis 8, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.',
     `Wind: West ${strong6} bis ${storm8}, Wassertemperatur 6 bis 8 °C; Seegang 6 bis 8 m.`
+  ],
+  [
+    'Wind: West 7 oder 8 Bft.',
+    `Wind: West ${strong7} oder ${storm8} Bft.`
   ],
   [
     'Wind: West 6 bis 8 m/s, um 6 Uhr, später 7. Seegang: 6 bis 8 m.',
@@ -214,6 +226,10 @@ for (const [input, expected] of [
   [
     'Südliche Winde um 5, Nordteil zunehmend 7 bis 8 und strichweise Böen 11.',
     `Südliche Winde um 5, Nordteil zunehmend ${strong7} bis ${storm8} und strichweise Böen ${storm11}.`
+  ],
+  [
+    'Nordwestliche Winde 7 oder 8, strichweise Böen 11 oder 12.',
+    `Nordwestliche Winde ${strong7} oder ${storm8}, strichweise Böen ${storm11} oder ${storm12}.`
   ],
   ['Nordwest bis Nord um 7, abnehmend 4 bis 5.', `Nordwest bis Nord um ${strong7}, abnehmend 4 bis 5.`],
   ['Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise 6.', `Nordwestliche Winde um 4, rückdrehend auf Süd bis Südost, später strichweise ${strong6}.`],
