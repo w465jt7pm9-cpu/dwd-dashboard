@@ -1410,7 +1410,8 @@ document.addEventListener('DOMContentLoaded', () => {
     imageElement.classList.add('image-loaded')
     const loadedImageUrl = imageElement.currentSrc || imageElement.src || null
     setLastKnownImageUrl(imageElement, loadedImageUrl)
-    handledImageLoadUrls.set(imageElement, loadedImageUrl)
+    handledImageLoadUrls.set(imageElement, imageElement.src || loadedImageUrl)
+    updateImageKeyboardAccess(imageElement)
     const servedFromServiceWorkerCache =
       serviceWorkerCachedImageUrls.delete(loadedImageUrl)
     setCardState(
@@ -1436,6 +1437,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       )
     })
+  }
+
+  function isLightboxImageAvailable (imageElement) {
+    const currentImageUrl = imageElement.src
+    return Boolean(
+      currentImageUrl &&
+      imageElement.complete &&
+      imageElement.naturalWidth > 0 &&
+      handledImageLoadUrls.get(imageElement) === currentImageUrl
+    )
+  }
+
+  function updateImageKeyboardAccess (imageElement) {
+    if (imageElement.closest('.card')?.matches(SEA_INLINE_ZOOM_CARD_SELECTOR)) {
+      return
+    }
+
+    if (!isLightboxImageAvailable(imageElement)) {
+      imageElement.tabIndex = -1
+      imageElement.removeAttribute('role')
+      imageElement.removeAttribute('aria-label')
+      return
+    }
+
+    imageElement.tabIndex = 0
+    imageElement.setAttribute('role', 'button')
+    imageElement.setAttribute(
+      'aria-label',
+      imageElement.alt
+        ? `${imageElement.alt} vergrößern`
+        : 'Wetterkarte vergrößern'
+    )
   }
 
   async function unregisterLegacyServiceWorker () {
@@ -6076,6 +6109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (persistedImageUrl) {
           setCardState(imageElement, 'offline')
           imageElement.src = persistedImageUrl
+          updateImageKeyboardAccess(imageElement)
           return
         }
 
@@ -6086,6 +6120,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setCardState(imageElement, 'offline')
         imageElement.src = fallbackUrl
+        updateImageKeyboardAccess(imageElement)
         return
       }
 
@@ -6096,6 +6131,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setCardState(imageElement, 'loading')
       imageElement.src = imageUrl
+      updateImageKeyboardAccess(imageElement)
     })
 
     if (navigator.onLine && refreshedImageCount > 0) {
@@ -6658,11 +6694,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getGalleryImagesForPage (imageElement) {
     const pageElement = imageElement.closest('.page')
+    const isAvailable = candidateImageElement =>
+      isLightboxImageAvailable(candidateImageElement)
 
     if (!pageElement) {
+      const availableImages = IMAGE_ELEMENTS.filter(isAvailable)
       return {
-        list: IMAGE_ELEMENTS,
-        index: IMAGE_ELEMENTS.indexOf(imageElement)
+        list: availableImages,
+        index: availableImages.indexOf(imageElement)
       }
     }
 
@@ -6671,15 +6710,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const candidatePageElement = candidateImageElement.closest('.page')
       return (
         candidatePageElement &&
-        Number(candidatePageElement.dataset.page) === pageIndex
+        Number(candidatePageElement.dataset.page) === pageIndex &&
+        isAvailable(candidateImageElement)
       )
     })
 
     const imageIndex = pageImages.indexOf(imageElement)
 
     return {
-      list: pageImages.length ? pageImages : IMAGE_ELEMENTS,
-      index: imageIndex >= 0 ? imageIndex : IMAGE_ELEMENTS.indexOf(imageElement)
+      list: pageImages,
+      index: imageIndex
     }
   }
 
@@ -6706,7 +6746,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const imageElement = lightboxImageList[getWrappedLightboxIndex(listIndex)]
     const imageSource = imageElement?.src
 
-    if (!imageSource || lightboxImageList.length < 2) {
+    if (
+      !imageSource ||
+      !isLightboxImageAvailable(imageElement) ||
+      lightboxImageList.length < 2
+    ) {
       peekElement.classList.remove('is-visible')
       peekElement.removeAttribute('src')
       return
@@ -6900,14 +6944,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
-    currentLightboxImageIndex =
+    const wrappedIndex =
       (nextIndex + lightboxImageList.length) % lightboxImageList.length
-    const imageElement = lightboxImageList[currentLightboxImageIndex]
+    const imageElement = lightboxImageList[wrappedIndex]
 
-    if (!imageElement || !imageElement.src) {
+    if (!imageElement || !isLightboxImageAvailable(imageElement)) {
       return
     }
 
+    currentLightboxImageIndex = wrappedIndex
     clearTimeout(lightboxAnimationTimerId)
     lightboxImageShiftX = 0
     lightboxElement?.classList.remove('lb-animating')
@@ -6945,7 +6990,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openLightboxForImage (imageElement) {
-    if (!imageElement.src) {
+    if (!isLightboxImageAvailable(imageElement)) {
       return
     }
 
@@ -7278,14 +7323,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isInlineZoomCard) {
       initRegionalSeaInlineZoomCard(cardElement)
     } else {
-      imageElement.tabIndex = 0
-      imageElement.setAttribute('role', 'button')
-      imageElement.setAttribute(
-        'aria-label',
-        imageElement.alt
-          ? `${imageElement.alt} vergrößern`
-          : 'Wetterkarte vergrößern'
-      )
+      updateImageKeyboardAccess(imageElement)
       imageElement.addEventListener('keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') {
           return
@@ -7306,6 +7344,7 @@ document.addEventListener('DOMContentLoaded', () => {
           Boolean(getLastKnownImageUrl(imageElement))
         setCardState(imageElement, hadPriorLoad ? 'offline' : 'error')
       }
+      updateImageKeyboardAccess(imageElement)
     })
 
     imageElement.addEventListener('click', event => {
@@ -7316,7 +7355,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Preserve edge navigation on desktop even when an image covers the edge.
-      if (!isLightboxOpen && handleEdgeTap(event.clientX)) {
+      if (
+        !isLightboxOpen &&
+        event.detail > 0 &&
+        handleEdgeTap(event.clientX)
+      ) {
         event.preventDefault()
         event.stopPropagation()
         return
@@ -7366,6 +7409,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const imageUrl = buildImageUrl(imageElement, timestamp)
         if (imageUrl) {
           imageElement.src = imageUrl
+          updateImageKeyboardAccess(imageElement)
         }
       }
     })

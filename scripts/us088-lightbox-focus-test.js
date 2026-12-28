@@ -70,18 +70,54 @@ async function runBrowserChecks (browserType) {
     )
 
     const image = page.locator('.page[data-page="6"] img[data-base][data-path]').first()
+    const imageHandle = await image.elementHandle()
+    const unloadedNeighbor = page.locator('.page[data-page="6"] img[data-base][data-path]').nth(1)
+    const unloadedNeighborHandle = await unloadedNeighbor.elementHandle()
+    const lightbox = page.locator('#lightbox')
+    const weatherPanel = page.locator('#lightboxWeatherlage')
+
+    assert.equal(await image.evaluate(element => element.tabIndex), -1)
+    assert.equal(await image.getAttribute('role'), null)
+    await image.evaluate(element => {
+      element.src = '/missing-lightbox-test-image.png'
+    })
+    await page.waitForFunction(
+      element => element.complete && element.naturalWidth === 0,
+      imageHandle
+    )
+    await unloadedNeighbor.evaluate(element => {
+      element.src = '/missing-lightbox-neighbor.png'
+    })
+    await page.waitForFunction(
+      element => element.complete && element.naturalWidth === 0,
+      unloadedNeighborHandle
+    )
+    assert.equal(await image.evaluate(element => element.tabIndex), -1)
+    assert.equal(await image.getAttribute('role'), null)
+    assert.equal(await unloadedNeighbor.evaluate(element => element.tabIndex), -1)
+    assert.equal(await unloadedNeighbor.getAttribute('role'), null)
+    await image.evaluate(element => element.click())
+    assert.equal(
+      await lightbox.evaluate(element => element.classList.contains('open')),
+      false,
+      `${browserType.name()}: a failed image cannot open an empty lightbox`
+    )
+
     await image.evaluate(async element => {
       element.src = 'data:image/svg+xml,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="navy"/></svg>'
       )
       await element.decode()
     })
+    await page.waitForFunction(
+      element => element.tabIndex === 0 && element.getAttribute('role') === 'button',
+      imageHandle
+    )
 
     assert.equal(await image.getAttribute('role'), 'button')
     assert.equal(await image.evaluate(element => element.tabIndex), 0)
     assert.match(await image.getAttribute('aria-label'), /vergrößern/i)
 
-    const lightbox = page.locator('#lightbox')
     const previous = page.locator('#lbPrev')
     const next = page.locator('#lbNext')
 
@@ -135,6 +171,38 @@ async function runBrowserChecks (browserType) {
     }
 
     await openWithKey('Enter')
+    const originalLightboxSource = await page.locator('#lightboxImg').getAttribute('src')
+    await next.click()
+    assert.equal(
+      await page.locator('#lightboxImg').getAttribute('src'),
+      originalLightboxSource,
+      `${browserType.name()}: unloaded images stay out of the lightbox gallery`
+    )
+    await previous.focus()
+    await weatherPanel.evaluate(element => {
+      element.textContent = 'Langer Wetterlagebericht. '.repeat(300)
+      element.classList.remove('is-hidden')
+    })
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('#lightboxWeatherlage')
+      return panel.scrollHeight > panel.clientHeight
+    })
+    await page.keyboard.press('Tab')
+    await assertFocus(next, `${browserType.name()}: Tab reaches the next control`)
+    await page.keyboard.press('Tab')
+    await assertFocus(
+      weatherPanel,
+      `${browserType.name()}: Tab reaches the scrollable weather report`
+    )
+    await page.keyboard.press('PageDown')
+    await page.waitForFunction(() =>
+      document.querySelector('#lightboxWeatherlage').scrollTop > 0
+    )
+    await page.keyboard.press('Escape')
+    await waitForLightbox(false)
+    await assertFocus(image, `${browserType.name()}: Escape restores focus after scrolling`)
+
+    await openWithKey('Enter')
     await page.keyboard.press('Tab')
     await assertFocus(next, `${browserType.name()}: Tab reaches the next visible control`)
     await page.keyboard.press('Tab')
@@ -155,6 +223,25 @@ async function runBrowserChecks (browserType) {
     await page.keyboard.press('Escape')
     await waitForLightbox(false)
     await assertFocus(image, `${browserType.name()}: pointer activation restores focus`)
+
+    await image.evaluate(element => element.click())
+    await waitForLightbox(true)
+    await assertFocus(
+      previous,
+      `${browserType.name()}: coordinate-less activation opens the lightbox`
+    )
+    await page.keyboard.press('Escape')
+    await waitForLightbox(false)
+    await assertFocus(image, `${browserType.name()}: assistive activation restores focus`)
+
+    await context.setOffline(true)
+    await page.waitForFunction(() => navigator.onLine === false)
+    assert.equal(await image.getAttribute('role'), 'button')
+    assert.equal(await image.evaluate(element => element.tabIndex), 0)
+    await openWithKey('Enter')
+    await page.keyboard.press('Escape')
+    await waitForLightbox(false)
+    await assertFocus(image, `${browserType.name()}: loaded offline image stays operable`)
 
     console.log(`US-088 Lightbox focus checks passed (${browserType.name()})`)
   } finally {
