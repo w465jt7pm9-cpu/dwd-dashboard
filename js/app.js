@@ -5059,7 +5059,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WETTERLAGE_THUNDERSTORM_REGEX =
     /(^|[^\p{L}])(Gewitter[\p{L}-]*)(?=$|[^\p{L}])/giu
   const WETTERLAGE_BEAUFORT_MENTION_REGEX =
-    /\b(1[0-2]|[0-9])(?=(?:\s*[-–]\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])((?:Wind(?:e|en)?|Böen?)\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?|(?<![\p{L}\p{N}_])(?:Bft|Beaufort)\s+(1[0-2]|[0-9])(?!\d)/giu
+    /\b(1[0-2]|[0-9])(?=(?:\s*(?:bis|oder|[-–])\s*(?:1[0-2]|[0-9]))?\s*(?:Bft|Beaufort)\b)|(?<![\p{L}\p{N}_])((?:Wind(?:e|en)?|Böen?)\s+(?:von\s+)?)(1[0-2]|[0-9])(?!\d)(?:\s*(bis|oder|[-–])\s*(1[0-2]|[0-9])(?!\d))?|(?<![\p{L}\p{N}_])(?:Bft|Beaufort)\s+(1[0-2]|[0-9])(?!\d)/giu
 
   function highlightWindSeverityTerms (escapedLine) {
     return escapedLine
@@ -5085,7 +5085,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function highlightBeaufortMentions (escapedText) {
-    return escapedText.replace(
+    const withKnotsWind = escapedText.replace(
+      /(?<![\p{L}\p{N}_])((?:Nord(?:ost|west)?|Süd(?:ost|west)?|Ost|West)\s+)(1[0-2]|[0-9])(?=\s*\(\s*\d+\s*kn\b)/giu,
+      (_match, direction, value) => direction + highlightBeaufortValue(Number(value))
+    )
+
+    return withKnotsWind.replace(
       WETTERLAGE_BEAUFORT_MENTION_REGEX,
       (match, explicitValue, windPrefix, firstValue, separator, lastValue, unitBeforeValue, offset, text) => {
         if (explicitValue !== undefined) {
@@ -5101,7 +5106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const remaining = text.slice(offset + match.length)
         if (
           /^[.,]\d/.test(remaining) ||
-          /^\s*(?:bis|[-–])\s*\d/i.test(remaining) ||
+          /^\s*(?:bis|oder|[-–])\s*\d/i.test(remaining) ||
           !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s+(?:und|sowie)\b|\s*$)/i.test(remaining)
         ) {
           return match
@@ -5139,12 +5144,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const windText = boundary < 0 ? escapedText : escapedText.slice(0, boundary)
     const remaining = boundary < 0 ? '' : escapedText.slice(boundary)
     const highlightedWind = windText.replace(
-      /(?<![\p{L}\p{N}_.,:])(?<!\bam\s+)(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/gu,
+      /(?<![\p{L}\p{N}_.,:])(?<!\bam\s+)(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|oder|[-–])\s*(1[0-2]|[0-9])(?!\d))?/gu,
       (match, firstValue, lastValue, offset, text) => {
         const tail = text.slice(offset + match.length)
         if (
           /^[.,:]\d/.test(tail) ||
-          /^\s*(?:bis|[-–])\s*\d/i.test(tail) ||
+          /^\s*(?:bis|oder|[-–])\s*\d/i.test(tail) ||
           !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s+(?:und|sowie)\b|\s*$)/i.test(tail)
         ) {
           return match
@@ -5163,12 +5168,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const withWindValues = escapedText.replace(
       /(?<![\p{L}])Wind\s*:\s*[\s\S]*?(?=\.(?!\d)|\b(?:Sicht(?:\s*\/\s*Wetter)?|Wetter|Seegang|Wassertemperaturen?|Meeresoberflächentemperaturen?|Temperaturen?|Stand)\b|$)/giu,
       section => section.replace(
-        /(?<![\p{L}\p{N}.,:])(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|[-–])\s*(1[0-2]|[0-9])(?!\d))?/gu,
+        /(?<![\p{L}\p{N}.,:])(1[0-2]|[0-9])(?!\d)(?:\s*(?:bis|oder|[-–])\s*(1[0-2]|[0-9])(?!\d))?/gu,
         (match, firstValue, lastValue, offset, text) => {
           const remaining = text.slice(offset + match.length)
           if (
             /^[.,:]\d/.test(remaining) ||
-            /^\s*(?:bis|[-–])\s*\d/i.test(remaining) ||
+            /^\s*(?:bis|oder|[-–])\s*\d/i.test(remaining) ||
             !/^(?:\s*(?:Bft|Beaufort)\b|\s*[,;:.!?]|\s+(?:und|sowie)\b|\s*$)/i.test(remaining)
           ) {
             return match
