@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const isSeewetterPrototype = ['a', 'b'].includes(
+    new URLSearchParams(window.location.search).get('prototyp111')
+  )
+  if (isSeewetterPrototype) {
+    void import('./issue111-prototyp.js')
+  }
+
   const seaMapPlaybackStates = new WeakMap()
 
   function initializeSeaMapPlayback () {
@@ -6605,6 +6612,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getInitialCarouselPageIndex () {
+    if (isSeewetterPrototype) return BODEN_SEEWETTER_PAGE_INDEX
+
     let pageId
     try {
       pageId = localStorage.getItem(LAST_CAROUSEL_PAGE_STORAGE_KEY)
@@ -6636,7 +6645,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentPage = document.querySelector(
       `.page[data-page="${currentPageIndex}"]`
     )
-    if (currentPage?.dataset.pageId) {
+    if (!isSeewetterPrototype && currentPage?.dataset.pageId) {
       try {
         localStorage.setItem(LAST_CAROUSEL_PAGE_STORAGE_KEY, currentPage.dataset.pageId)
       } catch (error) {

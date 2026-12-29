@@ -1,0 +1,154 @@
+.issue111-prototype [hidden] {
+  display: none;
+}
+
+.issue111-prototype .boden-seewetter-map-controls {
+  position: static;
+  justify-content: flex-start;
+  max-width: 100%;
+}
+
+.issue111-prototype .boden-seewetter-analysis-card:not(.is-inline-zoomed),
+.issue111-zoom img {
+  height: clamp(9rem, 32vh, 30rem);
+}
+
+.issue111-prototype.is-sea-playback-active .issue111-chooser,
+.issue111-prototype.is-sea-playback-active .issue111-trend {
+  display: none;
+}
+
+.issue111-chooser,
+.issue111-trend,
+.issue111-dialog {
+  color-scheme: light dark;
+  color: CanvasText;
+  background: Canvas;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+}
+
+.issue111-chooser {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.issue111-chooser label,
+.issue111-trend dt {
+  font-weight: 700;
+}
+
+.issue111-map-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex-basis: 100%;
+}
+
+.issue111-chooser :is(button, select),
+.issue111-zoom,
+.issue111-dialog button {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+}
+
+.issue111-map-choice [aria-pressed="true"] {
+  background: Highlight;
+  color: HighlightText;
+  font-weight: 700;
+}
+
+.issue111-chooser :focus-visible,
+.issue111-trend :focus-visible,
+.issue111-dialog :focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.issue111-trend h2,
+.issue111-dialog h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.issue111-trend p {
+  margin: 0.35rem 0;
+}
+
+.issue111-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+.issue111-zoom img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+}
+
+.issue111-zoom span {
+  display: inline-block;
+  padding: 0.4rem;
+}
+
+.issue111-trend summary,
+.issue111-report-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.issue111-trend summary {
+  display: list-item;
+  padding: 0.65rem 0;
+  cursor: pointer;
+}
+
+.issue111-trend a {
+  color: LinkText;
+  text-decoration: underline;
+}
+
+.issue111-trend dd {
+  margin: 0 0 0.5rem;
+}
+
+.issue111-source {
+  font-size: 0.85rem;
+}
+
+.issue111-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(94vw, 75rem);
+  max-height: 92dvh;
+}
+
+.issue111-dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+
+.issue111-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.issue111-zoom-surface {
+  overflow: auto;
+  max-height: calc(92dvh - 5rem);
+}
+
+.issue111-zoom-surface img {
+  display: block;
+  width: max(100%, 80rem);
+  max-width: none;
+}
