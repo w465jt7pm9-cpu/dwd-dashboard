@@ -3,6 +3,15 @@ const originalUrl = 'https://opendata.dwd.de/weather/charts/analysis/Z__C_EDZW_L
 const snapshotUrl = 'https://opendata.dwd.de/weather/charts/analysis/Z__C_EDZW_20261229032615_tka01%2Cana_bwkman_dwdsk_O_000000_000000_202612290000_WVHASW.png'
 const imageUrl = './images/issue111-seewetter-20261229-00utc.png'
 const imageAlt = 'DWD-Bodenanalyse für Nordatlantik und Europa mit Isobaren, Fronten und Zugpfeilen für Hochs und Tiefs'
+const analysisUrl = './images/issue111-bodenanalyse-20261229-00utc.png'
+const analysisSource = 'https://opendata.dwd.de/weather/charts/analysis/Z__C_EDZW_20261229012032_tka01%2Cana_bwkman_dwdna_O_000000_000000_202612290000_WV12.png'
+const alignedMaps = `
+  <div class="issue111-aligned-maps">
+    <img class="issue111-aligned-analysis" src="${analysisUrl}" loading="lazy"
+      alt="DWD-Bodenanalyse, Ausschnitt Nord- und Ostsee">
+    <img class="issue111-aligned-trend" src="${imageUrl}" loading="lazy"
+      alt="DWD-Seewettertrend, Ausschnitt Nord- und Ostsee mit Zugpfeilen" aria-hidden="true">
+  </div>`
 
 const page = document.getElementById('bodenSeewetterPage')
 const controls = page.querySelector('.boden-seewetter-map-controls')
@@ -22,13 +31,24 @@ function initialize () {
   chooser.innerHTML = `
     <label for="issue111-layout">UX-Prototyp #111</label>
     <select id="issue111-layout">
-      <option value="a">A · Karten umschalten</option>
+      <option value="a">A · Am selben Ort überblenden</option>
       <option value="b">B · Karten untereinander</option>
-    </select>
-    <div role="group" aria-label="Wetterkarte" class="issue111-map-choice">
-      <button type="button" aria-pressed="true" data-map="analysis">Bodenanalyse</button>
-      <button type="button" aria-pressed="false" data-map="trend">Seewettertrend</button>
-    </div>`
+    </select>`
+
+  const comparison = document.createElement('section')
+  comparison.className = 'issue111-comparison'
+  comparison.setAttribute('aria-label', 'Vergleich im gemeinsamen Kartenausschnitt')
+  comparison.innerHTML = `
+    <div class="issue111-actions">
+      <button type="button" class="issue111-toggle" disabled>24-h-Trend zeigen</button>
+      <button type="button" class="issue111-enlarge" aria-haspopup="dialog">Ausschnitt vergrößern</button>
+    </div>
+    <p class="issue111-map-status" role="status">Bodenanalyse · 29.12.2026, 00 UTC</p>
+    ${alignedMaps}
+    <p class="issue111-source">Feste DWD-Ausgaben · gemeinsamer Nord-/Ostsee-Ausschnitt ·
+      <a href="${analysisSource}">Original der Bodenanalyse</a> ·
+      <a href="${snapshotUrl}">Original des Seewettertrends</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a></p>`
 
   const trend = document.createElement('section')
   trend.className = 'issue111-trend'
@@ -63,33 +83,51 @@ function initialize () {
   dialog.innerHTML = `
     <header>
       <h2 id="issue111-zoom-title">DWD-Seewetterkarte</h2>
+      <button type="button" class="issue111-toggle" hidden disabled>24-h-Trend zeigen</button>
       <form method="dialog"><button autofocus>Schließen</button></form>
     </header>
     <div class="issue111-zoom-surface" tabindex="0" role="region" aria-label="Vergrößerte Karte, horizontal und vertikal scrollbar">
-      <img alt="${imageAlt}">
+      <img class="issue111-full-image" alt="${imageAlt}">
+      ${alignedMaps}
     </div>`
 
   controls.before(chooser)
+  analysis.before(comparison)
   analysis.after(trend)
   document.body.append(dialog)
   report.tabIndex = -1
 
   const layout = chooser.querySelector('select')
-  const mapChoice = chooser.querySelector('.issue111-map-choice')
-  const mapButtons = [...mapChoice.querySelectorAll('button')]
   const analysisLegend = controls.querySelector('.boden-seewetter-front-legend')
   const zoom = trend.querySelector('.issue111-zoom')
-  let selectedMap = 'analysis'
+  const enlarge = comparison.querySelector('.issue111-enlarge')
+  const mapStatus = comparison.querySelector('.issue111-map-status')
+  const dialogToggle = dialog.querySelector('.issue111-toggle')
+  const toggles = [comparison.querySelector('.issue111-toggle'), dialogToggle]
+  const maps = [
+    comparison.querySelector('.issue111-aligned-maps'),
+    dialog.querySelector('.issue111-aligned-maps')
+  ]
+  let showTrend = false
+  let dialogOpener
 
   function render () {
     const stacked = layout.value === 'b'
-    const showAnalysis = stacked || selectedMap === 'analysis'
-    analysis.hidden = !showAnalysis
-    analysisLegend.hidden = !showAnalysis
-    trend.hidden = !stacked && selectedMap !== 'trend'
-    mapChoice.hidden = stacked
-    mapButtons.forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.map === selectedMap))
+    comparison.hidden = stacked
+    analysis.hidden = !stacked
+    analysisLegend.hidden = !stacked && showTrend
+    trend.hidden = !stacked && !showTrend
+    zoom.hidden = !stacked
+    mapStatus.textContent = showTrend
+      ? 'Analyse mit 24-h-Trend · ab 29.12.2026, 00 UTC'
+      : 'Bodenanalyse · 29.12.2026, 00 UTC'
+    toggles.forEach(button => {
+      button.textContent = showTrend ? 'Bodenanalyse zeigen' : '24-h-Trend zeigen'
+    })
+    maps.forEach(map => {
+      map.classList.toggle('is-trend', showTrend)
+      map.querySelector('.issue111-aligned-analysis').setAttribute('aria-hidden', String(showTrend))
+      map.querySelector('.issue111-aligned-trend').setAttribute('aria-hidden', String(!showTrend))
     })
   }
 
@@ -100,19 +138,37 @@ function initialize () {
     history.replaceState(history.state, '', url)
     render()
   })
-  mapButtons.forEach(button => {
+  toggles.forEach(button => {
     button.addEventListener('click', () => {
-      selectedMap = button.dataset.map
-      if (selectedMap === 'trend') analysisLegend.open = false
+      showTrend = !showTrend
+      if (showTrend) analysisLegend.open = false
       render()
     })
   })
-  zoom.addEventListener('click', () => {
-    dialog.querySelector('img').src = imageUrl
-    dialog.showModal()
+
+  const comparisonImages = [...maps[0].querySelectorAll('img')]
+  comparisonImages.forEach(image => { image.loading = 'eager' })
+  Promise.all(comparisonImages.map(image => image.decode())).then(() => {
+    toggles.forEach(button => { button.disabled = false })
+    enlarge.disabled = false
+  }).catch(() => {
+    mapStatus.textContent = 'Der Vergleich konnte nicht geladen werden. Die Originalkarten sind verlinkt.'
   })
+
+  function openZoom (opener, aligned) {
+    dialogOpener = opener
+    const fullImage = dialog.querySelector('.issue111-full-image')
+    fullImage.hidden = aligned
+    dialogToggle.hidden = !aligned
+    maps[1].hidden = !aligned
+    if (!aligned) fullImage.src = imageUrl
+    dialog.showModal()
+  }
+  enlarge.disabled = true
+  enlarge.addEventListener('click', () => openZoom(enlarge, true))
+  zoom.addEventListener('click', () => openZoom(zoom, false))
   dialog.addEventListener('keydown', event => event.stopPropagation())
-  dialog.addEventListener('close', () => zoom.focus({ preventScroll: true }))
+  dialog.addEventListener('close', () => dialogOpener.focus({ preventScroll: true }))
   trend.querySelector('.issue111-report-link').addEventListener('click', event => {
     event.preventDefault()
     report.focus({ preventScroll: true })

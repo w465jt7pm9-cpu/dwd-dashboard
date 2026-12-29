@@ -1,4 +1,5 @@
-.issue111-prototype [hidden] {
+.issue111-prototype [hidden],
+.issue111-dialog [hidden] {
   display: none;
 }
 
@@ -14,11 +15,13 @@
 }
 
 .issue111-prototype.is-sea-playback-active .issue111-chooser,
+.issue111-prototype.is-sea-playback-active .issue111-comparison,
 .issue111-prototype.is-sea-playback-active .issue111-trend {
   display: none;
 }
 
 .issue111-chooser,
+.issue111-comparison,
 .issue111-trend,
 .issue111-dialog {
   color-scheme: light dark;
@@ -41,14 +44,14 @@
   font-weight: 700;
 }
 
-.issue111-map-choice {
+.issue111-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  flex-basis: 100%;
 }
 
 .issue111-chooser :is(button, select),
+.issue111-comparison button,
 .issue111-zoom,
 .issue111-dialog button {
   min-height: 44px;
@@ -56,13 +59,63 @@
   font: inherit;
 }
 
-.issue111-map-choice [aria-pressed="true"] {
+.issue111-toggle:not(:disabled) {
   background: Highlight;
   color: HighlightText;
   font-weight: 700;
 }
 
+.issue111-toggle {
+  min-width: 11rem;
+}
+
+.issue111-map-status {
+  margin: 0.4rem 0;
+  min-height: 3em;
+}
+
+.issue111-aligned-maps {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  background: #d3dae2;
+}
+
+.issue111-aligned-maps img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+/* Same chart window in both source rasters; fit the coasts locally without stretching. */
+.issue111-aligned-analysis {
+  width: 196.43%;
+  left: -67.86%;
+  top: -42.5%;
+}
+
+.issue111-aligned-trend {
+  width: 281.82%;
+  left: -133.56%;
+  top: -112.64%;
+  opacity: 0;
+  transition: opacity 350ms ease-in-out;
+}
+
+.issue111-aligned-maps.is-trend .issue111-aligned-trend {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .issue111-aligned-trend {
+    transition: none;
+  }
+}
+
 .issue111-chooser :focus-visible,
+.issue111-comparison :focus-visible,
 .issue111-trend :focus-visible,
 .issue111-dialog :focus-visible {
   outline: 2px solid Highlight;
@@ -109,7 +162,7 @@
   cursor: pointer;
 }
 
-.issue111-trend a {
+:is(.issue111-trend, .issue111-comparison) a {
   color: LinkText;
   text-decoration: underline;
 }
@@ -136,6 +189,7 @@
 
 .issue111-dialog header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
@@ -144,11 +198,18 @@
 
 .issue111-zoom-surface {
   overflow: auto;
-  max-height: calc(92dvh - 5rem);
+  min-height: 0;
+  flex: 1;
 }
 
-.issue111-zoom-surface img {
+.issue111-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.issue111-zoom-surface :is(.issue111-full-image, .issue111-aligned-maps):not([hidden]) {
   display: block;
   width: max(100%, 80rem);
   max-width: none;
+  margin: 0;
 }
