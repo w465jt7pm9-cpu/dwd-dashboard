@@ -158,29 +158,7 @@ Offline-Tests aus. Lightbox-Verhalten nur prüfen, wenn der geänderte Pfad es
 berührt.
 ```
 
-## 10) US-006 – Wind gegen Strom (Konzept, kein Produktionscode)
-
-```text
-US-006 ist laut aktuellem Projektstand eine fachliche Idee und nicht
-implementiert. Prüfe das Issue unter
-https://github.com/w465jt7pm9-cpu/dwd-dashboard/issues/22, bevor du diesen
-Status in einer späteren Sitzung wiederholst. Erstelle zunächst nur eine
-technische Analyse; schreibe keinen Produktionscode und integriere keine
-Mock-Bewertung.
-
-Untersuche verlässliche Datenquellen für Wind und Strömung und bewerte:
-- Verfügbarkeit und räumliche Abdeckung der Nordsee
-- Einheiten und Richtungsdefinitionen
-- mögliche Winkelberechnung und fachlich begründete Schwellen
-- Darstellung und vorgesehener Seiten-/Lightbox-Geltungsbereich
-- Risiken bei unvollständigen oder simulierten Daten
-
-Trenne belegte Fakten von offenen Produktentscheidungen. Liefere
-Datenabhängigkeiten, offene Fragen, Testfälle und eine minimal-invasive
-Umsetzungsskizze. Produktionsarbeit erst nach geklärter Anforderung beginnen.
-```
-
-## 11) Abschluss-Review
+## 10) Abschluss-Review
 
 ```text
 Prüfe den Diff auf unbeabsichtigte Änderungen und reviewe nur im Auftragsumfang.
