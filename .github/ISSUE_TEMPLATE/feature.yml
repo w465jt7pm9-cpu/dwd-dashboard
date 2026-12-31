@@ -1,0 +1,53 @@
+name: "Feature / User Story (SAFe-Format)"
+description: "Strukturiertes Issue mit Titel (Aktivität - Bereich - Nutzen), Nutzenhypothese, Akzeptanzkriterien und DoD."
+title: "[Aktivität] - [Bereich] - [Nutzen]"
+labels: ["enhancement"]
+body:
+  - type: input
+    id: phrase
+    attributes:
+      label: "Feature-Phrase"
+      description: "Kurze, prägnante Beschreibung der Fähigkeit."
+      placeholder: "z. B. Seewetter-Zeitreihe für die Nordsee mit Gezeitenphase verknüpfen"
+    validations:
+      required: true
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: "Benefit Hypothesis"
+      description: "Welchen konkreten Nutzen erwarten wir und woran messen wir den Erfolg?"
+      value: |
+        **Wir glauben, dass** …
+        **für** …
+        **zu folgendem Ergebnis führt:** …
+        **Wir wissen, dass wir erfolgreich sind, wenn** …
+    validations:
+      required: true
+
+  - type: textarea
+    id: ac
+    attributes:
+      label: "Akzeptanzkriterien (AC)"
+      description: "Testbare Bedingungen (Checkliste oder Gegeben / Wenn / Dann). Bei UI-Änderungen Geräte-, Bedienungs- und Zugänglichkeitsprüfungen vorab vereinbaren."
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+
+  - type: textarea
+    id: dod
+    attributes:
+      label: "Definition of Done"
+      description: "Vor 'Done' erfüllte Punkte abhaken; nicht zutreffende Punkte ungehakt lassen und mit kurzer Begründung als „n. a.“ kennzeichnen."
+      value: |
+        - [ ] Alle vereinbarten Akzeptanzkriterien sind erfüllt und abgehakt.
+        - [ ] Relevante Tests und Regressionstests sind erfolgreich; Ergebnisse sind dokumentiert.
+        - [ ] Bei UI-Änderungen sind die vorab festgelegten Geräte-, Bedienungs- und Zugänglichkeitsprüfungen erfolgreich.
+        - [ ] Bei betroffenen Änderungen sind Offline-, Cache- und Fehlerverhalten geprüft.
+        - [ ] Betroffene Dokumentation ist aktuell.
+        - [ ] Nutzerseitig sichtbare Änderungen sind von der Projektinhaberin oder dem Projektinhaber abgenommen.
+        - [ ] Keine für den Abschluss relevanten Punkte sind offen; vereinbarte Folgearbeiten sind als Issues erfasst.
+    validations:
+      required: true

@@ -167,6 +167,43 @@ orientiere dich für Prüfumfang und Übergabe an docs/copilot-checklist.md.
 Nenne Prüfungen und offene Risiken wahrheitsgemäß.
 ```
 
+## 11) GitHub Issue erstellen oder überarbeiten
+
+```text
+Erstelle oder überarbeite den Entwurf eines GitHub Issues für das DWD
+Dashboard auf Deutsch (noch kein Live-Anlegen oder -Ändern auf GitHub ohne
+ausdrückliche Freigabe).
+Nutze .github/ISSUE_TEMPLATE/feature.yml als Strukturbasis (auch für Bugs
+oder Refactorings, sofern kein eigenes Template existiert):
+
+Titel-Format: <Aktivität> - <Bereich> - <Nutzen>
+- Aktivität: Konkrete Tätigkeit (z. B. Ergänzen, Korrigieren, Refaktorieren)
+- Bereich: Betroffene Komponente oder Modul (technische Bezeichner in
+  Backticks belassen)
+- Nutzen: Konkretes Ergebnis für Nutzende oder Betrieb
+
+Inhaltsstruktur (SAFe-orientiert):
+1. Feature-Phrase: Ein prägnanter Satz zur beschriebenen Fähigkeit bzw.
+   Änderung.
+2. Benefit Hypothesis:
+   - Wir glauben, dass …
+   - für …
+   - zu folgendem Ergebnis führt: …
+   - Wir wissen, dass wir erfolgreich sind, wenn …
+3. Akzeptanzkriterien (AC): Testbare Bedingungen als Checkliste oder im
+   Format Gegeben / Wenn / Dann. Bei UI-Änderungen die erforderlichen
+   Geräte-, Bedienungs- und Zugänglichkeitsprüfungen aufnehmen.
+4. Definition of Done: Vorlage aus
+   docs/copilot-checklist.md#definition-of-done-für-issues übernehmen (im
+   Entwurf als Verweis oder Block).
+
+Hinweis (nur bei Live-Anlage oder -Aktualisierung):
+Prüfen, ob Auto-Add das Issue dem Product Backlog auf Status `Backlog`
+hinzugefügt hat, und bei Bedarf das Release-Milestone nach SemVer ergänzen.
+Öffentliches Feedback (feedback.yml) erst bei der Einordnung in ein
+umsetzbares Issue nach diesem Format aufbereiten.
+```
+
 ## Pflege dieser Sammlung
 
 - Vor einer inhaltlichen Aktualisierung Sessionplan, Checkliste, zugehörige
