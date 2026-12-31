@@ -185,15 +185,18 @@ Titel-Format: <Aktivität> - <Bereich> - <Nutzen>
 Inhaltsstruktur (SAFe-orientiert):
 1. Feature-Phrase: Ein prägnanter Satz zur beschriebenen Fähigkeit bzw.
    Änderung.
-2. Benefit Hypothesis:
+2. Intention (KI-Kontext, optional im Entwurf): 1–2 kurze Leitplanken zu
+   Nicht-Zielen, Trade-offs (z. B. Offline-First, minimaler Diff) und
+   erwartetem Autonomiegrad.
+3. Benefit Hypothesis:
    - Wir glauben, dass …
    - für …
    - zu folgendem Ergebnis führt: …
    - Wir wissen, dass wir erfolgreich sind, wenn …
-3. Akzeptanzkriterien (AC): Testbare Bedingungen als Checkliste oder im
+4. Akzeptanzkriterien (AC): Testbare Bedingungen als Checkliste oder im
    Format Gegeben / Wenn / Dann. Bei UI-Änderungen die erforderlichen
    Geräte-, Bedienungs- und Zugänglichkeitsprüfungen aufnehmen.
-4. Definition of Done: Vorlage aus
+5. Definition of Done: Vorlage aus
    docs/copilot-checklist.md#definition-of-done-für-issues übernehmen (im
    Entwurf als Verweis oder Block).
 
