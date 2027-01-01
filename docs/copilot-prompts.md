@@ -15,8 +15,8 @@ Projektkontext:
 - Kartenansichten mit Seiten- und Lightbox-Navigation
 - Service Worker sowie Cache- und Offline-Verhalten
 - DWD-Bilder, Seewettertexte und Seewetter-Zeitreihen
-- vorhandene Muster, Datenquellen, Cache-Verantwortlichkeiten und
-  Accessibility-Texte erhalten, sofern die Anforderung sie nicht betrifft
+- vorhandene Muster, Datenquellen, Cache-Verantwortlichkeiten und 
+  Texte zur Barrierefreiheit erhalten, sofern die Anforderung sie nicht betrifft 
 - keine neue Bibliothek und keine unbeauftragten Refactorings
 ```
 
@@ -195,10 +195,14 @@ Inhaltsstruktur (SAFe-orientiert):
    - Wir wissen, dass wir erfolgreich sind, wenn …
 4. Akzeptanzkriterien (AC): Testbare Bedingungen als Checkliste oder im
    Format Gegeben / Wenn / Dann. Bei UI-Änderungen die erforderlichen
-   Geräte-, Bedienungs- und Zugänglichkeitsprüfungen aufnehmen.
+   Geräte-, Bedienungs- und Barrierefreiheitsprüfungen aufnehmen.
 5. Definition of Done: Vorlage aus
    docs/copilot-checklist.md#definition-of-done-für-issues übernehmen (im
    Entwurf als Verweis oder Block).
+
+Umfangsregel: So kurz wie möglich, so präzise wie nötig. Wortgleiche
+Wiederholungen vermeiden; nur aufgabenrelevante Leitplanken (Nicht-Ziele,
+Cache/Offline, Tests, Barrierefreiheit) und prüfbare Kriterien behalten.
 
 Hinweis (nur bei Live-Anlage oder -Aktualisierung):
 Prüfen, ob Auto-Add das Issue dem Product Backlog auf Status `Backlog`

@@ -17,17 +17,23 @@ den Planungsstatus. Der frühere [Datei-Backlog](backlog.md) ist ein Archiv.
 - **Verhaltensänderung:** Codepfad und Umfang vor der Umsetzung klären.
 
 Bei User Stories das zugehörige Issue und seinen Project-Status prüfen und
-bei Fortschritt aktualisieren. Auto-Add ist aktiviert; bei neuen Issues prüfen, ob sie dem Project hinzugefügt und auf `Backlog` gesetzt wurden.
-Bei der Vorbereitung oder Überarbeitung umsetzbarer Issues das verbindliche Format gemäß [Feature-Format](../.github/ISSUE_TEMPLATE/feature.yml) bzw. Prompt 11 der
-[Prompt-Sammlung](copilot-prompts.md) verwenden (Titel
+bei Fortschritt aktualisieren. Auto-Add ist aktiviert; bei neuen Issues prüfen, 
+ob sie dem Project hinzugefügt und auf `Backlog` gesetzt wurden.
+Bei der Vorbereitung oder Überarbeitung umsetzbarer Issues das verbindliche 
+Format gemäß [Feature-Format](../.github/ISSUE_TEMPLATE/feature.yml) 
+bzw. Prompt 11 der
+[Prompt-Sammlung](copilot-prompts.md) anwenden (inkl. Umfangsregel: 
+so kurz wie möglich, so präzise wie nötig;
+keine wortgleichen Wiederholungen aus der DoD)
+(Titel
 `Aktivität - Bereich - Nutzen`, Feature-Phrase, Benefit Hypothesis,
 Akzeptanzkriterien) und die
 [Definition of Done](copilot-checklist.md#definition-of-done-für-issues)
 in das Issue übernehmen, auch bei programmatisch erstellten Issues.
 Öffentliches Feedback bleibt bei der Eingabe einfach; bei der Einordnung in
 ein umsetzbares Issue das Format und die DoD ergänzen.
-Für UI-Änderungen die erforderlichen Geräte-,
-Bedienungs- und Zugänglichkeitsprüfungen vorab im Issue vereinbaren.
+Für UI-Änderungen die erforderlichen Geräte-, Bedienungs- und 
+Barrierefreiheitsprüfungen vorab im Issue vereinbaren.
 Release-Milestones dienen der Zuordnung zu einer geplanten oder
 veröffentlichten Version. Vor ihrer Anlage die letzte veröffentlichte Version
 und alle geplanten Änderungen prüfen und die höchste erforderliche Stufe nach

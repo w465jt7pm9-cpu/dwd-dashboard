@@ -12,7 +12,7 @@ Ein Issue ist `Done`, wenn es umgesetzt beziehungsweise bearbeitet und
 abgenommen ist; eine Veröffentlichung ist dafür nicht erforderlich. Bei der
 Vorbereitung eines Issues die folgende Liste in das Issue übernehmen und bei
 Abschluss dort bearbeiten. Bei UI-Änderungen die erforderlichen Geräte-,
-Bedienungs- und Zugänglichkeitsprüfungen vorab im Issue vereinbaren.
+Bedienungs- und Barrierefreiheitsprüfungen vorab im Issue vereinbaren.
 
 Zutreffende Punkte erst nach Erfüllung abhaken. Nicht zutreffende Punkte
 ungehakt lassen und im Issue mit kurzer Begründung als „n. a.“ kennzeichnen.
@@ -26,7 +26,7 @@ offene, für den Abschluss notwendige Prüfungen verhindern `Done`.
 
 - [ ] Alle vereinbarten Akzeptanzkriterien sind erfüllt und abgehakt.
 - [ ] Relevante Tests und Regressionstests sind erfolgreich; Ergebnisse sind dokumentiert.
-- [ ] Bei UI-Änderungen sind die vorab festgelegten Geräte-, Bedienungs- und Zugänglichkeitsprüfungen erfolgreich.
+- [ ] Bei UI-Änderungen sind die vorab festgelegten Geräte-, Bedienungs- und Barrierefreiheitsprüfungen erfolgreich.
 - [ ] Bei betroffenen Änderungen sind Offline-, Cache- und Fehlerverhalten geprüft.
 - [ ] Betroffene Dokumentation ist aktuell.
 - [ ] Nutzerseitig sichtbare Änderungen sind von der Projektinhaberin oder dem Projektinhaber abgenommen.
@@ -46,6 +46,8 @@ betroffenen Punkte dieser Checkliste und der [Testleitfaden](TESTING.md).
   (Touch/Tastatur) und responsive Darstellung mitprüfen. Direkt betroffene
   Verbesserungen im vereinbarten Umfang mitumsetzen; weitergehende Vorschläge
   zur gemeinsamen Priorisierung benennen.
+- **Umfang:** Issue- und PR-Notizen knapp halten; fachliche Details 
+  in den zuständigen Prüfpunkten belassen statt zu doppeln.
 
 ## Fachliche Prüfpunkte nach Auswirkung
 

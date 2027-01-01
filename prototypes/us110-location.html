@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interner Prototyp – eigene Position auf der Seegebietskarte</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #edf2f5;
+        color: #17364b;
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      main { max-width: 1100px; margin: auto; padding: 1rem; }
+      h1 { margin: .2rem 0; font-size: 1.5rem; }
+      p { margin: .5rem 0; }
+      .eyebrow { color: #365b70; font-weight: 700; }
+      .notice {
+        margin: 1rem 0;
+        padding: .8rem 1rem;
+        border-left: 4px solid #aa6d00;
+        background: #fff3d4;
+      }
+      .map-card {
+        padding: 1rem;
+        border: 1px solid #c9d8e0;
+        border-radius: .5rem;
+        background: #fff;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: .75rem;
+      }
+      button {
+        min-height: 44px;
+        padding: .45rem .8rem;
+        border: 1px solid #647f91;
+        border-radius: .35rem;
+        background: #fff;
+        color: #17364b;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover { background: #eaf2f6; }
+      button:focus-visible { outline: 3px solid #bf7800; outline-offset: 2px; }
+      button.primary {
+        border-color: #243d57;
+        background: #243d57;
+        color: #fff;
+      }
+      button.primary:hover { background: #345875; }
+      button:disabled { cursor: wait; opacity: .7; }
+      .zoom-controls { display: flex; gap: .35rem; margin-left: auto; }
+      .zoom-controls button { width: 44px; padding: 0; font-size: 1.25rem; }
+      .map {
+        position: relative;
+        min-height: 340px;
+        height: min(62vh, 540px);
+        overflow: hidden;
+        border: 1px solid #9ab1bd;
+        background: #d7ecf3;
+        touch-action: none;
+      }
+      .map:focus-visible { outline: 3px solid #bf7800; outline-offset: -3px; }
+      canvas { display: block; width: 100%; height: 100%; }
+      .position-marker {
+        position: absolute;
+        z-index: 1;
+        width: 22px;
+        height: 22px;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        background: #1269a5;
+        box-shadow: 0 0 0 7px #1269a544, 0 1px 4px #17364b99;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .position-marker::after {
+        position: absolute;
+        top: 22px;
+        left: 50%;
+        padding: 1px 6px;
+        border-radius: 3px;
+        background: #fff;
+        color: #17364b;
+        content: "Deine Position";
+        font-size: .8rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transform: translateX(-50%);
+      }
+      .status { min-height: 1.6em; margin-top: .7rem; }
+      .privacy { color: #365b70; font-size: .9rem; }
+      @media (max-width: 620px) {
+        main { padding: .65rem; }
+        .map-card { padding: .65rem; }
+        .map { height: min(55vh, 450px); min-height: 300px; }
+        .zoom-controls { margin-left: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Interner, lokaler UI-Prototyp · US-110</p>
+      <h1>Eigene Position auf der Seegebietskarte</h1>
+      <p class="notice">
+        Nur ein visueller Prototyp, nicht Teil der Anwendung. Der echte Standort wird
+        ausschließlich nach Aktivierung der Schaltfläche einmalig abgefragt.
+      </p>
+      <section class="map-card" aria-label="Standortkarten-Prototyp">
+        <div class="controls">
+          <button class="primary" id="locate" type="button">Eigene Position anzeigen</button>
+          <button id="demo" type="button">Beispielposition zeigen</button>
+          <button id="overview" type="button">Übersicht</button>
+          <div class="zoom-controls" aria-label="Kartenmaßstab">
+            <button id="zoomIn" type="button" aria-label="Vergrößern">+</button>
+            <button id="zoomOut" type="button" aria-label="Verkleinern">−</button>
+          </div>
+        </div>
+        <div
+          class="map"
+          id="map"
+          role="region"
+          tabindex="0"
+          aria-label="Übersichtskarte mit DWD-Referenzpunkten. Pfeiltasten verschieben, Plus und Minus zoomen."
+        >
+          <canvas aria-hidden="true"></canvas>
+          <div class="position-marker" id="positionMarker" role="img" aria-label="Deine Position" hidden></div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true">
+          Übersicht der Seegebiete. Dein Gerätestandort wurde noch nicht abgefragt.
+        </p>
+        <p class="privacy">
+            Keine Speicherung, Übertragung oder laufende Aktualisierung. Die Kartenansicht
+            einschließlich Zoom bleibt bei der Standortanzeige unverändert. Eine erneute
+            Aktivierung ersetzt nur den Marker; außerhalb des Ausschnitts bleibt er unsichtbar.
+        </p>
+      </section>
+    </main>
+    <script>
+      'use strict'
+
+      const map = document.querySelector('#map')
+      const canvas = map.querySelector('canvas')
+      const context = canvas.getContext('2d')
+      const marker = document.querySelector('#positionMarker')
+      const status = document.querySelector('#status')
+      const locateButton = document.querySelector('#locate')
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
+      const mercator = latitude => Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)) * 180 / Math.PI
+      const referencePoints = [
+        { name: 'Deutsche Bucht', lat: 54.67, lon: 6.72 },
+        { name: 'Südwestliche Nordsee', lat: 52.75, lon: 2.55 },
+        { name: 'Westliche Ostsee', lat: 54.66, lon: 11.55 },
+        { name: 'Fischer', lat: 57, lon: 6.2 }
+      ]
+      const overview = { lon: 5, y: mercator(56), spanLon: 60, spanY: 35 }
+      let coastPath = null
+      let centerLon = overview.lon
+      let centerY = overview.y
+      let scale = 1
+      let overviewScale = 1
+      let userPosition = null
+
+      function project (lon, y) {
+        return {
+          x: map.clientWidth / 2 + (lon - centerLon) * scale,
+          y: map.clientHeight / 2 - (y - centerY) * scale
+        }
+      }
+
+      function draw () {
+        const width = map.clientWidth
+        const height = map.clientHeight
+        if (!width || !height) return false
+
+        const ratio = window.devicePixelRatio || 1
+        const pixelWidth = Math.round(width * ratio)
+        const pixelHeight = Math.round(height * ratio)
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth
+          canvas.height = pixelHeight
+        }
+        context.setTransform(ratio, 0, 0, ratio, 0, 0)
+        context.fillStyle = '#d7ecf3'
+        context.fillRect(0, 0, width, height)
+
+        if (coastPath) {
+          context.setTransform(
+            ratio * scale, 0, 0, -ratio * scale,
+            ratio * (width / 2 - centerLon * scale),
+            ratio * (height / 2 + centerY * scale)
+          )
+          context.strokeStyle = '#467586'
+          context.lineWidth = 1 / scale
+          context.stroke(coastPath)
+        }
+
+        context.setTransform(ratio, 0, 0, ratio, 0, 0)
+        context.font = '12px system-ui, sans-serif'
+        context.textBaseline = 'middle'
+        referencePoints.forEach(point => {
+          const p = project(point.lon, mercator(point.lat))
+          if (p.x < -60 || p.y < -30 || p.x > width + 60 || p.y > height + 30) return
+          context.beginPath()
+          context.arc(p.x, p.y, 5, 0, Math.PI * 2)
+          context.fillStyle = '#245c77'
+          context.fill()
+          context.lineWidth = 2
+          context.strokeStyle = '#fff'
+          context.stroke()
+          context.fillStyle = '#17364b'
+          context.fillText(point.name, p.x + 9, p.y)
+        })
+
+        let locationVisible = false
+        if (userPosition) {
+          const p = project(userPosition.lon, mercator(clamp(userPosition.lat, -84, 84)))
+          marker.style.left = `${p.x}px`
+          marker.style.top = `${p.y}px`
+          locationVisible = p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height
+          marker.hidden = !locationVisible
+        }
+        return locationVisible
+      }
+
+      function fitOverview () {
+        const width = map.clientWidth
+        const height = map.clientHeight
+        if (!width || !height) return
+        scale = Math.min((width - 48) / overview.spanLon, (height - 48) / overview.spanY)
+        overviewScale = scale
+        centerLon = overview.lon
+        centerY = overview.y
+        draw()
+      }
+
+      function zoom (factor) {
+        scale = clamp(scale * factor, overviewScale, overviewScale * 14)
+        draw()
+      }
+
+      function showPosition (lat, lon, isRepeat) {
+        userPosition = { lat, lon }
+        const visible = draw()
+        status.textContent = visible
+          ? isRepeat
+            ? 'Neue Position markiert; der vorherige Marker wurde ersetzt. Kartenmittelpunkt und Zoomstufe blieben unverändert.'
+            : 'Position markiert. Kartenmittelpunkt und Zoomstufe blieben unverändert.'
+          : isRepeat
+            ? 'Die neue Position liegt außerhalb des sichtbaren Kartenausschnitts; der vorherige Marker wurde ersetzt. Die Kartenansicht blieb unverändert.'
+            : 'Die Position liegt außerhalb des sichtbaren Kartenausschnitts. Die Kartenansicht blieb unverändert.'
+        return visible
+      }
+
+      locateButton.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          status.textContent = 'Standortbestimmung wird nicht unterstützt. Die Kartenansicht blieb unverändert.'
+          return
+        }
+        const hadLocation = Boolean(userPosition)
+        locateButton.disabled = true
+        status.textContent = 'Standort wird einmalig ermittelt …'
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            locateButton.disabled = false
+            const { latitude, longitude } = position.coords
+            if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+              status.textContent = 'Der Standort konnte nicht gelesen werden. Die Kartenansicht blieb unverändert.'
+              return
+            }
+            showPosition(latitude, longitude, hadLocation)
+          },
+          error => {
+            locateButton.disabled = false
+            const message = error.code === error.PERMISSION_DENIED
+              ? 'Standortzugriff verweigert.'
+              : error.code === error.TIMEOUT
+                ? 'Zeitüberschreitung bei der Standortermittlung.'
+                : 'Der Standort ist momentan nicht verfügbar.'
+            status.textContent = `${message} Die Kartenansicht blieb unverändert.`
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        )
+      })
+
+      document.querySelector('#demo').addEventListener('click', () => {
+        const visible = showPosition(54.5, 4.5, Boolean(userPosition))
+        status.textContent = visible
+          ? 'Beispielposition im Nordseegebiet markiert; keine Gerätedaten abgefragt. Die Kartenansicht blieb unverändert.'
+          : 'Beispielposition liegt außerhalb des sichtbaren Ausschnitts; keine Gerätedaten abgefragt. Die Kartenansicht blieb unverändert.'
+      })
+      document.querySelector('#overview').addEventListener('click', () => {
+        fitOverview()
+        status.textContent = userPosition
+          ? 'Übersicht wiederhergestellt; der Positionsmarker bleibt erhalten.'
+          : 'Übersicht wiederhergestellt. Dein Gerätestandort wurde nicht abgefragt.'
+      })
+      document.querySelector('#zoomIn').addEventListener('click', () => zoom(1.5))
+      document.querySelector('#zoomOut').addEventListener('click', () => zoom(1 / 1.5))
+      map.addEventListener('keydown', event => {
+        const step = 40 / scale
+        if (event.key === '+' || event.key === '=') zoom(1.5)
+        else if (event.key === '-' || event.key === '−') zoom(1 / 1.5)
+        else if (event.key === 'ArrowLeft') centerLon -= step
+        else if (event.key === 'ArrowRight') centerLon += step
+        else if (event.key === 'ArrowUp') centerY += step
+        else if (event.key === 'ArrowDown') centerY -= step
+        else return
+        event.preventDefault()
+        draw()
+      })
+
+      fetch('../data/ne-10m-coastline-us054.json')
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          return response.json()
+        })
+        .then(data => {
+          coastPath = new Path2D()
+          data.coast.forEach(line => line.forEach(([lon, lat], index) => {
+            if (index === 0) coastPath.moveTo(lon, mercator(lat))
+            else coastPath.lineTo(lon, mercator(lat))
+          }))
+          draw()
+        })
+        .catch(error => {
+          console.error('Küstendaten konnten nicht geladen werden.', error)
+          status.textContent = 'Küstenlinien konnten nicht geladen werden. Die Standortdemo bleibt nutzbar.'
+        })
+
+      new ResizeObserver(fitOverview).observe(map)
+      fitOverview()
+    </script>
+  </body>
+</html>
