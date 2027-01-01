@@ -1827,7 +1827,7 @@
 
 .nordatlantik-report__timeseries .ostsee-ts-table,
 .sea-region-report__timeseries .ostsee-ts-table {
-  min-width: 1320px;
+  min-width: 1380px;
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table th[scope='row'],
@@ -1849,12 +1849,15 @@
 .nordatlantik-report__timeseries .ostsee-ts-table thead th:first-child,
 .sea-region-report__timeseries .ostsee-ts-table thead th:first-child {
   z-index: 4;
+  width: 220px;
   background: rgba(8, 16, 28, 0.98);
 }
 
-.nordatlantik-report__timeseries .ostsee-ts-table .ostsee-ts-area__label,
-.sea-region-report__timeseries .ostsee-ts-table .ostsee-ts-area__label {
+.nordatlantik-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label,
+.sea-region-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label {
   background: rgba(26, 44, 68, 0.98);
+  width: 220px;
+  white-space: normal;
 }
 
 .nordatlantik-report__timeseries
@@ -1865,7 +1868,7 @@
   .ostsee-ts-table
   .ostsee-ts-area__label
   .ostsee-ts-meta {
-  display: block;
+  display: inline-block;
   margin-left: 0;
   overflow-wrap: anywhere;
 }

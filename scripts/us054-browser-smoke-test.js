@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..')
 const fixture = name => fs.readFileSync(path.join(root, 'tests', 'fixtures', 'dwd', name), 'utf8')
 const row = (name, position) => `<tr><td colspan="7">${name} ${position} WT: 11 C</td></tr>` +
   '<tr><td>Fr</td><td>00</td><td>W</td><td>4</td><td>5</td><td>1</td><td>SH</td></tr>'
-const extraAreas = row('Testgebiet Nord', '(55.51N 6.01E)') +
+const extraAreas = row('Testgebiet Nord mit besonders langem Namen', '(55.51N 6.01E)') +
   row('Testgebiet Sued', '(55.52N 6.02E)') +
   row('Dogger', '(55.20N 1.80E)')
 const regional = fixture('regional-nordsee-forecast.html').replace('</table>', extraAreas + row('Ohne Position', '') + '</table>')
@@ -132,6 +132,72 @@ async function runBrowserChecks (engine, name, url) {
         const page = document.querySelector(selector)?.closest('.page')
         return page && !page.inert && Math.abs(page.getBoundingClientRect().left) <= 1
       }, selector, { timeout: 5000 })
+      if (key === 'nordsee') {
+        const area = page.locator(`${selector} .ostsee-ts-area__label`).filter({ hasText: 'Dt.Bucht-Nord' })
+        const details = area.locator('.water-climate')
+        const summary = details.locator('summary')
+        assert.match(await summary.innerText(), /↓ −\d,\d °C/)
+        assert.match(await summary.getAttribute('aria-label'), /kühler als das Klimamittel/)
+        assert.ok((await summary.boundingBox()).height >= 18, 'climate disclosure has a compact inline target')
+        await summary.focus()
+        assert.notEqual(await summary.evaluate(element => getComputedStyle(element).outlineStyle), 'none',
+          'keyboard focus is visible')
+        await page.keyboard.press('Enter')
+        assert.equal(await details.evaluate(element => element.open), true, 'keyboard opens climate details')
+        assert.match(await details.locator('p').innerText(), /Klimamittel November: .*1991–2020 · Copernicus/)
+        await page.keyboard.press('Enter')
+        assert.equal(await details.evaluate(element => element.open), false)
+        await summary.tap()
+        assert.equal(await details.evaluate(element => element.open), true, 'touch opens climate details')
+        await summary.tap()
+        assert.equal(await details.evaluate(element => element.open), false)
+        const missing = page.locator(`${selector} .ostsee-ts-area__label`).filter({ hasText: 'Ohne Position' })
+        assert.match(await missing.locator('summary').innerText(), /Klimareferenz nicht verfügbar/)
+        const longName = page.locator(`${selector} .ostsee-ts-area__label`)
+          .filter({ hasText: 'Testgebiet Nord mit besonders langem Namen' })
+        for (const theme of ['day', 'night']) {
+          await page.evaluate(theme => {
+            document.documentElement.dataset.theme = theme
+            document.documentElement.style.fontSize = '20px'
+          }, theme)
+          await page.setViewportSize({ width: 320, height: 568 })
+          for (const label of [area, missing, longName]) {
+            const layout = await label.evaluate(element => {
+              const label = element.getBoundingClientRect()
+              const disclosure = element.querySelector('summary').getBoundingClientRect()
+              const wrap = element.closest('.ostsee-ts-wrap').getBoundingClientRect()
+              const range = document.createRange()
+              range.selectNodeContents(element.childNodes[0])
+              return {
+                name: element.childNodes[0].textContent,
+                labelLeft: label.left,
+                labelRight: label.right,
+                disclosureLeft: disclosure.left,
+                disclosureRight: disclosure.right,
+                nameRects: [...range.getClientRects()].map(rect => ({ left: rect.left, right: rect.right })),
+                fits: disclosure.right <= label.right + 1 &&
+                  [...range.getClientRects()].every(rect => rect.left >= label.left - 1 && rect.right <= label.right + 1),
+                visibleTimeColumn: wrap.right - label.right,
+                height: disclosure.height
+              }
+            })
+            assert.ok(layout.fits && layout.visibleTimeColumn >= 40 && layout.height >= 18,
+              `${name} ${theme}: readable climate and time columns: ${JSON.stringify(layout)}`)
+          }
+        }
+        await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+        await page.setViewportSize({ width: 393, height: 852 })
+        await summary.focus()
+        await page.keyboard.press('Enter')
+        await context.setOffline(true)
+        await page.waitForFunction(() => document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
+        assert.equal(await details.evaluate(element => element.open), true, 'climate details stay open after refresh')
+        assert.equal(await summary.evaluate(element => element === document.activeElement), true, 'climate focus survives refresh')
+        await context.setOffline(false)
+        await page.waitForFunction(() => !document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
+        assert.equal(await details.evaluate(element => element.open), true)
+        await summary.press('Enter')
+      }
       await toggle.click()
       assert.equal(await page.locator('#pageSwitcherToggle').isHidden(), true, `${key}: page switcher is unavailable while the filter is open`)
       const actualNames = await filter.locator('.sea-area-filter__option input').evaluateAll(inputs => inputs.map(input => input.value))
@@ -178,6 +244,9 @@ async function runBrowserChecks (engine, name, url) {
         await filter.locator('.sea-area-map__surface').focus()
         await context.setOffline(true)
         await page.waitForFunction(() => document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
+        assert.match(await page.locator('#regionalSeaReport-nordsee .ostsee-ts-area__label')
+          .filter({ hasText: 'Dt.Bucht-Nord' }).locator('.water-climate summary').innerText(), /↓ −\d,\d °C/,
+        'the climate reference remains available offline')
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'filter stays open after offline rerender')
         assert.equal(await page.locator('#pageSwitcherToggle').isHidden(), true, 'page switcher stays hidden after rerender')
         await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
@@ -416,8 +485,15 @@ async function runBrowserChecks (engine, name, url) {
     await filter.locator('.sea-area-filter__toggle').click()
     await filter.locator('.sea-area-map__marker').first().waitFor({ state: 'visible' })
     assert.equal(await filter.locator('.sea-area-filter__map-view').getAttribute('aria-pressed'), 'true', 'view restored')
+    const offlineAssets = new Set()
+    page.on('response', response => {
+      if (response.fromServiceWorker()) offlineAssets.add(new URL(response.url()).pathname)
+    })
     await context.setOffline(true)
     await page.reload()
+    for (const asset of ['/js/water-temperature-climate.js', '/js/water-temperature-climate-data.js']) {
+      assert.ok(offlineAssets.has(asset), `${name}: ${asset} loaded from the service worker offline`)
+    }
     const offlineFilter = page.locator('#regionalSeaReport-mittelmeer-ost .sea-area-filter')
     await offlineFilter.locator('.sea-area-filter__toggle').waitFor({ state: 'visible' })
     await offlineFilter.locator('.sea-area-filter__toggle').click()

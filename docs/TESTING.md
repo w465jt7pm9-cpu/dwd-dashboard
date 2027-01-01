@@ -61,6 +61,7 @@ Du kannst jeden JavaScript-Test einzeln starten, zum Beispiel mit
 | --- | --- |
 | DWD-Quellverträge und Textextraktion | `dwd-source-format-contracts.test.js`, `wetterlage-text-extraction.test.js` |
 | Seewetter, Zeitreihen und Winddarstellung | `sea-timeseries-parsing.test.js`, `regional-sea-reports.test.js`, `us030-streckenwetter.test.js`, `seewetter-highlighting.test.js`, `wind-weather-rendering.test.js`, `us040-boden-seewetter.test.js` |
+| Wassertemperatur-Klimavergleich | `water-temperature-climate.test.js`; ergänzend `python3 tests/water-temperature-climate-generation.py` mit den optionalen Python-Abhängigkeiten aus der [Architektur](Gesamtarchitektur.md#klimavergleich-der-wassertemperatur) |
 | DWD-Veröffentlichungszyklen und Prognosekarten | `boden-refresh-cycle.test.js`, `us015-forecast-maps.test.js` |
 | Kartendarstellung, Zoom und Gebietskarte | `us026-portrait-grid.test.js`, `us027-lightbox-aspect-ratio.test.js`, `us029-upperair-portrait-cards.test.js`, `us033-inline-regional-sea-zoom.test.js`, `us054-sea-area-map.test.js` |
 | Gezeiten und Nordsee-Markup | `tide-phase.test.js`; ergänzend `python3 tests/smoke_nordsee_tide_test.py` |
@@ -84,7 +85,7 @@ einzelne Prüffälle können auf eine Engine beschränkt sein.
 | Bereich | Befehl | Eigener Schritt in GitHub Actions |
 | --- | --- | --- |
 | Carousel, Fokus, Inline-Zoom, Gebietsfilter, Seewetterzeichen und -legende, Gewitterwarnung und Gezeitenfarben, Höhenwetter-Legende, mobile Berichte und Offline-Wiederherstellung | `node scripts/us033-browser-smoke-test.js` | Ja |
-| Kartenbasierte Gebietsauswahl der fünf Zeitreihenberichte, aktueller Seewetterbericht und US-058-Prototyp | `node scripts/us054-browser-smoke-test.js` | Ja |
+| Kartenbasierte Gebietsauswahl und Klimaanzeige der Zeitreihenberichte, aktueller Seewetterbericht und US-058-Prototyp | `node scripts/us054-browser-smoke-test.js` | Ja |
 | Daumenkino, Safe Areas und Wetterlage-/Seewetter-Layout | `node scripts/sea-map-playback-smoke-test.js` | Ja |
 | Lightbox-Tastaturbedienung, modale Semantik und Fokusführung | `npm run test:us088` | Ja |
 | Seitenübersicht, Direktnavigation und Sponsors-Link | `npm run test:us048` | Nein |
@@ -107,6 +108,11 @@ simulierten Gesten die App-Logik prüfen. Für natives Safari-Verhalten wie
 Überscrollen brauchst du ein echtes iPhone. Mit simuliertem
 `navigator.onLine` prüfst du den App-Fallback, aber weder den Service Worker
 noch den Kaltstart einer installierten App.
+
+Der Gebietskarten-Smoke prüft die Klimaanzeige zusätzlich mit Tastatur und
+simuliertem Touch, auf schmalem Bildschirm mit größerer Schrift sowie nach
+Offline-Neuladen aus dem Service Worker. Die Prüfung auf echten Geräten und
+mit Screenreader ersetzt er nicht.
 
 ## Manuelle UI-Prüfung
 

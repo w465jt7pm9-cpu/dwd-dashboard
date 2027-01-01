@@ -2273,9 +2273,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const htmlText = await response.text()
     const parsedTimeseries = parseSeaTimeseriesFromHtml(htmlText, config.label, true)
+    const issueMatch = extractHtmlFragmentText(htmlText).match(
+      /\bam\s+(\d{2}\.\d{2}\.\d{4}),?\s+(\d{2}\.\d{2})\s+UTC\b/i
+    )
+    if (!issueMatch) {
+      console.warn(`DWD-Ausgabestand für ${config.label} nicht gefunden; Klimareferenz nicht verfügbar.`)
+    }
 
     return {
       ...parsedTimeseries,
+      issuedAt: issueMatch ? `${issueMatch[1]}, ${issueMatch[2]} UTC` : '',
       sourceUrl: config.sourceUrl,
       updatedAt: Date.now()
     }
@@ -3090,6 +3097,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ? buildNordseeTideIndicatorHeaderRowMarkup(slots)
         : ''
 
+    const issuedAt = parseBodenReportIssuedAtTimestamp(payload?.issuedAt)
+    const climate = window.WaterTemperatureClimate
+    if (!climate) {
+      console.error('Klimaanzeige für Wassertemperaturen konnte nicht geladen werden.')
+    }
     const tableBodyMarkup = areas
       .map(area => {
         const rowsBySlot = new Map(area.rows.map(row => [row.slotKey, row]))
@@ -3141,6 +3153,11 @@ document.addEventListener('DOMContentLoaded', () => {
           ? getSeaReferencePositionWarning(regionKey, area.position) || area.position
           : area.position
         const areaMeta = area.waterTemp ? `${position} · WT ${area.waterTemp}` : position
+        const climateMarkup = !area.waterTemp
+          ? ''
+          : climate
+            ? climate.markup(area, issuedAt)
+            : '<span role="status">Klimareferenz nicht verfügbar</span>'
 
         const forecastRows = separateGustRow
           ? [
@@ -3150,11 +3167,11 @@ document.addEventListener('DOMContentLoaded', () => {
           : [`<tr><th scope="row">⇢</th>${windCells}</tr>`]
 
         const areaHeaderRow = separateGustRow
-          ? `<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label">${escapeHtml(
+          ? `<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label" data-climate-area="${escapeHtml(area.areaName)}"><span class="ostsee-ts-area-name">${escapeHtml(
               area.areaName
-            )}<span class="ostsee-ts-meta">${escapeHtml(
+            )}</span><span class="ostsee-ts-meta">${escapeHtml(
               areaMeta
-            )}</span></th>${slots
+            )}</span> ${climateMarkup}</th>${slots
               .map(
                 (_, index) =>
                   `<td${getSlotAttributes(index)}></td>`
@@ -3162,11 +3179,11 @@ document.addEventListener('DOMContentLoaded', () => {
               .join('')}</tr>`
           : `<tr class="ostsee-ts-area"><th colspan="${
               slots.length + 1
-            }">${escapeHtml(
+            }"><span class="ostsee-ts-area-name">${escapeHtml(
               area.areaName
-            )}<span class="ostsee-ts-meta">${escapeHtml(
+            )}</span><span class="ostsee-ts-meta">${escapeHtml(
               areaMeta
-            )}</span></th></tr>`
+            )}</span> ${climateMarkup}</th></tr>`
 
         return [
           areaHeaderRow,
@@ -3285,6 +3302,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function captureSeaAreaView (reportElement) {
     const filter = reportElement.querySelector('.sea-area-filter')
     const wrap = reportElement.querySelector('.ostsee-ts-wrap')
+    const climateDetails = Array.from(reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate'))
+    const focusedClimate = climateDetails.find(details => details.querySelector('summary') === document.activeElement)
     const active = filter?.contains(document.activeElement)
       ? document.activeElement
       : null
@@ -3294,6 +3313,10 @@ document.addEventListener('DOMContentLoaded', () => {
         ?.getAttribute('aria-expanded') === 'true',
       scrollTop: wrap?.scrollTop || 0,
       scrollLeft: wrap?.scrollLeft || 0,
+      openClimateAreas: climateDetails
+        .filter(details => details.open)
+        .map(details => details.closest('.ostsee-ts-area__label').dataset.climateArea),
+      focusedClimateArea: focusedClimate?.closest('.ostsee-ts-area__label').dataset.climateArea,
       panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
       focus: active?.closest('.sea-area-filter__map') ? { type: 'map' }
         : active?.matches('input')
@@ -3759,6 +3782,13 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.scrollTop = previousView.scrollTop
       wrap.scrollLeft = previousView.scrollLeft
     }
+    reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate').forEach(details => {
+      const area = details.closest('.ostsee-ts-area__label').dataset.climateArea
+      details.open = previousView.openClimateAreas.includes(area)
+      if (area === previousView.focusedClimateArea) {
+        details.querySelector('summary')?.focus({ preventScroll: true })
+      }
+    })
     updateSeaRegionWeatherText(reportElement)
   }
 

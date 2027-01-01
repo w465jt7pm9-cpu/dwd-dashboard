@@ -318,6 +318,9 @@ const rendererContext = vm.createContext({
   Array,
   Map,
   String,
+  window: {},
+  console,
+  HOUR_IN_MS: 60 * 60 * 1000,
   escapeHtml: value => String(value).replace(/[&<>"']/g, ''),
   renderWindValueMarkup: (_, value) => `<span class="ostsee-ts-dir">→</span><wind>${value}</wind>`,
   renderGustBftValueMarkup: value => value ? `<gust>B${value}</gust>` : '',
@@ -326,6 +329,12 @@ const rendererContext = vm.createContext({
   getCachedWetterlageText: () => '',
   buildWetterlageOverlayMarkup: () => ''
 })
+for (const file of ['sea-area-map.js', 'water-temperature-climate-data.js', 'water-temperature-climate.js']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', file), 'utf8'), rendererContext)
+}
+const issuedAtHelper = source.match(/function parseBodenReportIssuedAtTimestamp \([\s\S]*?\n  \}/)
+assert.ok(issuedAtHelper)
+vm.runInContext(issuedAtHelper[0], rendererContext)
 vm.runInContext(source.slice(rendererStart, rendererEnd), rendererContext)
 
 const highWindPayload = {
@@ -366,7 +375,7 @@ assert.match(gustRow[1], /Böen \(Bft\)/)
 assert.match(gustRow[1], /<gust>B11-12<\/gust>/)
 assert.match(
   northAtlanticTimeseries,
-  /<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label">Testgebiet<span class="ostsee-ts-meta">48\.00N 10\.00W · WT 16 C<\/span><\/th><td class="nordatlantik-current-slot nordatlantik-map-aligned-slot" data-map-horizon="0"><\/td><\/tr>/
+  /<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label" data-climate-area="Testgebiet"><span class="ostsee-ts-area-name">Testgebiet<\/span><span class="ostsee-ts-meta">48\.00N 10\.00W · WT 16 C<\/span> <details class="water-climate water-climate--unavailable">[\s\S]*?<\/details><\/th><td class="nordatlantik-current-slot nordatlantik-map-aligned-slot" data-map-horizon="0"><\/td><\/tr>/
 )
 assert.doesNotMatch(northAtlanticTimeseries, /colspan=/)
 assert.match(northAtlanticTimeseries, /aria-current="time"/)
@@ -393,7 +402,10 @@ const existingTimeseries = rendererContext.buildSeaTimeseriesOverlayMarkup(
 )
 assert.doesNotMatch(existingTimeseries, /ostsee-ts-gust-row/)
 assert.match(existingTimeseries, /<gust>B11-12<\/gust>/)
-assert.match(existingTimeseries, /<tr class="ostsee-ts-area"><th colspan="2">Testgebiet/)
+assert.match(
+  existingTimeseries,
+  /<tr class="ostsee-ts-area"><th colspan="2"><span class="ostsee-ts-area-name">Testgebiet<\/span>/
+)
 assert.doesNotMatch(existingTimeseries, /nordatlantik-map-horizon/)
 assert.doesNotMatch(existingTimeseries, /nordatlantik-map-aligned-slot/)
 
@@ -678,11 +690,11 @@ assert.match(
 assert.match(css, /\.page\[data-page='3'\],\s*\.sea-region-page\s*\{\s*min-width:\s*0/)
 assert.match(
   css,
-  /\.nordatlantik-report__timeseries \.ostsee-ts-table,\s*\.sea-region-report__timeseries \.ostsee-ts-table\s*\{\s*min-width:\s*1320px/
+  /\.nordatlantik-report__timeseries \.ostsee-ts-table,\s*\.sea-region-report__timeseries \.ostsee-ts-table\s*\{\s*min-width:\s*1380px/
 )
 assert.match(
   css,
-  /\.nordatlantik-report__timeseries \.ostsee-ts-table \.ostsee-ts-area__label,\s*\.sea-region-report__timeseries \.ostsee-ts-table \.ostsee-ts-area__label\s*\{\s*background:/
+  /\.nordatlantik-report__timeseries \.ostsee-ts-table th\.ostsee-ts-area__label,\s*\.sea-region-report__timeseries \.ostsee-ts-table th\.ostsee-ts-area__label\s*\{\s*background:/
 )
 assert.match(
   css,
@@ -690,7 +702,11 @@ assert.match(
 )
 assert.match(
   css,
-  /\.nordatlantik-report__timeseries\s+\.ostsee-ts-table\s+\.ostsee-ts-area__label\s+\.ostsee-ts-meta,\s*\.sea-region-report__timeseries[\s\S]*?\.ostsee-ts-meta\s*\{\s*display:\s*block/
+  /\.nordatlantik-report__timeseries\s+\.ostsee-ts-table\s+\.ostsee-ts-area__label\s+\.ostsee-ts-meta,\s*\.sea-region-report__timeseries[\s\S]*?\.ostsee-ts-meta\s*\{\s*display:\s*inline-block/
+)
+assert.match(
+  componentsCss,
+  /\.ostsee-ts-table\s+\.water-climate\s+summary\s*\{\s*min-height:\s*18px/
 )
 assert.match(
   css,
