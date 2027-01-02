@@ -1774,10 +1774,19 @@
   margin: 0;
 }
 
-.sea-weather-legend__body ul.sea-weather-legend__weather {
+.sea-weather-legend__body ul.sea-weather-legend__weather,
+.sea-weather-legend__climate {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid #71849a;
+}
+
+.sea-weather-legend__climate h5 {
+  font-size: inherit;
+}
+
+.sea-weather-legend__climate p {
+  margin-top: var(--space-1);
 }
 
 .sea-weather-legend__wind-grid {

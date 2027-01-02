@@ -166,7 +166,7 @@ async function runBrowserChecks (engine, name, url) {
         assert.equal(await climateNote.isVisible(), true)
         assert.equal(await areaButton.isVisible(), true, 'the area name remains visible when open')
         assert.deepEqual(await areaButton.evaluate(indicator), { beforeName: true, pointsDown: false })
-        assert.match(await climateNote.innerText(), /Klimamittel November: .*1991–2020 · Copernicus/)
+        assert.match(await climateNote.innerText(), /^Klimamittel für den gesamten November: \d+,\d °C \(1991–2020\)$/)
         const font = element => {
           const { fontSize, fontWeight } = getComputedStyle(element)
           return { fontSize, fontWeight }

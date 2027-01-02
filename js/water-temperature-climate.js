@@ -64,7 +64,7 @@
       direction: result.direction,
       text,
       description,
-      note: `Klimamittel ${result.month}: ${decimal(result.mean)} °C · 1991–2020 · Copernicus`
+      note: `Klimamittel für den gesamten ${result.month}: ${decimal(result.mean)} °C (1991–2020)`
     }
   }
 

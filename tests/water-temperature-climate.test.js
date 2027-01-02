@@ -43,7 +43,7 @@ assert.notStrictEqual(
 )
 const unavailable = 'Klimareferenz nicht verfügbar'
 assert.strictEqual(climate.presentation(north, january).text, '↑ +2,1 °C')
-assert.strictEqual(climate.presentation(north, january).note, 'Klimamittel Januar: 6,9 °C · 1991–2020 · Copernicus')
+assert.strictEqual(climate.presentation(north, january).note, 'Klimamittel für den gesamten Januar: 6,9 °C (1991–2020)')
 assert.strictEqual(climate.presentation({ ...north, waterTemp: '5 C' }, january).text, '↓ −1,9 °C')
 assert.strictEqual(climate.presentation({ ...north, areaName: 'Unbekannt' }, january).text, unavailable)
 assert.strictEqual(climate.presentation({ ...north, position: '55.501N 6.00E' }, january).text, unavailable)

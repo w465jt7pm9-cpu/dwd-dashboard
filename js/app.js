@@ -3841,6 +3841,14 @@ document.addEventListener('DOMContentLoaded', () => {
       '<p class="sea-weather-legend__threshold"><span class="weatherlage-bft weatherlage-bft--storm">ab 8</span> Sturmwarnung</p>',
       '</div></div>',
       `<ul class="sea-weather-legend__weather">${items}</ul>`,
+      '<section class="sea-weather-legend__climate">',
+      '<h5>Wassertemperatur und Klimamittel</h5>',
+      '<p>Die Abweichung neben der Wassertemperatur zeigt: ↑ wärmer, ↓ kühler als das Klimamittel. ' +
+        'Der Vergleichswert gilt für den gesamten Monat des DWD-Berichts (1991–2020). ' +
+        'Ein Tipp auf den Seegebietsnamen zeigt das Klimamittel.</p>',
+      '<p>Datenquelle: <a href="https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_024/description" ' +
+        'target="_blank" rel="noopener noreferrer" aria-label="Copernicus (öffnet in neuem Tab)">Copernicus</a>.</p>',
+      '</section>',
       '</div></section>'
     ].join(''))
     const panel = timeseries.querySelector('.sea-weather-legend')

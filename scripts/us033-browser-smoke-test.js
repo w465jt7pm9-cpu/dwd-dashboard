@@ -348,7 +348,13 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
           : child.matches('.sea-weather-legend__beaufort')
             ? 'beaufort'
             : child.tagName.toLowerCase()
-      )), ['wind', 'beaufort', 'ul'])
+      )), ['wind', 'beaufort', 'ul', 'section'])
+      const climate = body.locator('.sea-weather-legend__climate')
+      assert.equal(await climate.getByRole('heading', { name: 'Wassertemperatur und Klimamittel' }).count(), 1)
+      assert.match(await climate.innerText(), /↑ wärmer, ↓ kühler.*gesamten Monat des DWD-Berichts \(1991–2020\)/)
+      const source = climate.getByRole('link', { name: /Copernicus/ })
+      assert.equal(await source.getAttribute('href'),
+        'https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_024/description')
       const beaufortExplanation = body.locator('.sea-weather-legend__beaufort')
       assert.equal((await beaufortExplanation.evaluate(element => element.textContent)).replace(/\s+/g, ' ').trim(),
         '6–7 Starkwind ab 8 Sturmwarnung')
@@ -425,6 +431,9 @@ async function runSeaWeatherLegendCheck (browser, deviceOptions = {}) {
       })
       if (mustScroll) assert.ok(scrolled > 0, 'Short landscape must scroll inside the legend')
       const bodyBox = await body.boundingBox()
+      const sourceBox = await source.boundingBox()
+      assert.ok(sourceBox.y >= bodyBox.y - 1 && sourceBox.y + sourceBox.height <= bodyBox.y + bodyBox.height + 1,
+        'The Copernicus link is reachable inside the legend')
       const windBox = await wind.boundingBox()
       assert.ok(windBox.y + windBox.height <= bodyBox.y + bodyBox.height + 1)
       const variableWindBox = await variableWind.boundingBox()
