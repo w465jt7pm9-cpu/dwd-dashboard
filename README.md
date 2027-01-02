@@ -17,6 +17,13 @@ Wassertemperatur vom langjährigen Monatsmittel.
 
 [Dashboard öffnen](https://dwd-dashboard.pages.dev)
 
+## Als App installieren
+
+- **iPhone und iPad:** Öffne das Dashboard in Safari und wähle **Teilen → Zum Home-Bildschirm**.
+- **Windows:** Öffne das Dashboard in Chrome oder Edge und wähle das
+  Installationssymbol in der Adressleiste oder die Installationsoption im
+  Browsermenü. Danach kannst du das Dashboard über das Startmenü öffnen.
+
 ## Offline an Bord
 
 Das Dashboard speichert geladene Karten und Berichte automatisch, damit du
