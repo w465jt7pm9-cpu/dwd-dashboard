@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dwd-dashboard-us115-1.23.0'
+const CACHE_VERSION = 'dwd-dashboard-us115-1.24.0'
 // Maps survive app releases; each map keeps only its latest copy.
 const MAP_IMAGE_CACHE = 'dwd-dashboard-map-images'
 const IMAGE_CACHE_FALLBACK_MESSAGE = 'dwd-image-cache-fallback'

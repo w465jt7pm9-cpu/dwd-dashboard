@@ -189,9 +189,11 @@ Gewichte und Masken stehen in der erzeugten
 Andere Lücken brechen die Generierung ab. IJsselmeer hat keine belastbare
 Zuordnung und keine automatisch gewählte Ersatzposition. Bei fehlender oder
 unbekannter Zuordnung und fehlendem Berichtsstand erscheint statt einer Zahl
-ein Hinweis. NOAA war für einen quantitativen Vergleich nicht erreichbar;
-der BSH-Ostsee-Vergleich war wegen ungeklärter Wochenzuordnung nicht
-abschließend. Beides bestätigt die Vergleichbarkeit nicht.
+ein Hinweis. Copernicus bleibt die Referenzquelle; der quantitative
+Vergleich mit NOAA OISST ist zurückgestellt. Der BSH-Ostsee-Vergleich war
+wegen ungeklärter Wochenzuordnung nicht abschließend. Die Vergleichbarkeit
+bleibt eine Arbeitsannahme. Falls die DWD-Rückmeldung Anpassungen erfordert,
+werden sie in einem Folge-Issue behandelt.
 
 Die Klimaskripte gehören zur App-Shell und stehen nach deren Installation
 auch offline zur Verfügung. Die DWD-Berichte bleiben separat lokal
