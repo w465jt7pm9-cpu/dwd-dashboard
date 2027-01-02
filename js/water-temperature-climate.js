@@ -43,10 +43,14 @@
     return { mean, month: months[month], magnitude, direction }
   }
 
-  function markup (area, issuedAt) {
+  function presentation (area, issuedAt) {
     const result = compare(area.areaName, area.position, area.waterTemp, issuedAt)
     if (!result) {
-      return '<details class="water-climate water-climate--unavailable"><summary>Klimareferenz nicht verfügbar</summary><p>Für diese Position oder diesen Berichtsstand liegt keine verwendbare Klimareferenz vor.</p></details>'
+      return {
+        direction: 'unavailable',
+        text: 'Klimareferenz nicht verfügbar',
+        note: 'Für diese Position oder diesen Berichtsstand liegt keine verwendbare Klimareferenz vor.'
+      }
     }
 
     const amount = decimal(result.magnitude)
@@ -56,8 +60,13 @@
     const description = result.direction === 'neutral'
       ? '0,0 Grad Abweichung vom Klimamittel'
       : `${amount} Grad ${result.direction === 'warmer' ? 'wärmer' : 'kühler'} als das Klimamittel`
-    return `<details class="water-climate water-climate--${result.direction}"><summary aria-label="${description}">${text}</summary><p>Klimamittel ${result.month}: ${decimal(result.mean)} °C · 1991–2020 · Copernicus</p></details>`
+    return {
+      direction: result.direction,
+      text,
+      description,
+      note: `Klimamittel ${result.month}: ${decimal(result.mean)} °C · 1991–2020 · Copernicus`
+    }
   }
 
-  window.WaterTemperatureClimate = { compare, markup }
+  window.WaterTemperatureClimate = { compare, presentation }
 })()

@@ -8,10 +8,15 @@ const root = path.resolve(__dirname, '..')
 const fixture = name => fs.readFileSync(path.join(root, 'tests', 'fixtures', 'dwd', name), 'utf8')
 const row = (name, position) => `<tr><td colspan="7">${name} ${position} WT: 11 C</td></tr>` +
   '<tr><td>Fr</td><td>00</td><td>W</td><td>4</td><td>5</td><td>1</td><td>SH</td></tr>'
+const extraTimes = ['Fr 12', 'Fr 18', 'Sa 00', 'Sa 06', 'Sa 12', 'Sa 18', 'So 00', 'So 06', 'So 12', 'So 18']
+  .map(time => {
+    const [day, hour] = time.split(' ')
+    return `<tr><td>${day}</td><td>${hour}</td><td>W</td><td>4</td><td>5</td><td>1</td><td>SH</td></tr>`
+  }).join('')
 const extraAreas = row('Testgebiet Nord mit besonders langem Namen', '(55.51N 6.01E)') +
   row('Testgebiet Sued', '(55.52N 6.02E)') +
   row('Dogger', '(55.20N 1.80E)')
-const regional = fixture('regional-nordsee-forecast.html').replace('</table>', extraAreas + row('Ohne Position', '') + '</table>')
+const regional = fixture('regional-nordsee-forecast.html').replace('</table>', extraTimes + extraAreas + row('Ohne Position', '') + '</table>')
 const east = regional
 const atlantic = fixture('streckenwetterbericht.html').replace('</table>',
   extraAreas + row('Südlicher Testpunkt', '(27.50N 14.20W)') + row('Ohne Position', '') + '</table>')
@@ -134,17 +139,33 @@ async function runBrowserChecks (engine, name, url) {
       }, selector, { timeout: 5000 })
       if (key === 'nordsee') {
         const area = page.locator(`${selector} .ostsee-ts-area__label`).filter({ hasText: 'Dt.Bucht-Nord' })
-        const details = area.locator('.water-climate')
-        const summary = details.locator('summary')
-        assert.match(await summary.innerText(), /↓ −\d,\d °C/)
-        assert.match(await summary.getAttribute('aria-label'), /kühler als das Klimamittel/)
-        assert.ok((await summary.boundingBox()).height >= 18, 'climate disclosure has a compact inline target')
-        await summary.focus()
-        assert.notEqual(await summary.evaluate(element => getComputedStyle(element).outlineStyle), 'none',
+        const areaButton = area.getByRole('button', { name: 'Dt.Bucht-Nord', exact: true })
+        const climateValue = area.locator('.water-climate__value')
+        const climateNote = area.locator('.water-climate p')
+        assert.match(await climateValue.innerText(), /↓ −\d,\d °C/)
+        assert.match(await climateValue.getAttribute('aria-label'), /kühler als das Klimamittel/)
+        assert.equal(await climateNote.isHidden(), true)
+        await climateValue.click()
+        assert.equal(await areaButton.getAttribute('aria-expanded'), 'false', 'the delta does not open the details')
+        const indicator = element => {
+          const marker = getComputedStyle(element, '::before')
+          const button = element.getBoundingClientRect()
+          const name = element.querySelector('.ostsee-ts-area-name').getBoundingClientRect()
+          return {
+            beforeName: marker.content === '""' && name.left > button.left &&
+              name.left < element.closest('th').getBoundingClientRect().right,
+            pointsDown: new DOMMatrixReadOnly(marker.transform).b > 0
+          }
+        }
+        assert.deepEqual(await areaButton.evaluate(indicator), { beforeName: true, pointsDown: true })
+        await areaButton.focus()
+        assert.notEqual(await areaButton.evaluate(element => getComputedStyle(element).outlineStyle), 'none',
           'keyboard focus is visible')
         await page.keyboard.press('Enter')
-        assert.equal(await details.evaluate(element => element.open), true, 'keyboard opens climate details')
-        const climateNote = details.locator('p')
+        assert.equal(await areaButton.getAttribute('aria-expanded'), 'true', 'keyboard opens climate details')
+        assert.equal(await climateNote.isVisible(), true)
+        assert.equal(await areaButton.isVisible(), true, 'the area name remains visible when open')
+        assert.deepEqual(await areaButton.evaluate(indicator), { beforeName: true, pointsDown: false })
         assert.match(await climateNote.innerText(), /Klimamittel November: .*1991–2020 · Copernicus/)
         const font = element => {
           const { fontSize, fontWeight } = getComputedStyle(element)
@@ -153,57 +174,90 @@ async function runBrowserChecks (engine, name, url) {
         assert.deepEqual(await climateNote.evaluate(font), await area.locator('.ostsee-ts-meta').evaluate(font),
           'expanded climate details use the same compact typography as the water temperature')
         await page.keyboard.press('Enter')
-        assert.equal(await details.evaluate(element => element.open), false)
-        await summary.tap()
-        assert.equal(await details.evaluate(element => element.open), true, 'touch opens climate details')
-        await summary.tap()
-        assert.equal(await details.evaluate(element => element.open), false)
+        assert.equal(await climateNote.isHidden(), true)
+        const nameBounds = await areaButton.boundingBox()
+        const minHeight = await page.evaluate(() => matchMedia('(any-pointer: coarse)').matches ? 44 : 24)
+        assert.ok(nameBounds.height >= minHeight, 'the area name has a usable touch target')
+        const besideName = { x: nameBounds.width - 3, y: nameBounds.height / 2 }
+        await areaButton.tap({ position: besideName })
+        assert.equal(await climateNote.isVisible(), true, 'tapping beside the area name opens the details')
+        await climateValue.tap()
+        assert.equal(await climateNote.isVisible(), true, 'the delta does not close the details')
+        await areaButton.tap({ position: besideName })
+        assert.equal(await climateNote.isHidden(), true)
         const missing = page.locator(`${selector} .ostsee-ts-area__label`).filter({ hasText: 'Ohne Position' })
-        assert.match(await missing.locator('summary').innerText(), /Klimareferenz nicht verfügbar/)
+        assert.match(await missing.locator('.water-climate__value').innerText(), /Klimareferenz nicht verfügbar/)
+        await missing.getByRole('button', { name: 'Ohne Position', exact: true }).click()
+        assert.equal(await missing.locator('.water-climate p').isVisible(), true)
         const longName = page.locator(`${selector} .ostsee-ts-area__label`)
           .filter({ hasText: 'Testgebiet Nord mit besonders langem Namen' })
-        for (const theme of ['day', 'night']) {
+        for (const [theme, width] of [['day', 320], ['night', 393]]) {
           await page.evaluate(theme => {
             document.documentElement.dataset.theme = theme
             document.documentElement.style.fontSize = '20px'
           }, theme)
-          await page.setViewportSize({ width: 320, height: 568 })
+          await page.setViewportSize({ width, height: 568 })
           for (const label of [area, missing, longName]) {
             const layout = await label.evaluate(element => {
               const label = element.getBoundingClientRect()
-              const disclosure = element.querySelector('summary').getBoundingClientRect()
-              const wrap = element.closest('.ostsee-ts-wrap').getBoundingClientRect()
+              const disclosure = element.querySelector('.water-climate__toggle').getBoundingClientRect()
+              const areaName = element.querySelector('.ostsee-ts-area-name')
+              const scroller = element.closest('.ostsee-ts-wrap')
+              scroller.scrollLeft = 0
+              const wrap = scroller.getBoundingClientRect()
+              const times = Array.from(element.closest('table').querySelectorAll('thead tr:first-child th:not(:first-child)'))
+              const completeTimes = times.filter(time => time.getBoundingClientRect().right <= wrap.right + 1).length
               const range = document.createRange()
-              range.selectNodeContents(element.childNodes[0])
+              range.selectNodeContents(areaName)
               return {
-                name: element.childNodes[0].textContent,
-                labelLeft: label.left,
-                labelRight: label.right,
-                disclosureLeft: disclosure.left,
-                disclosureRight: disclosure.right,
-                nameRects: [...range.getClientRects()].map(rect => ({ left: rect.left, right: rect.right })),
-                fits: disclosure.right <= label.right + 1 &&
-                  [...range.getClientRects()].every(rect => rect.left >= label.left - 1 && rect.right <= label.right + 1),
-                visibleTimeColumn: wrap.right - label.right,
+                name: areaName.textContent,
+                labelWidth: label.width,
+                totalTimes: times.length,
+                completeTimes,
+                extends: disclosure.right > label.right,
+                fits: disclosure.right <= wrap.right + 1 &&
+                  [...range.getClientRects()].every(rect => rect.left >= label.left - 1 && rect.right <= disclosure.right + 1),
                 height: disclosure.height
               }
             })
-            assert.ok(layout.fits && layout.visibleTimeColumn >= 40 && layout.height >= 18,
+            assert.ok(layout.fits && layout.extends && layout.totalTimes >= 10 &&
+              layout.completeTimes >= (width === 320 ? 2 : 3) && layout.height >= minHeight,
               `${name} ${theme}: readable climate and time columns: ${JSON.stringify(layout)}`)
           }
         }
         await page.evaluate(() => { document.documentElement.style.fontSize = '' })
         await page.setViewportSize({ width: 393, height: 852 })
-        await summary.focus()
+        await areaButton.scrollIntoViewIfNeeded()
+        const sticky = await area.evaluate(element => {
+          const wrap = element.closest('.ostsee-ts-wrap')
+          wrap.scrollLeft = 0
+          const left = element.getBoundingClientRect().left
+          wrap.scrollLeft = 180
+          const label = element.getBoundingClientRect()
+          const button = element.querySelector('.water-climate__toggle')
+          const target = button.getBoundingClientRect()
+          const hit = document.elementFromPoint(target.right - 3, target.top + target.height / 2)
+          const result = {
+            scroll: wrap.scrollLeft,
+            shift: label.left - left,
+            targetExtends: target.right > label.right,
+            targetHit: button.contains(hit)
+          }
+          wrap.scrollLeft = 0
+          return result
+        })
+        assert.ok(sticky.scroll > 0 && Math.abs(sticky.shift) <= 1 && sticky.targetExtends && sticky.targetHit,
+          `${name}: the overflow stays clickable when the label sticks: ${JSON.stringify(sticky)}`)
+        await areaButton.focus()
         await page.keyboard.press('Enter')
         await context.setOffline(true)
         await page.waitForFunction(() => document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
-        assert.equal(await details.evaluate(element => element.open), true, 'climate details stay open after refresh')
-        assert.equal(await summary.evaluate(element => element === document.activeElement), true, 'climate focus survives refresh')
+        assert.equal(await climateNote.isVisible(), true, 'climate details stay open after refresh')
+        assert.equal(await areaButton.evaluate(element => element === document.activeElement), true, 'climate focus survives refresh')
         await context.setOffline(false)
         await page.waitForFunction(() => !document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
-        assert.equal(await details.evaluate(element => element.open), true)
-        await summary.press('Enter')
+        assert.equal(await climateNote.isVisible(), true)
+        await areaButton.press('Enter')
       }
       await toggle.click()
       assert.equal(await page.locator('#pageSwitcherToggle').isHidden(), true, `${key}: page switcher is unavailable while the filter is open`)
@@ -252,7 +306,7 @@ async function runBrowserChecks (engine, name, url) {
         await context.setOffline(true)
         await page.waitForFunction(() => document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
         assert.match(await page.locator('#regionalSeaReport-nordsee .ostsee-ts-area__label')
-          .filter({ hasText: 'Dt.Bucht-Nord' }).locator('.water-climate summary').innerText(), /↓ −\d,\d °C/,
+          .filter({ hasText: 'Dt.Bucht-Nord' }).locator('.water-climate__value').innerText(), /↓ −\d,\d °C/,
         'the climate reference remains available offline')
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'filter stays open after offline rerender')
         assert.equal(await page.locator('#pageSwitcherToggle').isHidden(), true, 'page switcher stays hidden after rerender')

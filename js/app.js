@@ -3099,11 +3099,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const issuedAt = parseBodenReportIssuedAtTimestamp(payload?.issuedAt)
     const climate = window.WaterTemperatureClimate
-    if (!climate) {
+    if (!climate?.presentation) {
       console.error('Klimaanzeige für Wassertemperaturen konnte nicht geladen werden.')
     }
     const tableBodyMarkup = areas
-      .map(area => {
+      .map((area, areaIndex) => {
         const rowsBySlot = new Map(area.rows.map(row => [row.slotKey, row]))
 
         const windCells = slots
@@ -3153,11 +3153,23 @@ document.addEventListener('DOMContentLoaded', () => {
           ? getSeaReferencePositionWarning(regionKey, area.position) || area.position
           : area.position
         const areaMeta = area.waterTemp ? `${position} · WT ${area.waterTemp}` : position
-        const climateMarkup = !area.waterTemp
-          ? ''
-          : climate
-            ? climate.markup(area, issuedAt)
-            : '<span role="status">Klimareferenz nicht verfügbar</span>'
+        const areaNameMarkup = `<span class="ostsee-ts-area-name">${escapeHtml(area.areaName)}</span>`
+        const areaMetaMarkup = `<span class="ostsee-ts-meta">${escapeHtml(areaMeta)}</span>`
+        const comparison = area.waterTemp && climate?.presentation?.(area, issuedAt)
+        const noteId = `water-climate-${regionKey}-${areaIndex}`
+        const comparisonLabel = comparison?.description ? ` aria-label="${escapeHtml(comparison.description)}"` : ''
+        let areaLabelMarkup = `${areaNameMarkup}${areaMetaMarkup}`
+        if (comparison && separateGustRow) {
+          areaLabelMarkup = `<div class="water-climate water-climate--${comparison.direction}">` +
+            `<button type="button" class="water-climate__toggle" aria-expanded="false" aria-controls="${noteId}">${areaNameMarkup}</button>` +
+            `${areaMetaMarkup} <span class="water-climate__value"${comparisonLabel ? ` role="img"${comparisonLabel}` : ''}>${escapeHtml(comparison.text)}</span>` +
+            `<p id="${noteId}" hidden>${escapeHtml(comparison.note)}</p></div>`
+        } else if (comparison) {
+          areaLabelMarkup += ` <details class="water-climate water-climate__overlay water-climate--${comparison.direction}">` +
+            `<summary class="water-climate__value"${comparisonLabel}>${escapeHtml(comparison.text)}</summary><p>${escapeHtml(comparison.note)}</p></details>`
+        } else if (area.waterTemp) {
+          areaLabelMarkup += ' <span role="status">Klimareferenz nicht verfügbar</span>'
+        }
 
         const forecastRows = separateGustRow
           ? [
@@ -3167,11 +3179,7 @@ document.addEventListener('DOMContentLoaded', () => {
           : [`<tr><th scope="row">⇢</th>${windCells}</tr>`]
 
         const areaHeaderRow = separateGustRow
-          ? `<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label" data-climate-area="${escapeHtml(area.areaName)}"><span class="ostsee-ts-area-name">${escapeHtml(
-              area.areaName
-            )}</span><span class="ostsee-ts-meta">${escapeHtml(
-              areaMeta
-            )}</span> ${climateMarkup}</th>${slots
+          ? `<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label" data-climate-area="${escapeHtml(area.areaName)}"><div class="ostsee-ts-area__content">${areaLabelMarkup}</div></th>${slots
               .map(
                 (_, index) =>
                   `<td${getSlotAttributes(index)}></td>`
@@ -3179,11 +3187,7 @@ document.addEventListener('DOMContentLoaded', () => {
               .join('')}</tr>`
           : `<tr class="ostsee-ts-area"><th colspan="${
               slots.length + 1
-            }"><span class="ostsee-ts-area-name">${escapeHtml(
-              area.areaName
-            )}</span><span class="ostsee-ts-meta">${escapeHtml(
-              areaMeta
-            )}</span> ${climateMarkup}</th></tr>`
+            }">${areaLabelMarkup}</th></tr>`
 
         return [
           areaHeaderRow,
@@ -3212,7 +3216,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<section class="ostsee-ts-weatherlage" aria-label="Textuelle Wetterlage">${wetterlageMarkup}</section>`
         : '',
       '<div class="ostsee-ts-wrap">',
-      '<table class="ostsee-ts-table">',
+      separateGustRow
+        ? `<table class="ostsee-ts-table" style="--sea-forecast-slots: ${slots.length}">`
+        : '<table class="ostsee-ts-table">',
       `<thead><tr><th scope="col"></th>${tableHeaderMarkup}</tr>${tideHeaderRowMarkup}</thead>`,
       `<tbody>${tableBodyMarkup}</tbody>`,
       '</table>',
@@ -3299,11 +3305,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return state
   }
 
+  function setWaterClimateExpanded (toggle, expanded) {
+    toggle.setAttribute('aria-expanded', String(expanded))
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !expanded
+  }
+
   function captureSeaAreaView (reportElement) {
     const filter = reportElement.querySelector('.sea-area-filter')
     const wrap = reportElement.querySelector('.ostsee-ts-wrap')
-    const climateDetails = Array.from(reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate'))
-    const focusedClimate = climateDetails.find(details => details.querySelector('summary') === document.activeElement)
+    const climateToggles = Array.from(reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate__toggle'))
+    const focusedClimate = climateToggles.find(toggle => toggle === document.activeElement)
     const active = filter?.contains(document.activeElement)
       ? document.activeElement
       : null
@@ -3313,9 +3324,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ?.getAttribute('aria-expanded') === 'true',
       scrollTop: wrap?.scrollTop || 0,
       scrollLeft: wrap?.scrollLeft || 0,
-      openClimateAreas: climateDetails
-        .filter(details => details.open)
-        .map(details => details.closest('.ostsee-ts-area__label').dataset.climateArea),
+      openClimateAreas: climateToggles
+        .filter(toggle => toggle.getAttribute('aria-expanded') === 'true')
+        .map(toggle => toggle.closest('.ostsee-ts-area__label').dataset.climateArea),
       focusedClimateArea: focusedClimate?.closest('.ostsee-ts-area__label').dataset.climateArea,
       panelScrollTop: filter?.querySelector('.sea-area-filter__panel')?.scrollTop || 0,
       focus: active?.closest('.sea-area-filter__map') ? { type: 'map' }
@@ -3782,11 +3793,11 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.scrollTop = previousView.scrollTop
       wrap.scrollLeft = previousView.scrollLeft
     }
-    reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate').forEach(details => {
-      const area = details.closest('.ostsee-ts-area__label').dataset.climateArea
-      details.open = previousView.openClimateAreas.includes(area)
+    reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate__toggle').forEach(toggle => {
+      const area = toggle.closest('.ostsee-ts-area__label').dataset.climateArea
+      if (previousView.openClimateAreas.includes(area)) setWaterClimateExpanded(toggle, true)
       if (area === previousView.focusedClimateArea) {
-        details.querySelector('summary')?.focus({ preventScroll: true })
+        toggle.focus({ preventScroll: true })
       }
     })
     updateSeaRegionWeatherText(reportElement)
@@ -7920,6 +7931,21 @@ document.addEventListener('DOMContentLoaded', () => {
   function isArrowRight (event) {
     return event.key === 'ArrowRight' || event.code === 'ArrowRight'
   }
+
+  let climateTouchOutsideToggle = false
+  document.addEventListener('pointerdown', event => {
+    // Touch hit adjustment can redirect a tap just below the name to its button.
+    climateTouchOutsideToggle = event.pointerType === 'touch' &&
+      !document.elementFromPoint(event.clientX, event.clientY)?.closest('.water-climate__toggle')
+  }, true)
+
+  document.addEventListener('click', event => {
+    const toggle = event.target.closest('.water-climate__toggle')
+    if (toggle && (event.detail === 0 || !climateTouchOutsideToggle)) {
+      setWaterClimateExpanded(toggle, toggle.getAttribute('aria-expanded') !== 'true')
+    }
+    climateTouchOutsideToggle = false
+  })
 
   // Capture before cards, playback controls and the carousel handle the same click.
   document.addEventListener('click', event => {

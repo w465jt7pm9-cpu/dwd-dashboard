@@ -375,7 +375,7 @@ assert.match(gustRow[1], /Böen \(Bft\)/)
 assert.match(gustRow[1], /<gust>B11-12<\/gust>/)
 assert.match(
   northAtlanticTimeseries,
-  /<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label" data-climate-area="Testgebiet"><span class="ostsee-ts-area-name">Testgebiet<\/span><span class="ostsee-ts-meta">48\.00N 10\.00W · WT 16 C<\/span> <details class="water-climate water-climate--unavailable">[\s\S]*?<\/details><\/th><td class="nordatlantik-current-slot nordatlantik-map-aligned-slot" data-map-horizon="0"><\/td><\/tr>/
+  /<tr class="ostsee-ts-area"><th scope="row" class="ostsee-ts-area__label" data-climate-area="Testgebiet"><div class="ostsee-ts-area__content"><div class="water-climate water-climate--unavailable"><button[^>]*><span class="ostsee-ts-area-name">Testgebiet<\/span><\/button><span class="ostsee-ts-meta">48\.00N 10\.00W · WT 16 C<\/span> <span class="water-climate__value">Klimareferenz nicht verfügbar<\/span>[\s\S]*?<\/div><\/div><\/th><td class="nordatlantik-current-slot nordatlantik-map-aligned-slot" data-map-horizon="0"><\/td><\/tr>/
 )
 assert.doesNotMatch(northAtlanticTimeseries, /colspan=/)
 assert.match(northAtlanticTimeseries, /aria-current="time"/)
@@ -690,10 +690,6 @@ assert.match(
 assert.match(css, /\.page\[data-page='3'\],\s*\.sea-region-page\s*\{\s*min-width:\s*0/)
 assert.match(
   css,
-  /\.nordatlantik-report__timeseries \.ostsee-ts-table,\s*\.sea-region-report__timeseries \.ostsee-ts-table\s*\{\s*min-width:\s*1380px/
-)
-assert.match(
-  css,
   /\.nordatlantik-report__timeseries \.ostsee-ts-table th\.ostsee-ts-area__label,\s*\.sea-region-report__timeseries \.ostsee-ts-table th\.ostsee-ts-area__label\s*\{\s*background:/
 )
 assert.match(
@@ -703,10 +699,6 @@ assert.match(
 assert.match(
   css,
   /\.nordatlantik-report__timeseries\s+\.ostsee-ts-table\s+\.ostsee-ts-area__label\s+\.ostsee-ts-meta,\s*\.sea-region-report__timeseries[\s\S]*?\.ostsee-ts-meta\s*\{\s*display:\s*inline-block/
-)
-assert.match(
-  componentsCss,
-  /\.ostsee-ts-table\s+\.water-climate\s+summary\s*\{\s*min-height:\s*18px/
 )
 assert.match(
   css,

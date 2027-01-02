@@ -1827,13 +1827,18 @@
 
 .nordatlantik-report__timeseries .ostsee-ts-table,
 .sea-region-report__timeseries .ostsee-ts-table {
-  min-width: 1380px;
+  --sea-area-column-width: max(76px, 4.5rem);
+  min-width: calc(var(--sea-area-column-width) + var(--sea-forecast-slots) * max(76px, 4rem));
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table th[scope='row'],
 .sea-region-report__timeseries .ostsee-ts-table th[scope='row'] {
-  width: 160px;
   white-space: nowrap;
+}
+
+.nordatlantik-report__timeseries .ostsee-ts-table thead,
+.sea-region-report__timeseries .ostsee-ts-table thead {
+  z-index: 3;
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table thead th:first-child,
@@ -1849,14 +1854,18 @@
 .nordatlantik-report__timeseries .ostsee-ts-table thead th:first-child,
 .sea-region-report__timeseries .ostsee-ts-table thead th:first-child {
   z-index: 4;
-  width: 220px;
+  width: var(--sea-area-column-width);
   background: rgba(8, 16, 28, 0.98);
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label,
 .sea-region-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label {
   background: rgba(26, 44, 68, 0.98);
-  width: 220px;
+}
+
+.ostsee-ts-area__content {
+  /* The forecast cells in this row are empty; keep the table columns narrow. */
+  width: max(100%, min(20rem, 75vw));
   white-space: normal;
 }
 

@@ -41,25 +41,25 @@ assert.notStrictEqual(
   climate.compare(north.areaName, north.position, north.waterTemp, january).mean,
   climate.compare(north.areaName, north.position, north.waterTemp, february).mean
 )
-assert.match(climate.markup(north, january), /↑ \+2,1 °C/)
-assert.match(climate.markup(north, january), /Klimamittel Januar: 6,9 °C · 1991–2020 · Copernicus/)
-assert.match(climate.markup({ ...north, waterTemp: '5 C' }, january), /↓ −1,9 °C/)
-assert.match(climate.markup({ ...north, areaName: 'Unbekannt' }, january), /Klimareferenz nicht verfügbar/)
-assert.match(climate.markup({ ...north, position: '55.501N 6.00E' }, january), /Klimareferenz nicht verfügbar/)
-assert.match(climate.markup({ ...north, waterTemp: 'fehlend' }, january), /Klimareferenz nicht verfügbar/)
-assert.match(climate.markup(north, null), /Klimareferenz nicht verfügbar/)
-assert.match(climate.markup({ areaName: 'IJsselmeer', position: '52.75N 5.40E', waterTemp: '6 C' }, january), /Klimareferenz nicht verfügbar/)
+const unavailable = 'Klimareferenz nicht verfügbar'
+assert.strictEqual(climate.presentation(north, january).text, '↑ +2,1 °C')
+assert.strictEqual(climate.presentation(north, january).note, 'Klimamittel Januar: 6,9 °C · 1991–2020 · Copernicus')
+assert.strictEqual(climate.presentation({ ...north, waterTemp: '5 C' }, january).text, '↓ −1,9 °C')
+assert.strictEqual(climate.presentation({ ...north, areaName: 'Unbekannt' }, january).text, unavailable)
+assert.strictEqual(climate.presentation({ ...north, position: '55.501N 6.00E' }, january).text, unavailable)
+assert.strictEqual(climate.presentation({ ...north, waterTemp: 'fehlend' }, january).text, unavailable)
+assert.strictEqual(climate.presentation(north, null).text, unavailable)
+assert.strictEqual(climate.presentation({ areaName: 'IJsselmeer', position: '52.75N 5.40E', waterTemp: '6 C' }, january).text, unavailable)
 
 data['1.00,2.00'] = { name: 'Test', values: Array(12).fill(10.04) }
 const zero = { areaName: 'Test', position: '1.00N 2.00E', waterTemp: '10 C' }
-assert.match(climate.markup(zero, january), />0,0 °C<\/summary>/)
-assert.doesNotMatch(climate.markup(zero, january), /−0,0|↑|↓/)
+assert.strictEqual(climate.presentation(zero, january).text, '0,0 °C')
 data['1.00,2.00'].values[0] = 9.94
-assert.match(climate.markup(zero, january), /↑ \+0,1 °C/)
+assert.strictEqual(climate.presentation(zero, january).text, '↑ +0,1 °C')
 data['1.00,2.00'].values[0] = 10.06
-assert.match(climate.markup(zero, january), /↓ −0,1 °C/)
+assert.strictEqual(climate.presentation(zero, january).text, '↓ −0,1 °C')
 data['1.00,2.00'].values[0] = null
-assert.match(climate.markup(zero, january), /Klimareferenz nicht verfügbar/)
+assert.strictEqual(climate.presentation(zero, january).text, unavailable)
 assert.ok(warnings.some(warning => warning.includes('Ungültige Klimareferenz')))
 
 for (const [key, expected] of [
