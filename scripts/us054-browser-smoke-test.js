@@ -144,7 +144,14 @@ async function runBrowserChecks (engine, name, url) {
           'keyboard focus is visible')
         await page.keyboard.press('Enter')
         assert.equal(await details.evaluate(element => element.open), true, 'keyboard opens climate details')
-        assert.match(await details.locator('p').innerText(), /Klimamittel November: .*1991–2020 · Copernicus/)
+        const climateNote = details.locator('p')
+        assert.match(await climateNote.innerText(), /Klimamittel November: .*1991–2020 · Copernicus/)
+        const font = element => {
+          const { fontSize, fontWeight } = getComputedStyle(element)
+          return { fontSize, fontWeight }
+        }
+        assert.deepEqual(await climateNote.evaluate(font), await area.locator('.ostsee-ts-meta').evaluate(font),
+          'expanded climate details use the same compact typography as the water temperature')
         await page.keyboard.press('Enter')
         assert.equal(await details.evaluate(element => element.open), false)
         await summary.tap()
