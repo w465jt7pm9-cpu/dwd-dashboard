@@ -26,7 +26,8 @@
     const reference = references?.[key]
     if (reference === undefined) return null
     if (!reference || typeof reference.name !== 'string' || !Array.isArray(reference.values) ||
-        reference.values.length !== 12 || !reference.values.every(Number.isFinite)) {
+        reference.values.length !== months.length ||
+        !months.every((_, index) => Number.isFinite(reference.values[index]))) {
       console.warn(`Ungültige Klimareferenz für ${key}.`)
       return null
     }

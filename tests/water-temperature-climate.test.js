@@ -62,6 +62,10 @@ data['1.00,2.00'].values[0] = null
 assert.strictEqual(climate.presentation(zero, january).text, unavailable)
 assert.ok(warnings.some(warning => warning.includes('Ungültige Klimareferenz')))
 
+delete data['1.00,2.00'].values[0]
+assert.strictEqual(climate.presentation(zero, january).text, unavailable, 'a missing month must not break rendering')
+assert.strictEqual(climate.presentation(zero, february).text, unavailable, 'a missing month invalidates the entire reference')
+
 for (const [key, expected] of [
   ['54.62,10.54', { '2010-02': 2 }],
   ['55.50,10.88', { '1996-03': 5, '2011-01': 1, '2011-03': 1 }],

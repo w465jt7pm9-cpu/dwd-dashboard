@@ -278,10 +278,18 @@ async function runBrowserChecks (engine, name, url) {
         `${name}: only the scrolled row label shows through the top-left corner: ${JSON.stringify(corner)}`)
         await areaButton.focus()
         await page.keyboard.press('Enter')
+        const timeseries = page.locator(`${selector} .ostsee-ts-wrap`)
+        const bottom = await timeseries.evaluate(element => {
+          element.scrollTop = element.scrollHeight
+          return element.scrollTop
+        })
+        assert.ok(bottom > 0, 'the expanded report can scroll vertically')
         await context.setOffline(true)
         await page.waitForFunction(() => document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
         assert.equal(await climateNote.isVisible(), true, 'climate details stay open after refresh')
         assert.equal(await areaButton.evaluate(element => element === document.activeElement), true, 'climate focus survives refresh')
+        assert.equal(await timeseries.evaluate(element => element.scrollTop), bottom,
+          'refresh preserves the scroll position at the bottom of the expanded report')
         await context.setOffline(false)
         await page.waitForFunction(() => !document.querySelector('#regionalSeaReport-nordsee .sea-region-report__status')?.textContent.includes('Offline'))
         assert.equal(await climateNote.isVisible(), true)

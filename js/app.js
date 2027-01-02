@@ -3788,11 +3788,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 .find(input => input.value === previousView.focus.value && !input.disabled)
       focusedElement?.focus({ preventScroll: true })
     }
-    const wrap = reportElement.querySelector('.ostsee-ts-wrap')
-    if (wrap) {
-      wrap.scrollTop = previousView.scrollTop
-      wrap.scrollLeft = previousView.scrollLeft
-    }
     reportElement.querySelectorAll('.ostsee-ts-area__label .water-climate__toggle').forEach(toggle => {
       const area = toggle.closest('.ostsee-ts-area__label').dataset.climateArea
       if (previousView.openClimateAreas.includes(area)) setWaterClimateExpanded(toggle, true)
@@ -3800,6 +3795,11 @@ document.addEventListener('DOMContentLoaded', () => {
         toggle.focus({ preventScroll: true })
       }
     })
+    const wrap = reportElement.querySelector('.ostsee-ts-wrap')
+    if (wrap) {
+      wrap.scrollTop = previousView.scrollTop
+      wrap.scrollLeft = previousView.scrollLeft
+    }
     updateSeaRegionWeatherText(reportElement)
   }
 
