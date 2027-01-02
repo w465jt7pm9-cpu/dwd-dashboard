@@ -12,6 +12,8 @@ In den **Zeitreihen** liest du die Vorhersage von links nach rechts: Für
 jedes Seegebiet stehen Wind, Böen und Wellenhöhe je Zeitpunkt in einer
 Tabelle. **Jetzt** zeigt dir, wo du zeitlich gerade bist. Die Farben zeigen,
 zu welchen Vorhersagezeiten es eine Seegangskarte gibt.
+Wo Vergleichsdaten vorliegen, siehst du auch die Abweichung der
+Wassertemperatur vom langjährigen Monatsmittel.
 
 [Dashboard öffnen](https://dwd-dashboard.pages.dev)
 
