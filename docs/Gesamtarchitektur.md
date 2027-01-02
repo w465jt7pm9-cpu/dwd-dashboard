@@ -158,6 +158,58 @@ Ergänzung ist die Gezeitenphase: Sie wird aus astronomischen Mondphasen
 berechnet und als Orientierungshilfe dargestellt. Tests gleichen die
 Berechnung mit BSH-Referenzdaten ab.
 
+#### Klimavergleich der Wassertemperatur
+
+Für 72 DWD-Referenzpositionen enthält
+[water-temperature-climate-data.js](../js/water-temperature-climate-data.js)
+zwölf lokale Monatsmittel. Die App ordnet sie nur bei übereinstimmendem
+Gebietsnamen, exakter Position und verlässlichem DWD-Berichtsstand zu.
+Der UTC-Monat dieses Stands bestimmt den Vergleichsmonat; der Berichtsstand
+ist kein behaupteter Messzeitpunkt. Die Differenz ist die ganzzahlige
+DWD-Wassertemperatur minus Klimamittel. Die Vergleichbarkeit beider Größen
+ist eine Arbeitsannahme, kein bestätigter fachlicher Befund. Die Anzeige dient
+der Orientierung und nicht der Sicherheitsbewertung.
+
+Die Referenz stammt aus dem
+[Copernicus-Produkt SST_GLO_SST_L4_REP_OBSERVATIONS_010_024](https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_024/description),
+Dataset `C3S-GLO-SST-L4-REP-OBS-SST_202506`: tägliche `analysed_sst` in
+Kelvin und `mask`, 1991–2020. Der Generator interpoliert an jedem Tag
+bilinear aus vier geeigneten Meereszellen anhand ihrer tatsächlichen
+Koordinaten und rechnet in °C um. Aus Tageswerten entstehen zuerst
+Jahresmonatsmittel und daraus 30 gleich gewichtete Monatsmittel.
+Vorhandene SST unter Eis wird als berechneter Wert einbezogen. Fehlt ein
+Zellwert, fehlt der gesamte interpolierte Tageswert; es gibt weder Auffüllen
+noch Neugewichtung.
+
+Ausschließlich die konkret freigegebenen Lücken bei Kieler Bucht, Belte/Sund,
+Westl. Rügen, Boddengewässer Ost und Westl. Ostsee-Nordost werden aus den
+jeweils vorhandenen Tagen gebildet. Die einzelnen Tage, Rasterkoordinaten,
+Gewichte und Masken stehen in der erzeugten
+[Provenienzdatei](../data/water-temperature-climate-provenance.json).
+Andere Lücken brechen die Generierung ab. IJsselmeer hat keine belastbare
+Zuordnung und keine automatisch gewählte Ersatzposition. Bei fehlender oder
+unbekannter Zuordnung und fehlendem Berichtsstand erscheint statt einer Zahl
+ein Hinweis. NOAA war für einen quantitativen Vergleich nicht erreichbar;
+der BSH-Ostsee-Vergleich war wegen ungeklärter Wochenzuordnung nicht
+abschließend. Beides bestätigt die Vergleichbarkeit nicht.
+
+Die Klimaskripte gehören zur App-Shell und stehen nach deren Installation
+auch offline zur Verfügung. Die DWD-Berichte bleiben separat lokal
+zwischengespeichert.
+
+Zur reproduzierbaren Erstellung die im
+[Generator](../scripts/build-water-temperature-climate.py) aufgeführten
+Copernicus-NetCDF-Ausschnitte unter ihren dort genannten Dateinamen in einem
+Eingabeverzeichnis bereitstellen. Python 3 mit `numpy`, `pandas`, `xarray`
+und `netCDF4` ist erforderlich. Im Projektstamm ausführen:
+
+```bash
+python3 scripts/build-water-temperature-climate.py /pfad/zu/netcdf-dateien
+```
+
+Der Befehl überschreibt die versionierten Referenz- und Provenienzdateien;
+der Generator prüft Dataset, Zeitachse, Masken und die exakten Lückentage.
+
 ### Datenfluss im Überblick
 
 #### Start und Initialisierung

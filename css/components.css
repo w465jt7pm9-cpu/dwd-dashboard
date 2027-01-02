@@ -1118,9 +1118,104 @@ body:has(.page:not([inert]) .sea-area-filter__toggle[aria-expanded='true']) .pag
 
 .ostsee-ts-meta {
   display: inline-block;
-  margin-left: 8px;
+  margin-left: 0;
   font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1.3;
   color: rgba(184, 214, 244, 0.95);
+}
+
+.ostsee-ts-area-name {
+  display: block;
+}
+
+.water-climate__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+@media (any-pointer: coarse) {
+  .water-climate__toggle {
+    min-height: 44px;
+  }
+}
+
+.water-climate__toggle::before {
+  content: '';
+  flex: 0 0 0.35em;
+  height: 0.35em;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.water-climate__toggle[aria-expanded='true']::before {
+  transform: rotate(225deg);
+}
+
+.water-climate__toggle:focus-visible {
+  outline: 2px solid #d6eaff;
+  outline-offset: -2px;
+}
+
+.water-climate__value {
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+.water-climate__overlay {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.water-climate__overlay summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  max-width: 100%;
+  padding: 0 2px;
+  cursor: pointer;
+  white-space: normal;
+  list-style: none;
+}
+
+.water-climate__overlay summary::-webkit-details-marker {
+  display: none;
+}
+
+.water-climate__overlay summary:focus-visible {
+  outline: 2px solid #d6eaff;
+  outline-offset: 2px;
+}
+
+.water-climate--warmer .water-climate__value {
+  color: #f5b7b0;
+}
+
+.water-climate--cooler .water-climate__value {
+  color: #a7d1ff;
+}
+
+.water-climate p {
+  margin: 0 0 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: rgba(226, 239, 255, 0.98);
+  white-space: normal;
 }
 
 .ostsee-ts-wind {

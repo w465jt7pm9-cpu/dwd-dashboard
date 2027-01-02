@@ -1774,10 +1774,19 @@
   margin: 0;
 }
 
-.sea-weather-legend__body ul.sea-weather-legend__weather {
+.sea-weather-legend__body ul.sea-weather-legend__weather,
+.sea-weather-legend__climate {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid #71849a;
+}
+
+.sea-weather-legend__climate h5 {
+  font-size: inherit;
+}
+
+.sea-weather-legend__climate p {
+  margin-top: var(--space-1);
 }
 
 .sea-weather-legend__wind-grid {
@@ -1827,13 +1836,18 @@
 
 .nordatlantik-report__timeseries .ostsee-ts-table,
 .sea-region-report__timeseries .ostsee-ts-table {
-  min-width: 1320px;
+  --sea-area-column-width: max(76px, 4.5rem);
+  min-width: calc(var(--sea-area-column-width) + var(--sea-forecast-slots) * max(76px, 4rem));
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table th[scope='row'],
 .sea-region-report__timeseries .ostsee-ts-table th[scope='row'] {
-  width: 160px;
   white-space: nowrap;
+}
+
+.nordatlantik-report__timeseries .ostsee-ts-table thead,
+.sea-region-report__timeseries .ostsee-ts-table thead {
+  z-index: 3;
 }
 
 .nordatlantik-report__timeseries .ostsee-ts-table thead th:first-child,
@@ -1849,12 +1863,29 @@
 .nordatlantik-report__timeseries .ostsee-ts-table thead th:first-child,
 .sea-region-report__timeseries .ostsee-ts-table thead th:first-child {
   z-index: 4;
+  width: var(--sea-area-column-width);
   background: rgba(8, 16, 28, 0.98);
 }
 
-.nordatlantik-report__timeseries .ostsee-ts-table .ostsee-ts-area__label,
-.sea-region-report__timeseries .ostsee-ts-table .ostsee-ts-area__label {
+:is(.nordatlantik-report__timeseries, .sea-region-report__timeseries) .ostsee-ts-table thead > tr:first-child {
+  /* Keep moving time headers out of the transparent sticky corner. */
+  clip-path: inset(0 0 0 calc(var(--sea-timeseries-scroll-left, 0px) + var(--sea-area-column-width)));
+}
+
+:is(.nordatlantik-report__timeseries, .sea-region-report__timeseries) .ostsee-ts-table thead > tr:first-child > th:first-child {
+  background: transparent;
+  box-shadow: none;
+}
+
+.nordatlantik-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label,
+.sea-region-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label {
   background: rgba(26, 44, 68, 0.98);
+}
+
+.ostsee-ts-area__content {
+  /* The forecast cells in this row are empty; keep the table columns narrow. */
+  width: max(100%, min(20rem, 75vw));
+  white-space: normal;
 }
 
 .nordatlantik-report__timeseries
@@ -1865,7 +1896,7 @@
   .ostsee-ts-table
   .ostsee-ts-area__label
   .ostsee-ts-meta {
-  display: block;
+  display: inline-block;
   margin-left: 0;
   overflow-wrap: anywhere;
 }

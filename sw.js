@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dwd-dashboard-us058-1.23.0'
+const CACHE_VERSION = 'dwd-dashboard-us115-1.23.0'
 // Maps survive app releases; each map keeps only its latest copy.
 const MAP_IMAGE_CACHE = 'dwd-dashboard-map-images'
 const IMAGE_CACHE_FALLBACK_MESSAGE = 'dwd-image-cache-fallback'
@@ -14,6 +14,8 @@ const APP_SHELL_ASSETS = [
   './css/utilities.css',
   './js/sea-area-map.js',
   './js/boden-seewetter-positionen.js',
+  './js/water-temperature-climate-data.js',
+  './js/water-temperature-climate.js',
   './js/app.js',
   './data/ne-10m-coastline-us054.json',
   './images/icon-180.png',
