@@ -492,7 +492,7 @@ function createReportRenderContext (isCompactViewport) {
     activeSeaWeatherLegend: null,
     setupSeaAreaFilter: () => {},
     setupSeaWeatherLegend: () => {},
-    setupSeaTimeseriesScrollHint: () => {},
+    setupSeaTimeseriesScrolling: () => {},
     updatePageSwitcherLocation: () => {},
     buildSeaTimeseriesOverlayMarkup: () => '<table></table>',
     getCurrentStreckenwetterSlotIndex: () => 0,

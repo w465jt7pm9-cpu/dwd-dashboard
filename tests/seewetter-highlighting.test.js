@@ -271,7 +271,7 @@ regionalReportContext.setupSeaAreaFilter = () => {}
 regionalReportContext.activeSeaWeatherLegend = null
 regionalReportContext.setupSeaWeatherLegend = () => {}
 regionalReportContext.setupSeaRegionWeatherText = () => {}
-regionalReportContext.setupSeaTimeseriesScrollHint = () => {}
+regionalReportContext.setupSeaTimeseriesScrolling = () => {}
 regionalReportContext.updatePageSwitcherLocation = () => {}
 regionalReportContext.buildSeaTimeseriesOverlayMarkup = () => '<table></table>'
 regionalReportContext.getCurrentStreckenwetterSlotIndex = () => -1

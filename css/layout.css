@@ -1867,6 +1867,16 @@
   background: rgba(8, 16, 28, 0.98);
 }
 
+:is(.nordatlantik-report__timeseries, .sea-region-report__timeseries) .ostsee-ts-table thead > tr:first-child {
+  /* Keep moving time headers out of the transparent sticky corner. */
+  clip-path: inset(0 0 0 calc(var(--sea-timeseries-scroll-left, 0px) + var(--sea-area-column-width)));
+}
+
+:is(.nordatlantik-report__timeseries, .sea-region-report__timeseries) .ostsee-ts-table thead > tr:first-child > th:first-child {
+  background: transparent;
+  box-shadow: none;
+}
+
 .nordatlantik-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label,
 .sea-region-report__timeseries .ostsee-ts-table th.ostsee-ts-area__label {
   background: rgba(26, 44, 68, 0.98);

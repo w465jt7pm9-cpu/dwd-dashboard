@@ -4011,7 +4011,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupSeaAreaFilter(nordatlantikReportElement, 'nordatlantik', payload, previousView, {
       groups: NORDATLANTIK_AREA_GROUPS
     })
-    setupSeaTimeseriesScrollHint(nordatlantikReportElement)
+    setupSeaTimeseriesScrolling(nordatlantikReportElement)
   }
 
   function updateSeaReportCurrentTimeColumn (
@@ -4724,7 +4724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupSeaWeatherLegend(reportElement, config.key)
     setupSeaAreaFilter(reportElement, config.key, payload, previousView, { groups: config.areaGroups })
     setupSeaRegionWeatherText(reportElement)
-    setupSeaTimeseriesScrollHint(reportElement)
+    setupSeaTimeseriesScrolling(reportElement)
   }
 
   function updateSeaTimeseriesScrollHint (reportElement) {
@@ -4746,23 +4746,25 @@ document.addEventListener('DOMContentLoaded', () => {
       reportElement.dataset.timeseriesScrollHintDismissed === 'true'
   }
 
-  function setupSeaTimeseriesScrollHint (reportElement) {
+  function setupSeaTimeseriesScrolling (reportElement) {
     const wrap = reportElement.querySelector(
       '.nordatlantik-report__timeseries .ostsee-ts-wrap, .sea-region-report__timeseries .ostsee-ts-wrap'
     )
     if (!wrap) {
       return
     }
-    wrap.addEventListener(
-      'scroll',
-      () => {
-        if (wrap.scrollLeft > 1) {
-          reportElement.dataset.timeseriesScrollHintDismissed = 'true'
-          updateSeaTimeseriesScrollHint(reportElement)
-        }
-      },
-      { passive: true }
-    )
+    let scrollLeft
+    function syncHeader () {
+      const nextScrollLeft = Math.max(0, wrap.scrollLeft)
+      if (nextScrollLeft === scrollLeft) return
+      scrollLeft = nextScrollLeft
+      wrap.style.setProperty('--sea-timeseries-scroll-left', `${scrollLeft}px`)
+    }
+    wrap.addEventListener('scroll', () => {
+      syncHeader()
+      if (wrap.scrollLeft > 1) updateSeaTimeseriesScrollHint(reportElement)
+    }, { passive: true })
+    syncHeader()
     updateSeaTimeseriesScrollHint(reportElement)
   }
 

@@ -248,6 +248,34 @@ async function runBrowserChecks (engine, name, url) {
         })
         assert.ok(sticky.scroll > 0 && Math.abs(sticky.shift) <= 1 && sticky.targetExtends && sticky.targetHit,
           `${name}: the overflow stays clickable when the label sticks: ${JSON.stringify(sticky)}`)
+        const corner = await area.evaluate(async element => {
+          const wrap = element.closest('.ostsee-ts-wrap')
+          const header = wrap.querySelector('thead tr:first-child')
+          const blank = header.cells[0]
+          const before = { left: wrap.scrollLeft, top: wrap.scrollTop }
+          const { left, right, top, height } = blank.getBoundingClientRect()
+          const y = top + height / 2
+          wrap.scrollTop += element.getBoundingClientRect().top - top
+          const results = []
+          for (const offset of [0, 180, 0]) {
+            wrap.scrollLeft = offset
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            const hits = document.elementsFromPoint((left + right) / 2, y)
+            results.push({
+              scroll: wrap.scrollLeft,
+              label: hits.includes(element),
+              headerInCorner: hits.some(hit => hit.closest('tr') === header),
+              headerAlongside: document.elementsFromPoint(right + 8, y)
+                .some(hit => hit.closest('tr') === header && hit.closest('th') !== blank)
+            })
+          }
+          wrap.scrollLeft = before.left
+          wrap.scrollTop = before.top
+          return results
+        })
+        assert.ok(corner[1].scroll > 0 && corner[2].scroll === 0 &&
+          corner.every(sample => sample.label && !sample.headerInCorner && sample.headerAlongside),
+        `${name}: only the scrolled row label shows through the top-left corner: ${JSON.stringify(corner)}`)
         await areaButton.focus()
         await page.keyboard.press('Enter')
         await context.setOffline(true)
