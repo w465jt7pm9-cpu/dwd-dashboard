@@ -1517,9 +1517,14 @@ async function runSeaAreaFilterCheck (
   const atlanticRows = atlanticFixture.match(
     /<tr>\s*<td colspan="7">Westlich Engl\. Kanal[\s\S]*?(?=<\/table>)/
   )[0]
+  const extraTimes = times => times.map(time => {
+    const [day, hour] = time.split(' ')
+    return `<tr><td>${day}</td><td>${hour}</td><td>S</td><td>5-6</td><td>7</td><td>2.5</td><td>RAIN</td></tr>`
+  }).join('')
   const createRegionalResponse = fixture => fixture.replace(
     '</table>',
-    regionalRows.replace('Skagerrak', 'Kieler Bucht') +
+    extraTimes(['So 18', 'Mo 00', 'Mo 06', 'Mo 12', 'Mo 18', 'Di 00', 'Di 06', 'Di 12']) +
+      regionalRows.replace('Skagerrak', 'Kieler Bucht') +
       regionalRows.replace('Skagerrak', 'Mecklenburger Bucht') + '</table>'
   )
   const regionalResponse = createRegionalResponse(regionalFixture)
@@ -1536,7 +1541,8 @@ async function runSeaAreaFilterCheck (
     )
     .replace(
       '</table>',
-      atlanticRows.replace('Westlich Engl. Kanal', 'Biskaya') + '</table>'
+      extraTimes(['Sa 12', 'Sa 18', 'So 00', 'So 06', 'So 12', 'So 18', 'Mo 00', 'Mo 06']) +
+        atlanticRows.replace('Westlich Engl. Kanal', 'Biskaya') + '</table>'
     )
   let regionalRequestCount = 0
   const context = await browser.newContext({
@@ -2297,9 +2303,8 @@ async function runNordatlantikAreaGroupsCheck (browser) {
         ), groups.flatMap(([, members]) =>
           names.filter(name => members.includes(name) && expected.includes(name)))
           .concat(expected.filter(name => !groups.some(([, members]) => members.includes(name)))))
-        assert.deepEqual(await report.locator('tr.ostsee-ts-area:visible th').evaluateAll(cells =>
-          cells.map(cell => cell.firstChild.textContent.trim())
-        ), expected, 'Filtering must retain the report order')
+        assert.deepEqual(await report.locator('tr.ostsee-ts-area:visible .ostsee-ts-area-name')
+          .allTextContents(), expected, 'Filtering must retain the report order')
       }
       const groupStates = () => groupInputs.evaluateAll(inputs => inputs.map(input => ({
         name: input.value, checked: input.checked,

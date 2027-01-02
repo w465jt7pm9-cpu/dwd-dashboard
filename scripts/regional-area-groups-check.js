@@ -67,8 +67,8 @@ async function runRegionalAreaGroupsCheck (browser, navigateToRegionalPage, isMo
       const toggle = report.getByRole('button', { name: /Gebiete auswählen/ })
       const panel = report.locator('.sea-area-filter__panel')
       const checkbox = name => panel.getByRole('checkbox', { name, exact: true })
-      const visibleNames = () => report.locator('tr.ostsee-ts-area:visible th').evaluateAll(cells =>
-        cells.map(cell => cell.firstChild.textContent.trim()))
+      const visibleNames = () => report.locator('tr.ostsee-ts-area:visible .ostsee-ts-area-name')
+        .allTextContents()
       const names = reports.get(key)
       const [label, members] = groups[0]
       const group = checkbox(`${label} · ${members.length}`)
@@ -97,13 +97,13 @@ async function runRegionalAreaGroupsCheck (browser, navigateToRegionalPage, isMo
       }
       if (key === 'mittelmeer-ost') {
         assert.deepEqual(await report.locator('.ostsee-ts-meta').filter({ hasText: 'Keine gültige DWD-Referenzposition' })
-          .evaluateAll(cells => cells.map(cell => cell.parentElement.firstChild.textContent.trim())),
+          .evaluateAll(cells => cells.map(cell => cell.closest('th').querySelector('.ostsee-ts-area-name').textContent)),
         ['Adria-Mitte', 'Adria-Nord'])
       }
 
       const pairedKey = { nordsee: 'ostsee', ostsee: 'nordsee', 'mittelmeer-west': 'mittelmeer-ost', 'mittelmeer-ost': 'mittelmeer-west' }[key]
-      const pairedVisible = () => page.locator(`#regionalSeaReport-${pairedKey} tr.ostsee-ts-area:not([hidden]) th`)
-        .evaluateAll(cells => cells.map(cell => cell.firstChild.textContent.trim()))
+      const pairedVisible = () => page.locator(`#regionalSeaReport-${pairedKey} tr.ostsee-ts-area:not([hidden]) .ostsee-ts-area-name`)
+        .allTextContents()
       await page.locator(`#regionalSeaReport-${pairedKey} tr.ostsee-ts-area`).first().waitFor({ state: 'attached' })
       const otherBefore = await pairedVisible()
       if (key === 'nordsee' || key === 'ostsee') {
